@@ -4,6 +4,7 @@
 
 #include "config.h"
 #include "effects.h"
+#include "modulation.h"
 #include "patch_schema.h"
 
 namespace llmsynth {
@@ -47,10 +48,17 @@ struct Voice {
   float wLow = 1.0f, wBand = 0.0f, wHigh = 0.0f;
   float wLowStep = 0.0f, wBandStep = 0.0f, wHighStep = 0.0f;
   bool cascade = false;
+  // Modulation: LFO1 is per voice; `lfo1Value` is its last output with the fade-in applied. `noteRandom` is fixed for a note.
+  Lfo lfo1;
+  float lfo1Value = 0.0f;
+  float lfoAge = 0.0f;      // seconds since the LFO1 cycle started, for lfo1.fadeIn
+  float noteRandom = 0.0f;  // 0..1
+  float ampGain = 1.0f, ampGainStep = 0.0f;  // the `amp` destination (tremolo), a gain around 1
   // The two oscillators. Smoothed values move linearly towards their targets over each control interval.
   struct Osc {
     float phase = 0.0f;   // 0..1
-    float inc = 0.0f;     // phase increment per sample
+    float inc = 0.0f;     // phase increment per sample, moved linearly to its target over each control interval
+    float incStep = 0.0f;
     int mip = 0;
     float gain = 0.0f;    // amplitude (oscillator level x voice.level x velocity)
     float gainStep = 0.0f;
@@ -92,6 +100,7 @@ class Engine {
   void noteOff(int note);
   void allNotesOff();
   void pitchBend(float value);  // -1..+1
+  void modWheel(float value);   // 0..1, the `mod-wheel` source
   void process(float* left, float* right, int frames);
   int activeVoices() const;
   void* patchBuffer(int slot);
@@ -106,12 +115,19 @@ class Engine {
   Voice& allocateVoice(bool& mustSteal);
   void renderVoice(Voice& v, int count, float* left, float* right);
   FxParams fxParams() const;
+  void stepGlobalModulation();  // control-rate step of LFO2 and of the free-running clock of LFO1
+  void newNote(Voice& v, bool restartLfo);  // a note begins on a voice: its Note Random value and, optionally, its LFO1 cycle
 
   float sampleRate_ = 48000.0f;
   float driftCoef_ = 0.0f;   // the Drift low-pass coefficient and the scale that gives it a unit-range swing
   float driftScale_ = 1.0f;
   uint32_t nextOrder_ = 1;
+  uint32_t noteCounter_ = 0;  // notes started so far: the seed of each note's Note Random value
   float bend_ = 0.0f;        // pitch bend, -1..+1
+  float wheel_ = 0.0f;       // mod wheel, 0..1
+  Lfo lfo2_;                 // global LFO, and its last output
+  float lfo2Value_ = 0.0f;
+  float lfo1Clock_ = 0.0f;   // free-running LFO1 phase: where a voice with lfo1.retrigger off joins the cycle
   float lastNote_ = -1.0f;   // the last note played, where a glide starts (-1: none yet)
   // Keys held in the mono and legato modes, oldest first: the last one sounds, and is returned to when others are released.
   static constexpr int kMaxHeld = 16;

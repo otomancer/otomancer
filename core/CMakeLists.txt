@@ -62,7 +62,7 @@ if(EMSCRIPTEN)
   set_target_properties(llm_synth_core_wasm PROPERTIES OUTPUT_NAME llm_synth_core SUFFIX ".wasm")
   target_link_libraries(llm_synth_core_wasm PRIVATE llm_synth_core)
   set(_exports llm_max_voices llm_init llm_patch_buffer llm_patch_size llm_load_patch llm_set_param
-      llm_note_on llm_note_off llm_all_notes_off llm_pitch_bend llm_process llm_active_voices llm_scratch llm_max_block_frames)
+      llm_note_on llm_note_off llm_all_notes_off llm_pitch_bend llm_mod_wheel llm_process llm_active_voices llm_scratch llm_max_block_frames)
   list(TRANSFORM _exports PREPEND "_")
   list(JOIN _exports "," _exports_csv)
   target_link_options(llm_synth_core_wasm PRIVATE
@@ -98,7 +98,7 @@ else()
   target_link_libraries(effects_test PRIVATE llm_synth_core)
   add_test(NAME effects_test COMMAND effects_test)
 
-  add_executable(effects_lite_test tests/effects_test.cpp src/effects.cpp)
+  add_executable(effects_lite_test tests/effects_test.cpp src/effects.cpp src/modulation.cpp)
   target_include_directories(effects_lite_test PRIVATE src)
   target_compile_definitions(effects_lite_test PRIVATE LLM_REVERB_LINES=4 LLM_REVERB_LINES_TEST_EXPECTED=4)
   add_test(NAME effects_lite_test COMMAND effects_lite_test)
@@ -118,6 +118,10 @@ else()
   add_executable(voice_test tests/voice_test.cpp)
   target_link_libraries(voice_test PRIVATE llm_synth_core)
   add_test(NAME voice_test COMMAND voice_test)
+
+  add_executable(modulation_test tests/modulation_test.cpp)
+  target_link_libraries(modulation_test PRIVATE llm_synth_core)
+  add_test(NAME modulation_test COMMAND modulation_test)
 
   add_executable(synth_test tests/synth_test.cpp)
   target_link_libraries(synth_test PRIVATE llm_synth_core)

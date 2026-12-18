@@ -33,6 +33,10 @@ void llm_all_notes_off(void);
 // Values beyond the range are clamped, NaN is ignored. The bend stays where it was set, for sounding and later notes.
 void llm_pitch_bend(float value);
 
+// Mod wheel, normalized 0..1 (the `mod-wheel` modulation source); values beyond are clamped, NaN is ignored.
+// It stays where it was set, for sounding and later notes.
+void llm_mod_wheel(float value);
+
 // Renders `frames` frames of stereo float32 audio into the caller's buffers. `frames` is clamped to
 // [0, llm_max_block_frames()]: a larger request renders only the maximum, and the caller must call again for the rest.
 // If either pointer is null, nothing happens.

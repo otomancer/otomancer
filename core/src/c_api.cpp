@@ -22,6 +22,7 @@ void llm_note_on(int note, int velocity) { g_engine.noteOn(note, velocity); }
 void llm_note_off(int note) { g_engine.noteOff(note); }
 void llm_all_notes_off(void) { g_engine.allNotesOff(); }
 void llm_pitch_bend(float value) { g_engine.pitchBend(value); }
+void llm_mod_wheel(float value) { g_engine.modWheel(value); }
 void llm_process(float* left, float* right, int frames) {
   if (!left || !right) return;
   g_engine.process(left, right, llmsynth::clampInt(frames, 0, llmsynth::kMaxBlockFrames));

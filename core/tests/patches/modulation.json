@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "name": "Modulation: LFOs, slots and routes",
+  "tempo": 96,
+  "engine": {
+    "voice": { "level": -7.3, "drift": 8 },
+    "oscA": { "table": "vowels", "position": 30, "level": 80 },
+    "oscB": { "table": "saw-sync", "position": 20, "octave": -1, "level": 45, "fine": 6 },
+    "noise": { "level": 6, "color": 30 },
+    "filter": { "cutoff": 1400, "resonance": 35, "morph": 20, "keytrack": 40, "envAmount": 1.5, "velocity": 0.5 },
+    "ampEnv": { "attack": 20, "decay": 300, "sustain": 70, "release": 300, "velocity": 40 },
+    "modEnv": { "attack": 10, "decay": 500, "sustain": 20, "release": 300 },
+    "lfo1": { "shape": "smooth-random", "rate": 5.5, "retrigger": false, "fadeIn": 600 },
+    "lfo2": { "shape": "triangle", "sync": true, "division": "1/4D" },
+    "mod": [
+      { "source": "lfo1", "destination": "osc-a-pitch", "amount": 3 },
+      { "source": "lfo2", "destination": "filter-cutoff", "amount": 20 },
+      { "source": "note-random", "destination": "pan", "amount": 70 },
+      { "source": "lfo2", "destination": "osc-b-position", "amount": 35 },
+      { "source": "velocity", "destination": "amp", "amount": -30 },
+      { "source": "lfo1", "destination": "lfo1-rate", "amount": 15 }
+    ]
+  }
+}

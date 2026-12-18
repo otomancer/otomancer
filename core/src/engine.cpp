@@ -96,12 +96,44 @@ void approach(float& value, float& step, float target, bool snap) {
   }
 }
 
-void tuneOsc(Voice::Osc& o, float note, int octave, int semitone, float fineCents, float driftCents, float sampleRate) {
-  const float semis = note - 69.0f + 12.0f * static_cast<float>(octave) + static_cast<float>(semitone) + (fineCents + driftCents) * 0.01f;
+// Tunes an oscillator: the phase increment moves linearly to its target over the control interval (so that vibrato
+// and glides are not stepped), the mip level follows the target.
+void tuneOsc(Voice::Osc& o, float note, int octave, int semitone, float fineCents, float driftCents, float modCents, float sampleRate, bool snap) {
+  const float semis = note - 69.0f + 12.0f * static_cast<float>(octave) + static_cast<float>(semitone) + (fineCents + driftCents + modCents) * 0.01f;
   const float freq = 440.0f * std::exp2(semis / 12.0f);
-  o.inc = freq / sampleRate;
-  if (o.inc > 0.5f) o.inc = 0.5f;
+  float inc = freq / sampleRate;
+  if (inc > 0.5f) inc = 0.5f;
+  approach(o.inc, o.incStep, inc, snap);
   o.mip = mipForFrequency(freq, sampleRate);
+}
+
+float clamp01(float x) { return x < 0.0f ? 0.0f : (x > 1.0f ? 1.0f : x); }
+
+// The modulation slots of a Patch, with the full scales of docs/patch-schema.md (`mod`, destination table).
+constexpr int kSlots = 6;
+constexpr float kPitchScaleSemitones = 24.0f;
+constexpr float kCutoffScaleOctaves = 8.0f;
+constexpr float kLfoRateScaleOctaves = 4.0f;
+constexpr float kMaxLfoHz = 1000.0f;
+
+struct Slots {
+  int source[kSlots];
+  int destination[kSlots];
+  float amount[kSlots];
+};
+
+Slots loadSlots(const schema::EngineParams& e) {
+  return {{e.mod0_source, e.mod1_source, e.mod2_source, e.mod3_source, e.mod4_source, e.mod5_source},
+          {e.mod0_destination, e.mod1_destination, e.mod2_destination, e.mod3_destination, e.mod4_destination, e.mod5_destination},
+          {e.mod0_amount, e.mod1_amount, e.mod2_amount, e.mod3_amount, e.mod4_amount, e.mod5_amount}};
+}
+
+// The summed modulation of every slot that feeds `destination`: source value x amount, in units of the destination's full scale.
+float modulationFor(const Slots& slots, const float* sources, schema::ModDestination destination) {
+  float sum = 0.0f;
+  for (int i = 0; i < kSlots; ++i)
+    if (slots.destination[i] == static_cast<int>(destination) && slots.source[i] != 0) sum += sources[slots.source[i]] * slots.amount[i] * 0.01f;
+  return sum;
 }
 
 // Advances an envelope by one sample.
@@ -183,7 +215,12 @@ void Engine::init(float sampleRate) {
   std::memset(staging_, 0, sizeof(staging_));
   for (Voice& v : voices_) v = Voice{};
   nextOrder_ = 1;
+  noteCounter_ = 0;
   bend_ = 0.0f;
+  wheel_ = 0.0f;
+  lfoReset(lfo2_, 0.0f, 0x2F0B4A27U);
+  lfo2Value_ = lfoValue(lfo2_, patch_.engine.lfo2_shape);
+  lfo1Clock_ = 0.0f;
   lastNote_ = -1.0f;
   heldCount_ = 0;
   samplesToControl_ = 0;
@@ -215,6 +252,8 @@ int Engine::activeVoices() const {
 }
 
 void Engine::updateVoice(Voice& v, bool snap) {
+  using schema::ModDestination;
+  using schema::ModSource;
   const schema::EngineParams& e = patch_.engine;
   // Glide: linear in semitones, over the glide time.
   if (!snap && v.pitch != v.pitchTarget) {
@@ -231,31 +270,67 @@ void Engine::updateVoice(Voice& v, bool snap) {
   float wander = v.drift * driftScale_;
   wander = wander < -1.0f ? -1.0f : (wander > 1.0f ? 1.0f : wander);
   const float driftCents = wander * e.voice_drift;
-  tuneOsc(v.a, note, e.oscA_octave, e.oscA_semitone, e.oscA_fine, driftCents, sampleRate_);
-  tuneOsc(v.b, note, e.oscB_octave, e.oscB_semitone, e.oscB_fine, driftCents, sampleRate_);
+
+  // Modulation sources of this voice, indexed by ModSource: unipolar 0..1 or bipolar -1..+1 as documented.
+  float src[schema::kModSourceCount] = {};
+  src[static_cast<int>(ModSource::amp_env)] = v.amp.value;
+  src[static_cast<int>(ModSource::mod_env)] = v.mod.value;
+  src[static_cast<int>(ModSource::lfo1)] = v.lfo1Value;  // the previous output, until LFO1 has been stepped below
+  src[static_cast<int>(ModSource::lfo2)] = lfo2Value_;
+  src[static_cast<int>(ModSource::drift)] = wander;
+  src[static_cast<int>(ModSource::velocity)] = v.velocity;
+  const float noteSource = (v.pitch - 60.0f) / 60.0f;  // C4 = 0, +-5 octaves = +-1; follows glide, not the bend
+  src[static_cast<int>(ModSource::note)] = noteSource < -1.0f ? -1.0f : (noteSource > 1.0f ? 1.0f : noteSource);
+  src[static_cast<int>(ModSource::mod_wheel)] = wheel_;
+  src[static_cast<int>(ModSource::note_random)] = v.noteRandom;
+  const Slots slots = loadSlots(e);
+
+  // LFO1 (per voice): its own rate can be modulated, by every source but its own current output. Its fade-in scales the output.
+  if (!snap) {
+    const float baseHz = e.lfo1_sync ? syncedLfoHz(e.lfo1_division, patch_.tempo) : e.lfo1_rate;
+    float hz = baseHz * std::exp2(kLfoRateScaleOctaves * modulationFor(slots, src, ModDestination::lfo1_rate));
+    hz = hz > kMaxLfoHz ? kMaxLfoHz : hz;
+    const float step = static_cast<float>(kControlInterval) / sampleRate_;
+    float inc = hz * step;
+    inc = inc > 0.9f ? 0.9f : inc;
+    lfoAdvance(v.lfo1, inc);
+    v.lfoAge += step;
+  }
+  const float fade = e.lfo1_fadeIn > 0.0f ? clamp01(v.lfoAge * 1000.0f / e.lfo1_fadeIn) : 1.0f;
+  v.lfo1Value = lfoValue(v.lfo1, e.lfo1_shape) * fade;
+  src[static_cast<int>(ModSource::lfo1)] = v.lfo1Value;
+  auto mod = [&](ModDestination d) { return modulationFor(slots, src, d); };
+
+  const float tablePos = static_cast<float>(kTableFrames - 1);
+  tuneOsc(v.a, note, e.oscA_octave, e.oscA_semitone, e.oscA_fine, driftCents, mod(ModDestination::osc_a_pitch) * kPitchScaleSemitones * 100.0f, sampleRate_, snap);
+  tuneOsc(v.b, note, e.oscB_octave, e.oscB_semitone, e.oscB_fine, driftCents, mod(ModDestination::osc_b_pitch) * kPitchScaleSemitones * 100.0f, sampleRate_, snap);
 
   const float velocityGain = 1.0f - (e.ampEnv_velocity * 0.01f) * (1.0f - v.velocity);
   const float voiceGain = dbToLinear(e.voice_level) * velocityGain;
-  approach(v.a.gain, v.a.gainStep, e.oscA_level * 0.01f * voiceGain, snap);
-  approach(v.b.gain, v.b.gainStep, e.oscB_level * 0.01f * voiceGain, snap);
-  approach(v.a.frame, v.a.frameStep, e.oscA_position * 0.01f * static_cast<float>(kTableFrames - 1), snap);
-  approach(v.b.frame, v.b.frameStep, e.oscB_position * 0.01f * static_cast<float>(kTableFrames - 1), snap);
-  approach(v.noiseGain, v.noiseGainStep, e.noise_level * 0.01f * voiceGain, snap);
+  approach(v.a.gain, v.a.gainStep, clamp01(e.oscA_level * 0.01f + mod(ModDestination::osc_a_level)) * voiceGain, snap);
+  approach(v.b.gain, v.b.gainStep, clamp01(e.oscB_level * 0.01f + mod(ModDestination::osc_b_level)) * voiceGain, snap);
+  approach(v.a.frame, v.a.frameStep, clamp01(e.oscA_position * 0.01f + mod(ModDestination::osc_a_position)) * tablePos, snap);
+  approach(v.b.frame, v.b.frameStep, clamp01(e.oscB_position * 0.01f + mod(ModDestination::osc_b_position)) * tablePos, snap);
+  approach(v.noiseGain, v.noiseGainStep, clamp01(e.noise_level * 0.01f + mod(ModDestination::noise_level)) * voiceGain, snap);
   noiseColour(v, e.noise_color, sampleRate_);
   // oscA.fm 100 % is a phase-modulation index of 2 pi rad: one cycle of A's phase per unit of B's output.
-  approach(v.fm, v.fmStep, e.oscA_fm * 0.01f, snap);
+  approach(v.fm, v.fmStep, clamp01(e.oscA_fm * 0.01f + mod(ModDestination::fm)), snap);
+  // The amp destination is a gain around unity (tremolo): +-100 % reaches silence and double.
+  const float ampMod = 1.0f + mod(ModDestination::amp);
+  approach(v.ampGain, v.ampGainStep, ampMod < 0.0f ? 0.0f : (ampMod > 2.0f ? 2.0f : ampMod), snap);
 
-  // Filter: the cutoff is moved in octaves by keytrack (from C4), the Mod Env and velocity, then smoothed linearly.
+  // Filter: the cutoff is moved in octaves by keytrack (from C4), the Mod Env, velocity and the slots, then smoothed linearly.
   const float octaves = e.filter_keytrack * 0.01f * (v.pitch - 60.0f) / 12.0f + e.filter_envAmount * v.mod.value +
-                        e.filter_velocity * v.velocity;
+                        e.filter_velocity * v.velocity + kCutoffScaleOctaves * mod(ModDestination::filter_cutoff);
   float cutoff = e.filter_cutoff * std::exp2(octaves);
   const float maxCutoff = 0.45f * sampleRate_ < kMaxCutoff ? 0.45f * sampleRate_ : kMaxCutoff;
   cutoff = cutoff < kMinCutoff ? kMinCutoff : (cutoff > maxCutoff ? maxCutoff : cutoff);
   approach(v.g, v.gStep, std::tan(3.14159265f * cutoff / sampleRate_), snap);
   // Resonance 0..100 % maps exponentially to Q 0.5..25.
-  approach(v.k, v.kStep, 2.0f * std::exp2(-e.filter_resonance * 0.01f * 5.6438562f), snap);  // 1/Q, log2(50) = 5.64386
+  const float resonance = clamp01(e.filter_resonance * 0.01f + mod(ModDestination::filter_resonance));
+  approach(v.k, v.kStep, 2.0f * std::exp2(-resonance * 5.6438562f), snap);  // 1/Q, log2(50) = 5.64386
   // Morph: 0 low-pass, 50 band-pass, 100 high-pass, a crossfade between neighbours.
-  const float m = e.filter_morph * 0.01f;
+  const float m = clamp01(e.filter_morph * 0.01f + mod(ModDestination::filter_morph));
   const float low = m < 0.5f ? 1.0f - 2.0f * m : 0.0f;
   const float high = m > 0.5f ? 2.0f * m - 1.0f : 0.0f;
   approach(v.wLow, v.wLowStep, low, snap);
@@ -266,8 +341,11 @@ void Engine::updateVoice(Voice& v, bool snap) {
   setEnvelope(v.amp, e.ampEnv_attack, e.ampEnv_decay, e.ampEnv_sustain, e.ampEnv_release, sampleRate_);
   setEnvelope(v.mod, e.modEnv_attack, e.modEnv_decay, e.modEnv_sustain, e.modEnv_release, sampleRate_);
 
-  // Pan: successive voices sit at different places; equal power, centre at unity gain.
-  const float angle = 0.78539816f * (1.0f + v.panPosition * e.voice_panSpread * 0.01f);
+  // Pan: successive voices sit at different places, and the pan destination moves the voice by its value (+-1 is hard
+  // left/right); equal power, centre at unity gain.
+  float pan = v.panPosition * e.voice_panSpread * 0.01f + mod(ModDestination::pan);
+  pan = pan < -1.0f ? -1.0f : (pan > 1.0f ? 1.0f : pan);
+  const float angle = 0.78539816f * (1.0f + pan);
   approach(v.panL, v.panLStep, 1.41421356f * std::cos(angle), snap);
   approach(v.panR, v.panRStep, 1.41421356f * std::sin(angle), snap);
 }
@@ -306,6 +384,7 @@ void Engine::startVoice(Voice& v, int note, float velocity, float glideFrom, boo
   v.stealing = false;
   v.stealFade = 1.0f;
   v.pending = false;
+  newNote(v, true);
   glideTo(v, static_cast<float>(note), glideFrom);
   updateVoice(v, true);
 }
@@ -364,6 +443,31 @@ void Engine::pitchBend(float value) {
   bend_ = clampFloat(value, -1.0f, 1.0f, 0.0f);
 }
 
+void Engine::modWheel(float value) {
+  if (value != value) return;
+  wheel_ = clampFloat(value, 0.0f, 1.0f, 0.0f);
+}
+
+void Engine::newNote(Voice& v, bool restartLfo) {
+  v.noteRandom = static_cast<float>(hash32(++noteCounter_ * 2891336453U + 0x1B873593U) >> 8) * (1.0f / 16777216.0f);
+  if (restartLfo) {
+    // A retriggering LFO1 starts its cycle with the note; a free one joins the running clock at its phase.
+    lfoReset(v.lfo1, patch_.engine.lfo1_retrigger ? 0.0f : lfo1Clock_, v.order * 2246822519U + 0x27D4EB2FU);
+    v.lfoAge = 0.0f;
+  }
+}
+
+void Engine::stepGlobalModulation() {
+  const schema::EngineParams& e = patch_.engine;
+  const float step = static_cast<float>(kControlInterval) / sampleRate_;
+  const float hz2 = e.lfo2_sync ? syncedLfoHz(e.lfo2_division, patch_.tempo) : e.lfo2_rate;
+  lfoAdvance(lfo2_, (hz2 > kMaxLfoHz ? kMaxLfoHz : hz2) * step);
+  lfo2Value_ = lfoValue(lfo2_, e.lfo2_shape);
+  const float hz1 = e.lfo1_sync ? syncedLfoHz(e.lfo1_division, patch_.tempo) : e.lfo1_rate;
+  lfo1Clock_ += hz1 * step;
+  lfo1Clock_ -= std::floor(lfo1Clock_);
+}
+
 void Engine::noteOn(int note, int velocity) {
   const int n = clampInt(note, 0, 127);
   const int vel = clampInt(velocity, 1, 127);
@@ -378,10 +482,12 @@ void Engine::noteOn(int note, int velocity) {
       glideTo(*m, static_cast<float>(n), m->pitch);  // slide on from wherever it is
       m->note = n;
       m->velocity = v01;
-      if (!(mode == 2 && anyHeld)) {  // legato carries on with its envelopes while a key is down; mono starts them again
+      const bool restart = !(mode == 2 && anyHeld);  // legato carries on with its envelopes while a key is down; mono starts them again
+      if (restart) {
         startEnvelope(m->amp);
         startEnvelope(m->mod);
       }
+      newNote(*m, restart);
       return;
     }
     for (Voice& v : voices_) {  // the mono voice is being stolen: the pending note is the one that counts
@@ -425,6 +531,7 @@ void Engine::noteOff(int note) {
           startEnvelope(m->amp);
           startEnvelope(m->mod);
         }
+        newNote(*m, mode == 1);
       } else {
         releaseEnvelope(m->amp);
         releaseEnvelope(m->mod);
@@ -468,6 +575,9 @@ void Engine::renderVoice(Voice& v, int count, float* left, float* right) {
     v.panL += v.panLStep;
     v.panR += v.panRStep;
 
+    v.a.inc += v.a.incStep;
+    v.b.inc += v.b.incStep;
+    v.ampGain += v.ampGainStep;
     v.a.gain += v.a.gainStep;
     v.b.gain += v.b.gainStep;
     v.a.frame += v.a.frameStep;
@@ -508,7 +618,7 @@ void Engine::renderVoice(Voice& v, int count, float* left, float* right) {
     const SvfOut f = svfTick(v.svf[1], mix, v.g, v.k);
     const float filtered = v.wLow * f.lp + v.wBand * v.k * f.bp + v.wHigh * f.hp;
 
-    float out = filtered * v.amp.value;
+    float out = filtered * v.amp.value * v.ampGain;
     if (v.stealing) {
       v.stealFade -= stealStep;
       out *= v.stealFade > 0.0f ? v.stealFade : 0.0f;
@@ -563,6 +673,7 @@ void Engine::process(float* left, float* right, int frames) {
   int done = 0;
   while (done < frames) {
     if (samplesToControl_ == 0) {
+      stepGlobalModulation();
       for (Voice& v : voices_)
         if (v.amp.stage != EnvStage::Idle) updateVoice(v, false);
       samplesToControl_ = kControlInterval;

@@ -3,15 +3,14 @@
 #include <cmath>
 #include <cstring>
 
+#include "modulation.h"
+
 namespace llmsynth {
 
 namespace {
 
 constexpr float kTwoPi = 6.2831853f;
 constexpr float kHalfPi = 1.5707963f;
-
-// Beats (quarter notes) of the Divisions 1/32 ... 1/2 of docs/patch-schema.md, in schema order.
-constexpr float kDivisionBeats[11] = {0.125f, 1.0f / 6.0f, 0.25f, 0.375f, 1.0f / 3.0f, 0.5f, 0.75f, 2.0f / 3.0f, 1.0f, 1.5f, 2.0f};
 
 constexpr float kLimiterCeiling = 0.8912509f;  // -1 dBFS: headroom for the inter-sample peaks of the decoder
 constexpr float kLimiterLookaheadSeconds = 0.0015f;
@@ -66,7 +65,7 @@ float delayTimeMs(bool sync, float timeMs, int division, float tempoBpm) {
   if (!sync) return timeMs;
   const int d = division < 0 ? 0 : (division > 10 ? 10 : division);
   const float bpm = tempoBpm < 1.0f ? 1.0f : tempoBpm;
-  const float ms = kDivisionBeats[d] * 60000.0f / bpm;
+  const float ms = divisionBeats(d) * 60000.0f / bpm;
   return ms > kMaxDelayMs ? kMaxDelayMs : ms;
 }
 

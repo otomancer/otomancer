@@ -14,6 +14,7 @@ interface CoreExports {
   llm_note_off(note: number): void;
   llm_all_notes_off(): void;
   llm_pitch_bend(value: number): void;
+  llm_mod_wheel(value: number): void;
   llm_process(left: number, right: number, frames: number): void;
   llm_active_voices(): number;
   llm_scratch(channel: number): number;
@@ -64,6 +65,10 @@ export class Core {
   /** Pitch bend, -1..+1; the range in semitones is the Patch's `voice.bendRange`. */
   pitchBend(value: number): void {
     this.#x.llm_pitch_bend(value);
+  }
+  /** Mod wheel, 0..1 (the `mod-wheel` modulation source). */
+  modWheel(value: number): void {
+    this.#x.llm_mod_wheel(value);
   }
   get activeVoices(): number {
     return this.#x.llm_active_voices();
