@@ -1,0 +1,117 @@
+# Localization — v1 (draft)
+
+Status: decided by *Localization in seven languages* (`.scratch/llm-synth/issues/22-localization-seven-languages.md`). Terms follow `CONTEXT.md`. This document covers how the app ships its UI in seven UI languages: the message mechanism, language detection, terminology, fonts, layout, number formatting, how translations are produced and checked, and what stays in English. Factory text has its own rules in [Factory Patches v1, Localization](factory-patches.md#localization-of-factory-text); the language of what the LLM writes is fixed by [Generation contract v1, Language](generation-contract.md#language).
+
+## UI languages
+
+| Tag | Language | Name in the selector |
+|---|---|---|
+| `en` | English (source) | English |
+| `it` | Italian | Italiano |
+| `fr` | French | Français |
+| `es` | Spanish | Español |
+| `de` | German | Deutsch |
+| `ja` | Japanese | 日本語 |
+| `zh-Hans` | Chinese, Simplified script | 简体中文 |
+
+- These BCP 47 tags are used everywhere a language is named: message files, factory overlays (`content/factory/i18n/<tag>.json`), settings, tests. *Test and evaluation strategy*'s `zh` means `zh-Hans`.
+- Traditional Chinese is not in v1. A browser asking for `zh-TW` or `zh-HK` gets Simplified, and can switch.
+- None of the seven is right-to-left; RTL layout is not in v1.
+
+## Detection and switching
+
+- **Order**: the language saved in Settings › Language; else the first entry of `navigator.languages` whose primary subtag matches a UI language (`zh-*` → `zh-Hans`); else English.
+- **Selector**: only in Settings › Language. Each language is listed by its own name (table above). No top-bar selector and no first-run step: detection covers first start.
+- The choice is an app setting in the settings store ([architecture](architecture.md#settings)).
+- `<html lang>` always carries the active UI language.
+- **Switching is immediate and never reloads the page.** A reload would close the AudioContext and break the rule that nothing interrupts sound. Only the Svelte UI tree re-renders or re-mounts; the engine, `state`, the running Pattern, held notes, Morph and the Prompt being typed stay as they are.
+
+## Message mechanism
+
+- **Library**: Paraglide JS 3 (inlang message format; research in `.scratch/llm-synth/research/svelte-i18n-libraries.md`). Messages compile at build time into typed functions, so there is no runtime parser and nothing conflicts with the strict CSP ([API keys and privacy](privacy.md#site-hardening)). Plurals use `Intl.PluralRules`.
+- **Live switching**: the active UI language lives in a Svelte `$state` store. A thin wrapper passes it explicitly (`{ locale }`) to every message function, so Svelte tracks the dependency and re-renders in place: no reload, no re-mount, and open panels, scroll and the composer's text survive. Paraglide's `setLocale` is only ever called with `reload: false`. This is checked on the first localized component during implementation; if the wrapper cannot re-render in place, the fallback is a hand-rolled catalogue (JSON per language, `Intl.PluralRules`, generated key types, own check script), never a reload.
+- **Bundle**: all seven languages ship in the one app bundle (UI strings estimated at ~40 KB gzip, to be measured). No per-language lazy loading in v1.
+- **Format**: Paraglide's inlang JSON. Placeholders are `{name}`; plurals are variants per CLDR plural category. No hand-written ICU.
+- **Where text lives**:
+
+  | Text | Source |
+  |---|---|
+  | UI strings | `web/messages/<tag>.json`, with `web/project.inlang/` |
+  | parameter meanings and group names | `schema/i18n/<tag>.json`, keyed by parameter or group id |
+  | factory text | `content/factory/i18n/<tag>.json` ([Factory Patches](factory-patches.md#localization-of-factory-text)) |
+
+  The schema generator turns the parameter overlay into Paraglide messages (`param_filter_cutoff`, …), so one check covers UI and parameters.
+- **Pseudo-locale**: `en-XA`, generated from English, in development builds only (see [Layout](#layout)).
+
+## Terminology glossary
+
+- **Rule**: each domain term uses what synth players in that language say. Synth jargon stays as musicians use it (often the English word, katakana in Japanese); ordinary words are translated.
+- The glossary is fixed per language **before** any translation is made, and changes only deliberately. Translators (the agent) receive it as context.
+- In running UI text domain terms follow the language's own capitalization (Italian: "Salva la patch"); mode names and button labels are capitalized.
+- **Italian** (fixed by the owner):
+
+  | Term | Italian |
+  |---|---|
+  | Prompt | prompt |
+  | Patch | patch (feminine: *la patch*) |
+  | Engine | motore |
+  | Generation | generazione |
+  | Macro | macro (feminine: *la macro*) |
+  | Pattern | pattern |
+  | Tempo | tempo |
+  | Note set | note attive |
+  | Latch | Latch |
+  | Refinement | rifinitura (button "Rifinisci") |
+  | Variation | variante |
+  | Morph / Morph position | Morph / posizione del Morph |
+  | Capture | cattura (button "Cattura") |
+  | Explanation | spiegazione |
+  | Factory Patch | patch di fabbrica |
+  | Library / Library entry | libreria / voce della libreria |
+  | Provenance | provenienza |
+  | Generate mode / Perform mode | modalità Genera / modalità Suona |
+
+- **French, Spanish, German, Japanese, Simplified Chinese**: drafted by the agent under the same rule at the start of implementation, before any translation, and added here. Not reviewed by a native speaker for v1.
+
+## Parameter table
+
+- Parameter ids (`filter.cutoff`), enum values (`up-down`, `poly`, `lp`) and units stay as they are in every UI language: they are the JSON keys and values.
+- The **one-line meanings** and the **group names** are translated through a UI-only overlay keyed by parameter id (or group id). The English meanings stay in `schema/`, because they are also the JSON Schema `description`s the LLM receives. CI checks that every overlay covers exactly the schema's ids.
+- Search in the table covers the id, the English meaning and the translated meaning.
+
+## Numbers, dates and units
+
+- Values, tempo and dates are shown with `Intl.NumberFormat` and `Intl.DateTimeFormat` in the UI language (Italian "0,5 s").
+- Numeric fields accept both `.` and `,` as the decimal separator.
+- Units (Hz, ms, s, dB, st, ct, oct, %) are never translated.
+- JSON, export files and share URLs always use `.`; they are language-independent.
+
+## Fonts
+
+- **System fonts only for CJK.** Generated names, Macro names and Explanations follow the Prompt's language, so any Japanese or Chinese text can appear in any UI language; a subset of the UI strings cannot cover it, and full CJK fonts weigh several MB. Nothing CJK is bundled.
+- The stylesheet gives `:lang(ja)` and `:lang(zh-Hans)` their own system font stacks, so Han characters get Japanese or Chinese glyph forms.
+- Generated text inherits the UI language's `lang`; there is no per-element language detection in v1. CJK text inside a non-CJK UI therefore gets whatever glyph forms the system picks — a known, accepted imprecision.
+- The Latin UI font is a visual-style decision, not part of this document; per [API keys and privacy](privacy.md#site-hardening) it is self-hosted if not a system font.
+
+## Layout
+
+- German and French are the long cases (+30–40 %); LLM-chosen Macro names can be long in any language.
+- Buttons have no fixed text width. Perform-mode controls (Macro names, pads) truncate with an ellipsis and show the full text as a tooltip.
+- A **pseudo-locale** (+40 % length, accented characters, brackets around each string) exists in development builds only. It exposes unextracted strings and overflow.
+- The Playwright smoke ([Test and evaluation strategy](testing.md)) also runs in `de` and `ja` and fails on text overflowing its control.
+
+## Producing and checking translations
+
+- English is the source. An agent produces the other six, using the glossary. The owner reviews Italian. Native review of French, Spanish, German, Japanese and Chinese does not gate v1; corrections are welcome from the community.
+- Whoever changes an English string updates the other six in the same commit. Stale translations are not tracked in v1.
+- **CI fails** on: a key missing in any language, an orphan key not in English, a placeholder or plural-category mismatch against English, an invalid message. `@inlang/cli check` covers UI strings and parameter meanings; a small script checks the factory overlays against the factory slugs.
+- At runtime a missing message falls back to English.
+
+## What stays in English
+
+- JSON keys, enum values, parameter ids and units.
+- The system prompt, the JSON Schema `description`s and the few-shot set ([Factory Patches, Few-shot set](factory-patches.md#few-shot-set)).
+- The export format and the share URL.
+- Raw provider error text: shown verbatim inside a translated message.
+- The app's name.
+- The documentation and the spec.

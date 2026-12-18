@@ -1,0 +1,124 @@
+# API keys and privacy — v1
+
+Status: decided by *API key handling and privacy* (`.scratch/llm-synth/issues/21-api-key-handling-privacy.md`). Terms follow `CONTEXT.md`. This document covers how the static web app holds the user's provider credentials, how the user connects a provider, what the app discloses about data leaving the browser, and how the site is hardened. Why keys live in the browser at all: [ADR 0002](adr/0002-user-api-keys-live-in-the-browser.md).
+
+## Key storage
+
+- **Remember on this device.** The key field has a checkbox, **on** by default:
+  - on: the key is kept in `localStorage`;
+  - off: the key is kept in `sessionStorage` and is gone when the tab closes (for a shared computer).
+- **Separate object.** Keys live in their own versioned object (`keys`), separate from the Settings object ([architecture](architecture.md#settings)). They never appear in an export, a Library backup, a share link, a Generation record or a log.
+- **Display.** A saved key is shown masked, with only its last 4 characters.
+- **Several tabs.** Tabs pick up a key change through the `storage` event.
+- **Not v1**: passphrase encryption (it does not protect against XSS while unlocked and adds friction on every visit), syncing across devices, several keys for the same provider (work/personal).
+
+## Providers and endpoints
+
+- **First-party providers**: one key each, for Anthropic, OpenAI and Gemini.
+- **OpenAI-compatible**: a small list of **saved endpoints**, each with a base URL and an optional key. Presets:
+
+  | Preset | Base URL | Key |
+  |---|---|---|
+  | OpenRouter | `https://openrouter.ai/api/v1` | required (pasted or [connected](#openrouter-connect)) |
+  | Ollama | `http://localhost:11434/v1` | optional |
+  | llama.cpp | `http://localhost:8080/v1` | optional |
+  | LM Studio | `http://localhost:1234/v1` | optional |
+  | Custom | user-entered | optional |
+
+- **Where each part lives.** The endpoint list (preset, name, base URL) and the active provider are settings in the Settings object. Only key values go in the `keys` object. "Remember on this device" applies per key, so unticking it never loses an endpoint.
+- **Active provider.** The one chosen in Settings, as before. The model field accepts any id; models outside the curated list are labelled "untested" ([Test and evaluation strategy](testing.md#model-bar)).
+- **Adapter config.** Every adapter, first-party ones included, receives `{ baseUrl, apiKey? }`, with the official base URL as the default. A later backend proxy is therefore configuration only, with no key in the browser. v1 has no proxy UI.
+
+## Connecting a provider
+
+- **No forced onboarding.** The app works without a key. The existing banner ([UI v1](ui.md)) says Generation is off and "Add key" opens Settings › Providers.
+- **Test on save.** Saving a key or endpoint runs an authenticated call that spends no tokens:
+
+  | Provider | Test call |
+  |---|---|
+  | Anthropic | `GET /v1/models` (with `anthropic-dangerous-direct-browser-access: true`) |
+  | OpenAI | `GET /v1/models` |
+  | Gemini | `GET /v1beta/models` |
+  | OpenRouter | `GET /api/v1/key`; it also returns the key's limit and remaining credit, shown in Settings |
+  | Local runtimes | `GET /v1/models`; the installed models fill a menu |
+
+  Whether each of these accepts a browser call (CORS) is not documented for every provider and must be checked during implementation.
+- **Typed result.** The test reports one of:
+  - ok;
+  - key rejected;
+  - blocked by CORS or the network;
+  - browser calls blocked by the organization (Anthropic organizations with ZDR or similar settings).
+
+  The same call tells which curated models the key can use.
+- **Removal.** Each provider has "Forget", and there is a "Forget all keys". Clearing the Library never touches keys, and forgetting keys never touches the Library.
+- **During use.** A key rejected later (revoked, expired) follows the Generation contract: an `auth` error, "key rejected", a link to Settings, no retry ([Generation contract](generation-contract.md)).
+
+## OpenRouter connect
+
+v1 ships **"Connect with OpenRouter"** (OAuth PKCE), so the user gets a user-owned, revocable key without pasting one.
+
+1. The app opens `https://openrouter.ai/auth?callback_url=…&code_challenge=…&code_challenge_method=S256&limit=5` in a **popup or new tab**. `limit` pre-fills a 5 USD spending limit, which the user can change.
+2. The `callback_url` is a small static page on the app's own origin (e.g. `/oauth/openrouter`). It reads `code`, passes it to the main tab over a `BroadcastChannel`, and closes itself.
+3. The main tab exchanges `code` and `code_verifier` at `POST https://openrouter.ai/api/v1/auth/keys` and stores the key under the rules of [Key storage](#key-storage).
+4. If the popup is blocked, the app falls back to a same-tab redirect and warns first that sound and runtime state (Morph position, Latch, an unsaved thread) will be lost.
+
+The flow never reloads the main tab otherwise, so sound and runtime state survive.
+
+## Local runtimes
+
+- **Loopback only.** v1 reaches local runtimes over HTTP only on `localhost` and `127.0.0.1`. A server elsewhere on the LAN, or remote, is reached over HTTPS (for example through a reverse proxy). LAN addresses over plain HTTP are not supported in v1: they would need `http:` in `connect-src` and Chrome's `local-network` permission.
+- **Chrome's loopback permission.** Since Chrome 142, a public HTTPS page calling `localhost` triggers a permission prompt (`loopback-network` since Chrome 145).
+  - For a loopback base URL, the adapter passes `targetAddressSpace: 'loopback'` to `fetch`.
+  - Before the first call (the test on save), Settings tells the user that Chrome will ask to access local devices and that they should allow it.
+  - If the permission is denied, the typed `network` error explains how to re-enable it in the site settings.
+  - Firefox (tier 2) has its own local-network prompt. It gets no dedicated handling beyond the typed error.
+- **Origin help.** When a local endpoint fails with a network or CORS error, a help panel specific to the preset shows the fix. The app's origin is already filled in, and each command has a "Copy" button:
+  - **Ollama**: `OLLAMA_ORIGINS=<app origin>`, with the steps for Linux (`systemctl edit ollama`, `Environment="OLLAMA_ORIGINS=…"`), macOS (`launchctl setenv`) and Windows (a user environment variable);
+  - **LM Studio**: turn on "Enable CORS" in the server settings, or run `lms server start --cors`;
+  - **llama.cpp**: it accepts any origin by default; the panel suggests `--cors-origins <app origin>` to restrict it.
+
+  All three OS variants are shown. The app does not detect the OS.
+
+## Disclosure
+
+There is no first-run modal. The disclosure appears in two places, and is localized like the rest of the UI.
+
+**Next to the key field**, visible before saving:
+
+- For a cloud provider: "Your key stays in this browser and is sent only to ‹provider›. Each Generation sends ‹provider› your Prompt or instruction and, for a Refinement, the current Patch and your earlier Prompts." Then a "Details" link.
+- For a local endpoint: "Requests go to the server on your computer; nothing leaves your machine through the app."
+
+**Settings › Privacy** says:
+
+- **What each request contains**: the system prompt and worked examples, the Prompt or instruction, the Variation direction, and, for a Refinement, the current Patch and the text chain of earlier Prompts. Nothing else ([Generation contract](generation-contract.md)).
+- **No server of ours**: the app has no backend, no analytics and no telemetry.
+- **Sharing**: a share link carries the Patch in the URL fragment, which the host never sees. Provenance is off by default ([Library v1](library.md)).
+- **Backups**: a Library backup includes Prompts, usage and costs, but never settings or keys.
+- **Provider policies**: each provider's own data policy applies, with a link per provider.
+- **Advice**: create a dedicated key with a spending limit, with links to each provider's key page (Anthropic workspace spend limits, OpenAI project limits, OpenRouter credit limits).
+
+The disclosure does not claim that a Gemini key can be locked to the app's site: referrer restrictions are documented for Google Cloud keys in general but not confirmed for the Gemini API.
+
+## Site hardening
+
+- **No third parties.** The app loads no third-party scripts, styles, fonts or CDN resources, and has no analytics. Fonts are self-hosted, which binds *Localization in seven languages* for CJK fonts.
+- **Content Security Policy** in a `<meta>` tag:
+
+  ```
+  default-src 'self';
+  script-src 'self' 'wasm-unsafe-eval';
+  connect-src 'self' https: http://localhost:* http://127.0.0.1:*;
+  object-src 'none';
+  base-uri 'none'
+  ```
+
+  This string is the **minimum**. Anything the build turns out to need (`style-src` for inline styles, `img-src blob: data:` for generated covers, a script hash for an inline bootstrap) is added only with a justification in this document. `'unsafe-eval'` and third-party origins are never added.
+
+  `frame-ancestors` is added as an HTTP header where the static host allows it, because a `<meta>` CSP ignores it. `connect-src` cannot be a closed list, because OpenAI-compatible endpoints have arbitrary URLs.
+
+## Tests
+
+In CI ([Test and evaluation strategy](testing.md)):
+
+- a cross-module TypeScript test checks that no key reaches a Library backup, a single-sound export, a share link or a Generation record;
+- the Playwright smoke test runs with the production CSP enforced; any CSP violation fails it.

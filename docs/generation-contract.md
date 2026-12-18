@@ -1,0 +1,180 @@
+# Generation contract — v1 (draft)
+
+Status: decided in *Generation contract* (`.scratch/llm-synth/issues/11-generation-contract.md`). Builds on [Patch schema v1](patch-schema.md), [Application architecture v1](architecture.md) and [UI v1](ui.md). Measured facts come from *Structured-output spike with the real Patch schema* (`.scratch/llm-synth/research/structured-output-spike.md`, branch `spike/structured-output`; OpenAI only so far).
+
+## Overview
+
+- A **Generation** is started from the Generate-mode composer or from the Perform-mode Prompt sheet. It is either `new` (a Prompt) or `refinement` (an instruction applied to the current Patch).
+- The user picks **1–4 Variations** for both kinds. Each Variation is **one independent structured-output call**, and the calls run in parallel.
+- Each call returns a whole Patch in the **LLM-facing shape**, plus a `name` and an **Explanation**. The app maps it to the Patch JSON, runs it through `validation`, and records it in the Generation.
+- The current Patch is untouched until a Variation completes. Audio keeps playing throughout, because calls run on the main thread with async `fetch`.
+
+## LLM-facing shape
+
+The LLM-facing shape is a **derived view** of the Patch, generated from `schema/` together with its inverse mapping. It may differ from the Patch JSON. The Patch JSON and `schemaVersion: 1` are unchanged.
+
+- **Two shapes.** The generator emits both, and each adapter declares the one it needs:
+  - `arrays` is the Patch JSON layout, for providers that enforce array lengths (OpenAI);
+  - `fixed` uses `mod0…mod5` and `macro0…macro3` keys, for providers that cannot enforce `minItems` > 1 (Anthropic). Only `targets`, `chord` and `steps` stay arrays.
+- **No Macro `value`.** The app writes 0 on a fresh Generation and keeps the user's positions on Refinement.
+- **Nullable `pattern`.** The LLM-facing `pattern` is nullable: `null` means `mode: off`, and the mapping expands it to the default minimal Pattern (one default step, `chord: [0]`). The LLM-facing `pattern.mode` enum is therefore `arp | sequence | drone`, with no `off`, and its description reads "`pattern` is null unless the Prompt implies motion, rhythm or a drone". There is exactly one way to say off. This removes the spot where the spike's whitespace runaway happened.
+- **Field order.** Fields are in schema order: `engine` → `tempo` → `macros` → `pattern` → `name` → `explanation`. Keys stream in this order, which the progress display relies on.
+- **Refinement fields.** A Refinement output starts with two booleans, `changesMacros` and `changesPattern` (see [Refinement](#refinement)).
+- **Descriptions.** Every field carries the schema's one-line meaning plus its unit as `description`.
+
+A short leading "design intent" field (a 2–3 sentence plan written before the values) is **not** in v1. It is a candidate, judged by an A/B run ([Test and evaluation strategy, Contract levers](testing.md#contract-levers)).
+
+## Request composition
+
+Each call has a stable, cacheable prefix and a small variable part.
+
+1. **System prompt** (cached):
+   - the role;
+   - the engine at a glance;
+   - guidance for Macros: names from the Prompt's imagery, 0–8 relative targets on `float` parameters;
+   - guidance for the Pattern: `null` unless the Prompt implies motion, rhythm or a drone;
+   - the Refinement rules;
+   - the language rule (see [Language](#language)).
+2. **Few-shot examples** (cached): a **fixed** set of about 4 (Prompt → LLM-facing JSON) pairs, one per sound family (pads/textures, bass/lead, plucked/percussive, FX), within a prefix budget of about 6–8k tokens. The set is 4 factory Patches with verbatim Prompts, always in English whatever the UI language ([Factory Patches, Few-shot set](factory-patches.md#few-shot-set)). Examples are not retrieved per Prompt, because retrieval would break the cache and needs an index.
+3. **User message** (variable):
+   - the Prompt or the Refinement instruction;
+   - the Variation's **direction**;
+   - for a Refinement, the current Patch in the LLM-facing shape and the text chain (see [Refinement](#refinement)).
+
+The schema itself goes into the provider's structured-output field, which the adapter translates.
+
+`contractVersion` identifies one combination of system prompt, few-shot set and direction list. It changes whenever any of them changes.
+
+## Variations
+
+- **Parallel calls.** n = 1–4 parallel calls share the cached prefix. The wall-clock time is about that of one call, and one failure does not sink the others.
+- **Directions.** Diversity comes from the instruction, not from sampling: recent Anthropic models reject `temperature`/`top_p`/`top_k`, so sampling cannot be relied on across providers.
+  - Variation 1 is always **faithful**: the most literal reading of the Prompt.
+  - Variations 2–n each get a distinct axis from a fixed list (timbre source, movement, space, register), told to interpret the Prompt clearly differently along that axis.
+  - The list belongs to `contractVersion`.
+- **Order and loading.** Cards keep direction order 1…n whatever the arrival order. The **first Variation to complete** is loaded, unless the user has already picked another card since starting the Generation.
+- **Undo and history.** Applying a Generation is one undo step, and switching between its Variations adds none. Every successful Variation is kept as Library history.
+
+## Refinement
+
+- **Applies to any Patch.** That includes a Generation's Variation, a factory Patch, a captured Patch, a hand-edited Patch or an imported one.
+- **Input.**
+  - **Patch whose Library entry has a Prompt in its provenance** (a Variation, a factory Patch, a saved edit, or an imported Patch that carried one): the current Patch, the instruction, and the **text chain** that produced it: the original Prompt plus earlier Refinement instructions, as text only, without intermediate Patches. The chain is read from the refined Library entry's provenance, a snapshot taken when the entry was created ([Library](library.md#origins-and-provenance)); it is not rebuilt by walking Generations.
+  - **Patch with no Prompt** (a captured Patch, an unsaved hand edit, an import without provenance): the Patch and its `name` only. A captured Patch's parents' Prompts are **not** sent.
+  - **Name sent**: the Library entry's label name (after any rename), not the stored `patch.name`.
+  - **Factory Patches** send the name, Macro names and Prompt the user sees, in the UI language ([Factory Patches, Localization](factory-patches.md#localization-of-factory-text)).
+- **Output.** A full Patch in the LLM-facing shape, with the same validation and range enforcement as a new Generation. It is not a diff.
+- **Keeping Macros and Pattern.** The instruction says to keep Macro names, Macro targets and the Pattern unless the request is about them. The LLM declares `changesMacros` / `changesPattern`. The app **restores** any part that changed without being declared, and notes the restore in the validation report. Macro positions are always carried over from the live Patch.
+- **What the UI shows.** The changed parameters (before → after), computed by the app.
+
+## Language
+
+- The Patch `name`, the Macro names and the Explanation follow the language of the Prompt. For a Refinement they follow the language of the instruction.
+- With no Prompt (e.g. refining a factory Patch with an instruction), the language of the instruction applies.
+- Keys and enum values are always the schema's.
+
+## Validation and repair
+
+Every returned Patch is mapped to the Patch JSON and goes through the shared generated `validation` module. The rules differ by path:
+
+| problem | LLM path | import / share URL / factory ([Library](library.md#export-and-import)) |
+|---|---|---|
+| value out of range | clamp, report | clamp, report |
+| array over its maximum length | truncate, report | reject |
+| duplicate `chord` interval, duplicate Macro target | **drop the duplicate (keep the first), report** | reject |
+| undeclared Macro/Pattern change (Refinement) | restore, report | — |
+| invalid JSON, missing key, unknown key, invalid enum | abort the Variation → retry | reject |
+
+The **validation report** lists every clamped, truncated, deduplicated or restored value. The Variation card shows it ("3 values corrected"), and it is stored with the Variation.
+
+## Failure handling
+
+Each Variation call has these limits:
+
+- **Output cap**: `max_output_tokens` ≈ 4,000. A healthy Patch is ≤ ~1,500 tokens.
+- **Runaway abort**: the call is aborted when the stream shows more than ~64 consecutive whitespace characters outside a JSON string.
+- **Time limits**: 15 s with no first token, 60 s in total.
+- **Cancel**: always available. It aborts every pending call of the Generation.
+
+Failure classes:
+
+- **Retried once automatically**: invalid JSON, runaway, `max_tokens` reached, refusal (`stop_reason: refusal` or the provider's equivalent), timeout, network error, rate limit (after the provider's retry-after).
+- **Not retried**: an auth error, which says "key rejected" and links to Settings; a rejected schema, which triggers the [fallback](#schema-rejection-fallback).
+
+After the automatic retry, a failed Variation's card shows its failure class and **Retry**. A Generation with some failed Variations still shows and applies the successful ones. If every Variation fails, nothing changes: the current Patch stays, and the turn shows Retry.
+
+## Streaming and progress
+
+- **Parsing.** Adapters stream raw JSON text. A shared incremental parser counts values as they close.
+- **Progress per card.** A bar shows "engine n/83". After it, staged labels follow: Macros → Pattern → Explanation. Variable-length arrays have no fixed denominator, so they are not counted.
+- **Nothing partial is applied.** A Variation becomes playable only when it is complete and validated.
+
+## Generation record
+
+What the app records for each Generation. Storage and retention: [Library](library.md#generation-records). The record is an archive. Each `ok` Variation's Patch lives in its own Library entry, together with a provenance snapshot (Prompt, chain, Explanation, model), and the record holds that entry's id.
+
+| field | content |
+|---|---|
+| `id`, `createdAt` | identity, date |
+| `kind` | `new` \| `refinement` |
+| `text` | the Prompt (`new`) or the instruction (`refinement`) |
+| `source` | `refinement` only: the Library entry refined, and its parent Generation if it has one |
+| `provider`, `model`, `effort` | as used |
+| `schemaVersion`, `contractVersion` | as used |
+| `variations[]` | per Variation: `direction`; `outcome` (`ok` with the id of the Library entry holding the Patch, or `failed` with its failure class); `explanation`; `validationReport`; `changesMacros`/`changesPattern` (Refinement); `usage` (input, cached input and output tokens); `latencyMs`; `retries`; `costEstimate` |
+
+Not recorded: the raw model output, the system prompt text (`contractVersion` identifies it), and the API key.
+
+## Provider adapters
+
+Adapters live in the `llm` module and are thin:
+
+- **What an adapter does.**
+  - HTTP and auth (including Anthropic's documented browser-direct header);
+  - translating the generated schema into the provider's dialect;
+  - the provider's streaming protocol;
+  - placing prompt-cache markers;
+  - mapping stop reasons and errors.
+- **Capabilities.** Each adapter declares its shape (`fixed` or `arrays`), whether ranges are enforced, whether caching is available, how effort is controlled, and whether constrained output is available for the chosen model.
+- **Interface (sketch).** `generate(request, signal)` returns an async stream of events:
+  - `text` events carry JSON deltas;
+  - one final `done` event carries `stopReason` (`end` | `max_tokens` | `refusal`) and `usage`.
+
+  Errors are typed: `auth`, `rate_limit`, `network` (including CORS), `schema_rejected`, `timeout`.
+- **Shared code above adapters.** Request composition, Variation fan-out, incremental parsing and progress, runaway detection, timeouts and retries, mapping to the Patch shape, validation, and the Generation record.
+- **Anthropic specifics.** The Anthropic adapter uses `output_config.format`, not a forced tool call, which recent models reject. It sends no sampling parameters.
+
+**v1 adapters:**
+
+- Anthropic;
+- OpenAI;
+- Gemini;
+- **OpenAI-compatible**, with a configurable base URL. It covers OpenRouter (with `require_parameters: true`), Ollama, llama.cpp server and LM Studio.
+
+### Schema-rejection fallback
+
+If a provider rejects the schema for a model ("too complex", `400 INVALID_ARGUMENT`):
+
+1. The adapter switches that model to **unconstrained JSON mode**: the schema goes into the prompt, and validation runs afterwards. The invalid-output retry still applies.
+2. The app remembers the switch for that model in the settings store.
+3. The card's report says "unconstrained output".
+
+*Structured-output spike on Anthropic and Gemini* confirms whether this path is needed for those providers.
+
+## Defaults
+
+- The user picks the provider and the model in Settings (an app setting, as in the architecture).
+- The default model per provider is **mid-tier**: `gpt-6.2-sol`, `claude-sonnet-5-5` and Gemini Flash, with effort `low`.
+- Cheap tiers (`gpt-6-luna`, `claude-haiku-5-5`, Flash-Lite) are selectable but not the default. `gpt-6-luna` under-delivered on rhythmic Prompts and showed the whitespace runaway.
+- The defaults are revisited after *Structured-output spike on Anthropic and Gemini*, against the model bar of [Test and evaluation strategy](testing.md#model-bar).
+- Measured on OpenAI: ~0.8–1.5k output tokens, ~8–14 s and ~$0.001–0.03 per Variation.
+
+## Generation during Morph
+
+While Morph is engaged, A is locked and the editor is read-only, so the composer and the Prompt sheet target **B**:
+
+- **New sound** is "Generate B": its result replaces B.
+- **Refine** refines B.
+- Clicking a Variation card makes that Variation B.
+- No undo step is created, because undo is suspended during Morph.
+- The Generation is still recorded and its Variations go to the Library.

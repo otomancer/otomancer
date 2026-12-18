@@ -1,0 +1,180 @@
+# Test and evaluation strategy — v1
+
+Status: decided in *Test and evaluation strategy* (`.scratch/llm-synth/issues/20-test-evaluation-strategy.md`). Builds on [Generation contract v1](generation-contract.md), [Application architecture v1](architecture.md), [Patch schema v1](patch-schema.md), [Library v1](library.md), [Factory Patches v1](factory-patches.md) and [Input mapping v1](input.md). Terms follow `CONTEXT.md`.
+
+v1 is tested in two halves:
+
+- **Generation evaluation** judges what the LLM produces. It costs money, needs API keys, and is run by hand.
+- **DSP core and app tests** are deterministic and run in CI on every push.
+
+## Generation evaluation
+
+### Prompt set
+
+- `eval/prompts.json`, versioned by its own integer `promptSetVersion`, independent of `contractVersion`. The set is frozen: any change bumps `promptSetVersion`.
+- **48 Prompts**:
+  - **24 in English**: 4 sound families (pads/textures, bass/lead, plucked/percussive, FX) × 3 styles (concrete, imagery, rhythmic) × 2;
+  - **14 for the language rule**: 2 in each of the seven UI languages (en, it, fr, es, de, ja, zh-Hans; [Localization v1](localization.md#ui-languages));
+  - **6 Refinements** on fixed starting Patches (e.g. darker, brighter, more movement);
+  - **4 stress Prompts**: one asking for out-of-range values, one asking for maximal arrays (16 steps, 6-note chord, 4 × 8 Macro targets), one very vague, one outside the domain.
+- No Prompt in the set equals a few-shot Prompt.
+- Every run is identified by `(promptSetVersion, contractVersion, schemaVersion, provider, model, effort)`.
+
+### Harness
+
+- **`eval/`**: a Node CLI that imports the production `llm` module (adapters, Variation fan-out, timeouts, retries, runaway detection), the LLM-facing mapping and `validation`. It measures the code that ships, not a copy of it. The throwaway spike harness on `spike/structured-output` is not kept.
+- **`core/tools/render`**: a native CLI that renders Patches offline to WAV and computes the render metrics below. It uses the loudness test signal of [Factory Patches, Loudness reference](factory-patches.md#loudness-reference).
+- Each run writes the full Prompt set with n = 4 Variations (≈ 190 calls per model) to `eval/runs/<date>_<model>/`:
+  - the Generation records, in the app's format ([Generation contract, Generation record](generation-contract.md#generation-record));
+  - the renders, which are gitignored;
+  - a Markdown report with every metric, which is committed.
+- A flag forces a provider's **unconstrained JSON mode**, so the [schema-rejection fallback](generation-contract.md#schema-rejection-fallback) is tested even if no provider rejects the schema.
+
+### Automatic metrics
+
+Per Variation, and aggregated per model:
+
+| metric | definition |
+|---|---|
+| success after retry | the Variation ends `ok` after at most the one automatic retry |
+| failure classes | count per class (invalid JSON, runaway, `max_tokens`, refusal, timeout, …) |
+| corrections | entries in the validation report (clamped, truncated, deduplicated, restored) |
+| non-silent | integrated loudness ≥ −60 LUFS |
+| no clipping | true peak ≤ 0 dBTP |
+| no NaN | no non-finite sample |
+| loudness in window | **−18 LUFS ± 6** (−24 to −12), the window for LLM output; factory Patches keep ±1 |
+| language | the language of `name`, Macro names and Explanation matches the Prompt (see [Language rule](#language-rule)) |
+| distinctness | see [Contract levers](#contract-levers), Directions |
+| latency, tokens, cost | median and p90 per Variation, input/cached/output tokens, cost estimate |
+
+### Loudness window: where it is enforced
+
+- In v1 the window is checked **only in the evaluation**, not in the app.
+- **Named fallback**: if more than **10 %** of the default model's Patches fall outside the window, the app gains a level correction on the LLM path. It would render each Variation quickly in an `OfflineAudioContext`, measure it, adjust `voice.level` into the window and note the change in the validation report.
+
+### Blind listening
+
+- A static page, `eval/listen/`, loads a run's renders and hides the model and the baselines. Variations and baseline outputs are shuffled together.
+- For each item:
+  - **fit to the Prompt**, 1–5;
+  - **usable**, yes/no ("I would keep it as a starting point").
+- For each Generation: **clearly distinct Variations**, yes/no.
+- Listener: the project owner. Two or three more listeners are optional and never block a release.
+- Scope: the Prompt set without the stress Prompts.
+
+### Baselines
+
+- **Nearest-neighbour**, for new Prompts: the factory Patch whose curated Prompt is nearest to the Prompt by text embedding. The embedding is used only in the evaluation and never ships. Its output is mixed into the blind listening.
+- **Keyword**, for Refinements: a small rule table (e.g. darker → lower `filter.cutoff`) applied to the starting Patch. Also mixed into the blind listening.
+- **CLAP is not used in v1.** It would add a Python dependency and a model, and as a smoke test it tells little that the render checks do not.
+
+### Language rule
+
+- `name`, Macro names and Explanation are checked automatically:
+  - a language identifier (e.g. `cld3` or `franc`) on the Explanation;
+  - a script check (kana/kanji, han) for ja and zh on `name` and Macro names.
+- Pass: **≥ 95 % per language** on the default model.
+- On failure, the rule in [Factory Patches, Few-shot set](factory-patches.md#few-shot-set) applies: one few-shot example moves to another language, and `contractVersion` is bumped.
+
+### Model bar
+
+A model is judged on a full run of the Prompt set.
+
+**Default** (all must hold):
+
+- success after retry **≥ 98 %**;
+- loudness in window **≥ 90 %** (below that, the loudness fallback applies);
+- language **≥ 95 %** per language;
+- usable **≥ 60 %**, and mean fit **≥ the nearest-neighbour baseline + 0.5**;
+- median latency per Variation **≤ 20 s**.
+
+**Selectable**: success after retry **≥ 90 %**, also when reached through the unconstrained fallback. The other metrics are reported, not required.
+
+In the app, Settings lists the **curated models**, those that passed at least the selectable bar, per provider. Any other model id can still be typed (needed for OpenAI-compatible servers and new models) and is labelled "untested".
+
+### Contract levers
+
+The open levers of the [Generation contract](generation-contract.md) are judged like this:
+
+- **Leading "design intent" field**: A/B on the default model, with two candidate `contractVersion`s on the same Prompt set. It enters the contract if usable rises by **≥ 10 points** or mean fit by **≥ 0.3**, at a median latency cost of **≤ +2 s**. Otherwise v1 ships without it.
+- **Directions**:
+  - automatic distinctness: the mean distance between Variations of one Generation in normalized space (the mean absolute difference over normalized `float` parameters, plus the fraction of differing enum values), compared with the noise floor (the distance between Variation 1 and a repeat of it);
+  - listening: "clearly distinct" on **≥ 80 %** of Generations.
+  - A direction that does not clear the noise floor is replaced, with a `contractVersion` bump.
+- **Runaway abort at 64 whitespace characters**: across all runs, zero aborts on output that would have been valid, and every real runaway caught before the 4k-token cap.
+- **One automatic retry**: it stays if the model reaches the success bar with it. A model that needs a second retry to get there is not a default.
+- **Schema-rejection fallback**: the Prompt set runs in forced unconstrained mode on each provider's default model and must reach **≥ 90 %** success after retry.
+- **Mid-tier vs cheap**: a provider's default stays mid-tier unless its cheap tier passes the whole default bar **and** is within **5 points** of the mid-tier on usable. In that case the cheap tier becomes the default.
+- **Refinement**: the restore count (undeclared Macro or Pattern changes) is reported per model, and the keyword baseline is the listening reference for Refinement Prompts.
+
+### When evaluation runs
+
+1. **Run 0 — the factory batch** (20 slots × 4 Variations with the final contract, [Factory Patches, Production](factory-patches.md#production)). Its Generation records are kept, with automatic metrics only: choosing the factory Patches by ear is already the listening.
+2. **Every new `contractVersion`**: a full run on each provider's default model, with automatic metrics. Blind listening is added when the change aims at quality.
+3. **Before each release**: a full run with blind listening on every curated model.
+
+Indicative cost: about $5–10 per mid-tier model per full run.
+
+## DSP core and app
+
+### Native ↔ WASM parity
+
+- The same core renders the same Patch, the same event script and the same seed natively and as WASM (run in Node, not in the worklet).
+- **Tolerance, not bit-exactness**: `sinf`/`expf` differ between glibc and Emscripten. The residual must be **≤ −80 dB** relative to the signal.
+- No `-ffast-math` on any target.
+- Runs in CI on every factory Patch.
+
+### Daisy Seed3 acceptance figures
+
+- Measured with a minimal **benchmark firmware**: the core plus a fixed note script, cycles counted with `DWT->CYCCNT`. It is a test tool, not the hardware build, which stays out of v1.
+- Acceptance:
+  - **8 voices plus effects ≤ 70 %** of the cycle budget (~10k cycles per sample at 48 kHz), on the heaviest factory Patch;
+  - **wavetable generation at boot ≤ 3 s** on the Daisy.
+- Measured once the core is complete and again before each release, outside CI.
+- **No board yet.** One is bought before the v1 release. Until then the figures stay "to be measured" and do not block web development.
+
+### Boot time in the browser
+
+- Wavetable generation inside `init(sampleRate)` must take **≤ 500 ms** in the worklet (Chromium, mid-range machine).
+- If it is slower, the fallback from [Application architecture, Engine startup](architecture.md#engine-startup) applies: precomputed tables shipped as an asset.
+
+### Pattern
+
+- The core exposes, for tests only, an **event trace** (sample, note, velocity, gate) and accepts a seed ([Patch schema, Pattern](patch-schema.md#pattern)).
+- **Golden files** in `core/tests/golden/` compare the trace, not the audio:
+  - one per mode: arp (each order, including random), sequence (with `probability`), drone;
+  - tempo override;
+  - Latch.
+
+### Morph and Capture
+
+- **Effective values**: sweep the Morph position from 0 to 1 in steps of 1/1000.
+  - Every continuous `float` changes by at most ε per step.
+  - int/enum/bool values and the whole Pattern switch only at 0.5.
+  - Differing mod routings fade through zero.
+- **Audio**: at positions 0.25, 0.5 and 0.75, the render of the Capture matches the live render at that position within **−60 dB** residual. This allows for the accepted small per-side clamping differences ([Patch schema, Morph](patch-schema.md#morph)).
+- Run on pairs of factory Patches, in CI.
+
+### Continuous integration
+
+**GitHub Actions**, on every push:
+
+- schema codegen, and a check that `docs/patch-schema.md` matches the definition;
+- native C++ unit tests, including the Pattern golden files and the Morph and Capture tests;
+- the WASM build and the native ↔ WASM parity test;
+- TS unit tests:
+  - `validation`: both rule sets, LLM path and import path;
+  - `input`: pickup, the hold state machine (key, sustain pedal, Latch, Panic, focus-loss release), the code-to-note mapping;
+  - `library`: lazy migrations on read, rejection of a newer `schemaVersion`, lossless share-URL and export round-trips, the dedupe hash;
+  - cross-module (`library`, `llm`): no API key reaches a Library backup, a single-sound export, a share link or a Generation record ([API keys and privacy v1](privacy.md#tests));
+- render checks on every factory Patch: no NaN, non-silent, no clipping, −18 LUFS ± 1;
+- an E2E smoke test in headless Chromium (Playwright):
+  - the app starts;
+  - the engine reaches `ready`;
+  - a note produces non-silent output;
+  - a Generation with a mock adapter completes and loads.
+
+  The smoke test runs with the production CSP enforced, and any CSP violation fails it ([API keys and privacy v1](privacy.md#site-hardening)).
+- localization checks ([Localization v1](localization.md#producing-and-checking-translations)): `@inlang/cli check` on UI strings and parameter meanings, a script on the factory overlays; the smoke test also runs in `de` and `ja` and fails on text overflowing its control, and switches the UI language once while a note sounds.
+
+**Not in CI**: every LLM evaluation. These runs cost money and need keys. They are run by hand, and their reports are committed.
