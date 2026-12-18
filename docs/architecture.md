@@ -68,7 +68,7 @@ The UI, `state`, `llm`, `library` and `settings` never touch the AudioWorklet di
 - **Transport**: `AudioWorkletNode.port.postMessage`. Messages form a typed TypeScript discriminated union. Patches travel as transferable `ArrayBuffer`s holding the binary struct. No SharedArrayBuffer is required.
 - **Application**: the worklet drains its message queue at the start of each `process()` call and applies everything at block boundaries (128 frames). Continuous edits are not coalesced on the UI side.
 - **Inbound** (main → worklet):
-  - `init`, `loadPatch(slot A|B)`, `setParam`;
+  - `init`, `loadPatch(slot A|B)`, `setParam`; (as built, `init` is implicit: the compiled Module arrives through `processorOptions` and the worklet initializes the core with its own sample rate before posting `ready`);
   - `noteOn`, `noteOff`, `pitchBend`, `modWheel`, `sustain`;
   - `macroPosition(n)`;
   - `morphEngage`, `morphPosition`, `morphLeave`, `capture`;

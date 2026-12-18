@@ -114,6 +114,8 @@ The disclosure does not claim that a Gemini key can be locked to the app's site:
 
   This string is the **minimum**. Anything the build turns out to need (`style-src` for inline styles, `img-src blob: data:` for generated covers, a script hash for an inline bootstrap) is added only with a justification in this document. `'unsafe-eval'` and third-party origins are never added.
 
+  The Vite **dev server** is the one exception: it injects component CSS as inline `<style>` elements and talks to its HMR websocket, so its copy of the page adds `style-src 'self' 'unsafe-inline'` and `ws://localhost:*` / `ws://127.0.0.1:*` to `connect-src`. Only `vite` in dev mode does this (`web/vite.config.ts`); `vite build`, `vite preview` and everything deployed carry the minimum above, and the Playwright smoke test runs against the preview.
+
   `frame-ancestors` is added as an HTTP header where the static host allows it, because a `<meta>` CSP ignores it. `connect-src` cannot be a closed list, because OpenAI-compatible endpoints have arbitrary URLs.
 
 ## Tests

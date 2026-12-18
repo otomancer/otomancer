@@ -1,0 +1,91 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { EngineClient } from '../src/engine/engineClient.ts';
+import type { EngineSnapshot } from '../src/engine/engineHost.ts';
+import { FakePort } from './support/fakePort.ts';
+
+function newClient() {
+  const port = new FakePort();
+  const client = new EngineClient(port);
+  const snapshots: EngineSnapshot[] = [];
+  client.subscribe((s) => snapshots.push(s));
+  return { port, client, snapshots };
+}
+
+test('the engine starts out loading, and ready flips it', () => {
+  const { port, client, snapshots } = newClient();
+  assert.equal(client.snapshot.status, 'loading');
+  port.deliver({ type: 'ready' });
+  assert.equal(client.snapshot.status, 'ready');
+  assert.deepEqual(snapshots.map((s) => s.status), ['ready']);
+});
+
+test('status messages update voices and peak', () => {
+  const { port, client } = newClient();
+  port.deliver({ type: 'ready' });
+  port.deliver({ type: 'status', activeVoices: 3, peak: 0.42 });
+  assert.equal(client.snapshot.activeVoices, 3);
+  assert.equal(client.snapshot.peak, 0.42);
+});
+
+test('an engine error is reported and marks the engine failed', () => {
+  const { port, client } = newClient();
+  port.deliver({ type: 'error', message: 'engine failed to start' });
+  assert.equal(client.snapshot.status, 'failed');
+  assert.equal(client.snapshot.error, 'engine failed to start');
+});
+
+test('a Patch error after ready is reported without stopping the engine', () => {
+  const { port, client } = newClient();
+  port.deliver({ type: 'ready' });
+  port.deliver({ type: 'error', message: 'Patch rejected' });
+  assert.equal(client.snapshot.status, 'ready');
+  assert.equal(client.snapshot.error, 'Patch rejected');
+});
+
+test('commands go out as the typed messages of the protocol', () => {
+  const { port, client } = newClient();
+  client.noteOn(60, 100);
+  client.noteOff(60);
+  client.setParam(2, -3);
+  client.allNotesOff();
+  assert.deepEqual(port.sent.map((s) => s.message), [
+    { type: 'noteOn', note: 60, velocity: 100 },
+    { type: 'noteOff', note: 60 },
+    { type: 'setParam', id: 2, value: -3 },
+    { type: 'allNotesOff' },
+  ]);
+});
+
+test('loadPatch hands the buffer over as a transferable', () => {
+  const { port, client } = newClient();
+  const patch = new ArrayBuffer(16);
+  client.loadPatch(0, patch);
+  assert.equal(port.sent[0]!.transfer[0], patch);
+});
+
+test('over a real MessageChannel the Patch is transferred, not copied', async () => {
+  const channel = new MessageChannel();
+  const client = new EngineClient(channel.port1 as never);
+  const patch = new ArrayBuffer(16);
+  const received = new Promise<unknown>((resolve) => {
+    channel.port2.onmessage = (e) => resolve(e.data);
+  });
+  client.loadPatch(1, patch);
+  assert.equal(patch.byteLength, 0, 'the sender buffer is detached');
+  const message = (await received) as { type: string; slot: number; patch: ArrayBuffer };
+  assert.equal(message.type, 'loadPatch');
+  assert.equal(message.patch.byteLength, 16);
+  channel.port1.close();
+  channel.port2.close();
+});
+
+test('unsubscribe stops notifications', () => {
+  const { port, client } = newClient();
+  const seen: string[] = [];
+  const off = client.subscribe((s) => seen.push(s.status));
+  port.deliver({ type: 'ready' });
+  off();
+  port.deliver({ type: 'status', activeVoices: 1, peak: 1 });
+  assert.deepEqual(seen, ['ready']);
+});

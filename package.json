@@ -4,11 +4,14 @@
   "type": "module",
   "scripts": {
     "generate": "node schema/src/cli.ts --out schema/generated",
-    "typecheck": "tsc -p schema && tsc -p web",
+    "typecheck": "tsc -p schema && pnpm --filter @llm-synth/web check",
     "test:ts": "pnpm -r test",
     "test:core": "cmake -S core -B build/core && cmake --build build/core && ctest --test-dir build/core --output-on-failure",
-    "build": "pnpm generate && pnpm typecheck && pnpm test:ts && pnpm test:core",
-    "test": "pnpm build"
+    "build": "pnpm generate && pnpm typecheck && pnpm build:wasm && pnpm test:ts && pnpm test:core && pnpm build:web && pnpm test:e2e",
+    "test": "pnpm build",
+    "build:wasm": "bash scripts/build-wasm.sh",
+    "build:web": "pnpm --filter @llm-synth/web build",
+    "test:e2e": "pnpm --filter @llm-synth/web test:e2e"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -1,0 +1,123 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { definition, encodePatchBlob } from '@llm-synth/schema';
+import { WorkletEngine } from '../src/engine/workletEngine.ts';
+import { FakePort } from './support/fakePort.ts';
+import { compileCore } from './support/wasm.ts';
+
+const module = compileCore();
+const SR = 48000;
+const BLOCK = 128;
+
+function newEngine() {
+  const port = new FakePort();
+  const engine = new WorkletEngine(module, SR, port);
+  return { port, engine };
+}
+
+/** Runs the engine for `blocks` blocks; returns the peak and the number of rising zero crossings (left channel). */
+function run(engine: WorkletEngine, blocks: number, prev = { v: 0 }) {
+  const left = new Float32Array(BLOCK);
+  const right = new Float32Array(BLOCK);
+  let peak = 0;
+  let crossings = 0;
+  for (let b = 0; b < blocks; b++) {
+    assert.equal(engine.process([[left, right]]), true);
+    for (let i = 0; i < BLOCK; i++) {
+      peak = Math.max(peak, Math.abs(left[i]!));
+      if (prev.v <= 0 && left[i]! > 0) crossings++;
+      prev.v = left[i]!;
+      assert.equal(left[i], right[i]);
+    }
+  }
+  return { peak, crossings };
+}
+const seconds = (s: number) => Math.round((s * SR) / BLOCK);
+
+test('the compiled core needs no imports: the worklet can instantiate it with an empty import object', () => {
+  assert.deepEqual(WebAssembly.Module.imports(module), []);
+});
+
+test('instantiating the core posts ready', () => {
+  const { port } = newEngine();
+  assert.deepEqual(port.sentOfType('ready'), [{ type: 'ready' }]);
+});
+
+test('a note-on message sounds in the very next block, and note-off releases to silence', () => {
+  const { port, engine } = newEngine();
+  assert.equal(run(engine, 4).peak, 0);
+  port.deliver({ type: 'noteOn', note: 69, velocity: 100 });
+  assert.ok(run(engine, 1).peak > 0, 'applied at the start of the next block');
+  const sustained = run(engine, seconds(0.3));
+  assert.ok(sustained.peak > 0.1);
+  port.deliver({ type: 'noteOff', note: 69 });
+  run(engine, seconds(0.8));
+  assert.equal(run(engine, 4).peak, 0);
+});
+
+test('a loadPatch message with the generated binary layout changes the sound', () => {
+  const { port, engine } = newEngine();
+  const patch = encodePatchBlob(definition, { 'oscA.octave': 1 });
+  port.deliver({ type: 'loadPatch', slot: 0, patch });
+  port.deliver({ type: 'noteOn', note: 69, velocity: 100 });
+  run(engine, seconds(0.2));
+  const { crossings } = run(engine, seconds(1));
+  assert.ok(Math.abs(crossings - 880) <= 3, `got ${crossings} crossings for an octave above A4`);
+});
+
+test('setParam reaches the core and is clamped there', () => {
+  const { port, engine } = newEngine();
+  port.deliver({ type: 'noteOn', note: 60, velocity: 127 });
+  run(engine, seconds(0.2));
+  const base = run(engine, seconds(0.1)).peak;
+  port.deliver({ type: 'setParam', id: 2, value: 1000 }); // voice.level: clamps to +6 dB
+  run(engine, seconds(0.1));
+  const loud = run(engine, seconds(0.1)).peak;
+  assert.ok(Math.abs(loud / base - 1.995) < 0.06);
+});
+
+test('status reports the peak and the voices at about 30 Hz, only when something changed', () => {
+  const { port, engine } = newEngine();
+  run(engine, seconds(0.5));
+  assert.equal(port.sentOfType('status').length, 0, 'nothing changed while silent');
+  port.deliver({ type: 'noteOn', note: 60, velocity: 100 });
+  run(engine, seconds(1));
+  const statuses = port.sentOfType('status') as { activeVoices: number; peak: number }[];
+  assert.ok(statuses.length >= 1 && statuses.length <= 32, `${statuses.length} status messages in 1 s`);
+  assert.ok(statuses.some((s) => s.peak > 0.05 && s.activeVoices === 1));
+});
+
+test('a Patch of the wrong size is reported as an error and the engine keeps running', () => {
+  const { port, engine } = newEngine();
+  port.deliver({ type: 'loadPatch', slot: 0, patch: new ArrayBuffer(12) });
+  port.deliver({ type: 'noteOn', note: 60, velocity: 100 });
+  assert.ok(run(engine, seconds(0.1)).peak > 0);
+  const errors = port.sentOfType('error');
+  assert.equal(errors.length, 1);
+  assert.match(String(errors[0]!.message), /Patch/);
+});
+
+test('a Patch with a foreign schemaVersion is rejected by the core and reported', () => {
+  const { port, engine } = newEngine();
+  const patch = encodePatchBlob(definition, { schemaVersion: 99 });
+  port.deliver({ type: 'loadPatch', slot: 0, patch });
+  run(engine, 1);
+  assert.equal(port.sentOfType('error').length, 1);
+});
+
+test('unknown messages are ignored', () => {
+  const { port, engine } = newEngine();
+  port.deliver({ type: 'selfDestruct' });
+  port.deliver(42);
+  assert.equal(run(engine, 2).peak, 0);
+  assert.equal(port.sentOfType('error').length, 0);
+});
+
+test('allNotesOff releases every voice', () => {
+  const { port, engine } = newEngine();
+  for (const note of [60, 64, 67]) port.deliver({ type: 'noteOn', note, velocity: 100 });
+  run(engine, seconds(0.1));
+  port.deliver({ type: 'allNotesOff' });
+  run(engine, seconds(0.8));
+  assert.equal(run(engine, 4).peak, 0);
+});

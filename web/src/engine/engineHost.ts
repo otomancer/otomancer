@@ -1,0 +1,34 @@
+import type { PatchSlot } from './protocol.ts';
+
+/** `idle`: not started. `loading`: the worklet is being set up. `ready`: the core answered. `failed`: it did not. */
+export type EngineStatus = 'idle' | 'loading' | 'ready' | 'failed';
+
+export interface EngineSnapshot {
+  readonly status: EngineStatus;
+  readonly activeVoices: number;
+  /** Largest output sample since the previous status message: a read-only sign that the engine is sounding. */
+  readonly peak: number;
+  readonly error?: string;
+}
+
+/**
+ * The only path from the app to the engine. The web implementation runs the core in an AudioWorklet;
+ * a future plugin provides its own.
+ */
+export interface EngineHost {
+  readonly snapshot: EngineSnapshot;
+  /** Calls `listener` on every change; returns the unsubscribe function. */
+  subscribe(listener: (snapshot: EngineSnapshot) => void): () => void;
+
+  /** Compiles the core and sets the engine up. Safe to call more than once. */
+  start(): Promise<void>;
+  /** Lets the audio run. Must be called from a user gesture; later calls are cheap. */
+  resume(): Promise<void>;
+
+  /** Takes ownership of `patch` (the flat binary Patch): the buffer is transferred and is empty afterwards. */
+  loadPatch(slot: PatchSlot, patch: ArrayBuffer): void;
+  setParam(id: number, value: number): void;
+  noteOn(note: number, velocity: number): void;
+  noteOff(note: number): void;
+  allNotesOff(): void;
+}

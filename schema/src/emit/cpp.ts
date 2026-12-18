@@ -1,7 +1,7 @@
 import { LOG0_SPAN } from '../curves.ts';
 import { stepFieldKey } from '../ids.ts';
 import { computeLayout } from '../layout.ts';
-import type { Definition, FieldSpec, NumberSpec } from '../types.ts';
+import type { Definition, EnumSpec, FieldSpec, NumberSpec } from '../types.ts';
 import { enumLists, enumOf, memberName, valueName } from './names.ts';
 
 const lit = (n: number): string => (Number.isInteger(n) ? `${n}.0f` : `${n}f`);
@@ -54,6 +54,15 @@ export function emitCppHeader(def: Definition): string {
   w(`inline constexpr int kStepCapacity = ${def.pattern.steps.maxLength};`);
   w(`inline constexpr int kModSlotCount = ${def.modSlots};`);
   w(`inline constexpr int32_t kNoParam = -1;  // unused Macro target slot`);
+  w(`inline constexpr float kMacroValueMin = ${lit(def.macros.value.min)};`);
+  w(`inline constexpr float kMacroValueMax = ${lit(def.macros.value.max)};`);
+  w(`inline constexpr float kMacroAmountMin = ${lit(def.macros.amount.min)};`);
+  w(`inline constexpr float kMacroAmountMax = ${lit(def.macros.amount.max)};`);
+  w(`inline constexpr int32_t kChordItemMin = ${def.pattern.chord.itemMin};`);
+  w(`inline constexpr int32_t kChordItemMax = ${def.pattern.chord.itemMax};`);
+  // The Pattern division is a prefix of the Divisions list (up to 1/1), so it has its own count.
+  const patternDivision = def.pattern.fields.find((f) => f.id === 'pattern.division') as EnumSpec;
+  w(`inline constexpr int kPatternDivisionCount = ${patternDivision.values.length};`);
   w('');
 
   // Enumerations: the binary Patch stores the index.

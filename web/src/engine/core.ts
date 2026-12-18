@@ -1,0 +1,75 @@
+// A typed view of the compiled core: its C ABI (core/include/llm_synth.h) over a WebAssembly instance.
+// Runs inside the AudioWorklet and in Node tests; no browser API is used.
+
+interface CoreExports {
+  memory: WebAssembly.Memory;
+  _initialize?: () => void;
+  llm_max_voices(): number;
+  llm_init(sampleRate: number): void;
+  llm_patch_buffer(slot: number): number;
+  llm_patch_size(): number;
+  llm_load_patch(slot: number): number;
+  llm_set_param(id: number, value: number): void;
+  llm_note_on(note: number, velocity: number): void;
+  llm_note_off(note: number): void;
+  llm_all_notes_off(): void;
+  llm_process(left: number, right: number, frames: number): void;
+  llm_active_voices(): number;
+  llm_scratch(channel: number): number;
+  llm_scratch_frames(): number;
+}
+
+export class Core {
+  readonly #x: CoreExports;
+  readonly #left: number;
+  readonly #right: number;
+  readonly scratchFrames: number;
+  readonly patchSize: number;
+  readonly maxVoices: number;
+
+  /** Instantiates the module (it has no imports) and initializes the core: the wavetables are generated here. */
+  constructor(module: WebAssembly.Module, sampleRate: number) {
+    const instance = new WebAssembly.Instance(module, {});
+    const x = instance.exports as unknown as CoreExports;
+    x._initialize?.(); // reactor-style modules run their static constructors here
+    x.llm_init(sampleRate);
+    this.#x = x;
+    this.#left = x.llm_scratch(0);
+    this.#right = x.llm_scratch(1);
+    this.scratchFrames = x.llm_scratch_frames();
+    this.patchSize = x.llm_patch_size();
+    this.maxVoices = x.llm_max_voices();
+  }
+
+  /** Copies a binary Patch into the core's staging buffer and loads it. Returns 0, or a negative code if rejected. */
+  loadPatch(slot: number, patch: ArrayBuffer): number {
+    if (patch.byteLength !== this.patchSize) return -2;
+    new Uint8Array(this.#x.memory.buffer, this.#x.llm_patch_buffer(slot), this.patchSize).set(new Uint8Array(patch));
+    return this.#x.llm_load_patch(slot);
+  }
+
+  setParam(id: number, value: number): void {
+    this.#x.llm_set_param(id, value);
+  }
+  noteOn(note: number, velocity: number): void {
+    this.#x.llm_note_on(note, velocity);
+  }
+  noteOff(note: number): void {
+    this.#x.llm_note_off(note);
+  }
+  allNotesOff(): void {
+    this.#x.llm_all_notes_off();
+  }
+  get activeVoices(): number {
+    return this.#x.llm_active_voices();
+  }
+
+  /** Renders up to `scratchFrames` frames and copies them into the given channels. */
+  process(left: Float32Array, right: Float32Array | undefined, frames: number): void {
+    const n = Math.min(frames, this.scratchFrames);
+    this.#x.llm_process(this.#left, this.#right, n);
+    const buffer = this.#x.memory.buffer;
+    left.set(new Float32Array(buffer, this.#left, n));
+    if (right) right.set(new Float32Array(buffer, this.#right, n));
+  }
+}
