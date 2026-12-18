@@ -210,3 +210,20 @@ test('the returned Patch is a new value: the input is never mutated', () => {
   assert.deepEqual(p, before);
   assert.notEqual(result.patch.engine, p.engine);
 });
+
+test('LLM path: items beyond the array limit are cut before validation, so a malformed one does not fail the Patch', () => {
+  const p = fresh();
+  p.pattern.steps = Array.from({ length: 20 }, () => structuredClone(p.pattern.steps[0]));
+  p.pattern.steps[18] = { offset: 'x' };
+  p.pattern.steps[19].gate = 9999;
+  const result = llm(p);
+  assert.ok(result.ok);
+  assert.deepEqual(result.report.map((c) => c.path), ['pattern.steps']);
+});
+
+test('a missing key in a Macro does not hide errors in its siblings', () => {
+  const p = fresh();
+  delete p.macros[0].name;
+  p.macros[1].targets = [{ param: 'nope', amount: 1 }];
+  assert.deepEqual(errors(llm(p)).map((x) => x.path), ['macros[0].name', 'macros[1].targets[0].param']);
+});

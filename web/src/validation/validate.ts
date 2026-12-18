@@ -104,7 +104,7 @@ class Run {
     for (const key of Object.keys(node)) if (!keys.includes(key)) this.error(at(key), 'unknown key');
     let complete = true;
     for (const key of keys) {
-      if (!(key in node)) {
+      if (!Object.hasOwn(node, key)) {
         this.error(at(key), 'missing key');
         complete = false;
       }
@@ -138,8 +138,8 @@ class Run {
     return this.number(value, path, spec as NumberSpec);
   }
 
-  /** The array's items, with an over-long array cut (llm) or rejected (import). Null if it is not an array. */
-  array(value: unknown, path: string, min: number, max: number): unknown[] | null {
+  /** The array's items; null (with an error) if it is not an array or has fewer than `min` items. */
+  array(value: unknown, path: string, min: number): unknown[] | null {
     if (!Array.isArray(value)) {
       this.error(path, 'must be an array');
       return null;
@@ -168,7 +168,7 @@ class Run {
         seen.add(k);
         kept.push(item);
       } else if (this.repairable(at(i), 'duplicate')) {
-        this.report.push({ kind: 'deduplicated', path: at(i), from: item, to: undefined });
+        this.report.push({ kind: 'deduplicated', path: at(i), from: item, to: null });
       }
     });
     return kept;
@@ -181,7 +181,7 @@ class Run {
       if (!o) return null;
       return Object.fromEntries([...node.children].map(([key, child]) => [key, this.tree(o[key], `${path}.${key}`, child)]));
     }
-    const items = this.array(value, path, node.items.length, node.items.length);
+    const items = this.array(value, path, node.items.length);
     if (!items) return null;
     const kept = this.truncate(items, path, node.items.length);
     return node.items.map((child, i) => this.tree(kept[i], `${path}[${i}]`, child));
@@ -190,7 +190,7 @@ class Run {
 
 function macros(run: Run, value: unknown, path: string): unknown {
   const { def } = run;
-  const items = run.array(value, path, def.macros.count, def.macros.count);
+  const items = run.array(value, path, def.macros.count);
   if (!items) return null;
   const floatParams = new Set(def.params.filter((p) => p.type === def.macros.target.paramType).map((p) => p.id));
   return run.truncate(items, path, def.macros.count).map((macro, mi) => {
@@ -210,9 +210,10 @@ function macros(run: Run, value: unknown, path: string): unknown {
     const v = run.number(o.value, `${mp}.value`, def.macros.value);
 
     let targets: unknown = null;
-    const raw = run.array(o.targets, `${mp}.targets`, 0, def.macros.maxTargets);
+    const raw = run.array(o.targets, `${mp}.targets`, 0);
     if (raw) {
-      const checked = raw.map((t, ti) => {
+      // Truncate first: an item that is cut is never validated, so it cannot fail the Patch or inflate the report.
+      const checked = run.truncate(raw, `${mp}.targets`, def.macros.maxTargets).map((t, ti) => {
         const tp = `${mp}.targets[${ti}]`;
         const to = run.object(t, tp, ['param', 'amount']);
         if (!to) return null;
@@ -223,10 +224,9 @@ function macros(run: Run, value: unknown, path: string): unknown {
         }
         return { param: to.param, amount };
       });
-      const unique = def.macros.target.unique
+      targets = def.macros.target.unique
         ? run.unique(checked, (t) => t?.param ?? Symbol(), (i) => `${mp}.targets[${i}]`)
         : checked;
-      targets = run.truncate(unique, `${mp}.targets`, def.macros.maxTargets);
     }
     return { name, value: v, targets };
   });
@@ -242,28 +242,28 @@ function pattern(run: Run, value: unknown, path: string): unknown {
     const key = f.id.replace('pattern.', '');
     const p = `${path}.${key}`;
     if (key === 'chord') {
-      const raw = run.array(o[key], p, 1, def.pattern.chord.maxLength);
+      const raw = run.array(o[key], p, 1);
       if (!raw) {
         out[key] = null;
         continue;
       }
       const c = def.pattern.chord;
-      const items = raw.map((n, i) => run.number(n, `${p}[${i}]`, { min: c.itemMin, max: c.itemMax, type: 'int' }));
-      out[key] = run.truncate(run.unique(items, (n) => n ?? Symbol(), (i) => `${p}[${i}]`), p, c.maxLength);
+      const items = run.truncate(raw, p, c.maxLength).map((n, i) => run.number(n, `${p}[${i}]`, { min: c.itemMin, max: c.itemMax, type: 'int' }));
+      out[key] = run.unique(items, (n) => n ?? Symbol(), (i) => `${p}[${i}]`);
     } else if (key === 'steps') {
-      const raw = run.array(o[key], p, 1, def.pattern.steps.maxLength);
+      const raw = run.array(o[key], p, 1);
       if (!raw) {
         out[key] = null;
         continue;
       }
       const names = def.pattern.stepFields.map((s) => s.id.replace('steps[k].', ''));
-      const steps = raw.map((step, i) => {
+      const steps = run.truncate(raw, p, def.pattern.steps.maxLength).map((step, i) => {
         const sp = `${p}[${i}]`;
         const so = run.object(step, sp, names);
         if (!so) return null;
         return Object.fromEntries(def.pattern.stepFields.map((s, j) => [names[j]!, run.number(so[names[j]!], `${sp}.${names[j]}`, s)]));
       });
-      out[key] = run.truncate(steps, p, def.pattern.steps.maxLength);
+      out[key] = steps;
     } else out[key] = run.field(o[key], p, f as FieldSpec);
   }
   return out;
