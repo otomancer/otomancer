@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { definition, encodePatchBlob } from '@llm-synth/schema';
 import { uiParams } from '@llm-synth/schema/generated/ui-metadata.ts';
+import { Core } from '../src/engine/core.ts';
 import { WorkletEngine } from '../src/engine/workletEngine.ts';
 import { FakePort } from './support/fakePort.ts';
 import { compileCore } from './support/wasm.ts';
@@ -157,4 +158,23 @@ test('allNotesOff releases every voice', () => {
   port.deliver({ type: 'allNotesOff' });
   run(engine, seconds(0.8));
   assert.equal(run(engine, 4).peak, 0);
+});
+
+class TrappingCore extends Core {
+  override process(): void {
+    throw new WebAssembly.RuntimeError('unreachable');
+  }
+}
+
+test('a trap in the core is reported once as stopped, and the engine then renders silence without throwing', () => {
+  const port = new FakePort();
+  const engine = new WorkletEngine(module, SR, port, () => {}, (m, sr) => new TrappingCore(m, sr));
+  const left = new Float32Array(BLOCK).fill(0.5);
+  const right = new Float32Array(BLOCK).fill(0.5);
+  assert.doesNotThrow(() => engine.process([[left, right]]));
+  assert.doesNotThrow(() => engine.process([[left, right]]));
+  const stopped = port.sentOfType('stopped');
+  assert.equal(stopped.length, 1);
+  assert.match(String(stopped[0]!.message), /unreachable/);
+  assert.ok(left.every((v) => v === 0) && right.every((v) => v === 0));
 });

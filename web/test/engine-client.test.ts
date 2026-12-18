@@ -91,3 +91,11 @@ test('unsubscribe stops notifications', () => {
   port.deliver({ type: 'status', activeVoices: 1, peak: 1, effective: [] });
   assert.deepEqual(seen, ['ready']);
 });
+
+test('a stopped message marks a running engine failed, unlike a Patch error', () => {
+  const { port, client } = newClient();
+  port.deliver({ type: 'ready' });
+  port.deliver({ type: 'stopped', message: 'engine stopped: trap' });
+  assert.equal(client.snapshot.status, 'failed');
+  assert.equal(client.snapshot.error, 'engine stopped: trap');
+});

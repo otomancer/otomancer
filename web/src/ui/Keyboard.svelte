@@ -1,10 +1,21 @@
 <script lang="ts">
-  import type { EngineHost } from '../engine/engineHost.ts';
+  import type { EngineHost, EngineStatus } from '../engine/engineHost.ts';
   import * as m from '../paraglide/messages.js';
   import { t } from '../i18n/i18n.svelte.ts';
   import { velocityFromClick } from './velocity.ts';
 
-  let { host }: { host: EngineHost } = $props();
+  let { host, status }: { host: EngineHost; status: EngineStatus } = $props();
+  const playable = $derived(status === 'ready');
+  let refused = $state(false);
+
+  // Held keys do not outlive the engine they were pressed on; a refusal message goes away with the cause.
+  $effect(() => {
+    if (playable) refused = false;
+    else {
+      held.clear();
+      pressed = new Set();
+    }
+  });
 
   const FIRST_NOTE = 48; // C3
   const WHITE_KEYS = 22; // C3 .. B5, plus a closing C6
@@ -27,10 +38,17 @@
   let pressed = $state(new Set<number>());
   const held = new Map<number, number>(); // pointerId -> note
 
+  function refuse() {
+    // Still a gesture: it lets the audio run once the engine is up.
+    void host.resume();
+    refused = true;
+  }
+
   function press(event: PointerEvent, note: number) {
     if (event.button !== 0 && event.pointerType === 'mouse') return;
     event.preventDefault();
     event.stopPropagation();
+    if (!playable) return refuse();
     const key = event.currentTarget as HTMLElement;
     const rect = key.getBoundingClientRect();
     key.setPointerCapture(event.pointerId);
@@ -51,6 +69,7 @@
   }
 </script>
 
+<div class="instrument">
 <div class="keyboard" role="group" aria-label={t(m.keyboard_label)}>
   {#each cells as cell (cell.white)}
     <div class="cell">
@@ -81,8 +100,40 @@
     </div>
   {/each}
 </div>
+  {#if status === 'idle' || status === 'loading'}
+    <!-- The engine is generating its wavetables: the instrument area is covered, the rest of the UI works. -->
+    <div class="overlay" role="status" data-testid="engine-loading-overlay" onpointerdown={refuse}>
+      {t(m.engine_overlay_loading)}
+    </div>
+  {/if}
+  {#if refused && !playable}
+    <p class="refusal" role="alert" data-testid="notes-refused">
+      {status === 'failed' ? t(m.notes_refused_stopped) : t(m.notes_refused_loading)}
+    </p>
+  {/if}
+</div>
 
 <style>
+  .instrument {
+    position: relative;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(20, 22, 28, 0.85);
+    color: #e6e8ee;
+    text-align: center;
+    padding: 1rem;
+  }
+  .refusal {
+    margin: 0.25rem 0 0;
+    color: #ffcf8d;
+    font-size: 0.9rem;
+  }
   .keyboard {
     display: flex;
     height: 11rem;

@@ -50,6 +50,8 @@ export class WebEngineHost implements EngineHost {
   #starting: Promise<void> | null = null;
   #context: AudioContext | null = null;
   #client: EngineClient | null = null;
+  #node: AudioWorkletNode | null = null;
+  #unsubscribeClient: (() => void) | null = null;
   // Commands that arrive before the worklet exists (a click while the engine loads) keep their order.
   #pending: ((client: EngineClient) => void)[] = [];
 
@@ -74,6 +76,37 @@ export class WebEngineHost implements EngineHost {
   start(): Promise<void> {
     this.#starting ??= this.#start();
     return this.#starting;
+  }
+
+  /**
+   * Recreates the node and context and starts the core again (docs/architecture.md, Engine failure). Held notes are
+   * released first, best effort: the old engine may be dead. Called from the "Restart engine" click, which is a gesture,
+   * so the new context runs at once. Loading the current Patch into the new engine is the app's job, on `ready`.
+   */
+  async restart(): Promise<void> {
+    try {
+      this.#client?.allNotesOff();
+    } catch {
+      // the old engine is gone; its notes go with it
+    }
+    this.#unsubscribeClient?.();
+    this.#unsubscribeClient = null;
+    const node = this.#node;
+    const context = this.#context;
+    this.#client = null;
+    this.#node = null;
+    this.#context = null;
+    this.#pending = [];
+    this.#starting = null;
+    this.#wantsRunning = true;
+    try {
+      node?.disconnect();
+    } catch {
+      // already disconnected
+    }
+    void context?.close().catch(() => {});
+    this.#set({ status: 'idle', activeVoices: 0, peak: 0, effective: [] });
+    return this.start();
   }
 
   async resume(): Promise<void> {
@@ -109,7 +142,7 @@ export class WebEngineHost implements EngineHost {
   }
 
   async #start(): Promise<void> {
-    this.#set({ ...this.#snapshot, status: 'loading' });
+    this.#set({ status: 'loading', activeVoices: 0, peak: 0, effective: [] });
     try {
       const module = await this.#audio.loadModule(this.#options.wasmUrl);
 
@@ -120,10 +153,11 @@ export class WebEngineHost implements EngineHost {
       await context.audioWorklet.addModule(this.#options.workletUrl);
       const node = this.#audio.createNode(context, module);
       const client = new EngineClient(node.port);
-      client.subscribe((s) => this.#set(s));
-      node.onprocessorerror = () => client.fail('engine stopped: restart the page');
+      this.#unsubscribeClient = client.subscribe((s) => this.#set(s));
+      node.onprocessorerror = () => client.fail('engine stopped \u2014 restart');
       node.connect(context.destination);
       this.#client = client;
+      this.#node = node;
       if (this.#wantsRunning) await this.#runContext(context);
       for (const command of this.#pending.splice(0)) command(client);
     } catch (error) {

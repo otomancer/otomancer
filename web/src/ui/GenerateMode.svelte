@@ -30,7 +30,7 @@
       <button type="button" role="tab" aria-selected="true">{t(m.edit_tab)}</button>
     </div>
     <EditTable {store} patch={state.patch} {snapshot} />
-    <Keyboard {host} />
+    <Keyboard {host} status={snapshot.status} />
   </section>
 </div>
 

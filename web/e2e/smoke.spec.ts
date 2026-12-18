@@ -18,6 +18,13 @@ function cspFromPrivacyDoc(): string {
 const engine = (page: Page) => page.getByTestId('engine-status');
 const numberAttr = async (page: Page, name: string) => Number(await engine(page).getAttribute(name));
 
+// Notes are refused while the engine loads, so tests that play wait for ready first. A click is the gesture that
+// lets the AudioContext run, which the engine needs before it reports ready.
+async function engineReady(page: Page) {
+  await page.mouse.click(1, 1);
+  await expect(engine(page)).toHaveAttribute('data-status', 'ready', { timeout: 15_000 });
+}
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as { __csp: string[] };
@@ -63,6 +70,7 @@ test('the app starts, the engine reaches ready, and a note gives non-silent outp
   await expect(page.getByRole('heading', { name: 'LLM Synth' })).toBeVisible();
 
   // A first gesture resumes the AudioContext; the engine then reports ready.
+  await engineReady(page);
   const key = page.locator('[data-note="60"]');
   await key.scrollIntoViewIfNeeded(); // the mouse API does not scroll by itself
   const box = (await key.boundingBox())!;
@@ -135,6 +143,7 @@ test('the production build has no pseudo-locale, and <html lang> is the active l
 
 test('a higher click on the key plays softer than a low one', async ({ page }) => {
   await page.goto('/');
+  await engineReady(page);
   const key = page.locator('[data-note="60"]');
   await key.scrollIntoViewIfNeeded(); // the mouse API does not scroll by itself
   const box = (await key.boundingBox())!;
@@ -178,6 +187,7 @@ test.describe('language switching', () => {
     });
 
     // A note sounds, and keeps sounding through the switch.
+    await engineReady(page);
     const key = page.locator('[data-note="60"]');
     await key.scrollIntoViewIfNeeded(); // the mouse API does not scroll by itself
   const box = (await key.boundingBox())!;
@@ -221,4 +231,41 @@ test.describe('language switching', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-XA');
     await expect(page.getByTestId('language-select')).toHaveValue('en-XA');
   });
+});
+
+test('a failed engine start shows the banner, and Restart engine brings it back with the Patch loaded', async ({ page }) => {
+  // The core's .wasm cannot be fetched at first: the same state as a trap, reached from outside.
+  let blocked = true;
+  await page.route('**/llm_synth_core.wasm', (route) => (blocked ? route.abort() : route.continue()));
+  await page.goto('/');
+  await expect(page.getByTestId('engine-banner')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('engine-banner')).toContainText('Your Patch is safe');
+  await expect(page.getByTestId('engine-loading-overlay')).toHaveCount(0);
+
+  // The Patch is still the app's: an edit made while the engine is stopped survives the restart.
+  const cutoff = page.locator('[data-param="filter.cutoff"] input[type="range"]');
+  await cutoff.focus();
+  await page.keyboard.press('Home');
+  await expect(page.getByTestId('value-filter.cutoff')).toHaveText(/^20 Hz$/);
+
+  // No silent restart: still stopped. Notes are refused with a message.
+  await page.locator('[data-note="60"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-note="60"]').dispatchEvent('pointerdown', { button: 0, pointerId: 1, clientY: 10 });
+  await expect(page.getByTestId('notes-refused')).toBeVisible();
+  await expect(engine(page)).toHaveAttribute('data-status', 'failed');
+
+  blocked = false;
+  await page.getByTestId('engine-restart').click();
+  await expect(engine(page)).toHaveAttribute('data-status', 'ready', { timeout: 15_000 });
+  await expect(page.getByTestId('engine-banner')).toHaveCount(0);
+  await expect(page.getByTestId('value-filter.cutoff')).toHaveText(/^20 Hz$/);
+  await expect(page.getByTestId('notes-refused')).toHaveCount(0);
+
+  const key = page.locator('[data-note="60"]');
+  await key.scrollIntoViewIfNeeded(); // the mouse API does not scroll by itself
+  const box = (await key.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.85);
+  await page.mouse.down();
+  await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(1);
+  await page.mouse.up();
 });

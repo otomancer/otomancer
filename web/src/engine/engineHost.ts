@@ -24,6 +24,11 @@ export interface EngineHost {
 
   /** Compiles the core and sets the engine up. Safe to call more than once. */
   start(): Promise<void>;
+  /**
+   * Recreates the engine after a failure and starts it again: a new node, the core re-initialized, held notes released.
+   * Call it from a user gesture. The status goes through `loading` to `ready`; the caller reloads the Patch then.
+   */
+  restart(): Promise<void>;
   /** Lets the audio run. Must be called from a user gesture; later calls are cheap. */
   resume(): Promise<void>;
 

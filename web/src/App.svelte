@@ -2,12 +2,13 @@
   import { onMount } from 'svelte';
   import { definition } from '@llm-synth/schema';
   import { loadInit } from './factory/factory.ts';
-  import { patchToBlob } from './validation/validate.ts';
   import type { EngineHost, EngineSnapshot } from './engine/engineHost.ts';
   import * as m from './paraglide/messages.js';
   import { t } from './i18n/i18n.svelte.ts';
+  import { bindEngineToStore } from './state/engineSync.ts';
   import { createPatchStore } from './state/patchStore.ts';
   import { isTextField, undoRedoShortcut } from './state/undoShortcuts.ts';
+  import EngineBanner from './ui/EngineBanner.svelte';
   import GenerateMode from './ui/GenerateMode.svelte';
   import TopBar from './ui/TopBar.svelte';
 
@@ -15,7 +16,6 @@
   let { host }: { host: EngineHost } = $props();
 
   let snapshot = $state<EngineSnapshot>({ status: 'idle', activeVoices: 0, peak: 0, effective: [] });
-  let patchSent = false;
 
   // The app owns the current Patch; Init (a factory Patch, through validation) is where it starts.
   // svelte-ignore state_referenced_locally: the host never changes for the life of the app
@@ -25,14 +25,9 @@
   onMount(() => {
     snapshot = host.snapshot;
     const unsubscribeStore = store.subscribe((s) => (patchState = s));
-    const unsubscribe = host.subscribe((s) => {
-      snapshot = s;
-      if (s.status === 'ready' && !patchSent) {
-        patchSent = true;
-        // The engine starts from whatever the app holds now: edits made while it loaded are included.
-        host.loadPatch(0, patchToBlob(definition, store.state.patch));
-      }
-    });
+    const unsubscribe = host.subscribe((s) => (snapshot = s));
+    // Every new engine (first start or restart) is loaded from the app's current Patch, edits made meanwhile included.
+    const unbindEngine = bindEngineToStore(host, store);
     const onKey = (e: KeyboardEvent) => {
       const action = undoRedoShortcut(e);
       if (!action || isTextField(e.target as HTMLElement | null)) return;
@@ -49,6 +44,7 @@
     window.addEventListener('keydown', resume, { capture: true });
     return () => {
       unsubscribe();
+      unbindEngine();
       unsubscribeStore();
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('pointerdown', resume, { capture: true });
@@ -67,6 +63,7 @@
 
 <TopBar {store} state={patchState} />
 <main>
+  <EngineBanner {host} {snapshot} />
   <p
     class="status"
     data-testid="engine-status"

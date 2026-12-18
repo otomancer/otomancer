@@ -19,7 +19,9 @@ export type OutboundMessage =
    * `effective` holds every Engine parameter's effective (pre-modulation) value in real units, indexed by numeric id.
    */
   | { readonly type: 'status'; readonly activeVoices: number; readonly peak: number; readonly effective: readonly number[] }
-  | { readonly type: 'error'; readonly message: string };
+  | { readonly type: 'error'; readonly message: string }
+  /** The core trapped. The engine is dead until the app recreates the node. */
+  | { readonly type: 'stopped'; readonly message: string };
 
 /** What the main thread hands the worklet through `processorOptions`: the already compiled core. */
 export interface EngineProcessorOptions {
@@ -78,6 +80,8 @@ export function parseOutbound(data: unknown): OutboundMessage | null {
         : null;
     case 'error':
       return typeof data.message === 'string' ? { type: 'error', message: data.message } : null;
+    case 'stopped':
+      return typeof data.message === 'string' ? { type: 'stopped', message: data.message } : null;
     default:
       return null;
   }

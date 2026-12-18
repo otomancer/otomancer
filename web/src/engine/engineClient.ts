@@ -57,6 +57,9 @@ export class EngineClient {
       case 'status':
         this.#update({ ...this.#snapshot, activeVoices: message.activeVoices, peak: message.peak, effective: message.effective });
         break;
+      case 'stopped':
+        this.fail(message.message);
+        break;
       case 'error':
         // An error before `ready` means the engine never started; later ones (a rejected Patch) do not stop it.
         this.#update({ ...this.#snapshot, status: this.#snapshot.status === 'ready' ? 'ready' : 'failed', error: message.message });

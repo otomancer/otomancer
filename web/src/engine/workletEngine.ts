@@ -30,6 +30,7 @@ export class WorkletEngine {
     sampleRate: number,
     port: MessagePortLike,
     log: (message: string) => void = (message) => console.info(`[llm-synth] ${message}`),
+    createCore: (module: WebAssembly.Module, sampleRate: number) => Core = (m, sr) => new Core(m, sr),
   ) {
     this.#port = port;
     this.#sampleRate = sampleRate;
@@ -39,7 +40,7 @@ export class WorkletEngine {
     };
     try {
       const started = Date.now();
-      this.#core = new Core(module, sampleRate);
+      this.#core = createCore(module, sampleRate);
       log(`core init (wavetable generation included): ${Date.now() - started} ms`);
       this.#post({ type: 'ready' });
     } catch (error) {
@@ -47,18 +48,37 @@ export class WorkletEngine {
     }
   }
 
-  /** Renders one block into `outputs[0]` (one or two channels). Always returns true: the node stays alive. */
+  /**
+   * Renders one block into `outputs[0]` (one or two channels). Always returns true: the node stays alive.
+   * A trap in the core stops the engine for good: it is reported once and every later block is silent.
+   * There is no restart in here; the app recreates the node (docs/architecture.md, Engine failure).
+   */
   process(outputs: Float32Array[][]): boolean {
     const channels = outputs[0];
     const left = channels?.[0];
-    if (!this.#core || !left) return true;
-    const right = channels![1];
+    if (!left) return true;
+    if (!this.#core) {
+      left.fill(0);
+      channels![1]?.fill(0);
+      return true;
+    }
+    try {
+      this.#render(this.#core, left, channels![1]);
+    } catch (error) {
+      this.#core = null;
+      left.fill(0);
+      channels![1]?.fill(0);
+      this.#post({ type: 'stopped', message: `engine stopped: ${String(error)}` });
+    }
+    return true;
+  }
 
-    this.#drain(this.#core);
+  #render(core: Core, left: Float32Array, right: Float32Array | undefined): void {
+    this.#drain(core);
     const frames = left.length;
     for (let done = 0; done < frames; ) {
-      const n = Math.min(frames - done, this.#core.scratchFrames);
-      this.#core.process(left.subarray(done, done + n), right?.subarray(done, done + n), n);
+      const n = Math.min(frames - done, core.scratchFrames);
+      core.process(left.subarray(done, done + n), right?.subarray(done, done + n), n);
       done += n;
     }
     for (let i = 0; i < frames; i++) {
@@ -66,8 +86,7 @@ export class WorkletEngine {
       if (a > this.#peak) this.#peak = a;
     }
     this.#framesSinceStatus += frames;
-    if (this.#framesSinceStatus >= this.#sampleRate / STATUS_RATE_HZ) this.#reportStatus(this.#core);
-    return true;
+    if (this.#framesSinceStatus >= this.#sampleRate / STATUS_RATE_HZ) this.#reportStatus(core);
   }
 
   #drain(core: Core): void {
