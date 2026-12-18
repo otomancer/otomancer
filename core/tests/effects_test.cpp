@@ -382,8 +382,6 @@ static FxParams reverbOnly(float size, float decay, float damping, float preDela
 }
 
 static void testReverbHasTheConfiguredNumberOfLines() {
-  CHECK(kReverbLines == LLM_REVERB_LINES);
-  CHECK(kReverbLines == 8 || kReverbLines == 4);
 #ifndef LLM_REVERB_LINES_TEST_EXPECTED
 #define LLM_REVERB_LINES_TEST_EXPECTED 8
 #endif

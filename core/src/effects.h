@@ -99,6 +99,7 @@ class Effects {
   int lookahead_ = 72;
   uint32_t limN_ = 0;
   int limW_ = 0;
+  int limSlot_ = 0;  // position in limRing_, which holds the last `lookahead_` gains
   float limIn_[2][fxdetail::kLimiterLen];
   float limMinVal_[fxdetail::kLimiterLen];
   uint32_t limMinIdx_[fxdetail::kLimiterLen];

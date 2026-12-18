@@ -71,10 +71,11 @@ float delayTimeMs(bool sync, float timeMs, int division, float tempoBpm) {
 }
 
 void Effects::init(float sampleRate) {
+  // Clears every buffer and state in place (a temporary Effects{} would put about 3 MB on the stack). All the
+  // members are plain numbers and arrays, for which zero is the initial state except where set below.
+  std::memset(static_cast<void*>(this), 0, sizeof(*this));
   sampleRate_ = sampleRate;
-  primed_ = false;
-  *this = Effects{};  // clears every buffer; the object is static storage, so this does not touch the stack heavily
-  sampleRate_ = sampleRate;
+  limPrev_ = 1.0f;
   lookahead_ = static_cast<int>(kLimiterLookaheadSeconds * sampleRate + 0.5f);
   if (lookahead_ < 2) lookahead_ = 2;
   if (lookahead_ > fxdetail::kLimiterLen - 8) lookahead_ = fxdetail::kLimiterLen - 8;
@@ -255,7 +256,7 @@ void Effects::processChunk(const FxParams& p, float* left, float* right, int n) 
     }
 
     float outR = 0.0f;
-    left[s] = tickLimiter(l, r, outR);
+    left[s] = tickLimiter(sanitize(l), sanitize(r), outR);  // an overflowing feedback path cannot reach the output as NaN
     right[s] = outR;
   }
   driveGain_.end(); driveMix_.end();
@@ -288,7 +289,8 @@ float Effects::tickLimiter(float inL, float inR, float& outR) {
 
   const float releaseStep = 1.0f / (kLimiterReleaseSeconds * sampleRate_);
   limPrev_ = std::fmin(windowMin, limPrev_ + releaseStep);
-  const int slot = static_cast<int>(limN_ % static_cast<uint32_t>(la));
+  const int slot = limSlot_;
+  limSlot_ = (limSlot_ + 1) % la;
   limSum_ += limPrev_ - limRing_[slot];
   limRing_[slot] = limPrev_;
   if (slot == la - 1) {  // resynchronise the running sum once per lap, so rounding never accumulates
