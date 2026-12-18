@@ -46,6 +46,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Native C++ tests (schema header, core behaviour, no heap after init)
         run: pnpm test:core
+      - name: Render tool tests (CLI, parity measure, no -ffast-math in the build)
+        run: pnpm test:scripts
+      - name: Render checks on every Patch (Init, fixtures, the factory asset once it exists)
+        run: pnpm check:renders
 
   web:
     name: WASM build, web tests, Playwright smoke test
@@ -68,6 +72,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: WASM build
         run: pnpm build:wasm
+      - name: Native build of the render tool, for the parity comparison
+        run: pnpm build:native
+      - name: Native <-> WASM parity on every Patch (Init, fixtures, the factory asset once it exists)
+        run: pnpm check:parity
       - name: TypeScript tests (protocol, EngineHost, worklet engine against the built WASM, i18n)
         run: pnpm test:ts
       - name: Web build (production, plus the development build the pseudo-locale test uses)

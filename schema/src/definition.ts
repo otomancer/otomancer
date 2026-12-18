@@ -62,7 +62,7 @@ const MOD_SLOT_PARAMS: FieldSpec[] = Array.from({ length: MOD_SLOT_COUNT }, (_, 
 const PARAM_FIELDS: FieldSpec[] = [
   e('voice.mode', ['poly', 'mono', 'legato'], 'poly', "Polyphonic, monophonic retriggering, or monophonic without retrigger on overlapping notes."),
   f('voice.glide', 0, 2000, 'ms', 'log0', 0, "Portamento time between notes (mono/legato; in poly, slides from the last note played)."),
-  f('voice.level', -24, 6, 'dB', 'lin', 0, "Overall Patch loudness before effects."),
+  f('voice.level', -24, 6, 'dB', 'lin', -14, "Overall Patch loudness before effects."),
   i('voice.bendRange', 0, 24, 'st', 'int', 2, "Pitch-bend range up and down."),
   f('voice.drift', 0, 30, 'ct', 'lin', 3, "Slow random per-voice pitch wander, for analog-like life."),
   f('voice.panSpread', 0, 100, '%', 'lin', 20, "How far successive voices are spread across the stereo field."),

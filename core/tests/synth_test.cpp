@@ -334,18 +334,18 @@ static void testProcessClampsItsArguments() {
 
 static void testSetParamClampsAndIgnoresBadIds() {
   freshEngine();
-  // voice.level +1000 dB clamps to +6 dB: about twice the default (0 dB) amplitude.
+  // voice.level +1000 dB clamps to +6 dB: 20 dB (10x) above the default (-14 dB).
   llm_note_on(60, 127);
   render(0.2f);
   const float base = render(0.1f).peak;
   setP(ParamId::voice_level, 1000.0f);
   render(0.1f);
   const float loud = render(0.1f).peak;
-  CHECK_NEAR(loud / base, 1.9953, 0.03);
+  CHECK_NEAR(loud / base, 10.0, 0.03);
   setP(ParamId::voice_level, -1000.0f);  // clamps to -24 dB
   render(0.1f);
-  CHECK_NEAR(render(0.1f).peak / base, 0.0631, 0.01);
-  setP(ParamId::voice_level, std::nanf(""));  // NaN falls back to the default, 0 dB
+  CHECK_NEAR(render(0.1f).peak / base, 0.3162, 0.01);  // -24 dB is 10 dB below the default
+  setP(ParamId::voice_level, std::nanf(""));  // NaN falls back to the default, -14 dB
   render(0.1f);
   CHECK_NEAR(render(0.1f).peak / base, 1.0, 0.03);
   llm_set_param(-1, 5.0f);       // unknown ids are ignored

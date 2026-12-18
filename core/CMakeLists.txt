@@ -2,10 +2,13 @@ cmake_minimum_required(VERSION 3.20)
 project(llm_synth_core CXX)
 
 # The core's language subset (ADR 0001): C++20, no exceptions, no RTTI, float32.
-# No -ffast-math on any target: native and WASM output must agree bit-for-bit enough for the parity test.
+# No -ffast-math on any target: native and WASM output must agree closely enough for the parity test (-80 dB).
+# Enforced twice: the check below stops configuring, and scripts/check-no-fast-math.sh inspects the real compile commands.
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+# The compile commands are what scripts/check-no-fast-math.sh inspects after the build.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_compile_options(-fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic -Werror)
 
 # Check the global flags and the flags of every configuration (Debug, Release, ...).
@@ -82,6 +85,25 @@ else()
   add_executable(synth_test tests/synth_test.cpp)
   target_link_libraries(synth_test PRIVATE llm_synth_core)
   add_test(NAME synth_test COMMAND synth_test)
+
+  # Offline tools (native only): the render CLI and the BS.1770 measurement it uses live in tools/render.
+  add_executable(loudness_test tests/loudness_test.cpp)
+  target_include_directories(loudness_test PRIVATE tools/render)
+  add_test(NAME loudness_test COMMAND loudness_test)
+
+  add_executable(event_script_test tests/event_script_test.cpp)
+  target_include_directories(event_script_test PRIVATE tools/render)
+  add_test(NAME event_script_test COMMAND event_script_test)
+
+  add_executable(render_test tests/render_test.cpp)
+  target_include_directories(render_test PRIVATE tools/render)
+  target_link_libraries(render_test PRIVATE llm_synth_core)
+  add_test(NAME render_test COMMAND render_test)
+
+  # The render CLI: build/core/llm_render.
+  add_executable(llm_render tools/render/main.cpp)
+  target_include_directories(llm_render PRIVATE tools/render)
+  target_link_libraries(llm_render PRIVATE llm_synth_core)
 
   add_executable(no_heap_test tests/no_heap_test.cpp)
   target_link_libraries(no_heap_test PRIVATE llm_synth_core)

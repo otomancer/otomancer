@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "name": "Saw, short release",
+  "engine": {
+    "voice": { "level": -14 },
+    "oscA": { "table": "saw-sync", "position": 70 },
+    "ampEnv": { "attack": 10, "sustain": 70, "release": 120 }
+  }
+}

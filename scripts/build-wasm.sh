@@ -10,6 +10,7 @@ if ! command -v emcmake >/dev/null 2>&1 && [ -f "$HOME/emsdk/emsdk_env.sh" ]; th
 fi
 emcmake cmake -S core -B build/wasm -DCMAKE_BUILD_TYPE=Release
 cmake --build build/wasm
+bash scripts/check-no-fast-math.sh build/wasm
 mkdir -p web/public
 cp build/wasm/llm_synth_core.wasm web/public/llm_synth_core.wasm
 ls -l web/public/llm_synth_core.wasm

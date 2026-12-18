@@ -124,6 +124,14 @@ Indicative cost: about $5–10 per mid-tier model per full run.
 - No `-ffast-math` on any target.
 - Runs in CI on every factory Patch.
 
+### Render tool
+
+- `pnpm render <patch.json | init> [options]` renders a Patch (JSON, omitted keys take their defaults) through the native core and prints a JSON report: integrated loudness (BS.1770, LUFS), true peak (dBTP, 4x oversampling), non-silent (≥ −60 LUFS), non-finite sample count. `--out x.wav` writes a 32-bit float stereo WAV, `--check` exits 1 on a failed check, `--expect-lufs X --tolerance LU` adds the loudness window.
+- The signal is the standard loudness test signal of [Factory Patches, Loudness reference](factory-patches.md#loudness-reference) by default, or an event script (`--script`, format in `core/tools/render/event_script.h`), at `--sample-rate` and `--seed`. The tail runs to −90 dBFS or 6 s after the last event.
+- The native executable is `build/core/llm_render` (`pnpm build:native`); it takes the Patch as the core's flat binary blob, and `scripts/render.ts` converts from JSON with the schema package.
+- `pnpm check:renders` and `pnpm check:parity` run over Init, the fixtures in `core/tests/patches/` and every Patch in `content/factory/`, so the factory set is covered as soon as it exists.
+- `--ffast-math` is refused by `core/CMakeLists.txt` at configure time, and `scripts/check-no-fast-math.sh` inspects the compile commands of the native and WASM builds.
+
 ### Daisy Seed3 acceptance figures
 
 - Measured with a minimal **benchmark firmware**: the core plus a fixed note script, cycles counted with `DWT->CYCCNT`. It is a test tool, not the hardware build, which stays out of v1.

@@ -49,7 +49,7 @@ Rates: oscillators, FM, filter, Amp Env and effects run per sample; modulation s
 |---|---|---|---|---|---|---|
 | `voice.mode` | enum | `poly`, `mono`, `legato` | — | — | `poly` | Polyphonic, monophonic retriggering, or monophonic without retrigger on overlapping notes. |
 | `voice.glide` | float | 0–2000 | ms | log0 | 0 | Portamento time between notes (mono/legato; in poly, slides from the last note played). |
-| `voice.level` | float | −24…+6 | dB | lin | 0 | Overall Patch loudness before effects. |
+| `voice.level` | float | −24…+6 | dB | lin | −14 | Overall Patch loudness before effects. |
 | `voice.bendRange` | int | 0–24 | st | int | 2 | Pitch-bend range up and down. |
 | `voice.drift` | float | 0–30 | ct | lin | 3 | Slow random per-voice pitch wander, for analog-like life. |
 | `voice.panSpread` | float | 0–100 | % | lin | 20 | How far successive voices are spread across the stereo field. |

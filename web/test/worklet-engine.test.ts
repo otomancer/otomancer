@@ -70,10 +70,10 @@ test('setParam reaches the core and is clamped there', () => {
   port.deliver({ type: 'noteOn', note: 60, velocity: 127 });
   run(engine, seconds(0.2));
   const base = run(engine, seconds(0.1)).peak;
-  port.deliver({ type: 'setParam', id: 2, value: 1000 }); // voice.level: clamps to +6 dB
+  port.deliver({ type: 'setParam', id: 2, value: 1000 }); // voice.level: clamps to +6 dB, 20 dB above the default (-14 dB)
   run(engine, seconds(0.1));
   const loud = run(engine, seconds(0.1)).peak;
-  assert.ok(Math.abs(loud / base - 1.995) < 0.06);
+  assert.ok(Math.abs(loud / base - 10) < 0.3);
 });
 
 test('status reports the peak and the voices at about 30 Hz, only when something changed', () => {
