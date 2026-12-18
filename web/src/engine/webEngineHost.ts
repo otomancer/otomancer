@@ -84,6 +84,8 @@ export class WebEngineHost implements EngineHost {
    * so the new context runs at once. Loading the current Patch into the new engine is the app's job, on `ready`.
    */
   async restart(): Promise<void> {
+    // A start in progress is already what a restart would build; a second one would race it.
+    if (this.#snapshot.status === 'loading') return this.start();
     try {
       this.#client?.allNotesOff();
     } catch {

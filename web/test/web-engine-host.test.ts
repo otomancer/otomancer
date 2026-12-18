@@ -176,3 +176,17 @@ test('a start that failed can be restarted', async () => {
   node.port.deliver({ type: 'ready' });
   assert.equal(host.snapshot.status, 'ready');
 });
+
+test('restart while the engine is still loading does not build a second node', async () => {
+  let nodes = 0;
+  const context = new FakeContext();
+  const host = new WebEngineHost({ wasmUrl: 'x', workletUrl: 'y' }, {
+    loadModule: async () => ({}) as WebAssembly.Module,
+    createContext: () => context as never,
+    createNode: () => (nodes++, new FakeNode() as never),
+  });
+  const started = host.start();
+  await host.restart();
+  await started;
+  assert.equal(nodes, 1);
+});
