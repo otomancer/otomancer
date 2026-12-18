@@ -174,6 +174,7 @@ SvfOut svfTick(SvfStage& s, float in, float g, float k) {
 void Engine::init(float sampleRate) {
   sampleRate_ = clampFloat(sampleRate, kMinSampleRate, kMaxSampleRate, 48000.0f);
   generateWavetables();
+  fx_.init(sampleRate_);
   driftCoef_ = 1.0f - std::exp(-6.2831853f * kDriftRate * static_cast<float>(kControlInterval) / sampleRate_);
   // Variance of white noise (0.577 RMS) through two identical one-pole low-passes: k (1 + a^2) / (2 - k)^3, a = 1 - k.
   const float a = 1.0f - driftCoef_;
@@ -531,6 +532,28 @@ void Engine::renderVoice(Voice& v, int count, float* left, float* right) {
   }
 }
 
+FxParams Engine::fxParams() const {
+  const schema::EngineParams& e = patch_.engine;
+  FxParams f;
+  f.driveAmount = e.fx_drive_amount;
+  f.driveMix = e.fx_drive_mix;
+  f.chorusRate = e.fx_chorus_rate;
+  f.chorusDepth = e.fx_chorus_depth;
+  f.chorusMix = e.fx_chorus_mix;
+  f.delayTimeMs = delayTimeMs(e.fx_delay_sync != 0, e.fx_delay_time, e.fx_delay_division, patch_.tempo);
+  f.delayFeedback = e.fx_delay_feedback;
+  f.delayDamping = e.fx_delay_damping;
+  f.delayPingPong = e.fx_delay_pingPong != 0;
+  f.delayMix = e.fx_delay_mix;
+  f.reverbSize = e.fx_reverb_size;
+  f.reverbDecay = e.fx_reverb_decay;
+  f.reverbDamping = e.fx_reverb_damping;
+  f.reverbPreDelay = e.fx_reverb_preDelay;
+  f.reverbMix = e.fx_reverb_mix;
+  f.toneTilt = e.fx_tone_tilt;
+  return f;
+}
+
 void Engine::process(float* left, float* right, int frames) {
   if (frames < 0) frames = 0;
   for (int i = 0; i < frames; ++i) {
@@ -546,6 +569,7 @@ void Engine::process(float* left, float* right, int frames) {
     }
     const int n = frames - done < samplesToControl_ ? frames - done : samplesToControl_;
     for (Voice& v : voices_) renderVoice(v, n, left + done, right + done);
+    fx_.process(fxParams(), left + done, right + done, n);
     done += n;
     samplesToControl_ -= n;
   }

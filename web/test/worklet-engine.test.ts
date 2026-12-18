@@ -74,8 +74,11 @@ test('a loadPatch message with the generated binary layout changes the sound', (
   assert.ok(Math.abs(crossings - 880) <= 3, `got ${crossings} crossings for an octave above A4`);
 });
 
+const OSC_A_LEVEL = 11; // generated parameter id of oscA.level
+
 test('setParam reaches the core and is clamped there', () => {
   const { port, engine } = newEngine();
+  port.deliver({ type: 'setParam', id: OSC_A_LEVEL, value: 20 }); // a quiet oscillator keeps +6 dB under the output limiter
   port.deliver({ type: 'noteOn', note: 60, velocity: 127 });
   run(engine, seconds(0.2));
   const base = run(engine, seconds(0.1)).peak;

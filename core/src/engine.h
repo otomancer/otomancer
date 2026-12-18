@@ -1,8 +1,9 @@
-// The synthesis engine: voices, Osc A, Amp Env, voice.level. Fixed storage, no heap.
+// The synthesis engine: voices and the global effects chain. Fixed storage, no heap.
 #pragma once
 #include <cstdint>
 
 #include "config.h"
+#include "effects.h"
 #include "patch_schema.h"
 
 namespace llmsynth {
@@ -104,6 +105,7 @@ class Engine {
   void holdRemove(int note);
   Voice& allocateVoice(bool& mustSteal);
   void renderVoice(Voice& v, int count, float* left, float* right);
+  FxParams fxParams() const;
 
   float sampleRate_ = 48000.0f;
   float driftCoef_ = 0.0f;   // the Drift low-pass coefficient and the scale that gives it a unit-range swing
@@ -120,6 +122,7 @@ class Engine {
   schema::PatchBlob patch_;                  // the sounding Patch (slot A)
   alignas(4) unsigned char staging_[2][schema::kPatchBlobSize];
   Voice voices_[kMaxVoices];
+  Effects fx_;               // Drive -> Chorus -> Delay -> Reverb -> Tone -> limiter, on the summed voices
 };
 
 }  // namespace llmsynth

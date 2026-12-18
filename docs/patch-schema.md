@@ -347,7 +347,14 @@ Ordered: `1/32`, `1/16T`, `1/16`, `1/16D`, `1/8T`, `1/8`, `1/8D`, `1/4T`, `1/4`,
   - mono keeps the keys held (last note wins): the voice retriggers both envelopes from their current level on every new note, and also returns to the previous held key, with a retrigger, when the sounding key is released. Legato does the same without restarting the envelopes while a key is down; with nothing held a new note starts the envelopes. Releasing the last key releases the voice;
   - `voice.panSpread`: each new voice gets a fixed pan position from a golden-ratio sequence (successive notes land on different, mostly opposite sides), scaled by the spread, with an equal-power law that leaves a centred voice at unity gain;
   - pitch bend arrives as a normalized −1…+1 value (`llm_pitch_bend`) and moves every voice by that fraction of `voice.bendRange` semitones;
-  - dry/wet `mix` is equal-power for chorus, delay and reverb, and linear for drive.
+  - dry/wet `mix` is equal-power for chorus, delay and reverb (gains cos and sin of `mix` · 90°), and linear for drive; a mix of 0 is exactly the dry signal;
+  - effects (ticket 07), all in-house, with no DaisySP module adopted; parameter changes are ramped over each 32-sample control interval:
+    - **Drive**: a `tanh` saturator with 0–30 dB of pre-gain (`amount`), compensated by the square root of that gain; `amount` 0 is a bypass whatever the mix;
+    - **Chorus**: two modulated taps per channel around 10 ms, swinging up to ±5 ms (`depth`), the channels a quarter period apart; the wet signal is the two taps summed at −3 dB each;
+    - **Delay**: a stereo line, smoothed time changes (about 4 Hz glide), a one-pole low-pass in the feedback path (`damping` 0 % ≈ transparent, 100 % ≈ 800 Hz). Ping-pong feeds the mono sum of the input into the left line and crosses the feedback, so repeats alternate L, R, L… The synced time is the division in beats at the Patch `tempo` (a free `fx.delay.time` ignores both), capped at 2000 ms;
+    - **Reverb**: mono pre-delay, then an FDN of 8 lines (Householder feedback matrix, mutually prime lengths of about 23–57 ms at `size` 50 %, scaled 0.35× to 1.65× over `size`), with a slowly modulated read position per line, a one-pole damping low-pass per line and a per-line gain that gives −60 dB after `decay`. Left and right take alternate lines. The 4-line lite option (`-DLLM_REVERB_LINES=4`) keeps every other line;
+    - **Tone**: the signal split by a one-pole low-pass at 1 kHz; the low band gets −`tilt` dB and the high band +`tilt` dB, so the response tilts by 2 · `tilt` dB between the extremes; 0 is exactly transparent.
+  - the **output limiter** is a lookahead brick-wall limiter with a −1 dBFS ceiling (headroom for inter-sample peaks), 1.5 ms lookahead (the whole output is delayed by that much), 100 ms release and a final clamp to ±1. Non-finite samples are silenced at the input of the effects, so one bad sample cannot poison a feedback path.
 - No automatic loudness normalization in the core. Consistent loudness across Patches comes from factory Patches and the few-shot set being levelled to a common reference (−18 LUFS, [Factory Patches, Loudness reference](factory-patches.md#loudness-reference)), and is checked offline (*Test and evaluation strategy*).
 - Tempo lock and Latch: app/runtime controls (see [Tempo](#tempo) and [Pattern](#pattern)).
 - MIDI learn bindings for Macros and for the Morph position: app settings; default map CC 16–19 (Macros) and CC 20 (Morph position), which is also the fixed map for plugin and hardware builds.
@@ -364,6 +371,6 @@ Ordered: `1/32`, `1/16T`, `1/16`, `1/16D`, `1/8T`, `1/8`, `1/8D`, `1/4T`, `1/4`,
 
 ## Implementation notes
 
-- DaisySP (MIT modules only, vendored; the LGPL submodule is not used): Svf, Adsr, OnePole, Chorus, DelayLine, Overdrive, WhiteNoise, Limiter.
-- Written in-house: wavetable oscillator with phase modulation and mip-maps; 8-line modulated FDN reverb (4-line "lite" option on small targets); Drift.
+- DaisySP (MIT modules only, vendored; the LGPL submodule is not used): Svf, Adsr, OnePole, Chorus, DelayLine, Overdrive, WhiteNoise, Limiter. As built, no DaisySP module is vendored yet: the filter, envelopes, noise and the whole effects chain are written in-house, since each needed behaviour DaisySP's version does not give (exact response shapes, a limiter that guarantees full scale). A `ctest` check keeps the LGPL submodule out of the tree.
+- Written in-house: wavetable oscillator with phase modulation and mip-maps; 8-line modulated FDN reverb (4-line "lite" option on small targets, `LLM_REVERB_LINES`); Drift; the lookahead output limiter.
 - Every adopted module's cost is measured on the Daisy as part of the test strategy.

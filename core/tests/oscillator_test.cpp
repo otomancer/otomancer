@@ -12,6 +12,10 @@ using namespace llmsynth::schema;
 
 static constexpr float kSr = 48000.0f;
 static constexpr int kBlock = 128;
+// The output limiter is always on: the tests run the voices 12 dB down so that nothing nears full scale, and the
+// capture helpers undo that gain, so every expectation below is in unit-level terms.
+static constexpr float kTestLevelDb = -12.0f;
+static constexpr float kTestUnit = 0.25118864f;
 
 static void setP(ParamId id, float v) { llm_set_param(static_cast<int>(id), v); }
 
@@ -30,7 +34,7 @@ static void freshEngine() {
   setP(ParamId::ampEnv_attack, 0.1f);
   setP(ParamId::ampEnv_sustain, 100.0f);
   setP(ParamId::ampEnv_velocity, 0.0f);
-  setP(ParamId::voice_level, 0.0f);
+  setP(ParamId::voice_level, kTestLevelDb);
   setP(ParamId::voice_drift, 0.0f);
   setP(ParamId::voice_panSpread, 0.0f);
   setP(ParamId::filter_cutoff, 20000.0f);  // the filter wide open and flat: these tests look at the sources alone
@@ -48,7 +52,7 @@ static std::vector<float> capture(float seconds) {
   out.reserve(static_cast<size_t>(blocks) * kBlock);
   for (int b = 0; b < blocks; ++b) {
     llm_process(l, r, kBlock);
-    out.insert(out.end(), l, l + kBlock);
+    for (int i = 0; i < kBlock; ++i) out.push_back(l[i] / kTestUnit);
   }
   return out;
 }

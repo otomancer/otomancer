@@ -334,7 +334,9 @@ static void testProcessClampsItsArguments() {
 
 static void testSetParamClampsAndIgnoresBadIds() {
   freshEngine();
-  // voice.level +1000 dB clamps to +6 dB: 20 dB (10x) above the default (-14 dB).
+  // voice.level +1000 dB clamps to +6 dB: 20 dB (10x) above the default (-14 dB). A quiet oscillator keeps the
+  // loud case under the output limiter.
+  setP(ParamId::oscA_level, 20.0f);
   llm_note_on(60, 127);
   render(0.2f);
   const float base = render(0.1f).peak;

@@ -11,6 +11,10 @@ using namespace llmsynth::schema;
 
 static constexpr float kSr = 48000.0f;
 static constexpr int kBlock = 128;
+// The output limiter is always on: the tests run the voices 24 dB down so that nothing nears full scale (up to 16 voices sound together), and the
+// capture helpers undo that gain, so every expectation below is in unit-level terms.
+static constexpr float kTestLevelDb = -24.0f;
+static constexpr float kTestUnit = 0.063095734f;
 static constexpr double kPi = 3.14159265358979323846;
 
 static void setP(ParamId id, float v) { llm_set_param(static_cast<int>(id), v); }
@@ -24,7 +28,7 @@ static void freshEngine() {
   setP(ParamId::ampEnv_attack, 0.5f);
   setP(ParamId::ampEnv_sustain, 100.0f);
   setP(ParamId::ampEnv_velocity, 0.0f);
-  setP(ParamId::voice_level, 0.0f);
+  setP(ParamId::voice_level, kTestLevelDb);
   setP(ParamId::voice_drift, 0.0f);
   setP(ParamId::voice_panSpread, 0.0f);
   setP(ParamId::oscA_level, 100.0f);
@@ -45,8 +49,10 @@ static Stereo capture(float seconds) {
   const int blocks = static_cast<int>(seconds * kSr) / kBlock;
   for (int b = 0; b < blocks; ++b) {
     llm_process(l, r, kBlock);
-    out.l.insert(out.l.end(), l, l + kBlock);
-    out.r.insert(out.r.end(), r, r + kBlock);
+    for (int i = 0; i < kBlock; ++i) {
+      out.l.push_back(l[i] / kTestUnit);
+      out.r.push_back(r[i] / kTestUnit);
+    }
   }
   return out;
 }

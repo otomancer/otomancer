@@ -13,6 +13,10 @@ using namespace llmsynth::schema;
 
 static constexpr float kSr = 48000.0f;
 static constexpr int kBlock = 128;
+// The output limiter is always on: the tests run the voices 12 dB down so that nothing nears full scale, and the
+// capture helpers undo that gain, so every expectation below is in unit-level terms.
+static constexpr float kTestLevelDb = -12.0f;
+static constexpr float kTestUnit = 0.25118864f;
 static constexpr double kPi = 3.14159265358979323846;
 
 static void setP(ParamId id, float v) { llm_set_param(static_cast<int>(id), v); }
@@ -26,7 +30,7 @@ static void freshEngine() {
   setP(ParamId::ampEnv_attack, 0.5f);
   setP(ParamId::ampEnv_sustain, 100.0f);
   setP(ParamId::ampEnv_velocity, 0.0f);
-  setP(ParamId::voice_level, 0.0f);
+  setP(ParamId::voice_level, kTestLevelDb);
   setP(ParamId::voice_drift, 0.0f);
   setP(ParamId::voice_panSpread, 0.0f);
   setP(ParamId::oscA_level, 100.0f);
@@ -43,7 +47,7 @@ static std::vector<float> capture(float seconds) {
   std::vector<float> out;
   for (int b = 0; b < blocks; ++b) {
     llm_process(l, r, kBlock);
-    out.insert(out.end(), l, l + kBlock);
+    for (int i = 0; i < kBlock; ++i) out.push_back(l[i] / kTestUnit);
   }
   return out;
 }
@@ -126,8 +130,9 @@ static void testResonanceMapsExponentiallyToQ() {
     freshEngine();
     setP(ParamId::filter_cutoff, 440.0f);
     setP(ParamId::filter_resonance, c.percent);
-    setP(ParamId::voice_level, -24.0f);  // headroom for the resonant peak
-    const double g = settledGain(69) * 15.848932;  // undo -24 dB
+    setP(ParamId::voice_level, -24.0f);  // headroom for the resonant peak (the lowest level: with the oscillator at
+    setP(ParamId::oscA_level, 25.118864f);  // 25.1 % the net gain is -24 dB, the capture undoes -12 dB of it)
+    const double g = settledGain(69) * 15.848932;  // undo the rest: -24 dB net
     CHECK_ABS(db(g), db(c.q), 0.5);
   }
 }
@@ -261,9 +266,11 @@ static void testReleaseFallsSixtyDbInTheReleaseTime() {
   capture(0.1f);
   llm_note_off(84);
   const std::vector<double> t = envelopeTrace(0.3f);
-  CHECK_NEAR(t[24], std::pow(10.0, -3.0 * 50.0 / 200.0), 0.1 * 0.178);   // windows end at (i + 1) * 2 ms
-  CHECK_NEAR(t[49], std::pow(10.0, -3.0 * 100.0 / 200.0), 0.1 * 0.0316);
-  CHECK_ABS(t[99], 0.001, 0.0004);  // -60 dB at the release time
+  // Windows end at (i + 1) * 2 ms; the output limiter's lookahead delays everything by 1.5 ms.
+  const double lag = 1.5;
+  CHECK_NEAR(t[24], std::pow(10.0, -3.0 * (50.0 - lag) / 200.0), 0.1 * 0.178);
+  CHECK_NEAR(t[49], std::pow(10.0, -3.0 * (100.0 - lag) / 200.0), 0.1 * 0.0316);
+  CHECK_ABS(t[99], std::pow(10.0, -3.0 * (200.0 - lag) / 200.0), 0.0004);  // -60 dB at the release time
 }
 
 static void testAmpEnvVelocityScalesLoudness() {

@@ -92,6 +92,25 @@ else()
   target_link_libraries(oscillator_test PRIVATE llm_synth_core)
   add_test(NAME oscillator_test COMMAND oscillator_test)
 
+  # The effects chain through its own interface (src/effects.h), at 8 reverb lines and at the 4-line lite option.
+  add_executable(effects_test tests/effects_test.cpp)
+  target_include_directories(effects_test PRIVATE src)
+  target_link_libraries(effects_test PRIVATE llm_synth_core)
+  add_test(NAME effects_test COMMAND effects_test)
+
+  add_executable(effects_lite_test tests/effects_test.cpp src/effects.cpp)
+  target_include_directories(effects_lite_test PRIVATE src)
+  target_compile_definitions(effects_lite_test PRIVATE LLM_REVERB_LINES=4 LLM_REVERB_LINES_TEST_EXPECTED=4)
+  add_test(NAME effects_lite_test COMMAND effects_lite_test)
+
+  # Licensing guard: only MIT DaisySP modules may be vendored; the LGPL submodule must not be in the tree.
+  add_test(NAME no_lgpl_vendored
+           COMMAND sh -c "test -z \"$(find ${CMAKE_CURRENT_SOURCE_DIR}/.. \\( -name node_modules -o -name build -o -name .git \\) -prune -o -ipath '*daisysp*lgpl*' -print)\"")
+
+  add_executable(fx_chain_test tests/fx_chain_test.cpp)
+  target_link_libraries(fx_chain_test PRIVATE llm_synth_core)
+  add_test(NAME fx_chain_test COMMAND fx_chain_test)
+
   add_executable(filter_test tests/filter_test.cpp)
   target_link_libraries(filter_test PRIVATE llm_synth_core)
   add_test(NAME filter_test COMMAND filter_test)
