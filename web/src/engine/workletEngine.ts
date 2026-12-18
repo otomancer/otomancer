@@ -19,7 +19,16 @@ export class WorkletEngine {
   #lastPeak = 0;
   #lastVoices = 0;
 
-  constructor(module: WebAssembly.Module, sampleRate: number, port: MessagePortLike) {
+  /**
+   * `log` receives diagnostics (the default is the console, which the AudioWorklet scope has). The start-up time
+   * of the core includes generating the wavetables; docs/testing.md budgets it at 500 ms in the worklet.
+   */
+  constructor(
+    module: WebAssembly.Module,
+    sampleRate: number,
+    port: MessagePortLike,
+    log: (message: string) => void = (message) => console.info(`[llm-synth] ${message}`),
+  ) {
     this.#port = port;
     this.#sampleRate = sampleRate;
     port.onmessage = (event) => {
@@ -27,7 +36,9 @@ export class WorkletEngine {
       if (message) this.#queue.push(message);
     };
     try {
+      const started = Date.now();
       this.#core = new Core(module, sampleRate);
+      log(`core init (wavetable generation included): ${Date.now() - started} ms`);
       this.#post({ type: 'ready' });
     } catch (error) {
       this.#post({ type: 'error', message: `engine failed to start: ${String(error)}` });

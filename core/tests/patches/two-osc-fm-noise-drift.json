@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "name": "Two oscillators, FM, noise and Drift",
+  "engine": {
+    "voice": { "level": -15.3, "drift": 20 },
+    "oscA": { "table": "bell", "position": 60, "fm": 35, "fine": -5 },
+    "oscB": { "table": "vowels", "position": 40, "octave": -1, "semitone": 7, "level": 50, "fine": 9 },
+    "noise": { "level": 12, "color": -40 },
+    "ampEnv": { "attack": 5, "sustain": 80, "release": 200 }
+  }
+}

@@ -12,7 +12,7 @@ using namespace llmsynth::render;
 namespace schema = llmsynth::schema;
 
 namespace {
-constexpr double kInitLufs = -18.01;  // Init on the standard signal at 48 kHz, as measured when the default was set
+constexpr double kInitLufs = -17.94;  // Init on the standard signal at 48 kHz (-18.01 before ticket 05: cubic table interpolation is 0.07 dB brighter)
 
 schema::PatchBlob initPatch() {
   schema::PatchBlob p;

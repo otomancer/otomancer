@@ -15,6 +15,7 @@ using schema::ParamInfo;
 constexpr float kStealFadeSeconds = 0.003f;  // 2-5 ms fade when a voice is stolen
 constexpr float kSilence = 1e-4f;            // release ends here (-80 dB)
 constexpr float kAttackTarget = 1.3f;        // attack is an RC rise towards 1.3, stopping at 1
+constexpr float kDriftRate = 0.15f;       // Hz: the bandwidth of each of the two low-pass stages of the pitch wander ("slow")
 constexpr float kAttackShape = 1.4663371f;   // ln(1.3 / (1.3 - 1)): the RC time constants needed to reach 1
 
 float dbToLinear(float db) { return std::pow(10.0f, db / 20.0f); }
@@ -29,11 +30,95 @@ constexpr float kSettle = 1e-3f;  // the fraction of a distance left when a time
 // Per-sample factor that shrinks a distance to kSettle of itself in `ms` milliseconds.
 float fallFactor(float ms, float sampleRate) { return std::pow(kSettle, 1.0f / (ms * 0.001f * sampleRate)); }
 
+// Cubic (Catmull-Rom) interpolation between y1 and y2 at fraction x: the images of linear interpolation would sit
+// only about 40 dB below the signal for the top harmonic of a mip level (8 samples per cycle).
+float cubic(float y0, float y1, float y2, float y3, float x) {
+  const float c1 = 0.5f * (y2 - y0);
+  const float c2 = y0 - 2.5f * y1 + 2.0f * y2 - 0.5f * y3;
+  const float c3 = 0.5f * (y3 - y0) + 1.5f * (y1 - y2);
+  return ((c3 * x + c2) * x + c1) * x + y1;
+}
+
+float readFrame(const float* t, int mask, int i, float x) {
+  return cubic(t[(i - 1) & mask], t[i], t[(i + 1) & mask], t[(i + 2) & mask], x);
+}
+
+// One oscillator sample: cubic interpolation inside a frame, linear between the two neighbouring frames.
+float readOsc(const Voice::Osc& o, int table, float phase) {
+  const int len = mipLength(o.mip);
+  const int mask = len - 1;
+  const float pos = phase * static_cast<float>(len);
+  const int i = static_cast<int>(pos) & mask;
+  const float fx = pos - std::floor(pos);
+  const float maxFrame = static_cast<float>(kTableFrames - 1);
+  const float fr = o.frame < 0.0f ? 0.0f : (o.frame > maxFrame ? maxFrame : o.frame);
+  const int f0 = static_cast<int>(fr);
+  const float ff = fr - static_cast<float>(f0);
+  const float sa = readFrame(tableFrame(table, o.mip, f0), mask, i, fx);
+  if (ff == 0.0f) return sa;
+  const float sb = readFrame(tableFrame(table, o.mip, f0 + 1), mask, i, fx);
+  return sa + (sb - sa) * ff;
+}
+
+uint32_t hash32(uint32_t x) {
+  x ^= x >> 16;
+  x *= 0x7feb352dU;
+  x ^= x >> 15;
+  x *= 0x846ca68bU;
+  x ^= x >> 16;
+  return x;
+}
+
+// Uniform white noise in [-1, 1) from a xorshift32 generator: integer arithmetic only, identical on every target.
+float nextWhite(uint32_t& state) {
+  state ^= state << 13;
+  state ^= state >> 17;
+  state ^= state << 5;
+  return static_cast<float>(static_cast<int32_t>(state)) * (1.0f / 2147483648.0f);
+}
+
+// noise.color -100..+100 % tilts white noise (0 %) darker with a low-pass (down to 80 Hz) or thinner with a
+// high-pass (up to 12 kHz); 0 % is unfiltered; the gain compensation keeps the RMS level constant.
+void noiseColour(Voice& v, float colorPercent, float sampleRate) {
+  const float c = colorPercent * 0.01f;
+  const float m = c < 0.0f ? -c : c;
+  const float cutoff = c < 0.0f ? 40000.0f * std::pow(0.002f, m) : 20.0f * std::pow(600.0f, m);
+  const float a = (c == 0.0f) ? 1.0f : 1.0f - std::exp(-6.2831853f * cutoff / sampleRate);  // 0 %: white, unfiltered
+  v.noiseCoef = a;
+  v.noiseHighPass = c > 0.0f;
+  // Variance of a one-pole low-pass of unit white noise is a / (2 - a); of the high-pass 1 - 2a + a / (2 - a).
+  const float lowVariance = a / (2.0f - a);
+  const float variance = v.noiseHighPass ? 1.0f - 2.0f * a + lowVariance : lowVariance;
+  v.noiseComp = 1.0f / std::sqrt(variance > 1e-6f ? variance : 1e-6f);
+}
+
+// Moves `value` towards `target`: instantly on a snap, otherwise linearly over the next control interval.
+void approach(float& value, float& step, float target, bool snap) {
+  if (snap) {
+    value = target;
+    step = 0.0f;
+  } else {
+    step = (target - value) / static_cast<float>(kControlInterval);
+  }
+}
+
+void tuneOsc(Voice::Osc& o, float note, int octave, int semitone, float fineCents, float driftCents, float sampleRate) {
+  const float semis = note - 69.0f + 12.0f * static_cast<float>(octave) + static_cast<float>(semitone) + (fineCents + driftCents) * 0.01f;
+  const float freq = 440.0f * std::exp2(semis / 12.0f);
+  o.inc = freq / sampleRate;
+  if (o.inc > 0.5f) o.inc = 0.5f;
+  o.mip = mipForFrequency(freq, sampleRate);
+}
+
 }  // namespace
 
 void Engine::init(float sampleRate) {
   sampleRate_ = clampFloat(sampleRate, kMinSampleRate, kMaxSampleRate, 48000.0f);
   generateWavetables();
+  driftCoef_ = 1.0f - std::exp(-6.2831853f * kDriftRate * static_cast<float>(kControlInterval) / sampleRate_);
+  // Variance of white noise (0.577 RMS) through two identical one-pole low-passes: k (1 + a^2) / (2 - k)^3, a = 1 - k.
+  const float a = 1.0f - driftCoef_;
+  driftScale_ = 0.5f / (0.57735027f * std::sqrt(driftCoef_ * (1.0f + a * a) / ((2.0f - driftCoef_) * (2.0f - driftCoef_) * (2.0f - driftCoef_))));
   schema::setDefaults(patch_);
   std::memset(staging_, 0, sizeof(staging_));
   for (Voice& v : voices_) v = Voice{};
@@ -68,26 +153,29 @@ int Engine::activeVoices() const {
 
 void Engine::updateVoice(Voice& v, bool snap) {
   const schema::EngineParams& e = patch_.engine;
-  const float semis = static_cast<float>(v.note - 69) + 12.0f * static_cast<float>(e.oscA_octave) +
-                      static_cast<float>(e.oscA_semitone) + e.oscA_fine * 0.01f;
-  const float freq = 440.0f * std::exp2(semis / 12.0f);
-  v.inc = freq / sampleRate_;
-  if (v.inc > 0.5f) v.inc = 0.5f;
-  v.mip = mipForFrequency(freq, sampleRate_);
+  const float note = static_cast<float>(v.note);
+  // Drift: white noise through two one-pole low-passes at kDriftRate (a smooth, slow curve), advanced once per
+  // control interval and scaled so that its standard deviation is half of the range: it swings about +-voice.drift cents.
+  if (!snap) {
+    v.driftStage += driftCoef_ * (nextWhite(v.driftRng) - v.driftStage);
+    v.drift += driftCoef_ * (v.driftStage - v.drift);
+  }
+  float wander = v.drift * driftScale_;
+  wander = wander < -1.0f ? -1.0f : (wander > 1.0f ? 1.0f : wander);
+  const float driftCents = wander * e.voice_drift;
+  tuneOsc(v.a, note, e.oscA_octave, e.oscA_semitone, e.oscA_fine, driftCents, sampleRate_);
+  tuneOsc(v.b, note, e.oscB_octave, e.oscB_semitone, e.oscB_fine, driftCents, sampleRate_);
 
   const float velocityGain = 1.0f - (e.ampEnv_velocity * 0.01f) * (1.0f - v.velocity);
-  const float gainTarget = e.oscA_level * 0.01f * dbToLinear(e.voice_level) * velocityGain;
-  const float frameTarget = e.oscA_position * 0.01f * static_cast<float>(kTableFrames - 1);
-  if (snap) {
-    v.gain = gainTarget;
-    v.frame = frameTarget;
-    v.gainStep = 0.0f;
-    v.frameStep = 0.0f;
-  } else {
-    // Linear smoothing over the control interval, so parameter edits do not zipper.
-    v.gainStep = (gainTarget - v.gain) / static_cast<float>(kControlInterval);
-    v.frameStep = (frameTarget - v.frame) / static_cast<float>(kControlInterval);
-  }
+  const float voiceGain = dbToLinear(e.voice_level) * velocityGain;
+  approach(v.a.gain, v.a.gainStep, e.oscA_level * 0.01f * voiceGain, snap);
+  approach(v.b.gain, v.b.gainStep, e.oscB_level * 0.01f * voiceGain, snap);
+  approach(v.a.frame, v.a.frameStep, e.oscA_position * 0.01f * static_cast<float>(kTableFrames - 1), snap);
+  approach(v.b.frame, v.b.frameStep, e.oscB_position * 0.01f * static_cast<float>(kTableFrames - 1), snap);
+  approach(v.noiseGain, v.noiseGainStep, e.noise_level * 0.01f * voiceGain, snap);
+  noiseColour(v, e.noise_color, sampleRate_);
+  // oscA.fm 100 % is a phase-modulation index of 2 pi rad: one cycle of A's phase per unit of B's output.
+  approach(v.fm, v.fmStep, e.oscA_fm * 0.01f, snap);
 
   v.attackCoeff = 1.0f - std::exp(-kAttackShape / (e.ampEnv_attack * 0.001f * sampleRate_));
   v.decayFactor = fallFactor(e.ampEnv_decay, sampleRate_);
@@ -100,7 +188,12 @@ void Engine::startVoice(Voice& v, int note, float velocity) {
   v.note = note;
   v.velocity = velocity;
   v.order = nextOrder_++;
-  v.phase = 0.0f;
+  v.rng = hash32(v.order * 2654435761U + 0x9E3779B9U) | 1U;
+  v.driftRng = hash32(v.order * 2246822519U + 0x7F4A7C15U) | 1U;
+  v.driftStage = v.drift = 0.5f * nextWhite(v.driftRng) / driftScale_;  // start inside the stationary range: voices differ at once
+  v.noiseLp = 0.0f;
+  v.a.phase = 0.0f;
+  v.b.phase = 0.0f;
   v.env = 0.0f;
   v.stealing = false;
   v.stealFade = 1.0f;
@@ -195,28 +288,38 @@ void Engine::renderVoice(Voice& v, int count, float* left, float* right) {
         return;
     }
 
-    v.gain += v.gainStep;
-    v.frame += v.frameStep;
+    v.a.gain += v.a.gainStep;
+    v.b.gain += v.b.gainStep;
+    v.a.frame += v.a.frameStep;
+    v.b.frame += v.b.frameStep;
+    v.fm += v.fmStep;
+    v.noiseGain += v.noiseGainStep;
 
-    // Osc A: linear interpolation inside a frame and between the two neighbouring frames.
-    const float pos = v.phase * static_cast<float>(kTableSize);
-    const int i0 = static_cast<int>(pos) & (kTableSize - 1);
-    const int i1 = (i0 + 1) & (kTableSize - 1);
-    const float fx = pos - std::floor(pos);
-    const float fr = v.frame < 0.0f ? 0.0f : (v.frame > static_cast<float>(kTableFrames - 1) ? static_cast<float>(kTableFrames - 1) : v.frame);
-    const int f0 = static_cast<int>(fr);
-    const int f1 = f0 + 1 < kTableFrames ? f0 + 1 : f0;
-    const float ff = fr - static_cast<float>(f0);
-    const float* a = tableFrame(v.mip, f0);
-    const float* b = tableFrame(v.mip, f1);
-    const float sa = a[i0] + (a[i1] - a[i0]) * fx;
-    const float sb = b[i0] + (b[i1] - b[i0]) * fx;
-    const float sample = sa + (sb - sa) * ff;
+    // Osc B phase-modulates Osc A, and is mixed in at its own level. It is only computed when it is heard or used.
+    float mix = 0.0f;
+    float modulation = 0.0f;
+    if (v.b.gain != 0.0f || v.fm != 0.0f) {
+      const float sb = readOsc(v.b, patch_.engine.oscB_table, v.b.phase);
+      modulation = v.fm * sb;
+      mix += sb * v.b.gain;
+    }
+    v.b.phase += v.b.inc;
+    if (v.b.phase >= 1.0f) v.b.phase -= 1.0f;
+    if (v.a.gain != 0.0f) {
+      float phase = v.a.phase + modulation;
+      phase -= std::floor(phase);
+      mix += readOsc(v.a, patch_.engine.oscA_table, phase) * v.a.gain;
+    }
+    v.a.phase += v.a.inc;
+    if (v.a.phase >= 1.0f) v.a.phase -= 1.0f;
 
-    v.phase += v.inc;
-    if (v.phase >= 1.0f) v.phase -= 1.0f;
+    if (v.noiseGain != 0.0f) {
+      const float white = nextWhite(v.rng);
+      v.noiseLp += v.noiseCoef * (white - v.noiseLp);
+      mix += (v.noiseHighPass ? white - v.noiseLp : v.noiseLp) * v.noiseComp * v.noiseGain;
+    }
 
-    float out = sample * v.env * v.gain;
+    float out = mix * v.env;
     if (v.stealing) {
       v.stealFade -= stealStep;
       out *= v.stealFade > 0.0f ? v.stealFade : 0.0f;

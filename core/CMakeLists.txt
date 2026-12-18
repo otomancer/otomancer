@@ -66,7 +66,7 @@ if(EMSCRIPTEN)
   list(TRANSFORM _exports PREPEND "_")
   list(JOIN _exports "," _exports_csv)
   target_link_options(llm_synth_core_wasm PRIVATE
-    --no-entry -sSTANDALONE_WASM=1 -sFILESYSTEM=0 -sALLOW_MEMORY_GROWTH=0 -sINITIAL_MEMORY=16777216
+    --no-entry -sSTANDALONE_WASM=1 -sFILESYSTEM=0 -sALLOW_MEMORY_GROWTH=0 -sINITIAL_MEMORY=33554432
     -sSTACK_SIZE=65536 -sERROR_ON_UNDEFINED_SYMBOLS=1 "-sEXPORTED_FUNCTIONS=${_exports_csv}")
 else()
   add_executable(schema_test tests/schema_test.cpp)
@@ -81,6 +81,16 @@ else()
   add_executable(subset_check tests/subset_check.cpp)
   target_link_libraries(subset_check PRIVATE llm_synth_schema)
   add_test(NAME subset_check COMMAND subset_check)
+
+  # The wavetables are tested through their own interface (src/wavetables.h), not only through the C ABI.
+  add_executable(wavetable_test tests/wavetable_test.cpp)
+  target_include_directories(wavetable_test PRIVATE src)
+  target_link_libraries(wavetable_test PRIVATE llm_synth_core)
+  add_test(NAME wavetable_test COMMAND wavetable_test)
+
+  add_executable(oscillator_test tests/oscillator_test.cpp)
+  target_link_libraries(oscillator_test PRIVATE llm_synth_core)
+  add_test(NAME oscillator_test COMMAND oscillator_test)
 
   add_executable(synth_test tests/synth_test.cpp)
   target_link_libraries(synth_test PRIVATE llm_synth_core)

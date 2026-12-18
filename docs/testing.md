@@ -144,6 +144,7 @@ Indicative cost: about $5–10 per mid-tier model per full run.
 ### Boot time in the browser
 
 - Wavetable generation inside `init(sampleRate)` must take **≤ 500 ms** in the worklet (Chromium, mid-range machine).
+- The worklet logs the time of `init` (`[llm-synth] core init (wavetable generation included): N ms`). Measured with the 32 procedural tables: about 135 ms when the WASM core runs in Node (V8, the same engine as Chromium), and about 320 ms for the unoptimized native test build.
 - If it is slower, the fallback from [Application architecture, Engine startup](architecture.md#engine-startup) applies: precomputed tables shipped as an asset.
 
 ### Pattern

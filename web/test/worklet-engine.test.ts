@@ -9,9 +9,9 @@ const module = compileCore();
 const SR = 48000;
 const BLOCK = 128;
 
-function newEngine() {
+function newEngine(log: (message: string) => void = () => {}) {
   const port = new FakePort();
-  const engine = new WorkletEngine(module, SR, port);
+  const engine = new WorkletEngine(module, SR, port, log);
   return { port, engine };
 }
 
@@ -41,6 +41,15 @@ test('the compiled core needs no imports: the worklet can instantiate it with an
 test('instantiating the core posts ready', () => {
   const { port } = newEngine();
   assert.deepEqual(port.sentOfType('ready'), [{ type: 'ready' }]);
+});
+
+test('the core start-up time, which includes the wavetable generation, is measured and logged', () => {
+  const lines: string[] = [];
+  newEngine((message) => lines.push(message));
+  assert.equal(lines.length, 1);
+  assert.match(lines[0]!, /^core init \(wavetable generation included\): \d+(\.\d+)? ms$/);
+  const ms = Number(/: ([\d.]+) ms/.exec(lines[0]!)![1]);
+  assert.ok(ms < 5000, `${ms} ms`); // the 500 ms budget is for the worklet in Chromium; Node here is only a smoke bound
 });
 
 test('a note-on message sounds in the very next block, and note-off releases to silence', () => {
