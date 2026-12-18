@@ -15,12 +15,6 @@
 
 namespace llmsynth::render {
 
-struct Audio {
-  std::vector<float> left, right;
-  double sampleRate = 48000.0;
-};
-
-inline constexpr int kRenderBlock = 128;           // frames per llm_process call; events split blocks
 inline constexpr double kTailSilenceDbfs = -90.0;  // the tail ends when the signal stays below this ...
 inline constexpr double kTailSilenceWindow = 0.01; // ... for this many seconds,
 inline constexpr double kTailMaxSeconds = 6.0;     // or at this length after the last event, whichever comes first
@@ -44,8 +38,8 @@ inline bool renderPatch(const void* blob, size_t blobSize, const Script& script,
   }
   llm_all_notes_off();
 
-  Audio a;
-  a.sampleRate = sampleRate;
+  Audio audio;
+  audio.sampleRate = sampleRate;
   uint64_t lastEvent = 0;
   for (const Event& e : script.events) lastEvent = std::max(lastEvent, e.frame);
   const uint64_t tailStart = std::max(lastEvent, script.untilFrame);
@@ -67,19 +61,19 @@ inline bool renderPatch(const void* blob, size_t blobSize, const Script& script,
       if (e.kind == Event::On) llm_note_on(e.note, e.velocity);
       else llm_note_off(e.note);
     }
-    uint64_t n = std::min<uint64_t>(kRenderBlock, end - frame);
+    uint64_t n = std::min<uint64_t>(static_cast<uint64_t>(script.blockFrames), end - frame);
     if (next < script.events.size()) n = std::min<uint64_t>(n, script.events[next].frame - frame);
     llm_process(l, r, static_cast<int>(n));
     for (uint64_t i = 0; i < n; ++i) {
-      a.left.push_back(l[i]);
-      a.right.push_back(r[i]);
+      audio.left.push_back(l[i]);
+      audio.right.push_back(r[i]);
       const bool low = std::fabs(l[i]) <= threshold && std::fabs(r[i]) <= threshold;  // NaN is not low
       quiet = low ? quiet + 1 : 0;
     }
     frame += n;
     if (frame >= tailStart && quiet >= window) break;
   }
-  *out = std::move(a);
+  *out = std::move(audio);
   return true;
 }
 
@@ -92,19 +86,19 @@ struct Report {
   uint64_t frames = 0;
 };
 
-inline Report analyze(const Audio& a) {
+inline Report analyze(const Audio& audio) {
   Report r;
-  r.frames = a.left.size();
-  r.seconds = static_cast<double>(r.frames) / a.sampleRate;
-  std::vector<float> l = a.left, rr = a.right;  // measured with non-finite samples replaced by 0
-  for (std::vector<float>* ch : {&l, &rr})
+  r.frames = audio.left.size();
+  r.seconds = static_cast<double>(r.frames) / audio.sampleRate;
+  Audio finite = audio;  // measured with non-finite samples replaced by 0
+  for (std::vector<float>* ch : {&finite.left, &finite.right})
     for (float& v : *ch)
       if (!std::isfinite(v)) {
         ++r.nonFinite;
         v = 0.0f;
       }
-  r.lufs = integratedLoudness(l.data(), rr.data(), l.size(), a.sampleRate);
-  r.truePeakDbtp = truePeakDbtp(l.data(), rr.data(), l.size());
+  r.lufs = integratedLoudness(finite);
+  r.truePeakDbtp = truePeakDbtp(finite);
   r.nonSilent = r.lufs >= -60.0;
   return r;
 }

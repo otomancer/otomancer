@@ -12,6 +12,8 @@ using namespace llmsynth::render;
 namespace schema = llmsynth::schema;
 
 namespace {
+constexpr double kInitLufs = -18.01;  // Init on the standard signal at 48 kHz, as measured when the default was set
+
 schema::PatchBlob initPatch() {
   schema::PatchBlob p;
   schema::setDefaults(p);
@@ -37,6 +39,10 @@ static void testInitPatchStandardSignalIsAudibleAndCleanAndEndsInItsTail() {
   // Held 2 s, default release 300 ms (60 dB): the tail stops at -90 dBFS well before the 6 s limit.
   CHECK(a.left.size() > 2 * 48000 && a.left.size() < 4 * 48000);
   CHECK(a.left.size() == a.right.size());
+  // Init's loudness is frozen: its voice.level default (-14 dB) was chosen to meet the -18 LUFS +- 1 of the factory
+  // loudness reference, so a change to the engine or the default that moves it must be deliberate.
+  CHECK_ABS(r.lufs, -18.0, 1.0);
+  CHECK_ABS(r.lufs, kInitLufs, 0.05);
 }
 
 static void testRenderIsDeterministicForTheSameSeed() {

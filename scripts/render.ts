@@ -5,15 +5,14 @@
 // on stdout; the exit code is 1 when --check fails.
 import { readFileSync } from 'node:fs';
 import { definition, initPatch } from '../schema/src/index.ts';
-import { runNative } from './lib/render.ts';
+import { runNative, unwrapPatch } from './lib/render.ts';
 
 const [source, ...rest] = process.argv.slice(2);
 if (!source) {
   console.error('usage: node scripts/render.ts <patch.json | init> [llm_render options]');
   process.exit(2);
 }
-const json = source === 'init' ? initPatch(definition) : (JSON.parse(readFileSync(source, 'utf8')) as { patch?: unknown });
-const patch = source === 'init' ? json : ((json as { patch?: unknown }).patch ?? json);
+const patch = source === 'init' ? initPatch(definition) : unwrapPatch(JSON.parse(readFileSync(source, 'utf8')));
 const result = runNative(patch, rest);
 process.stdout.write(result.stdout);
 process.stderr.write(result.stderr);

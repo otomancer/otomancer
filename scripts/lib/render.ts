@@ -58,23 +58,28 @@ export interface NamedPatch {
 const jsonFiles = (dir: string): string[] =>
   existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => join(dir, f)) : [];
 
+/** A file in the "Patch with provenance" shape has its `patch` unwrapped; a bare Patch is returned as is. */
+export function unwrapPatch(json: unknown): unknown {
+  return (json as { patch?: unknown }).patch ?? json;
+}
+
+export const defaultPatchDirs = [join(root, 'core/tests/patches'), join(root, 'content/factory')];
+
 /**
  * Every Patch the render checks and the parity test cover:
  *  - Init, generated from the schema definition;
  *  - the fixtures in core/tests/patches/*.json (core/tests/patches/negative/ is for tests that expect failure);
- *  - the factory Patches in content/factory/*.json once they exist (ticket 09). A file in the "Patch with
- *    provenance" shape has its `patch` unwrapped.
+ *  - the factory Patches in content/factory/*.json once they exist (ticket 09); a missing directory is fine.
+ * Throws when no Patch file is found in any directory: a checker that covers only Init has lost its inputs.
  */
-export function checkedPatches(): NamedPatch[] {
+export function checkedPatches(dirs: string[] = defaultPatchDirs): NamedPatch[] {
   const patches: NamedPatch[] = [{ name: 'init', patch: initPatch(definition) }];
-  const dirs = [join(root, 'core/tests/patches'), join(root, 'content/factory')];
   for (const dir of dirs) {
     for (const file of jsonFiles(dir)) {
-      const json = JSON.parse(readFileSync(file, 'utf8')) as { patch?: unknown };
-      const name = `${dir.endsWith('factory') ? 'factory' : 'fixture'}:${basename(file, '.json')}`;
-      // The factory Init file is the same sound as the generated Init: it is rendered once, under its own name.
-      patches.push({ name, patch: json.patch ?? json });
+      const name = `${basename(dir) === 'factory' ? 'factory' : 'fixture'}:${basename(file, '.json')}`;
+      patches.push({ name, patch: unwrapPatch(JSON.parse(readFileSync(file, 'utf8'))) });
     }
   }
+  if (patches.length === 1) throw new Error(`no Patch file found in ${dirs.join(', ')}: the render checks would cover only Init`);
   return patches;
 }

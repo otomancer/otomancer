@@ -5,7 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { definition, initPatch } from '../../schema/src/index.ts';
-import { root, runNative } from '../lib/render.ts';
+import { checkedPatches, root, runNative, unwrapPatch } from '../lib/render.ts';
 
 const fixture = (name: string): unknown => JSON.parse(readFileSync(join(root, 'core/tests/patches/negative', `${name}.json`), 'utf8'));
 const tmp = (): string => mkdtempSync(join(tmpdir(), 'llm-render-test-'));
@@ -99,4 +99,25 @@ test('the checked set is Init, the fixtures and (later) the factory Patches; neg
   assert.equal(names[0], 'init');
   assert.ok(names.includes('fixture:saw-short-release'));
   assert.ok(!names.some((n) => n.includes('silent') || n.includes('too-loud')));
+});
+
+test('a Patch with provenance is unwrapped, a bare Patch is taken as is', () => {
+  assert.deepEqual(unwrapPatch({ patch: { a: 1 }, provenance: {} }), { a: 1 });
+  assert.deepEqual(unwrapPatch({ a: 1 }), { a: 1 });
+});
+
+test('the checked Patches always include Init and fail loudly when no Patch file is found', () => {
+  assert.ok(checkedPatches().some((p) => p.name === 'init'));
+  assert.ok(checkedPatches().length > 1);
+  const empty = tmp();
+  try {
+    assert.throws(() => checkedPatches([empty, join(empty, 'missing')]), /no Patch/);
+  } finally {
+    rmSync(empty, { recursive: true, force: true });
+  }
+});
+
+test('a missing factory directory is not an error while fixtures exist', () => {
+  const dirs = [join(root, 'core/tests/patches'), join(root, 'content/no-such-factory')];
+  assert.ok(checkedPatches(dirs).length > 1);
 });

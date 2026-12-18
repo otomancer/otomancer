@@ -1,10 +1,10 @@
 // Native <-> WASM parity on every Patch the render checks cover (Init, fixtures, and the factory asset once it
-// exists): residual <= -80 dB relative to the signal. Needs build/core/llm_render and build/wasm/llm_synth_core.wasm.
+// exists): residual <= -80 dB relative to the signal, over the whole render and over its worst 4096-frame window. Needs build/core/llm_render and build/wasm/llm_synth_core.wasm.
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { definition, initPatch } from '../schema/src/index.ts';
-import { PARITY_LIMIT_DB, readWavFloat32, renderWasm, residualDb } from './lib/parity.ts';
+import { PARITY_LIMIT_DB, readWavFloat32, renderWasm, residualDb, worstWindowResidualDb } from './lib/parity.ts';
 import { checkedPatches, runNative, wasmPath } from './lib/render.ts';
 
 if (!existsSync(wasmPath)) {
@@ -15,12 +15,14 @@ if (!existsSync(wasmPath)) {
 const dir = mkdtempSync(join(tmpdir(), 'llm-parity-'));
 let failed = 0;
 
-function residualFor(patch: unknown, sampleRate: number): number {
+function residualFor(patch: unknown, sampleRate: number): { total: number; worstWindow: number } {
   const wav = join(dir, 'native.wav');
   const script = join(dir, 'script.txt');
   const native = runNative(patch, ['--sample-rate', String(sampleRate), '--out', wav, '--write-script', script]);
   if (native.status !== 0) throw new Error(`native render failed: ${native.stderr}`);
-  return residualDb(readWavFloat32(wav), renderWasm(patch, readFileSync(script, 'utf8'), sampleRate));
+  const reference = readWavFloat32(wav);
+  const wasm = renderWasm(patch, readFileSync(script, 'utf8'), sampleRate);
+  return { total: residualDb(reference, wasm), worstWindow: worstWindowResidualDb(reference, wasm) };
 }
 
 try {
@@ -28,10 +30,11 @@ try {
   const jobs = checkedPatches().map((p) => ({ name: p.name, patch: p.patch, sampleRate: 48000 }));
   for (const sampleRate of [44100, 96000]) jobs.push({ name: 'init', patch: initPatch(definition), sampleRate });
   for (const job of jobs) {
-    const db = residualFor(job.patch, job.sampleRate);
-    const ok = db <= PARITY_LIMIT_DB;
+    const { total, worstWindow } = residualFor(job.patch, job.sampleRate);
+    const ok = total <= PARITY_LIMIT_DB && worstWindow <= PARITY_LIMIT_DB;
     if (!ok) failed++;
-    console.log(`${ok ? 'ok  ' : 'FAIL'} ${job.name} @ ${job.sampleRate} Hz: residual ${db === -Infinity ? '-inf' : db.toFixed(1)} dB (limit ${PARITY_LIMIT_DB})`);
+    const fmt = (db: number) => (db === -Infinity ? '-inf' : db.toFixed(1));
+    console.log(`${ok ? 'ok  ' : 'FAIL'} ${job.name} @ ${job.sampleRate} Hz: residual ${fmt(total)} dB, worst window ${fmt(worstWindow)} dB (limit ${PARITY_LIMIT_DB})`);
   }
 
   // The comparison must be able to fail: a different Patch, rendered by WASM, must land far above the limit.

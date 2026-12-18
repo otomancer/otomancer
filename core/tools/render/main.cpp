@@ -1,5 +1,5 @@
 // llm_render: renders a Patch offline through the core, writes a WAV and reports loudness and render checks.
-// See usage() below, docs/testing.md (Render CLI) and scripts/render.ts, which accepts a Patch as JSON.
+// See usage() below, docs/testing.md (Render tool) and scripts/render.ts, which accepts a Patch as JSON.
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -63,6 +63,21 @@ std::string jsonString(const std::string& s) {
   return out + "\"";
 }
 
+// The standard loudness test signal for a Patch blob: it follows the Patch's own tempo and runs the Pattern signal
+// only if the Patch has a Pattern. A blob of the wrong size gets the default tempo and no Pattern; renderPatch
+// reports the size mismatch.
+Script standardSignalFor(const std::string& blob, double sampleRate) {
+  llmsynth::schema::PatchBlob patch;
+  float tempo = 120.0f;
+  bool hasPattern = false;
+  if (blob.size() == sizeof(patch)) {
+    std::memcpy(&patch, blob.data(), sizeof(patch));
+    hasPattern = patch.pattern.mode != 0;
+    if (std::isfinite(patch.tempo)) tempo = std::fmin(std::fmax(patch.tempo, 40.0f), 240.0f);
+  }
+  return standardSignal(hasPattern, tempo, sampleRate);
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -72,18 +87,18 @@ int main(int argc, char** argv) {
   bool check = false;
   Expectation expect;
   for (int i = 1; i < argc; ++i) {
-    const std::string a = argv[i];
+    const std::string arg = argv[i];
     auto value = [&]() -> const char* { return i + 1 < argc ? argv[++i] : nullptr; };
     const char* v = nullptr;
-    if (a == "--check") check = true;
-    else if (a == "--patch-blob" && (v = value())) blobPath = v;
-    else if (a == "--script" && (v = value())) scriptPath = v;
-    else if (a == "--out" && (v = value())) outPath = v;
-    else if (a == "--write-script" && (v = value())) scriptOut = v;
-    else if (a == "--sample-rate" && (v = value())) sampleRate = std::atof(v);
-    else if (a == "--seed" && (v = value())) seed = static_cast<uint32_t>(std::strtoul(v, nullptr, 10));
-    else if (a == "--expect-lufs" && (v = value())) { expect.checkLoudness = true; expect.targetLufs = std::atof(v); }
-    else if (a == "--tolerance" && (v = value())) expect.toleranceLu = std::atof(v);
+    if (arg == "--check") check = true;
+    else if (arg == "--patch-blob" && (v = value())) blobPath = v;
+    else if (arg == "--script" && (v = value())) scriptPath = v;
+    else if (arg == "--out" && (v = value())) outPath = v;
+    else if (arg == "--write-script" && (v = value())) scriptOut = v;
+    else if (arg == "--sample-rate" && (v = value())) sampleRate = std::atof(v);
+    else if (arg == "--seed" && (v = value())) seed = static_cast<uint32_t>(std::strtoul(v, nullptr, 10));
+    else if (arg == "--expect-lufs" && (v = value())) { expect.checkLoudness = true; expect.targetLufs = std::atof(v); }
+    else if (arg == "--tolerance" && (v = value())) expect.toleranceLu = std::atof(v);
     else { usage(); return 2; }
   }
   if (blobPath.empty() || !(sampleRate >= 44100.0 && sampleRate <= 96000.0)) {
@@ -100,16 +115,7 @@ int main(int argc, char** argv) {
   Script script;
   std::string err;
   if (scriptPath.empty()) {
-    llmsynth::schema::PatchBlob p;
-    const bool sizeOk = blob.size() == sizeof(p);
-    float tempo = 120.0f;
-    bool hasPattern = false;
-    if (sizeOk) {  // the Pattern signal follows the Patch's own tempo and runs only if the Patch has a Pattern
-      std::memcpy(&p, blob.data(), sizeof(p));
-      hasPattern = p.pattern.mode != 0;
-      if (std::isfinite(p.tempo)) tempo = std::fmin(std::fmax(p.tempo, 40.0f), 240.0f);
-    }
-    script = standardSignal(hasPattern, tempo, sampleRate);
+    script = standardSignalFor(blob, sampleRate);
   } else {
     std::string text;
     if (!readFile(scriptPath, &text)) {

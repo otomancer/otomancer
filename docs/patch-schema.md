@@ -54,6 +54,8 @@ Rates: oscillators, FM, filter, Amp Env and effects run per sample; modulation s
 | `voice.drift` | float | 0–30 | ct | lin | 3 | Slow random per-voice pitch wander, for analog-like life. |
 | `voice.panSpread` | float | 0–100 | % | lin | 20 | How far successive voices are spread across the stereo field. |
 
+Init's `voice.level` default is −14 dB, not 0: it is what puts Init at −18 LUFS ± 1 on the standard loudness test signal (see [Factory Patches, Loudness reference](factory-patches.md#loudness-reference)); at 0 dB Init measured about −4 LUFS and clipped.
+
 ### oscA (7)
 
 | id | type | range | unit | curve | default | meaning |

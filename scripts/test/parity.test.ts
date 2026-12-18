@@ -1,7 +1,7 @@
 // The residual measure and the resolved-script reader behind the native <-> WASM parity check.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PARITY_LIMIT_DB, parseResolvedScript, residualDb } from '../lib/parity.ts';
+import { PARITY_LIMIT_DB, parseResolvedScript, residualDb, worstWindowResidualDb } from '../lib/parity.ts';
 
 const sine = (n: number, gain = 1): Float32Array => Float32Array.from({ length: n }, (_, i) => gain * Math.sin(i * 0.05));
 const stereo = (g: number) => ({ left: sine(2000, g), right: sine(2000, g) });
@@ -21,12 +21,24 @@ test('a residual against silence or between renders of different length is an er
 });
 
 test('the resolved script is read back with exact frames', () => {
-  const s = parseResolvedScript('@0 on 48 100\n@96000 off 48\nuntil @114688\n');
+  const s = parseResolvedScript('@0 on 48 100\n@96000 off 48\nblock 128\nuntil @114688\n');
   assert.deepEqual(s.events, [
     { frame: 0, on: true, note: 48, velocity: 100 },
     { frame: 96000, on: false, note: 48, velocity: 0 },
   ]);
   assert.equal(s.frames, 114688);
-  assert.throws(() => parseResolvedScript('@0 on 48 100\n'), /until/);
+  assert.equal(s.block, 128);  // the render block size comes from the native tool, not from a constant here
+  assert.throws(() => parseResolvedScript('@0 on 48 100\nblock 128\n'), /until/);
+  assert.throws(() => parseResolvedScript('@0 on 48 100\nuntil @10\n'), /block/);
   assert.throws(() => parseResolvedScript('hello\n'), /not a resolved script line/);
+});
+
+test('a short localized divergence is caught by the worst-window residual even when the aggregate is tiny', () => {
+  const n = 48000;
+  const a = { left: sine(n), right: sine(n) };
+  const b = { left: sine(n), right: sine(n) };
+  for (let i = 20000; i < 20064; i++) b.left[i]! += 0.05; // 64 frames off by 5 %
+  assert.ok(residualDb(a, b) < -50, 'the aggregate hides it');
+  assert.ok(worstWindowResidualDb(a, b, 1024) > -45, 'the worst window does not');
+  assert.equal(worstWindowResidualDb(a, a, 1024), -Infinity);
 });

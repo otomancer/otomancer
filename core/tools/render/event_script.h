@@ -5,6 +5,8 @@
 //   2.0    off 48          <time in seconds> off <note>
 //   @96000 off 52          a time written as @<frame> is an exact sample position
 //   until 8                the signal lasts at least this long (seconds, or @<frame>) before the tail starts
+//   block 128              frames per llm_process call (1..kRenderBlock); the resolved script carries it so that
+//                          every host renders with the same block splitting
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -17,6 +19,10 @@
 
 namespace llmsynth::render {
 
+// The one source of the render block size: frames per llm_process call (events split blocks). The resolved script
+// (`--write-script`) carries it to the WASM parity render.
+inline constexpr int kRenderBlock = 128;
+
 struct Event {
   enum Kind { On, Off };
   uint64_t frame = 0;
@@ -27,6 +33,7 @@ struct Event {
 
 struct Script {
   std::vector<Event> events;  // ordered by frame (stable)
+  int blockFrames = kRenderBlock;
   uint64_t untilFrame = 0;    // the signal lasts at least until here; the tail starts at max(last event, untilFrame)
 };
 
@@ -74,6 +81,12 @@ inline bool parseEventScript(const std::string& text, double sampleRate, Script*
       if (!detail::parseTime(t[1], sampleRate, &script.untilFrame)) return fail("bad time");
       continue;
     }
+    if (t[0] == "block") {
+      int n = 0;
+      if (t.size() != 2 || !detail::parseInt(t[1], 1, kRenderBlock, &n)) return fail("expected: block <1..kRenderBlock>");
+      script.blockFrames = n;
+      continue;
+    }
     Event e;
     if (!detail::parseTime(t[0], sampleRate, &e.frame)) return fail("bad time (expected seconds, @frame or 'until')");
     if (t.size() < 2) return fail("expected: <time> on|off <note> ...");
@@ -104,6 +117,7 @@ inline std::string formatEventScript(const Script& s) {
     if (e.kind == Event::On) out += " " + std::to_string(e.velocity);
     out += "\n";
   }
+  out += "block " + std::to_string(s.blockFrames) + "\n";
   out += "until @" + std::to_string(s.untilFrame) + "\n";
   return out;
 }

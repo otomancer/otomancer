@@ -67,8 +67,14 @@ static void testScriptRoundTripsThroughItsText() {
   std::string err;
   CHECK(parseEventScript(formatEventScript(a), 44100.0, &b, &err));
   CHECK(b.events.size() == a.events.size() && b.untilFrame == a.untilFrame);
+  CHECK(b.blockFrames == kRenderBlock);
+  CHECK(formatEventScript(a).find("block 128\n") != std::string::npos);
   for (size_t i = 0; i < a.events.size(); ++i)
     CHECK(a.events[i].frame == b.events[i].frame && a.events[i].kind == b.events[i].kind && a.events[i].note == b.events[i].note);
+  Script c;
+  CHECK(parseEventScript("block 64\n0 on 60 100\n", 48000.0, &c, &err) && c.blockFrames == 64);
+  CHECK(!parseEventScript("block 129\n", 48000.0, &c, &err));
+  CHECK(!parseEventScript("block 0\n", 48000.0, &c, &err));
 }
 
 int main() {
