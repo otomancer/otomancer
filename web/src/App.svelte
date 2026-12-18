@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { definition, encodePatchBlob } from '@llm-synth/schema';
+  import { definition } from '@llm-synth/schema';
+  import { loadInit } from './factory/factory.ts';
+  import { patchToBlob } from './validation/validate.ts';
   import type { EngineHost, EngineSnapshot } from './engine/engineHost.ts';
   import * as m from './paraglide/messages.js';
   import { t } from './i18n/i18n.svelte.ts';
@@ -19,7 +21,8 @@
       snapshot = s;
       if (s.status === 'ready' && !patchSent) {
         patchSent = true;
-        host.loadPatch(0, encodePatchBlob(definition));
+        // Init is the factory asset, loaded through validation: the only path a Patch takes to the engine.
+        host.loadPatch(0, patchToBlob(definition, loadInit().patch));
       }
     });
     void host.start();
