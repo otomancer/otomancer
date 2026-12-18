@@ -33,6 +33,9 @@ export class EngineClient {
   setParam(id: number, value: number): void {
     this.#send({ type: 'setParam', id, value });
   }
+  setMacro(index: number, value: number): void {
+    this.#send({ type: 'macroPosition', index, value });
+  }
   noteOn(note: number, velocity: number): void {
     this.#send({ type: 'noteOn', note, velocity });
   }

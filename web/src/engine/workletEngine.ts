@@ -100,6 +100,9 @@ export class WorkletEngine {
         case 'setParam':
           core.setParam(m.id, m.value);
           break;
+        case 'macroPosition':
+          core.setMacro(m.index, m.value);
+          break;
         case 'noteOn':
           core.noteOn(m.note, m.velocity);
           break;

@@ -12,11 +12,14 @@
     value,
     onedit,
     onend,
+    armed = false,
   }: {
     param: UiParam;
     value: ParamValue;
     onedit: (value: ParamValue) => void;
     onend: () => void;
+    /** A Macro is armed: a movement is an offset, not a new base, so the control springs back to the base value. */
+    armed?: boolean;
   } = $props();
 
   const STEPS = 1000;
@@ -29,6 +32,7 @@
     onchange={(e) => {
       onedit(e.currentTarget.value);
       onend();
+      if (armed) e.currentTarget.value = value as string;
     }}
   >
     {#each param.values as option (option)}
@@ -43,6 +47,7 @@
     onchange={(e) => {
       onedit(e.currentTarget.checked);
       onend();
+      if (armed) e.currentTarget.checked = value as boolean;
     }}
   />
 {:else if param.type === 'int'}
@@ -54,7 +59,10 @@
     step="1"
     value={value as number}
     oninput={(e) => onedit(e.currentTarget.valueAsNumber)}
-    onchange={onend}
+    onchange={(e) => {
+      onend();
+      if (armed) e.currentTarget.value = String(value);
+    }}
   />
 {:else}
   <input
@@ -65,7 +73,10 @@
     step="1"
     value={Math.round(realToNormalized(param, value as number) * STEPS)}
     oninput={(e) => onedit(normalizedToReal(param, e.currentTarget.valueAsNumber / STEPS))}
-    onchange={onend}
+    onchange={(e) => {
+      onend();
+      if (armed) e.currentTarget.value = String(Math.round(realToNormalized(param, value as number) * STEPS));
+    }}
   />
 {/if}
 

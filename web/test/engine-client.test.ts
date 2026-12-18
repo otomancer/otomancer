@@ -50,11 +50,13 @@ test('commands go out as the typed messages of the protocol', () => {
   client.noteOn(60, 100);
   client.noteOff(60);
   client.setParam(2, -3);
+  client.setMacro(1, 0.5);
   client.allNotesOff();
   assert.deepEqual(port.sent.map((s) => s.message), [
     { type: 'noteOn', note: 60, velocity: 100 },
     { type: 'noteOff', note: 60 },
     { type: 'setParam', id: 2, value: -3 },
+    { type: 'macroPosition', index: 1, value: 0.5 },
     { type: 'allNotesOff' },
   ]);
 });

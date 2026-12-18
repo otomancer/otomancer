@@ -14,6 +14,7 @@ function fakeHost() {
   return {
     calls,
     setParam: (id: number, value: number) => void calls.push(['setParam', id, value]),
+    setMacro: (index: number, value: number) => void calls.push(['setMacro', index, value]),
     loadPatch: (slot: number, blob: ArrayBuffer) => void calls.push(['loadPatch', slot, blob.byteLength]),
   };
 }
@@ -200,4 +201,81 @@ test('moving a Macro is neither an edit nor a step', () => {
   store.setParam('filter.cutoff', 12000);
   store.endGesture();
   assert.equal(store.state.canUndo, false, 'the drag came back to where it began');
+});
+
+test('a Macro position goes to the engine, and is still no edit and no step', () => {
+  const { store, host } = setup();
+  store.setMacroPosition(2, 0.4);
+  assert.deepEqual(host.calls, [['setMacro', 2, 0.4]]);
+  store.setMacroPosition(2, 0.4);
+  assert.equal(host.calls.length, 1, 'no change, nothing sent');
+  store.setMacroPosition(9, 0.4);
+  assert.equal(host.calls.length, 1, 'no such Macro');
+});
+
+test('assigning a target by moving a parameter is one undoable step, leaves the base alone and reloads the engine', () => {
+  const { store, host } = setup();
+  const before = store.state.patch;
+  for (const v of [10, 30, 60]) assert.equal(store.assignMacroOffset(0, 'fx.reverb.mix', v), 'ok');
+  store.endGesture();
+  assert.deepEqual(store.state.patch.macros[0].targets, [{ param: 'fx.reverb.mix', amount: 60 }]);
+  assert.equal(paramValue(store.state.patch, 'fx.reverb.mix'), paramValue(before, 'fx.reverb.mix'));
+  assert.equal(host.calls.filter((c) => c[0] === 'setParam').length, 0, 'the base was not set');
+  assert.equal(host.calls.at(-1)![0], 'loadPatch');
+  assert.equal(store.state.edited, true);
+  store.undo();
+  assert.deepEqual(store.state.patch.macros[0].targets, []);
+  assert.equal(store.state.canUndo, false);
+  store.redo();
+  assert.equal(store.state.patch.macros[0].targets.length, 1);
+});
+
+test('assigning to a non-float parameter or a full Macro is refused and changes nothing', () => {
+  const { store, host } = setup();
+  assert.equal(store.assignMacroOffset(0, 'voice.mode', 'mono'), 'not-float');
+  assert.equal(store.state.canUndo, false);
+  assert.equal(host.calls.length, 0);
+  const ids = ['filter.cutoff', 'filter.resonance', 'fx.reverb.mix', 'fx.delay.mix', 'fx.chorus.mix', 'fx.drive.mix', 'noise.level', 'oscA.level'];
+  for (const id of ids) {
+    const spec = definition.params.find((p) => p.id === id)! as { min: number; max: number };
+    assert.equal(store.assignMacroOffset(0, id, paramValue(store.state.patch, id) === spec.max ? spec.min : spec.max), 'ok', id);
+  }
+  store.endGesture();
+  assert.equal(store.assignMacroOffset(0, 'oscB.level', 100), 'full');
+  assert.equal(store.state.patch.macros[0].targets.length, 8);
+});
+
+test('amount edits, removal and renaming are undoable edits; a removal is its own step', () => {
+  const { store, host } = setup();
+  store.assignMacroOffset(1, 'fx.reverb.mix', 50);
+  store.endGesture();
+  store.setMacroTargetAmount(1, 'fx.reverb.mix', -20);
+  store.setMacroTargetAmount(1, 'fx.reverb.mix', -40);
+  store.endGesture();
+  assert.equal(store.state.patch.macros[1].targets[0]!.amount, -40);
+  store.renameMacro(1, 'Rain');
+  store.endGesture();
+  assert.equal(store.state.patch.macros[1].name, 'Rain');
+  store.removeMacroTarget(1, 'fx.reverb.mix');
+  assert.deepEqual(store.state.patch.macros[1].targets, []);
+  assert.equal(host.calls.at(-1)![0], 'loadPatch', 'the engine learns the new targets');
+  store.undo();
+  assert.equal(store.state.patch.macros[1].targets[0]!.amount, -40);
+  store.undo();
+  assert.equal(store.state.patch.macros[1].name, '');
+  store.undo();
+  assert.equal(store.state.patch.macros[1].targets[0]!.amount, 50);
+  store.undo();
+  assert.deepEqual(store.state.patch.macros[1].targets, []);
+});
+
+test('undoing a target edit keeps the live Macro positions and tells the engine the old targets', () => {
+  const { store, host } = setup();
+  store.assignMacroOffset(0, 'fx.reverb.mix', 50);
+  store.endGesture();
+  store.setMacroPosition(0, 0.8);
+  store.undo();
+  assert.equal(store.state.patch.macros[0].value, 0.8);
+  assert.deepEqual(store.state.patch.macros[0].targets, []);
+  assert.equal(host.calls.at(-1)![0], 'loadPatch');
 });

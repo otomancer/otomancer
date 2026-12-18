@@ -35,6 +35,8 @@ export interface EngineHost {
   /** Takes ownership of `patch` (the flat binary Patch): the buffer is transferred and is empty afterwards. */
   loadPatch(slot: PatchSlot, patch: ArrayBuffer): void;
   setParam(id: number, value: number): void;
+  /** A Macro position, 0..1 (a performance control; the core smooths it). */
+  setMacro(index: number, value: number): void;
   noteOn(note: number, velocity: number): void;
   noteOff(note: number): void;
   allNotesOff(): void;

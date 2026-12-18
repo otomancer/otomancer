@@ -7,11 +7,36 @@
   import type { ParamValue } from '../state/params.ts';
   import { filterParams, macrosTargeting } from '../state/paramTable.ts';
   import type { PatchStore } from '../state/patchStore.ts';
+  import type { MacroRefusal } from '../state/macros.ts';
   import * as m from '../paraglide/messages.js';
   import { fmt, t } from '../i18n/i18n.svelte.ts';
+  import { MACRO_COLOURS } from './macroColours.ts';
   import ParamControl from './ParamControl.svelte';
 
-  let { store, patch, snapshot }: { store: PatchStore; patch: PatchJson; snapshot: EngineSnapshot } = $props();
+  let {
+    store,
+    patch,
+    snapshot,
+    armed = null,
+    onrefuse = () => {},
+  }: {
+    store: PatchStore;
+    patch: PatchJson;
+    snapshot: EngineSnapshot;
+    /** The armed Macro: moving a float parameter then sets that Macro's offset instead of the base. */
+    armed?: number | null;
+    /** A movement while armed was refused (a non-float parameter, a full Macro). */
+    onrefuse?: (reason: MacroRefusal, param: string) => void;
+  } = $props();
+
+  function edit(id: string, value: ParamValue) {
+    if (armed === null) {
+      store.setParam(id, value);
+      return;
+    }
+    const outcome = store.assignMacroOffset(armed, id, value);
+    if (outcome !== 'ok') onrefuse(outcome, id);
+  }
 
   const specs = new Map(definition.params.map((p) => [p.id, p]));
   let query = $state('');
@@ -26,7 +51,6 @@
     if (typeof value === 'number') return param.type === 'enum' || param.type === 'bool' ? String(value) : `${number(value)}${'unit' in param && param.unit ? ` ${param.unit}` : ''}`;
     return String(value);
   }
-  const MACRO_COLOURS = ['#e0736a', '#e6b54f', '#6fbf8f', '#6aa3e0'];
 </script>
 
 <section class="edit" data-testid="edit-table">
@@ -58,15 +82,26 @@
         <div class="name" role="cell">
           <code>{param.id}</code>
           {#each macrosTargeting(patch, param.id) as macro (macro)}
-            <span class="dot" style:background={MACRO_COLOURS[macro]} title={String(macro + 1)}></span>
+            <span
+              class="dot"
+              data-testid="dot-{param.id}-{macro}"
+              style:background={MACRO_COLOURS[macro]}
+              title={t(m.edit_macro_dot, { n: macro + 1, name: patch.macros[macro]!.name || t(m.macro_default_name, { n: macro + 1 }) })}
+            ></span>
           {/each}
           <span class="meaning">{param.meaning}</span>
         </div>
-        <div class="control" role="cell">
+        <div
+          class="control"
+          class:armed={armed !== null && spec.type === 'float'}
+          style:--colour={armed === null ? undefined : MACRO_COLOURS[armed]}
+          role="cell"
+        >
           <ParamControl
             {param}
             {value}
-            onedit={(v) => store.setParam(param.id, v)}
+            armed={armed !== null}
+            onedit={(v) => edit(param.id, v)}
             onend={() => store.endGesture()}
           />
         </div>
@@ -152,6 +187,11 @@
     height: 0.55rem;
     border-radius: 50%;
     margin-left: 0.3rem;
+  }
+  .control.armed {
+    outline: 2px solid var(--colour);
+    outline-offset: 2px;
+    border-radius: 4px;
   }
   .value {
     display: flex;

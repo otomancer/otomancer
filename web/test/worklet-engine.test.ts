@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition, encodePatchBlob } from '@llm-synth/schema';
+import { definition, encodePatchBlob, encodePatchJson } from '@llm-synth/schema';
+import { loadInit } from '../src/factory/factory.ts';
 import { uiParams } from '@llm-synth/schema/generated/ui-metadata.ts';
 import { Core } from '../src/engine/core.ts';
 import { WorkletEngine } from '../src/engine/workletEngine.ts';
@@ -177,4 +178,19 @@ test('a trap in the core is reported once as stopped, and the engine then render
   assert.equal(stopped.length, 1);
   assert.match(String(stopped[0]!.message), /unreachable/);
   assert.ok(left.every((v) => v === 0) && right.every((v) => v === 0));
+});
+
+test('a Macro position message moves the effective value of its targets, smoothly, and leaves other parameters alone', () => {
+  const { port, engine } = newEngine();
+  const patch = structuredClone(loadInit().patch);
+  patch.macros[0].targets = [{ param: 'fx.reverb.mix', amount: 50 }];
+  port.deliver({ type: 'loadPatch', slot: 0, patch: encodePatchJson(definition, patch) });
+  const num = (id: string) => definition.params.find((p) => p.id === id)!.num;
+  const effective = () => (port.sentOfType('status').at(-1)!.effective as number[]);
+  run(engine, seconds(0.1));
+  assert.equal(effective()[num('fx.reverb.mix')], 0);
+  port.deliver({ type: 'macroPosition', index: 0, value: 1 });
+  run(engine, seconds(0.1));
+  assert.ok(Math.abs(effective()[num('fx.reverb.mix')]! - 50) < 1e-3);
+  assert.equal(effective()[num('filter.cutoff')], 12000);
 });

@@ -4,12 +4,15 @@
 import { findParam } from '@llm-synth/schema';
 import type { Definition, PatchJson } from '@llm-synth/schema';
 import { patchToBlob } from '../validation/validate.ts';
+import { assignOffset, removeTarget, renameMacro, setTargetAmount } from './macros.ts';
+import type { MacroRefusal } from './macros.ts';
 import { normalizeValue, paramValue, toEngineValue, withParam } from './params.ts';
 import type { ParamValue } from './params.ts';
 
 /** The slice of EngineHost the store uses. */
 export interface PatchSink {
   setParam(id: number, value: number): void;
+  setMacro(index: number, value: number): void;
   loadPatch(slot: 0, patch: ArrayBuffer): void;
 }
 
@@ -50,6 +53,17 @@ export interface PatchStore {
   loadPatch(patch: PatchJson): void;
   /** A Macro position: a performance control, never an undo step and never an edit. */
   setMacroPosition(index: number, value: number): void;
+  /**
+   * Arm-and-move: the parameter `id` was moved to `moved`, which becomes an offset of Macro `index` while the base stays.
+   * Part of the gesture in progress. Refused (and nothing changes) for a non-float parameter or a Macro with 8 targets.
+   */
+  assignMacroOffset(index: number, id: string, moved: unknown): 'ok' | MacroRefusal;
+  /** Sets the amount (-100..+100 %) of a Macro's existing target; part of the gesture in progress. */
+  setMacroTargetAmount(index: number, id: string, amount: number): void;
+  /** Removes a target, as one undo step. */
+  removeMacroTarget(index: number, id: string): void;
+  /** Renames a Macro (cut to 24 characters; empty shows "Macro n"); part of the gesture in progress. */
+  renameMacro(index: number, name: string): void;
   undo(): void;
   redo(): void;
 }
@@ -94,6 +108,15 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
     sendWhole();
   };
 
+  /** Replaces the Patch with an edit of its Macros: part of the gesture; the engine learns new targets, not names. */
+  const editMacros = (next: PatchJson, tellEngine: boolean) => {
+    if (next === patch) return;
+    gestureStart ??= patch;
+    patch = next;
+    if (tellEngine) sendWhole();
+    publish();
+  };
+
   const store: PatchStore = {
     get state() {
       return state;
@@ -135,7 +158,25 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
       const macro = patch.macros[index];
       if (!macro || macro.value === value) return;
       patch = { ...patch, macros: patch.macros.map((m, i) => (i === index ? { ...m, value } : m)) };
+      host.setMacro(index, value);
       publish();
+    },
+    assignMacroOffset(index, id, moved) {
+      const result = assignOffset(patch, index, id, moved as ParamValue, paramValue(patch, id));
+      if ('refused' in result) return result.refused;
+      editMacros(result.patch, true);
+      return 'ok';
+    },
+    setMacroTargetAmount(index, id, amount) {
+      editMacros(setTargetAmount(patch, index, id, amount), true);
+    },
+    removeMacroTarget(index, id) {
+      store.endGesture();
+      editMacros(removeTarget(patch, index, id), true);
+      store.endGesture();
+    },
+    renameMacro(index, name) {
+      editMacros(renameMacro(patch, index, name), false);
     },
     undo() {
       store.endGesture();

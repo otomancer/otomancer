@@ -3,16 +3,39 @@
   import type { PatchStore } from '../state/patchStore.ts';
   import * as m from '../paraglide/messages.js';
   import { t } from '../i18n/i18n.svelte.ts';
+  import { MACRO_MAX_TARGETS } from '../state/macros.ts';
+  import type { MacroRefusal } from '../state/macros.ts';
   import EditTable from './EditTable.svelte';
+  import MacroPanel from './MacroPanel.svelte';
   import Keyboard from './Keyboard.svelte';
 
   let {
     host,
     store,
-    state,
+    state: patchState,
     snapshot,
   }: { host: EngineHost; store: PatchStore; state: PatchStore['state']; snapshot: EngineSnapshot } = $props();
+
+  // Arming a Macro (🎯): until Done or Esc, moving a float parameter sets that Macro's offset (docs/ui.md).
+  let armed = $state<number | null>(null);
+  let notice = $state('');
+  const arm = (index: number | null) => {
+    armed = index;
+    notice = '';
+  };
+  function refused(reason: MacroRefusal, param: string) {
+    const name = patchState.patch.macros[armed ?? 0]!;
+    notice =
+      reason === 'full'
+        ? t(m.macro_refused_full, { name: name.name || t(m.macro_default_name, { n: (armed ?? 0) + 1 }), max: MACRO_MAX_TARGETS })
+        : t(m.macro_refused_not_float, { param });
+  }
+  function onKey(e: KeyboardEvent) {
+    if (armed !== null && e.key === 'Escape') arm(null);
+  }
 </script>
+
+<svelte:window onkeydown={onKey} />
 
 <!-- Generate mode: Library rail, Thread, Design panel (docs/ui.md). The rail and the thread are placeholders for now. -->
 <div class="generate">
@@ -29,7 +52,8 @@
     <div class="tabs" role="tablist">
       <button type="button" role="tab" aria-selected="true">{t(m.edit_tab)}</button>
     </div>
-    <EditTable {store} patch={state.patch} {snapshot} />
+    <MacroPanel {store} patch={patchState.patch} {armed} {notice} onarm={arm} />
+    <EditTable {store} patch={patchState.patch} {snapshot} {armed} onrefuse={refused} />
     <Keyboard {host} status={snapshot.status} />
   </section>
 </div>

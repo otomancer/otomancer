@@ -269,3 +269,37 @@ test('a failed engine start shows the banner, and Restart engine brings it back 
   await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(1);
   await page.mouse.up();
 });
+
+test('arming a Macro and moving a parameter assigns a target; turning the knob shows the effective value; non-floats are refused', async ({ page }) => {
+  await page.goto('/');
+  await engineReady(page);
+  const mix = page.locator('[data-param="fx.reverb.mix"]');
+  await expect(mix.locator('[data-testid="effective-fx.reverb.mix"]')).toHaveCount(0);
+
+  await page.getByTestId('macro-assign-0').click();
+  await expect(page.getByTestId('macro-armed-banner')).toBeVisible();
+  // A non-float parameter is refused with a message and keeps its value.
+  await page.locator('[data-param="voice.mode"] select').selectOption('mono');
+  await expect(page.getByTestId('macro-notice')).toContainText('voice.mode');
+  await expect(page.getByTestId('value-voice.mode')).toHaveText('poly');
+  // Moving a float parameter makes the movement the offset; the base value stays.
+  await mix.locator('input[type="range"]').fill('500');
+  await expect(page.getByTestId('dot-fx.reverb.mix-0')).toBeVisible();
+  await expect(page.getByTestId('value-fx.reverb.mix')).toHaveText('0 %');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('macro-armed-banner')).toHaveCount(0);
+
+  // Macro 1 at full position: the effective value reflects the offset.
+  await page.getByTestId('macro-knob-0').fill('1');
+  await expect(page.getByTestId('effective-fx.reverb.mix')).toContainText('50', { timeout: 10_000 });
+
+  // The editor shows the target and lets the user rename the Macro and remove the target.
+  await page.getByTestId('macro-edit-0').click();
+  await expect(page.getByTestId('macro-target')).toHaveCount(1);
+  await expect(page.getByTestId('macro-target-count')).toHaveText('1 of 8 targets');
+  await page.getByTestId('macro-rename').fill('Rain');
+  await expect(page.getByTestId('macro-name-0')).toHaveText('Rain');
+  await page.getByTestId('macro-target').getByRole('button').click();
+  await expect(page.getByTestId('macro-target')).toHaveCount(0);
+  await expect(page.getByTestId('dot-fx.reverb.mix-0')).toHaveCount(0);
+});

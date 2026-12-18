@@ -219,6 +219,9 @@ void Engine::init(float sampleRate) {
   const float a = 1.0f - driftCoef_;
   driftScale_ = 0.5f / (0.57735027f * std::sqrt(driftCoef_ * (1.0f + a * a) / ((2.0f - driftCoef_) * (2.0f - driftCoef_) * (2.0f - driftCoef_))));
   schema::setDefaults(patch_);
+  for (int i = 0; i < schema::kMacroCount; ++i) macroPosition_[i] = macroTarget_[i] = 0.0f;
+  macroTicks_ = 0;
+  refreshEffective();
   std::memset(staging_, 0, sizeof(staging_));
   for (Voice& v : voices_) v = Voice{};
   nextOrder_ = 1;
@@ -226,7 +229,7 @@ void Engine::init(float sampleRate) {
   bend_ = 0.0f;
   wheel_ = 0.0f;
   lfoReset(lfo2_, 0.0f, 0x2F0B4A27U);
-  lfo2Value_ = lfoValue(lfo2_, patch_.engine.lfo2_shape);
+  lfo2Value_ = lfoValue(lfo2_, eff_.engine.lfo2_shape);
   lfo1Clock_ = 0.0f;
   lastNote_ = -1.0f;
   heldCount_ = 0;
@@ -242,18 +245,65 @@ int Engine::loadPatch(int slot) {
   if (blob.schemaVersion != schema::kSchemaVersion) return -1;
   sanitizeBlob(blob);
   std::memcpy(staging_[s], &blob, sizeof(blob));  // the host can read back what was accepted
-  if (s == 0) patch_ = blob;  // slot B is validated but only used once Morph exists
+  if (s == 0) {  // slot B is validated but only used once Morph exists
+    patch_ = blob;
+    for (int i = 0; i < schema::kMacroCount; ++i) macroPosition_[i] = macroTarget_[i] = patch_.macros[i].value;
+    macroTicks_ = 0;
+    refreshEffective();
+  }
   return 0;
 }
 
 void Engine::setParam(int id, float value) {
   if (id < 0 || id >= schema::kParamCount) return;
   storeParam(patch_, schema::kParams[id], value);
+  refreshEffective();
+}
+
+void Engine::setMacro(int index, float value) {
+  if (index < 0 || index >= schema::kMacroCount || value != value) return;
+  macroTarget_[index] = clampFloat(value, schema::kMacroValueMin, schema::kMacroValueMax, 0.0f);
+  patch_.macros[index].value = macroTarget_[index];
+  macroTicks_ = kMacroSmoothTicks;  // every position still on its way is re-aimed over the full time
 }
 
 float Engine::effectiveParam(int id) const {
   if (id < 0 || id >= schema::kParamCount) return 0.0f;
-  return loadParam(patch_, schema::kParams[id]);
+  return loadParam(eff_, schema::kParams[id]);
+}
+
+// Macro positions move linearly onto their targets over kMacroSmoothTicks control intervals (about 20 ms).
+void Engine::stepMacros() {
+  if (macroTicks_ <= 0) return;
+  const float n = static_cast<float>(macroTicks_);
+  for (int i = 0; i < schema::kMacroCount; ++i) macroPosition_[i] += (macroTarget_[i] - macroPosition_[i]) / n;
+  if (--macroTicks_ == 0)
+    for (int i = 0; i < schema::kMacroCount; ++i) macroPosition_[i] = macroTarget_[i];
+  refreshEffective();
+}
+
+// The Engine parameters the voices read: the base Patch with every Macro's offset on top, in normalized space
+// (docs/patch-schema.md, Macros). A parameter no Macro targets keeps its base bit for bit.
+void Engine::refreshEffective() {
+  eff_ = patch_;
+  float offset[schema::kParamCount] = {};
+  bool targeted[schema::kParamCount] = {};
+  for (int i = 0; i < schema::kMacroCount; ++i) {
+    const schema::Macro& m = patch_.macros[i];
+    const int count = clampInt(m.targetCount, 0, schema::kMacroTargetCapacity);
+    for (int j = 0; j < count; ++j) {
+      const int id = m.targets[j].param;
+      if (id < 0 || id >= schema::kParamCount || schema::kParams[id].type != schema::ParamType::Float) continue;
+      offset[id] += m.targets[j].amount * 0.01f * macroPosition_[i];
+      targeted[id] = true;
+    }
+  }
+  for (int id = 0; id < schema::kParamCount; ++id) {
+    if (!targeted[id]) continue;
+    const schema::ParamInfo& p = schema::kParams[id];
+    const float x = clamp01(schema::realToNormalized(p, loadParam(patch_, p)) + offset[id]);
+    storeParam(eff_, p, schema::normalizedToReal(p, x));
+  }
 }
 
 int Engine::activeVoices() const {
@@ -266,7 +316,7 @@ int Engine::activeVoices() const {
 void Engine::updateVoice(Voice& v, bool snap) {
   using schema::ModDestination;
   using schema::ModSource;
-  const schema::EngineParams& e = patch_.engine;
+  const schema::EngineParams& e = eff_.engine;
   // Glide: linear in semitones, over the glide time.
   if (!snap && v.pitch != v.pitchTarget) {
     v.pitch += v.pitchStep;
@@ -299,7 +349,7 @@ void Engine::updateVoice(Voice& v, bool snap) {
 
   // LFO1 (per voice): its own rate can be modulated, by every source but its own current output. Its fade-in scales the output.
   if (!snap) {
-    const float hz = lfoHz(e.lfo1_sync != 0, e.lfo1_division, e.lfo1_rate, patch_.tempo, kLfoRateScaleOctaves * modulationFor(slots, src, ModDestination::lfo1_rate));
+    const float hz = lfoHz(e.lfo1_sync != 0, e.lfo1_division, e.lfo1_rate, eff_.tempo, kLfoRateScaleOctaves * modulationFor(slots, src, ModDestination::lfo1_rate));
     const float step = static_cast<float>(kControlInterval) / sampleRate_;
     float inc = hz * step;
     inc = inc > 0.9f ? 0.9f : inc;
@@ -361,7 +411,7 @@ void Engine::updateVoice(Voice& v, bool snap) {
 }
 
 void Engine::glideTo(Voice& v, float note, float glideFrom) {
-  const float glideMs = patch_.engine.voice_glide;
+  const float glideMs = eff_.engine.voice_glide;
   v.pitchTarget = note;
   if (glideMs > 0.0f && glideFrom >= 0.0f && glideFrom != note) {
     const float ticks = std::floor(glideMs * 0.001f * sampleRate_ / static_cast<float>(kControlInterval) + 0.5f);
@@ -462,17 +512,17 @@ void Engine::newNote(Voice& v, bool restartLfo) {
   v.noteRandom = static_cast<float>(hash32(++noteCounter_ * 2891336453U + 0x1B873593U) >> 8) * (1.0f / 16777216.0f);
   if (restartLfo) {
     // A retriggering LFO1 starts its cycle with the note; a free one joins the running clock at its phase.
-    lfoReset(v.lfo1, patch_.engine.lfo1_retrigger ? 0.0f : lfo1Clock_, v.order * 2246822519U + 0x27D4EB2FU);
+    lfoReset(v.lfo1, eff_.engine.lfo1_retrigger ? 0.0f : lfo1Clock_, v.order * 2246822519U + 0x27D4EB2FU);
     v.lfoAge = 0.0f;
   }
 }
 
 void Engine::stepGlobalModulation() {
-  const schema::EngineParams& e = patch_.engine;
+  const schema::EngineParams& e = eff_.engine;
   const float step = static_cast<float>(kControlInterval) / sampleRate_;
-  lfoAdvance(lfo2_, lfoHz(e.lfo2_sync != 0, e.lfo2_division, e.lfo2_rate, patch_.tempo, 0.0f) * step);
+  lfoAdvance(lfo2_, lfoHz(e.lfo2_sync != 0, e.lfo2_division, e.lfo2_rate, eff_.tempo, 0.0f) * step);
   lfo2Value_ = lfoValue(lfo2_, e.lfo2_shape);
-  lfo1Clock_ += lfoHz(e.lfo1_sync != 0, e.lfo1_division, e.lfo1_rate, patch_.tempo, 0.0f) * step;
+  lfo1Clock_ += lfoHz(e.lfo1_sync != 0, e.lfo1_division, e.lfo1_rate, eff_.tempo, 0.0f) * step;
   lfo1Clock_ -= std::floor(lfo1Clock_);
 }
 
@@ -480,7 +530,7 @@ void Engine::noteOn(int note, int velocity) {
   const int n = clampInt(note, 0, 127);
   const int vel = clampInt(velocity, 1, 127);
   const float v01 = static_cast<float>(vel) / 127.0f;
-  const int mode = patch_.engine.voice_mode;  // 0 poly, 1 mono, 2 legato
+  const int mode = eff_.engine.voice_mode;  // 0 poly, 1 mono, 2 legato
   const float from = lastNote_;
   lastNote_ = static_cast<float>(n);
   if (mode != 0) {
@@ -495,7 +545,7 @@ void Engine::noteOn(int note, int velocity) {
         startEnvelope(m->amp);
         startEnvelope(m->mod);
       }
-      newNote(*m, restart && patch_.engine.lfo1_retrigger != 0);  // a free LFO1 is not disturbed by a new note
+      newNote(*m, restart && eff_.engine.lfo1_retrigger != 0);  // a free LFO1 is not disturbed by a new note
       return;
     }
     for (Voice& v : voices_) {  // the mono voice is being stolen: the pending note is the one that counts
@@ -526,7 +576,7 @@ void Engine::noteOn(int note, int velocity) {
 
 void Engine::noteOff(int note) {
   const int n = clampInt(note, 0, 127);
-  const int mode = patch_.engine.voice_mode;
+  const int mode = eff_.engine.voice_mode;
   if (mode != 0) {
     holdRemove(n);
     Voice* m = monoVoice();
@@ -539,7 +589,7 @@ void Engine::noteOff(int note) {
           startEnvelope(m->amp);
           startEnvelope(m->mod);
         }
-        newNote(*m, mode == 1 && patch_.engine.lfo1_retrigger != 0);
+        newNote(*m, mode == 1 && eff_.engine.lfo1_retrigger != 0);
       } else {
         releaseEnvelope(m->amp);
         releaseEnvelope(m->mod);
@@ -597,7 +647,7 @@ void Engine::renderVoice(Voice& v, int count, float* left, float* right) {
     float mix = 0.0f;
     float modulation = 0.0f;
     if (v.b.gain != 0.0f || v.fm != 0.0f) {
-      const float sb = readOsc(v.b, patch_.engine.oscB_table, v.b.phase);
+      const float sb = readOsc(v.b, eff_.engine.oscB_table, v.b.phase);
       modulation = v.fm * sb;
       mix += sb * v.b.gain;
     }
@@ -606,7 +656,7 @@ void Engine::renderVoice(Voice& v, int count, float* left, float* right) {
     if (v.a.gain != 0.0f) {
       float phase = v.a.phase + modulation;
       phase -= std::floor(phase);
-      mix += readOsc(v.a, patch_.engine.oscA_table, phase) * v.a.gain;
+      mix += readOsc(v.a, eff_.engine.oscA_table, phase) * v.a.gain;
     }
     v.a.phase += v.a.inc;
     if (v.a.phase >= 1.0f) v.a.phase -= 1.0f;
@@ -651,14 +701,14 @@ void Engine::renderVoice(Voice& v, int count, float* left, float* right) {
 }
 
 FxParams Engine::fxParams() const {
-  const schema::EngineParams& e = patch_.engine;
+  const schema::EngineParams& e = eff_.engine;
   FxParams f;
   f.driveAmount = e.fx_drive_amount;
   f.driveMix = e.fx_drive_mix;
   f.chorusRate = e.fx_chorus_rate;
   f.chorusDepth = e.fx_chorus_depth;
   f.chorusMix = e.fx_chorus_mix;
-  f.delayTimeMs = delayTimeMs(e.fx_delay_sync != 0, e.fx_delay_time, e.fx_delay_division, patch_.tempo);
+  f.delayTimeMs = delayTimeMs(e.fx_delay_sync != 0, e.fx_delay_time, e.fx_delay_division, eff_.tempo);
   f.delayFeedback = e.fx_delay_feedback;
   f.delayDamping = e.fx_delay_damping;
   f.delayPingPong = e.fx_delay_pingPong != 0;
@@ -681,6 +731,7 @@ void Engine::process(float* left, float* right, int frames) {
   int done = 0;
   while (done < frames) {
     if (samplesToControl_ == 0) {
+      stepMacros();
       stepGlobalModulation();
       for (Voice& v : voices_)
         if (v.amp.stage != EnvStage::Idle) updateVoice(v, false);

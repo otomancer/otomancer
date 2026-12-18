@@ -96,7 +96,8 @@ class Engine {
   void init(float sampleRate);
   int loadPatch(int slot);       // from the staging buffer of the slot
   void setParam(int id, float value);
-  float effectiveParam(int id) const;  // real units, pre-modulation; 0 for an unknown id
+  void setMacro(int index, float value);  // normalized 0..1; smoothed towards at control rate
+  float effectiveParam(int id) const;  // real units, pre-modulation (base + Macro offsets); 0 for an unknown id
   void noteOn(int note, int velocity);
   void noteOff(int note);
   void allNotesOff();
@@ -116,6 +117,8 @@ class Engine {
   Voice& allocateVoice(bool& mustSteal);
   void renderVoice(Voice& v, int count, float* left, float* right);
   FxParams fxParams() const;
+  void stepMacros();         // control-rate step of the smoothed Macro positions
+  void refreshEffective();   // eff_ from patch_ and the smoothed Macro positions
   void stepGlobalModulation();  // control-rate step of LFO2 and of the free-running clock of LFO1
   void newNote(Voice& v, bool restartLfo);  // a note begins on a voice: its Note Random value and, optionally, its LFO1 cycle
 
@@ -136,7 +139,12 @@ class Engine {
   float heldVelocity_[kMaxHeld];
   int heldCount_ = 0;
   int samplesToControl_ = 0;
-  schema::PatchBlob patch_;                  // the sounding Patch (slot A)
+  schema::PatchBlob patch_;                  // the sounding Patch (slot A): base values, as the user set them
+  schema::PatchBlob eff_;                    // patch_ with the Macro offsets applied: what the voices and effects read
+  static constexpr int kMacroSmoothTicks = 30;  // 30 control intervals: about 20 ms at 48 kHz
+  float macroPosition_[schema::kMacroCount] = {};  // smoothed positions
+  float macroTarget_[schema::kMacroCount] = {};
+  int macroTicks_ = 0;                       // control intervals left of the current smoothing
   alignas(4) unsigned char staging_[2][schema::kPatchBlobSize];
   Voice voices_[kMaxVoices];
   Effects fx_;               // Drive -> Chorus -> Delay -> Reverb -> Tone -> limiter, on the summed voices

@@ -19,6 +19,7 @@ int llm_patch_size(void) { return llmsynth::schema::kPatchBlobSize; }
 int llm_load_patch(int slot) { return g_engine.loadPatch(llmsynth::clampInt(slot, 0, 1)); }
 void llm_set_param(int id, float value) { g_engine.setParam(id, value); }
 int llm_param_count(void) { return llmsynth::schema::kParamCount; }
+void llm_set_macro(int index, float value) { g_engine.setMacro(index, value); }
 float llm_effective_param(int id) { return g_engine.effectiveParam(id); }
 void llm_note_on(int note, int velocity) { g_engine.noteOn(note, velocity); }
 void llm_note_off(int note) { g_engine.noteOff(note); }

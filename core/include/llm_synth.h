@@ -25,7 +25,7 @@ int llm_load_patch(int slot);
 void llm_set_param(int id, float value);
 
 // The effective value of an Engine parameter, in real units (enum index, bool 0 or 1), by the same numeric id.
-// "Effective" is pre-modulation: the base value plus any Macro offsets (none exist yet). Hosts read all of
+// "Effective" is pre-modulation: the base value plus the Macro offsets, as clamp01(base + sum(amount/100 * position)) in normalized space mapped back through the curve (smoothed positions; an untargeted parameter reads its base exactly). Hosts read all of
 // llm_param_count() of them to report status. Out-of-range ids read as 0.
 int llm_param_count(void);
 float llm_effective_param(int id);
@@ -42,6 +42,11 @@ void llm_pitch_bend(float value);
 // Mod wheel, normalized 0..1 (the `mod-wheel` modulation source); values beyond are clamped, NaN is ignored.
 // It stays where it was set, for sounding and later notes.
 void llm_mod_wheel(float value);
+
+// A Macro position, normalized 0..1 (index 0..3): the target the core smooths towards at control rate. Out-of-range
+// indices and NaN are ignored, values beyond the range are clamped. Loading a Patch sets the positions it stores at once.
+// A Macro moves each of its targets by amount/100 * position in the parameter's normalized space (effective value below).
+void llm_set_macro(int index, float value);
 
 // Renders `frames` frames of stereo float32 audio into the caller's buffers. `frames` is clamped to
 // [0, llm_max_block_frames()]: a larger request renders only the maximum, and the caller must call again for the rest.

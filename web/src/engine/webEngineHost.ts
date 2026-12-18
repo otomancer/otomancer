@@ -128,6 +128,9 @@ export class WebEngineHost implements EngineHost {
   setParam(id: number, value: number): void {
     this.#send((c) => c.setParam(id, value));
   }
+  setMacro(index: number, value: number): void {
+    this.#send((c) => c.setMacro(index, value));
+  }
   noteOn(note: number, velocity: number): void {
     this.#send((c) => c.noteOn(note, velocity));
   }

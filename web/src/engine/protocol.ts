@@ -8,6 +8,8 @@ export type InboundMessage =
   /** `patch` is the flat binary Patch; it is transferred, so the sender's buffer is detached. */
   | { readonly type: 'loadPatch'; readonly slot: PatchSlot; readonly patch: ArrayBuffer }
   | { readonly type: 'setParam'; readonly id: number; readonly value: number }
+  /** A Macro position, 0..1; the core smooths towards it at control rate. Never stored, never an undo step. */
+  | { readonly type: 'macroPosition'; readonly index: number; readonly value: number }
   | { readonly type: 'noteOn'; readonly note: number; readonly velocity: number }
   | { readonly type: 'noteOff'; readonly note: number }
   | { readonly type: 'allNotesOff' };
@@ -53,6 +55,10 @@ export function parseInbound(data: unknown): InboundMessage | null {
         : null;
     case 'setParam':
       return typeof data.id === 'number' && typeof data.value === 'number' ? { type: 'setParam', id: data.id, value: data.value } : null;
+    case 'macroPosition':
+      return typeof data.index === 'number' && typeof data.value === 'number'
+        ? { type: 'macroPosition', index: data.index, value: data.value }
+        : null;
     case 'noteOn':
       return typeof data.note === 'number' && typeof data.velocity === 'number'
         ? { type: 'noteOn', note: data.note, velocity: data.velocity }

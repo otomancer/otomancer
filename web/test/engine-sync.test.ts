@@ -32,6 +32,7 @@ class FakeHost implements EngineHost {
     this.loads.push(patch);
   }
   setParam() {}
+  setMacro() {}
   noteOn() {}
   noteOff() {}
   allNotesOff() {}

@@ -10,6 +10,7 @@ interface CoreExports {
   llm_patch_size(): number;
   llm_load_patch(slot: number): number;
   llm_set_param(id: number, value: number): void;
+  llm_set_macro(index: number, value: number): void;
   llm_param_count(): number;
   llm_effective_param(id: number): number;
   llm_note_on(note: number, velocity: number): void;
@@ -56,6 +57,10 @@ export class Core {
 
   setParam(id: number, value: number): void {
     this.#x.llm_set_param(id, value);
+  }
+  /** A Macro position, 0..1: the core smooths towards it. */
+  setMacro(index: number, value: number): void {
+    this.#x.llm_set_macro(index, value);
   }
   noteOn(note: number, velocity: number): void {
     this.#x.llm_note_on(note, velocity);
