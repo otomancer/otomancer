@@ -46,7 +46,7 @@ export const browserAudio: AudioPlatform = {
 export class WebEngineHost implements EngineHost {
   readonly #options: WebEngineHostOptions;
   readonly #listeners = new Set<(snapshot: EngineSnapshot) => void>();
-  #snapshot: EngineSnapshot = { status: 'idle', activeVoices: 0, peak: 0 };
+  #snapshot: EngineSnapshot = { status: 'idle', activeVoices: 0, peak: 0, effective: [] };
   #starting: Promise<void> | null = null;
   #context: AudioContext | null = null;
   #client: EngineClient | null = null;

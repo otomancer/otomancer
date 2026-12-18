@@ -8,6 +8,8 @@ export interface EngineSnapshot {
   readonly activeVoices: number;
   /** Largest output sample since the previous status message: a read-only sign that the engine is sounding. */
   readonly peak: number;
+  /** Effective (pre-modulation) value of every Engine parameter, by numeric id, from the core's status messages. Empty until the first one. */
+  readonly effective: readonly number[];
   readonly error?: string;
 }
 

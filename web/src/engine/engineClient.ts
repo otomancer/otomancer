@@ -6,7 +6,7 @@ import type { InboundMessage, MessagePortLike, PatchSlot } from './protocol.ts';
 export class EngineClient {
   readonly #port: MessagePortLike;
   readonly #listeners = new Set<(snapshot: EngineSnapshot) => void>();
-  #snapshot: EngineSnapshot = { status: 'loading', activeVoices: 0, peak: 0 };
+  #snapshot: EngineSnapshot = { status: 'loading', activeVoices: 0, peak: 0, effective: [] };
 
   constructor(port: MessagePortLike) {
     this.#port = port;
@@ -55,7 +55,7 @@ export class EngineClient {
         this.#update({ ...this.#snapshot, status: 'ready' });
         break;
       case 'status':
-        this.#update({ ...this.#snapshot, activeVoices: message.activeVoices, peak: message.peak });
+        this.#update({ ...this.#snapshot, activeVoices: message.activeVoices, peak: message.peak, effective: message.effective });
         break;
       case 'error':
         // An error before `ready` means the engine never started; later ones (a rejected Patch) do not stop it.

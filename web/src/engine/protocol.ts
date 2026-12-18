@@ -14,8 +14,11 @@ export type InboundMessage =
 
 export type OutboundMessage =
   | { readonly type: 'ready' }
-  /** Sent at about 30 Hz, only when something changed. `peak` is the largest output sample since the last status. */
-  | { readonly type: 'status'; readonly activeVoices: number; readonly peak: number }
+  /**
+   * Sent at about 30 Hz, only when something changed. `peak` is the largest output sample since the last status.
+   * `effective` holds every Engine parameter's effective (pre-modulation) value in real units, indexed by numeric id.
+   */
+  | { readonly type: 'status'; readonly activeVoices: number; readonly peak: number; readonly effective: readonly number[] }
   | { readonly type: 'error'; readonly message: string };
 
 /** What the main thread hands the worklet through `processorOptions`: the already compiled core. */
@@ -67,8 +70,11 @@ export function parseOutbound(data: unknown): OutboundMessage | null {
     case 'ready':
       return { type: 'ready' };
     case 'status':
-      return typeof data.activeVoices === 'number' && typeof data.peak === 'number'
-        ? { type: 'status', activeVoices: data.activeVoices, peak: data.peak }
+      return typeof data.activeVoices === 'number' &&
+        typeof data.peak === 'number' &&
+        Array.isArray(data.effective) &&
+        data.effective.every((v) => typeof v === 'number')
+        ? { type: 'status', activeVoices: data.activeVoices, peak: data.peak, effective: data.effective as number[] }
         : null;
     case 'error':
       return typeof data.message === 'string' ? { type: 'error', message: data.message } : null;

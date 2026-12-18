@@ -1,0 +1,85 @@
+<script lang="ts">
+  import { realToNormalized, normalizedToReal } from '@llm-synth/schema';
+  import type { uiParams } from '@llm-synth/schema/generated/ui-metadata.ts';
+  import type { ParamValue } from '../state/params.ts';
+
+  type UiParam = (typeof uiParams)[number];
+
+  // The control is generated from the parameter's UI metadata: a slider for numbers (on the parameter's own curve),
+  // a select for enums, a checkbox for booleans. `onedit` applies a value now; `onend` ends the gesture.
+  let {
+    param,
+    value,
+    onedit,
+    onend,
+  }: {
+    param: UiParam;
+    value: ParamValue;
+    onedit: (value: ParamValue) => void;
+    onend: () => void;
+  } = $props();
+
+  const STEPS = 1000;
+</script>
+
+{#if param.type === 'enum'}
+  <select
+    aria-label={param.id}
+    value={value as string}
+    onchange={(e) => {
+      onedit(e.currentTarget.value);
+      onend();
+    }}
+  >
+    {#each param.values as option (option)}
+      <option value={option}>{option}</option>
+    {/each}
+  </select>
+{:else if param.type === 'bool'}
+  <input
+    type="checkbox"
+    aria-label={param.id}
+    checked={value as boolean}
+    onchange={(e) => {
+      onedit(e.currentTarget.checked);
+      onend();
+    }}
+  />
+{:else if param.type === 'int'}
+  <input
+    type="range"
+    aria-label={param.id}
+    min={param.min}
+    max={param.max}
+    step="1"
+    value={value as number}
+    oninput={(e) => onedit(e.currentTarget.valueAsNumber)}
+    onchange={onend}
+  />
+{:else}
+  <input
+    type="range"
+    aria-label={param.id}
+    min="0"
+    max={STEPS}
+    step="1"
+    value={Math.round(realToNormalized(param, value as number) * STEPS)}
+    oninput={(e) => onedit(normalizedToReal(param, e.currentTarget.valueAsNumber / STEPS))}
+    onchange={onend}
+  />
+{/if}
+
+<style>
+  input[type='range'] {
+    width: 100%;
+    min-width: 5rem;
+  }
+  select {
+    background: #1d2029;
+    color: inherit;
+    border: 1px solid #2b2f3b;
+    border-radius: 4px;
+    padding: 0.1rem 0.3rem;
+    max-width: 100%;
+  }
+</style>

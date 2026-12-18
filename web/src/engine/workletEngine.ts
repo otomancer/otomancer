@@ -18,6 +18,8 @@ export class WorkletEngine {
   #peak = 0;
   #lastPeak = 0;
   #lastVoices = 0;
+  #lastEffective: number[] | null = null;
+  readonly #effective: number[] = [];
 
   /**
    * `log` receives diagnostics (the default is the console, which the AudioWorklet scope has). The start-up time
@@ -97,10 +99,14 @@ export class WorkletEngine {
     const peak = Math.round(this.#peak * 1000) / 1000;
     const voices = core.activeVoices;
     this.#peak = 0;
-    if (peak === this.#lastPeak && voices === this.#lastVoices) return;
+    const effective = core.effectiveParams(this.#effective);
+    const last = this.#lastEffective;
+    const effectiveChanged = last === null || effective.some((v, i) => v !== last[i]);
+    if (peak === this.#lastPeak && voices === this.#lastVoices && !effectiveChanged) return;
     this.#lastPeak = peak;
     this.#lastVoices = voices;
-    this.#post({ type: 'status', activeVoices: voices, peak });
+    this.#lastEffective = [...effective];
+    this.#post({ type: 'status', activeVoices: voices, peak, effective: [...effective] });
   }
 
   #post(message: OutboundMessage): void {

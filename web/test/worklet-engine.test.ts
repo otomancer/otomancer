@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { definition, encodePatchBlob } from '@llm-synth/schema';
+import { uiParams } from '@llm-synth/schema/generated/ui-metadata.ts';
 import { WorkletEngine } from '../src/engine/workletEngine.ts';
 import { FakePort } from './support/fakePort.ts';
 import { compileCore } from './support/wasm.ts';
@@ -91,12 +92,36 @@ test('setParam reaches the core and is clamped there', () => {
 test('status reports the peak and the voices at about 30 Hz, only when something changed', () => {
   const { port, engine } = newEngine();
   run(engine, seconds(0.5));
-  assert.equal(port.sentOfType('status').length, 0, 'nothing changed while silent');
+  assert.equal(port.sentOfType('status').length, 1, 'the first status carries the starting values; nothing changed after it');
   port.deliver({ type: 'noteOn', note: 60, velocity: 100 });
   run(engine, seconds(1));
   const statuses = port.sentOfType('status') as { activeVoices: number; peak: number }[];
   assert.ok(statuses.length >= 1 && statuses.length <= 32, `${statuses.length} status messages in 1 s`);
   assert.ok(statuses.some((s) => s.peak > 0.05 && s.activeVoices === 1));
+});
+
+test('status carries the effective values, indexed by parameter id, and is sent when one changes', () => {
+  const { port, engine } = newEngine();
+  run(engine, seconds(0.1));
+  const first = port.sentOfType('status').at(-1)!.effective as number[];
+  assert.equal(first.length, 83);
+  assert.equal(first[2], -14); // voice.level default
+  assert.equal(first[0], 0); // voice.mode: enum index
+
+  port.deliver({ type: 'setParam', id: 2, value: 1000 }); // clamped by the core to +6
+  run(engine, seconds(0.1));
+  const statuses = port.sentOfType('status');
+  assert.equal(statuses.length, 2);
+  assert.equal((statuses[1]!.effective as number[])[2], 6);
+
+  run(engine, seconds(0.5));
+  assert.equal(port.sentOfType('status').length, 2, 'unchanged values are not sent again');
+
+  port.deliver({ type: 'loadPatch', slot: 0, patch: encodePatchBlob(definition, { 'filter.cutoff': 500 }) });
+  run(engine, seconds(0.1));
+  const loaded = port.sentOfType('status').at(-1)!.effective as number[];
+  assert.equal(loaded[2], -14);
+  assert.ok(Math.abs(loaded[uiParams.findIndex((p) => p.id === 'filter.cutoff')]! - 500) < 0.01);
 });
 
 test('a Patch of the wrong size is reported as an error and the engine keeps running', () => {

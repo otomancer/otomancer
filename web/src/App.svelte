@@ -6,25 +6,41 @@
   import type { EngineHost, EngineSnapshot } from './engine/engineHost.ts';
   import * as m from './paraglide/messages.js';
   import { t } from './i18n/i18n.svelte.ts';
-  import Keyboard from './ui/Keyboard.svelte';
-  import LanguageSelect from './ui/LanguageSelect.svelte';
+  import { createPatchStore } from './state/patchStore.ts';
+  import { isTextField, undoRedoShortcut } from './state/undoShortcuts.ts';
+  import GenerateMode from './ui/GenerateMode.svelte';
+  import TopBar from './ui/TopBar.svelte';
 
   // The UI reaches the engine only through EngineHost.
   let { host }: { host: EngineHost } = $props();
 
-  let snapshot = $state<EngineSnapshot>({ status: 'idle', activeVoices: 0, peak: 0 });
+  let snapshot = $state<EngineSnapshot>({ status: 'idle', activeVoices: 0, peak: 0, effective: [] });
   let patchSent = false;
+
+  // The app owns the current Patch; Init (a factory Patch, through validation) is where it starts.
+  // svelte-ignore state_referenced_locally: the host never changes for the life of the app
+  const store = createPatchStore({ host, definition, initial: loadInit().patch });
+  let patchState = $state(store.state);
 
   onMount(() => {
     snapshot = host.snapshot;
+    const unsubscribeStore = store.subscribe((s) => (patchState = s));
     const unsubscribe = host.subscribe((s) => {
       snapshot = s;
       if (s.status === 'ready' && !patchSent) {
         patchSent = true;
-        // Init is the factory asset, loaded through validation: the only path a Patch takes to the engine.
-        host.loadPatch(0, patchToBlob(definition, loadInit().patch));
+        // The engine starts from whatever the app holds now: edits made while it loaded are included.
+        host.loadPatch(0, patchToBlob(definition, store.state.patch));
       }
     });
+    const onKey = (e: KeyboardEvent) => {
+      const action = undoRedoShortcut(e);
+      if (!action || isTextField(e.target as HTMLElement | null)) return;
+      e.preventDefault();
+      if (action === 'undo') store.undo();
+      else store.redo();
+    };
+    window.addEventListener('keydown', onKey);
     void host.start();
 
     // Browsers only let audio run after a user gesture.
@@ -33,6 +49,8 @@
     window.addEventListener('keydown', resume, { capture: true });
     return () => {
       unsubscribe();
+      unsubscribeStore();
+      window.removeEventListener('keydown', onKey);
       window.removeEventListener('pointerdown', resume, { capture: true });
       window.removeEventListener('keydown', resume, { capture: true });
     };
@@ -47,8 +65,8 @@
   );
 </script>
 
+<TopBar {store} state={patchState} />
 <main>
-  <h1>LLM Synth</h1>
   <p
     class="status"
     data-testid="engine-status"
@@ -58,9 +76,8 @@
   >
     {statusText}
   </p>
-  <Keyboard {host} />
   <p class="hint" data-testid="keyboard-hint">{t(m.keyboard_hint)}</p>
-  <LanguageSelect />
+  <GenerateMode {host} {store} state={patchState} {snapshot} />
 </main>
 
 <style>
@@ -71,16 +88,12 @@
     font-family: system-ui, sans-serif;
   }
   main {
-    max-width: 64rem;
+    max-width: 96rem;
     margin: 0 auto;
-    padding: 2rem 1rem;
-  }
-  h1 {
-    margin: 0 0 0.5rem;
-    font-weight: 600;
+    padding: 0.5rem 1rem;
   }
   .status {
-    margin: 0 0 1.5rem;
+    margin: 0 0 0.25rem;
     color: #9aa1b2;
   }
   .status[data-status='ready'] {

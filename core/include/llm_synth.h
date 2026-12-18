@@ -24,6 +24,12 @@ int llm_load_patch(int slot);
 // values are clamped to the parameter's range (NaN falls back to the default; ints and enums are rounded).
 void llm_set_param(int id, float value);
 
+// The effective value of an Engine parameter, in real units (enum index, bool 0 or 1), by the same numeric id.
+// "Effective" is pre-modulation: the base value plus any Macro offsets (none exist yet). Hosts read all of
+// llm_param_count() of them to report status. Out-of-range ids read as 0.
+int llm_param_count(void);
+float llm_effective_param(int id);
+
 // Notes: note 0..127, velocity 1..127 (clamped; a note-on with velocity 0 counts as 1).
 void llm_note_on(int note, int velocity);
 void llm_note_off(int note);

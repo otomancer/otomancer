@@ -20,12 +20,14 @@ test('the engine starts out loading, and ready flips it', () => {
   assert.deepEqual(snapshots.map((s) => s.status), ['ready']);
 });
 
-test('status messages update voices and peak', () => {
+test('status messages update voices, peak and the effective values', () => {
   const { port, client } = newClient();
   port.deliver({ type: 'ready' });
-  port.deliver({ type: 'status', activeVoices: 3, peak: 0.42 });
+  assert.deepEqual(client.snapshot.effective, []);
+  port.deliver({ type: 'status', activeVoices: 3, peak: 0.42, effective: [1, 2] });
   assert.equal(client.snapshot.activeVoices, 3);
   assert.equal(client.snapshot.peak, 0.42);
+  assert.deepEqual(client.snapshot.effective, [1, 2]);
 });
 
 test('an engine error is reported and marks the engine failed', () => {
@@ -86,6 +88,6 @@ test('unsubscribe stops notifications', () => {
   const off = client.subscribe((s) => seen.push(s.status));
   port.deliver({ type: 'ready' });
   off();
-  port.deliver({ type: 'status', activeVoices: 1, peak: 1 });
+  port.deliver({ type: 'status', activeVoices: 1, peak: 1, effective: [] });
   assert.deepEqual(seen, ['ready']);
 });

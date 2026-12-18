@@ -25,8 +25,15 @@ test('malformed inbound data is rejected, not guessed at', () => {
 
 test('outbound messages are validated too', () => {
   assert.deepEqual(parseOutbound({ type: 'ready' }), { type: 'ready' });
-  assert.deepEqual(parseOutbound({ type: 'status', activeVoices: 2, peak: 0.5 }), { type: 'status', activeVoices: 2, peak: 0.5 });
-  assert.equal(parseOutbound({ type: 'status', activeVoices: '2' }), null);
+  assert.deepEqual(parseOutbound({ type: 'status', activeVoices: 2, peak: 0.5, effective: [1, 2.5] }), {
+    type: 'status',
+    activeVoices: 2,
+    peak: 0.5,
+    effective: [1, 2.5],
+  });
+  assert.equal(parseOutbound({ type: 'status', activeVoices: '2', peak: 0, effective: [] }), null);
+  assert.equal(parseOutbound({ type: 'status', activeVoices: 2, peak: 0 }), null);
+  assert.equal(parseOutbound({ type: 'status', activeVoices: 2, peak: 0, effective: [1, 'x'] }), null);
   assert.deepEqual(parseOutbound({ type: 'error', message: 'boom' }), { type: 'error', message: 'boom' });
   assert.equal(parseOutbound(undefined), null);
 });

@@ -96,6 +96,7 @@ class Engine {
   void init(float sampleRate);
   int loadPatch(int slot);       // from the staging buffer of the slot
   void setParam(int id, float value);
+  float effectiveParam(int id) const;  // real units, pre-modulation; 0 for an unknown id
   void noteOn(int note, int velocity);
   void noteOff(int note);
   void allNotesOff();

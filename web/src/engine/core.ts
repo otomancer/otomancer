@@ -10,6 +10,8 @@ interface CoreExports {
   llm_patch_size(): number;
   llm_load_patch(slot: number): number;
   llm_set_param(id: number, value: number): void;
+  llm_param_count(): number;
+  llm_effective_param(id: number): number;
   llm_note_on(note: number, velocity: number): void;
   llm_note_off(note: number): void;
   llm_all_notes_off(): void;
@@ -28,6 +30,7 @@ export class Core {
   readonly scratchFrames: number;
   readonly patchSize: number;
   readonly maxVoices: number;
+  readonly paramCount: number;
 
   /** Instantiates the module (it has no imports) and initializes the core: the wavetables are generated here. */
   constructor(module: WebAssembly.Module, sampleRate: number) {
@@ -41,6 +44,7 @@ export class Core {
     this.scratchFrames = x.llm_max_block_frames();
     this.patchSize = x.llm_patch_size();
     this.maxVoices = x.llm_max_voices();
+    this.paramCount = x.llm_param_count();
   }
 
   /** Copies a binary Patch into the core's staging buffer and loads it. Returns 0, or a negative code if rejected. */
@@ -69,6 +73,11 @@ export class Core {
   /** Mod wheel, 0..1 (the `mod-wheel` modulation source). */
   modWheel(value: number): void {
     this.#x.llm_mod_wheel(value);
+  }
+  /** The effective (pre-modulation) value of every Engine parameter, in real units, by numeric id. */
+  effectiveParams(into: number[]): number[] {
+    for (let id = 0; id < this.paramCount; id++) into[id] = this.#x.llm_effective_param(id);
+    return into;
   }
   get activeVoices(): number {
     return this.#x.llm_active_voices();

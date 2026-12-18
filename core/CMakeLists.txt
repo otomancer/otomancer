@@ -61,7 +61,7 @@ if(EMSCRIPTEN)
   add_executable(llm_synth_core_wasm wasm/entry.cpp)
   set_target_properties(llm_synth_core_wasm PROPERTIES OUTPUT_NAME llm_synth_core SUFFIX ".wasm")
   target_link_libraries(llm_synth_core_wasm PRIVATE llm_synth_core)
-  set(_exports llm_max_voices llm_init llm_patch_buffer llm_patch_size llm_load_patch llm_set_param
+  set(_exports llm_max_voices llm_init llm_patch_buffer llm_patch_size llm_load_patch llm_set_param llm_param_count llm_effective_param
       llm_note_on llm_note_off llm_all_notes_off llm_pitch_bend llm_mod_wheel llm_process llm_active_voices llm_scratch llm_max_block_frames)
   list(TRANSFORM _exports PREPEND "_")
   list(JOIN _exports "," _exports_csv)

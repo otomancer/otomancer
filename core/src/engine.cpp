@@ -251,6 +251,11 @@ void Engine::setParam(int id, float value) {
   storeParam(patch_, schema::kParams[id], value);
 }
 
+float Engine::effectiveParam(int id) const {
+  if (id < 0 || id >= schema::kParamCount) return 0.0f;
+  return loadParam(patch_, schema::kParams[id]);
+}
+
 int Engine::activeVoices() const {
   int n = 0;
   for (const Voice& v : voices_)

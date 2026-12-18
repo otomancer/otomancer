@@ -64,6 +64,7 @@ test('the app starts, the engine reaches ready, and a note gives non-silent outp
 
   // A first gesture resumes the AudioContext; the engine then reports ready.
   const key = page.locator('[data-note="60"]');
+  await key.scrollIntoViewIfNeeded(); // the mouse API does not scroll by itself
   const box = (await key.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.85);
   await page.mouse.down();
@@ -86,6 +87,44 @@ test('the app starts, the engine reaches ready, and a note gives non-silent outp
   expect(problems).toEqual([]);
 });
 
+test('the Edit table lists all 83 parameters, an edit marks the Patch, and undo and redo work from the keyboard', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  await page.goto('/');
+  await expect(page.getByTestId('library-rail')).toBeVisible();
+  await expect(page.getByTestId('thread')).toBeVisible();
+  await expect(page.locator('[data-param]')).toHaveCount(83);
+  await expect(page.getByTestId('edited-marker')).toHaveCount(0);
+  await expect(page.getByTestId('undo')).toBeDisabled();
+
+  const cutoff = page.locator('[data-param="filter.cutoff"] input[type="range"]');
+  await expect(page.getByTestId('value-filter.cutoff')).toHaveText(/12,000 Hz/);
+  await cutoff.focus();
+  await page.keyboard.press('Home');
+  await expect(page.getByTestId('value-filter.cutoff')).toHaveText(/^20 Hz$/);
+  await expect(page.getByTestId('edited-marker')).toBeVisible();
+
+  await page.keyboard.press('Control+z');
+  await expect(page.getByTestId('value-filter.cutoff')).toHaveText(/12,000 Hz/);
+  await expect(page.getByTestId('edited-marker')).toHaveCount(0);
+  await page.keyboard.press('Control+Shift+Z');
+  await expect(page.getByTestId('value-filter.cutoff')).toHaveText(/^20 Hz$/);
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+y');
+  await expect(page.getByTestId('value-filter.cutoff')).toHaveText(/^20 Hz$/);
+
+  // Filters: search, group, changed only.
+  await page.getByTestId('edit-changed-only').check();
+  await expect(page.locator('[data-param]')).toHaveCount(1);
+  await page.getByTestId('edit-changed-only').uncheck();
+  await page.getByTestId('edit-search').fill('resonance');
+  await expect(page.locator('[data-param="filter.resonance"]')).toHaveCount(1);
+  await page.getByTestId('edit-search').fill('');
+  await page.getByTestId('edit-group').selectOption('filter');
+  await expect(page.locator('[data-param]')).not.toHaveCount(83);
+  expect(problems).toEqual([]);
+});
+
 test('the production build has no pseudo-locale, and <html lang> is the active language', async ({ page }, testInfo) => {
   test.skip(development(testInfo), 'the development build offers the pseudo-locale');
   await page.goto('/');
@@ -97,6 +136,7 @@ test('the production build has no pseudo-locale, and <html lang> is the active l
 test('a higher click on the key plays softer than a low one', async ({ page }) => {
   await page.goto('/');
   const key = page.locator('[data-note="60"]');
+  await key.scrollIntoViewIfNeeded(); // the mouse API does not scroll by itself
   const box = (await key.boundingBox())!;
   const peakAt = async (fraction: number) => {
     await page.mouse.move(box.x + box.width / 2, box.y + box.height * fraction);
@@ -139,7 +179,8 @@ test.describe('language switching', () => {
 
     // A note sounds, and keeps sounding through the switch.
     const key = page.locator('[data-note="60"]');
-    const box = (await key.boundingBox())!;
+    await key.scrollIntoViewIfNeeded(); // the mouse API does not scroll by itself
+  const box = (await key.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.85);
     await page.mouse.down();
     await expect(engine(page)).toHaveAttribute('data-status', 'ready', { timeout: 15_000 });

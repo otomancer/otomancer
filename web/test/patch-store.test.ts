@@ -1,0 +1,189 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { definition, initPatch } from '@llm-synth/schema';
+import type { PatchJson } from '@llm-synth/schema';
+import { createPatchStore } from '../src/state/patchStore.ts';
+import { paramValue } from '../src/state/params.ts';
+import { loadInit } from '../src/factory/factory.ts';
+
+const num = (id: string) => definition.params.find((p) => p.id === id)!.num;
+
+/** The slice of EngineHost the store uses, recording what the engine was told. */
+function fakeHost() {
+  const calls: unknown[][] = [];
+  return {
+    calls,
+    setParam: (id: number, value: number) => void calls.push(['setParam', id, value]),
+    loadPatch: (slot: number, blob: ArrayBuffer) => void calls.push(['loadPatch', slot, blob.byteLength]),
+  };
+}
+function setup() {
+  const host = fakeHost();
+  const store = createPatchStore({ host, definition, initial: loadInit().patch });
+  return { host, store };
+}
+const cutoff = (s: { state: { patch: PatchJson } }) => paramValue(s.state.patch, 'filter.cutoff');
+
+test('the store owns the current Patch as an immutable value; an edit makes a new one and tells the engine', () => {
+  const { store, host } = setup();
+  const before = store.state.patch;
+  store.setParam('filter.cutoff', 800);
+  assert.notEqual(store.state.patch, before);
+  assert.equal(paramValue(before, 'filter.cutoff'), 12000, 'the old value is untouched');
+  assert.equal(cutoff(store), 800);
+  assert.deepEqual(host.calls, [['setParam', num('filter.cutoff'), 800]]);
+});
+
+test('edits are clamped; enums and booleans go to the engine as indices and 0/1', () => {
+  const { store, host } = setup();
+  store.setParam('filter.cutoff', 1e9);
+  assert.equal(cutoff(store), 20000);
+  store.setParam('voice.mode', 'legato');
+  store.setParam('lfo1.sync', true);
+  store.setParam('voice.bendRange', 3.6);
+  assert.equal(paramValue(store.state.patch, 'voice.bendRange'), 4);
+  assert.deepEqual(host.calls.slice(1), [
+    ['setParam', num('voice.mode'), 2],
+    ['setParam', num('lfo1.sync'), 1],
+    ['setParam', num('voice.bendRange'), 4],
+  ]);
+  const n = host.calls.length;
+  store.setParam('voice.mode', 'nonsense');
+  assert.equal(host.calls.length, n, 'an invalid enum value is refused');
+});
+
+test('a whole drag is one undo step', () => {
+  const { store } = setup();
+  assert.equal(store.state.canUndo, false);
+  for (const v of [100, 200, 300, 400]) store.setParam('filter.cutoff', v);
+  store.endGesture();
+  assert.equal(store.state.canUndo, true);
+  store.undo();
+  assert.equal(cutoff(store), 12000);
+  assert.equal(store.state.canUndo, false);
+  assert.equal(store.state.canRedo, true);
+  store.redo();
+  assert.equal(cutoff(store), 400);
+});
+
+test('undo while a drag is open closes the gesture first', () => {
+  const { store } = setup();
+  store.setParam('filter.cutoff', 100);
+  store.undo();
+  assert.equal(cutoff(store), 12000);
+  store.redo();
+  assert.equal(cutoff(store), 100);
+});
+
+test('a gesture that ends where it began leaves no step', () => {
+  const { store } = setup();
+  store.setParam('filter.cutoff', 100);
+  store.setParam('filter.cutoff', 12000);
+  store.endGesture();
+  assert.equal(store.state.canUndo, false);
+  assert.equal(store.state.edited, false);
+});
+
+test('undo and redo send the whole Patch to the engine', () => {
+  const { store, host } = setup();
+  store.setParam('filter.cutoff', 100);
+  store.endGesture();
+  host.calls.length = 0;
+  store.undo();
+  store.redo();
+  assert.deepEqual(host.calls.map((c) => c[0]), ['loadPatch', 'loadPatch']);
+  assert.equal(host.calls[0]![1], 0);
+});
+
+test('a new edit after an undo discards the redo steps', () => {
+  const { store } = setup();
+  store.setParam('filter.cutoff', 100);
+  store.endGesture();
+  store.undo();
+  store.setParam('filter.resonance', 50);
+  store.endGesture();
+  assert.equal(store.state.canRedo, false);
+});
+
+test('a Patch load is one undo step, and is not an edit', () => {
+  const { store, host } = setup();
+  const other = { ...initPatch(definition), name: 'Other' } as PatchJson;
+  host.calls.length = 0;
+  store.loadPatch(other);
+  assert.equal(store.state.patch.name, 'Other');
+  assert.equal(store.state.edited, false);
+  assert.deepEqual(host.calls.map((c) => c[0]), ['loadPatch']);
+  store.undo();
+  assert.equal(store.state.patch.name, 'Init');
+  assert.equal(store.state.edited, false, 'back on the Patch that was loaded');
+  store.redo();
+  assert.equal(store.state.patch.name, 'Other');
+});
+
+test('the edited marker follows the difference from the loaded Patch, undo included', () => {
+  const { store } = setup();
+  assert.equal(store.state.edited, false);
+  store.setParam('filter.cutoff', 100);
+  store.endGesture();
+  assert.equal(store.state.edited, true);
+  store.undo();
+  assert.equal(store.state.edited, false);
+  store.redo();
+  assert.equal(store.state.edited, true);
+  store.loadPatch(loadInit().patch);
+  assert.equal(store.state.edited, false, 'loading starts clean');
+});
+
+test('subscribers are told of every change, and can stop listening', () => {
+  const { store } = setup();
+  let n = 0;
+  const off = store.subscribe(() => n++);
+  store.setParam('filter.cutoff', 100);
+  store.endGesture();
+  assert.ok(n >= 1);
+  off();
+  const seen = n;
+  store.undo();
+  assert.equal(n, seen);
+});
+
+test('Macro positions are performance controls: undo lays the live ones over the snapshot', () => {
+  const { store } = setup();
+  store.setParam('filter.cutoff', 100);
+  store.endGesture();
+  store.setMacroPosition(0, 0.7);
+  assert.equal(store.state.canUndo, true);
+  store.undo();
+  assert.equal(cutoff(store), 12000);
+  assert.equal(store.state.patch.macros[0].value, 0.7, 'the live position survives the undo');
+  store.redo();
+  assert.equal(store.state.patch.macros[0].value, 0.7);
+});
+
+test('undoing a Patch load brings back the stored Macro positions with it', () => {
+  const { store } = setup();
+  const withMacro = structuredClone(loadInit().patch);
+  withMacro.macros[1].value = 0.25;
+  store.loadPatch(withMacro);
+  store.setMacroPosition(1, 0.9);
+  store.undo(); // the load, which replaced the positions on purpose
+  assert.equal(store.state.patch.macros[1].value, 0, 'the earlier Patch comes back as it was');
+  store.redo();
+  assert.equal(store.state.patch.macros[1].value, 0.25);
+});
+
+test('the history is bounded', () => {
+  const host = fakeHost();
+  const store = createPatchStore({ host, definition, initial: loadInit().patch, maxHistory: 3 });
+  for (let i = 1; i <= 6; i++) {
+    store.setParam('filter.cutoff', 100 * i);
+    store.endGesture();
+  }
+  let undone = 0;
+  while (store.state.canUndo) {
+    store.undo();
+    undone++;
+  }
+  assert.equal(undone, 3);
+  assert.equal(cutoff(store), 300);
+});

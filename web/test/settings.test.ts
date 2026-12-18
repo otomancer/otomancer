@@ -1,0 +1,63 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { SETTINGS_KEY, SETTINGS_VERSION, loadSettings, updateSettings } from '../src/settings/settings.ts';
+import type { KeyValueStorage } from '../src/settings/settings.ts';
+
+function memoryStorage(initial: Record<string, string> = {}): KeyValueStorage & { data: Record<string, string> } {
+  const data = { ...initial };
+  return { data, getItem: (k) => data[k] ?? null, setItem: (k, v) => void (data[k] = v) };
+}
+
+test('empty storage gives the defaults, and reading writes nothing', () => {
+  const storage = memoryStorage();
+  assert.deepEqual(loadSettings(storage), { version: SETTINGS_VERSION });
+  assert.deepEqual(storage.data, {});
+});
+
+test('an update is stored as one versioned JSON object under its own key', () => {
+  const storage = memoryStorage();
+  updateSettings(storage, { language: 'de' });
+  assert.deepEqual(Object.keys(storage.data), [SETTINGS_KEY]);
+  assert.deepEqual(JSON.parse(storage.data[SETTINGS_KEY]!), { version: 1, language: 'de' });
+  assert.equal(loadSettings(storage).language, 'de');
+});
+
+test('an update keeps the keys it does not know', () => {
+  const storage = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ version: 1, tempoLock: true }) });
+  updateSettings(storage, { language: 'fr' });
+  assert.deepEqual(JSON.parse(storage.data[SETTINGS_KEY]!), { version: 1, tempoLock: true, language: 'fr' });
+});
+
+test('values of the wrong type are ignored on read', () => {
+  assert.equal(loadSettings(memoryStorage({ [SETTINGS_KEY]: '{"version":1,"language":7}' })).language, undefined);
+});
+
+test('corrupt storage reads as the defaults; a broken storage never throws', () => {
+  assert.deepEqual(loadSettings(memoryStorage({ [SETTINGS_KEY]: '{nope' })), { version: 1 });
+  assert.deepEqual(loadSettings(memoryStorage({ [SETTINGS_KEY]: '[1]' })), { version: 1 });
+  const broken: KeyValueStorage = {
+    getItem() {
+      throw new Error('denied');
+    },
+    setItem() {
+      throw new Error('quota');
+    },
+  };
+  assert.deepEqual(loadSettings(broken), { version: 1 });
+  assert.doesNotThrow(() => updateSettings(broken, { language: 'it' }));
+});
+
+test('settings written by a newer version are neither read nor overwritten', () => {
+  const newer = JSON.stringify({ version: 2, language: 'ja', future: { a: 1 } });
+  const storage = memoryStorage({ [SETTINGS_KEY]: newer });
+  assert.deepEqual(loadSettings(storage), { version: 1 });
+  updateSettings(storage, { language: 'it' });
+  assert.equal(storage.data[SETTINGS_KEY], newer);
+});
+
+test('settings with no version are taken as version 1', () => {
+  const storage = memoryStorage({ [SETTINGS_KEY]: '{"language":"es"}' });
+  assert.equal(loadSettings(storage).language, 'es');
+  updateSettings(storage, {});
+  assert.equal(JSON.parse(storage.data[SETTINGS_KEY]!).version, 1);
+});

@@ -401,6 +401,29 @@ static void testNoteArgumentsAreClamped() {
   CHECK(llm_active_voices() == 2);
 }
 
+// The effective values the host reads back: pre-modulation, in real units, indexed by the generated numeric id.
+static void testEffectiveParamsReportWhatTheCoreHolds() {
+  llm_init(kSr);
+  CHECK(llm_param_count() == kParamCount);
+  for (int i = 0; i < kParamCount; ++i) CHECK(llm_effective_param(i) == kParams[i].defaultValue);
+
+  llm_set_param(2, -3.0f);       // voice.level
+  llm_set_param(3, 99.0f);       // voice.bendRange, int, clamped to its range
+  CHECK(llm_effective_param(2) == -3.0f);
+  CHECK(llm_effective_param(3) == kParams[3].max);
+
+  PatchBlob blob;
+  std::memset(&blob, 0, sizeof(blob));
+  std::memcpy(&blob, llm_patch_buffer(0), sizeof(blob));
+  blob.schemaVersion = kSchemaVersion;
+  blob.engine.voice_level = 4.0f;
+  loadBlob(blob);
+  CHECK(llm_effective_param(2) == 4.0f);
+
+  CHECK(llm_effective_param(-1) == 0.0f);  // out-of-range ids read as 0
+  CHECK(llm_effective_param(kParamCount) == 0.0f);
+}
+
 int main() {
   testSilentUntilNoteOn();
   testNoteOnIsAudibleAtTheRightPitch();
@@ -421,5 +444,6 @@ int main() {
   testSetParamRoundsIntegers();
   testInitClampsTheSampleRate();
   testNoteArgumentsAreClamped();
+  testEffectiveParamsReportWhatTheCoreHolds();
   return finish();
 }
