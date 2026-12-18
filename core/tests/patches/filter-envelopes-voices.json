@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "name": "Filter, envelopes and voices",
+  "engine": {
+    "voice": { "mode": "legato", "glide": 120, "level": 5, "panSpread": 80, "bendRange": 7 },
+    "oscA": { "table": "basic-shapes", "position": 50, "level": 80 },
+    "oscB": { "table": "pulse-width", "position": 30, "octave": -1, "level": 40 },
+    "filter": { "cutoff": 2000, "resonance": 55, "morph": 30, "slope": "24db", "keytrack": 70, "envAmount": 3.5, "velocity": 1 },
+    "ampEnv": { "attack": 30, "decay": 400, "sustain": 60, "release": 250, "velocity": 70 },
+    "modEnv": { "attack": 20, "decay": 600, "sustain": 15, "release": 300 }
+  }
+}

@@ -32,6 +32,10 @@ static void freshEngine() {
   setP(ParamId::ampEnv_velocity, 0.0f);
   setP(ParamId::voice_level, 0.0f);
   setP(ParamId::voice_drift, 0.0f);
+  setP(ParamId::voice_panSpread, 0.0f);
+  setP(ParamId::filter_cutoff, 20000.0f);  // the filter wide open and flat: these tests look at the sources alone
+  setP(ParamId::filter_resonance, 0.0f);
+  setP(ParamId::filter_keytrack, 0.0f);
   setP(ParamId::oscA_level, 100.0f);
   setP(ParamId::oscA_table, static_cast<float>(tableIndex("basic-shapes")));
   setP(ParamId::oscA_position, 0.0f);  // a pure sine
@@ -283,9 +287,10 @@ static void testNoiseColourTiltsTheSpectrum() {
   llm_note_on(60, 100);
   capture(0.05f);
   const double halfDark = lag1Correlation(capture(0.5f));
-  CHECK_ABS(white, 0.0, 0.03);
-  CHECK(lag1Correlation(dark) > 0.9);   // dark/rumbling: energy in the lows
-  CHECK(lag1Correlation(thin) < -0.3);  // thin/hissy: energy in the highs
+  // The filter at its widest (20 kHz, a 12 dB low-pass) still correlates white noise a little at 48 kHz: 0.3.
+  CHECK_ABS(white, 0.3, 0.05);
+  CHECK(lag1Correlation(dark) > 0.9);              // dark/rumbling: energy in the lows
+  CHECK(lag1Correlation(thin) < white - 0.3);      // thin/hissy: energy in the highs
   CHECK(halfDark > 0.2 && halfDark < lag1Correlation(dark));
   // Colour changes the tilt, not the loudness: all stay in the same order of magnitude.
   CHECK(rms(dark) > 0.3 && rms(dark) < 3.0);

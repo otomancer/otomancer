@@ -104,6 +104,71 @@ void tuneOsc(Voice::Osc& o, float note, int octave, int semitone, float fineCent
   o.mip = mipForFrequency(freq, sampleRate);
 }
 
+// Advances an envelope by one sample.
+void stepEnvelope(Envelope& e) {
+  switch (e.stage) {
+    case EnvStage::Attack:
+      e.value += (kAttackTarget - e.value) * e.attackCoeff;
+      if (e.value >= 1.0f) {
+        e.value = 1.0f;
+        e.stage = EnvStage::Decay;
+      }
+      break;
+    case EnvStage::Decay:
+      e.value = e.sustain + (e.value - e.sustain) * e.decayFactor;
+      if (e.value - e.sustain <= kSettle * (1.0f - e.sustain)) {
+        e.value = e.sustain;
+        e.stage = EnvStage::Sustain;
+      }
+      break;
+    case EnvStage::Sustain:
+      e.value = e.sustain;
+      break;
+    case EnvStage::Release:
+      e.value *= e.releaseFactor;
+      if (e.value < kSilence) {
+        e.value = 0.0f;
+        e.stage = EnvStage::Idle;
+      }
+      break;
+    case EnvStage::Idle:
+      break;
+  }
+}
+
+void setEnvelope(Envelope& e, float attackMs, float decayMs, float sustainPercent, float releaseMs, float sampleRate) {
+  e.attackCoeff = 1.0f - std::exp(-kAttackShape / (attackMs * 0.001f * sampleRate));
+  e.decayFactor = fallFactor(decayMs, sampleRate);
+  e.releaseFactor = fallFactor(releaseMs, sampleRate);
+  e.sustain = sustainPercent * 0.01f;
+}
+
+void startEnvelope(Envelope& e) { e.stage = EnvStage::Attack; }  // from the current value: no click on a retrigger
+
+void releaseEnvelope(Envelope& e) {
+  if (e.stage != EnvStage::Idle) e.stage = EnvStage::Release;
+}
+
+constexpr float kFirstStageK = 1.41421356f;  // 1 / Q with Q = 1 / sqrt 2: the first stage of the 24 dB slope
+constexpr float kMinCutoff = 20.0f;
+constexpr float kMaxCutoff = 20000.0f;
+
+// One sample through a trapezoidal-integrator state-variable stage; returns the three responses.
+struct SvfOut {
+  float lp, bp, hp;
+};
+SvfOut svfTick(SvfStage& s, float in, float g, float k) {
+  const float a1 = 1.0f / (1.0f + g * (g + k));
+  const float a2 = g * a1;
+  const float a3 = g * a2;
+  const float v3 = in - s.ic2;
+  const float v1 = a1 * s.ic1 + a2 * v3;
+  const float v2 = s.ic2 + a2 * s.ic1 + a3 * v3;
+  s.ic1 = 2.0f * v1 - s.ic1;
+  s.ic2 = 2.0f * v2 - s.ic2;
+  return {v2, v1, in - k * v1 - v2};
+}
+
 }  // namespace
 
 void Engine::init(float sampleRate) {
@@ -117,6 +182,9 @@ void Engine::init(float sampleRate) {
   std::memset(staging_, 0, sizeof(staging_));
   for (Voice& v : voices_) v = Voice{};
   nextOrder_ = 1;
+  bend_ = 0.0f;
+  lastNote_ = -1.0f;
+  heldCount_ = 0;
   samplesToControl_ = 0;
 }
 
@@ -141,13 +209,18 @@ void Engine::setParam(int id, float value) {
 int Engine::activeVoices() const {
   int n = 0;
   for (const Voice& v : voices_)
-    if (v.stage != EnvStage::Idle) ++n;
+    if (v.amp.stage != EnvStage::Idle) ++n;
   return n;
 }
 
 void Engine::updateVoice(Voice& v, bool snap) {
   const schema::EngineParams& e = patch_.engine;
-  const float note = static_cast<float>(v.note);
+  // Glide: linear in semitones, over the glide time.
+  if (!snap && v.pitch != v.pitchTarget) {
+    v.pitch += v.pitchStep;
+    if ((v.pitchStep >= 0.0f && v.pitch >= v.pitchTarget) || (v.pitchStep < 0.0f && v.pitch <= v.pitchTarget)) v.pitch = v.pitchTarget;
+  }
+  const float note = v.pitch + bend_ * static_cast<float>(e.voice_bendRange);
   // Drift: white noise through two one-pole low-passes at kDriftRate (a smooth, slow curve), advanced once per
   // control interval and scaled so that its standard deviation is half of the range: it swings about +-voice.drift cents.
   if (!snap) {
@@ -171,40 +244,81 @@ void Engine::updateVoice(Voice& v, bool snap) {
   // oscA.fm 100 % is a phase-modulation index of 2 pi rad: one cycle of A's phase per unit of B's output.
   approach(v.fm, v.fmStep, e.oscA_fm * 0.01f, snap);
 
-  v.attackCoeff = 1.0f - std::exp(-kAttackShape / (e.ampEnv_attack * 0.001f * sampleRate_));
-  v.decayFactor = fallFactor(e.ampEnv_decay, sampleRate_);
-  v.releaseFactor = fallFactor(e.ampEnv_release, sampleRate_);
-  v.sustain = e.ampEnv_sustain * 0.01f;
+  // Filter: the cutoff is moved in octaves by keytrack (from C4), the Mod Env and velocity, then smoothed linearly.
+  const float octaves = e.filter_keytrack * 0.01f * (v.pitch - 60.0f) / 12.0f + e.filter_envAmount * v.mod.value +
+                        e.filter_velocity * v.velocity;
+  float cutoff = e.filter_cutoff * std::exp2(octaves);
+  const float maxCutoff = 0.45f * sampleRate_ < kMaxCutoff ? 0.45f * sampleRate_ : kMaxCutoff;
+  cutoff = cutoff < kMinCutoff ? kMinCutoff : (cutoff > maxCutoff ? maxCutoff : cutoff);
+  approach(v.g, v.gStep, std::tan(3.14159265f * cutoff / sampleRate_), snap);
+  // Resonance 0..100 % maps exponentially to Q 0.5..25.
+  approach(v.k, v.kStep, 2.0f * std::exp2(-e.filter_resonance * 0.01f * 5.6438562f), snap);  // 1/Q, log2(50) = 5.64386
+  // Morph: 0 low-pass, 50 band-pass, 100 high-pass, a crossfade between neighbours.
+  const float m = e.filter_morph * 0.01f;
+  const float low = m < 0.5f ? 1.0f - 2.0f * m : 0.0f;
+  const float high = m > 0.5f ? 2.0f * m - 1.0f : 0.0f;
+  approach(v.wLow, v.wLowStep, low, snap);
+  approach(v.wHigh, v.wHighStep, high, snap);
+  approach(v.wBand, v.wBandStep, 1.0f - low - high, snap);
+  v.cascade = e.filter_slope == 1;
+
+  setEnvelope(v.amp, e.ampEnv_attack, e.ampEnv_decay, e.ampEnv_sustain, e.ampEnv_release, sampleRate_);
+  setEnvelope(v.mod, e.modEnv_attack, e.modEnv_decay, e.modEnv_sustain, e.modEnv_release, sampleRate_);
+
+  // Pan: successive voices sit at different places; equal power, centre at unity gain.
+  const float angle = 0.78539816f * (1.0f + v.panPosition * e.voice_panSpread * 0.01f);
+  approach(v.panL, v.panLStep, 1.41421356f * std::cos(angle), snap);
+  approach(v.panR, v.panRStep, 1.41421356f * std::sin(angle), snap);
 }
 
-void Engine::startVoice(Voice& v, int note, float velocity) {
-  v.stage = EnvStage::Attack;
+void Engine::glideTo(Voice& v, float note, float glideFrom) {
+  const float glideMs = patch_.engine.voice_glide;
+  v.pitchTarget = note;
+  if (glideMs > 0.0f && glideFrom >= 0.0f && glideFrom != note) {
+    const float ticks = std::floor(glideMs * 0.001f * sampleRate_ / static_cast<float>(kControlInterval) + 0.5f);
+    v.pitch = glideFrom;
+    v.pitchStep = (note - glideFrom) / (ticks < 1.0f ? 1.0f : ticks);
+  } else {
+    v.pitch = note;
+    v.pitchStep = 0.0f;
+  }
+}
+
+void Engine::startVoice(Voice& v, int note, float velocity, float glideFrom, bool mono) {
   v.note = note;
   v.velocity = velocity;
+  v.mono = mono;
   v.order = nextOrder_++;
   v.rng = hash32(v.order * 2654435761U + 0x9E3779B9U) | 1U;
   v.driftRng = hash32(v.order * 2246822519U + 0x7F4A7C15U) | 1U;
   v.driftStage = v.drift = 0.5f * nextWhite(v.driftRng) / driftScale_;  // start inside the stationary range: voices differ at once
+  v.panPosition = static_cast<float>((v.order * 2654435769U) >> 8) * (2.0f / 16777216.0f) - 1.0f;  // golden-ratio sequence
   v.noiseLp = 0.0f;
   v.a.phase = 0.0f;
   v.b.phase = 0.0f;
-  v.env = 0.0f;
+  v.amp = Envelope{};
+  v.mod = Envelope{};
+  startEnvelope(v.amp);
+  startEnvelope(v.mod);
+  v.svf[0] = SvfStage{};
+  v.svf[1] = SvfStage{};
   v.stealing = false;
   v.stealFade = 1.0f;
   v.pending = false;
+  glideTo(v, static_cast<float>(note), glideFrom);
   updateVoice(v, true);
 }
 
 Voice& Engine::allocateVoice(bool& mustSteal) {
   mustSteal = false;
   for (Voice& v : voices_)
-    if (v.stage == EnvStage::Idle) return v;
+    if (v.amp.stage == EnvStage::Idle) return v;
   mustSteal = true;
   // Oldest released voice first, then the oldest; voices already fading out are the last resort.
   Voice* best = nullptr;
   int bestRank = 3;
   for (Voice& v : voices_) {
-    const int rank = v.stealing ? 2 : (v.stage == EnvStage::Release ? 0 : 1);
+    const int rank = v.stealing ? 2 : (v.amp.stage == EnvStage::Release ? 0 : 1);
     if (!best || rank < bestRank || (rank == bestRank && v.order < best->order)) {
       best = &v;
       bestRank = rank;
@@ -213,74 +327,137 @@ Voice& Engine::allocateVoice(bool& mustSteal) {
   return *best;
 }
 
+Voice* Engine::monoVoice() {
+  for (Voice& v : voices_)
+    if (v.mono && !v.stealing && v.amp.stage != EnvStage::Idle) return &v;
+  return nullptr;
+}
+
+void Engine::holdRemove(int note) {
+  int out = 0;
+  for (int i = 0; i < heldCount_; ++i) {
+    if (heldNote_[i] == note) continue;
+    heldNote_[out] = heldNote_[i];
+    heldVelocity_[out] = heldVelocity_[i];
+    ++out;
+  }
+  heldCount_ = out;
+}
+
+void Engine::holdPush(int note, float velocity) {
+  holdRemove(note);
+  if (heldCount_ == kMaxHeld) {  // more keys than a hand has: forget the oldest
+    for (int i = 1; i < kMaxHeld; ++i) {
+      heldNote_[i - 1] = heldNote_[i];
+      heldVelocity_[i - 1] = heldVelocity_[i];
+    }
+    --heldCount_;
+  }
+  heldNote_[heldCount_] = note;
+  heldVelocity_[heldCount_] = velocity;
+  ++heldCount_;
+}
+
+void Engine::pitchBend(float value) {
+  if (value != value) return;
+  bend_ = clampFloat(value, -1.0f, 1.0f, 0.0f);
+}
+
 void Engine::noteOn(int note, int velocity) {
   const int n = clampInt(note, 0, 127);
   const int vel = clampInt(velocity, 1, 127);
   const float v01 = static_cast<float>(vel) / 127.0f;
+  const int mode = patch_.engine.voice_mode;  // 0 poly, 1 mono, 2 legato
+  const float from = lastNote_;
+  lastNote_ = static_cast<float>(n);
+  if (mode != 0) {
+    const bool anyHeld = heldCount_ > 0;
+    holdPush(n, v01);
+    if (Voice* m = monoVoice()) {
+      glideTo(*m, static_cast<float>(n), m->pitch);  // slide on from wherever it is
+      m->note = n;
+      m->velocity = v01;
+      if (!(mode == 2 && anyHeld)) {  // legato carries on with its envelopes while a key is down; mono starts them again
+        startEnvelope(m->amp);
+        startEnvelope(m->mod);
+      }
+      return;
+    }
+  } else {
+    heldCount_ = 0;
+  }
   bool steal = false;
   Voice& v = allocateVoice(steal);
   if (!steal) {
-    startVoice(v, n, v01);
+    startVoice(v, n, v01, from, mode != 0);
     return;
   }
   v.stealing = true;
   v.pending = true;
   v.pendingNote = n;
   v.pendingVelocity = v01;
+  v.pendingFrom = from;
+  v.pendingMono = mode != 0;
   v.order = nextOrder_++;  // a voice already fading is the youngest claim on its slot
 }
 
 void Engine::noteOff(int note) {
   const int n = clampInt(note, 0, 127);
+  const int mode = patch_.engine.voice_mode;
+  if (mode != 0) {
+    holdRemove(n);
+    Voice* m = monoVoice();
+    if (m && m->note == n && m->amp.stage != EnvStage::Release) {
+      if (heldCount_ > 0) {  // another key is still down: back to the most recent one
+        glideTo(*m, static_cast<float>(heldNote_[heldCount_ - 1]), m->pitch);
+        m->note = heldNote_[heldCount_ - 1];
+        m->velocity = heldVelocity_[heldCount_ - 1];
+        if (mode == 1) {
+          startEnvelope(m->amp);
+          startEnvelope(m->mod);
+        }
+      } else {
+        releaseEnvelope(m->amp);
+        releaseEnvelope(m->mod);
+      }
+    }
+  }
   for (Voice& v : voices_) {
     if (v.stealing) {
       if (v.pending && v.pendingNote == n) v.pending = false;  // released before it ever started
-    } else if (v.stage != EnvStage::Idle && v.stage != EnvStage::Release && v.note == n) {
-      v.stage = EnvStage::Release;
+    } else if (!(mode != 0 && v.mono) && v.amp.stage != EnvStage::Idle && v.amp.stage != EnvStage::Release && v.note == n) {
+      releaseEnvelope(v.amp);
+      releaseEnvelope(v.mod);
     }
   }
 }
 
 void Engine::allNotesOff() {
+  heldCount_ = 0;
   for (Voice& v : voices_) {
-    if (v.stealing) v.pending = false;
-    else if (v.stage != EnvStage::Idle) v.stage = EnvStage::Release;
+    if (v.stealing) {
+      v.pending = false;
+    } else {
+      releaseEnvelope(v.amp);
+      releaseEnvelope(v.mod);
+    }
   }
 }
 
 void Engine::renderVoice(Voice& v, int count, float* left, float* right) {
   const float stealStep = 1.0f / (kStealFadeSeconds * sampleRate_);
   for (int i = 0; i < count; ++i) {
-    if (v.stage == EnvStage::Idle) return;
+    if (v.amp.stage == EnvStage::Idle) return;
 
-    switch (v.stage) {
-      case EnvStage::Attack:
-        v.env += (kAttackTarget - v.env) * v.attackCoeff;
-        if (v.env >= 1.0f) {
-          v.env = 1.0f;
-          v.stage = EnvStage::Decay;
-        }
-        break;
-      case EnvStage::Decay:
-        v.env = v.sustain + (v.env - v.sustain) * v.decayFactor;
-        if (v.env - v.sustain <= kSettle * (1.0f - v.sustain)) {
-          v.env = v.sustain;
-          v.stage = EnvStage::Sustain;
-        }
-        break;
-      case EnvStage::Sustain:
-        v.env = v.sustain;
-        break;
-      case EnvStage::Release:
-        v.env *= v.releaseFactor;
-        if (v.env < kSilence) {
-          v.env = 0.0f;
-          v.stage = EnvStage::Idle;
-        }
-        break;
-      case EnvStage::Idle:
-        return;
-    }
+    stepEnvelope(v.amp);
+    stepEnvelope(v.mod);
+    v.g += v.gStep;
+    v.k += v.kStep;
+    v.wLow += v.wLowStep;
+    v.wBand += v.wBandStep;
+    v.wHigh += v.wHighStep;
+    v.panL += v.panLStep;
+    v.panR += v.panRStep;
 
     v.a.gain += v.a.gainStep;
     v.b.gain += v.b.gainStep;
@@ -313,23 +490,35 @@ void Engine::renderVoice(Voice& v, int count, float* left, float* right) {
       mix += (v.noiseHighPass ? white - v.noiseLp : v.noiseLp) * v.noiseComp * v.noiseGain;
     }
 
-    float out = mix * v.env;
+    // Filter: 12 dB is one stage at the resonance; 24 dB puts a stage at a fixed low Q in front of it.
+    // The band-pass is scaled by k so that its centre has unity gain.
+    if (v.cascade) {
+      const SvfOut first = svfTick(v.svf[0], mix, v.g, kFirstStageK);
+      mix = v.wLow * first.lp + v.wBand * kFirstStageK * first.bp + v.wHigh * first.hp;
+    }
+    const SvfOut f = svfTick(v.svf[1], mix, v.g, v.k);
+    const float filtered = v.wLow * f.lp + v.wBand * v.k * f.bp + v.wHigh * f.hp;
+
+    float out = filtered * v.amp.value;
     if (v.stealing) {
       v.stealFade -= stealStep;
       out *= v.stealFade > 0.0f ? v.stealFade : 0.0f;
     }
-    left[i] += out;
-    right[i] += out;
+    left[i] += out * v.panL;
+    right[i] += out * v.panR;
 
     if (v.stealing && v.stealFade <= 0.0f) {
       const bool start = v.pending;
       const int note = v.pendingNote;
       const float vel = v.pendingVelocity;
+      const float from = v.pendingFrom;
+      const bool mono = v.pendingMono;
       v.stealing = false;
       v.pending = false;
-      v.stage = EnvStage::Idle;
-      v.env = 0.0f;
-      if (start) startVoice(v, note, vel);
+      v.mono = false;
+      v.amp = Envelope{};
+      v.mod = Envelope{};
+      if (start) startVoice(v, note, vel, from, mono);
     }
   }
 }
@@ -344,7 +533,7 @@ void Engine::process(float* left, float* right, int frames) {
   while (done < frames) {
     if (samplesToControl_ == 0) {
       for (Voice& v : voices_)
-        if (v.stage != EnvStage::Idle) updateVoice(v, false);
+        if (v.amp.stage != EnvStage::Idle) updateVoice(v, false);
       samplesToControl_ = kControlInterval;
     }
     const int n = frames - done < samplesToControl_ ? frames - done : samplesToControl_;

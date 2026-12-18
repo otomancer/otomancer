@@ -9,12 +9,43 @@ namespace llmsynth {
 
 enum class EnvStage : uint8_t { Idle, Attack, Decay, Sustain, Release };
 
-struct Voice {
+// An ADSR with the response shapes of docs/patch-schema.md (RC attack, 60 dB decay and release), stepped per sample.
+struct Envelope {
   EnvStage stage = EnvStage::Idle;
+  float value = 0.0f;
+  // Control-rate cache, refreshed every kControlInterval samples from the Patch.
+  float attackCoeff = 0.0f;
+  float decayFactor = 1.0f;
+  float releaseFactor = 1.0f;
+  float sustain = 1.0f;
+};
+
+// A state-variable filter stage (trapezoidal integrators): two states, coefficients derived per sample from g and k.
+struct SvfStage {
+  float ic1 = 0.0f;
+  float ic2 = 0.0f;
+};
+
+struct Voice {
+  Envelope amp;  // the voice is alive while its Amp Env is not Idle
   int note = -1;
   float velocity = 0.0f;  // 0..1
   uint32_t order = 0;     // start order, for stealing
-  float env = 0.0f;
+  Envelope mod;  // the Mod Env
+  // Pitch in (fractional) MIDI notes: glides from the previous pitch to the note's.
+  float pitch = 60.0f;
+  float pitchTarget = 60.0f;
+  float pitchStep = 0.0f;  // per control interval
+  bool mono = false;       // the voice of the mono/legato modes
+  float panPosition = 0.0f;  // -1..+1 before voice.panSpread is applied
+  float panL = 1.0f, panR = 1.0f, panLStep = 0.0f, panRStep = 0.0f;
+  // The filter: one stage for 12 dB, two cascaded for 24 dB. g, k and the morph weights move linearly per control interval.
+  SvfStage svf[2];
+  float g = 0.0f, gStep = 0.0f;
+  float k = 2.0f, kStep = 0.0f;
+  float wLow = 1.0f, wBand = 0.0f, wHigh = 0.0f;
+  float wLowStep = 0.0f, wBandStep = 0.0f, wHighStep = 0.0f;
+  bool cascade = false;
   // The two oscillators. Smoothed values move linearly towards their targets over each control interval.
   struct Osc {
     float phase = 0.0f;   // 0..1
@@ -47,11 +78,8 @@ struct Voice {
   bool pending = false;
   int pendingNote = -1;
   float pendingVelocity = 0.0f;
-  // Control-rate cache, refreshed every kControlInterval samples.
-  float attackCoeff = 0.0f;
-  float decayFactor = 1.0f;
-  float releaseFactor = 1.0f;
-  float sustain = 1.0f;
+  float pendingFrom = -1.0f;  // the pitch the pending note glides from (-1: none)
+  bool pendingMono = false;
 };
 
 class Engine {
@@ -62,13 +90,18 @@ class Engine {
   void noteOn(int note, int velocity);
   void noteOff(int note);
   void allNotesOff();
+  void pitchBend(float value);  // -1..+1
   void process(float* left, float* right, int frames);
   int activeVoices() const;
   void* patchBuffer(int slot);
 
  private:
   void updateVoice(Voice& v, bool snap);  // control-rate update of one voice from the current Patch
-  void startVoice(Voice& v, int note, float velocity);
+  void startVoice(Voice& v, int note, float velocity, float glideFrom, bool mono);
+  void glideTo(Voice& v, float note, float glideFrom);
+  Voice* monoVoice();
+  void holdPush(int note, float velocity);
+  void holdRemove(int note);
   Voice& allocateVoice(bool& mustSteal);
   void renderVoice(Voice& v, int count, float* left, float* right);
 
@@ -76,6 +109,13 @@ class Engine {
   float driftCoef_ = 0.0f;   // the Drift low-pass coefficient and the scale that gives it a unit-range swing
   float driftScale_ = 1.0f;
   uint32_t nextOrder_ = 1;
+  float bend_ = 0.0f;        // pitch bend, -1..+1
+  float lastNote_ = -1.0f;   // the last note played, where a glide starts (-1: none yet)
+  // Keys held in the mono and legato modes, oldest first: the last one sounds, and is returned to when others are released.
+  static constexpr int kMaxHeld = 16;
+  int heldNote_[kMaxHeld];
+  float heldVelocity_[kMaxHeld];
+  int heldCount_ = 0;
   int samplesToControl_ = 0;
   schema::PatchBlob patch_;                  // the sounding Patch (slot A)
   alignas(4) unsigned char staging_[2][schema::kPatchBlobSize];

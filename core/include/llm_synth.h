@@ -29,6 +29,10 @@ void llm_note_on(int note, int velocity);
 void llm_note_off(int note);
 void llm_all_notes_off(void);
 
+// Pitch bend, normalized: -1 (full down) .. +1 (full up); the range in semitones is the Patch's voice.bendRange.
+// Values beyond the range are clamped, NaN is ignored. The bend stays where it was set, for sounding and later notes.
+void llm_pitch_bend(float value);
+
 // Renders `frames` frames of stereo float32 audio into the caller's buffers. `frames` is clamped to
 // [0, llm_max_block_frames()]: a larger request renders only the maximum, and the caller must call again for the rest.
 // If either pointer is null, nothing happens.

@@ -62,7 +62,7 @@ if(EMSCRIPTEN)
   set_target_properties(llm_synth_core_wasm PROPERTIES OUTPUT_NAME llm_synth_core SUFFIX ".wasm")
   target_link_libraries(llm_synth_core_wasm PRIVATE llm_synth_core)
   set(_exports llm_max_voices llm_init llm_patch_buffer llm_patch_size llm_load_patch llm_set_param
-      llm_note_on llm_note_off llm_all_notes_off llm_process llm_active_voices llm_scratch llm_max_block_frames)
+      llm_note_on llm_note_off llm_all_notes_off llm_pitch_bend llm_process llm_active_voices llm_scratch llm_max_block_frames)
   list(TRANSFORM _exports PREPEND "_")
   list(JOIN _exports "," _exports_csv)
   target_link_options(llm_synth_core_wasm PRIVATE
@@ -91,6 +91,14 @@ else()
   add_executable(oscillator_test tests/oscillator_test.cpp)
   target_link_libraries(oscillator_test PRIVATE llm_synth_core)
   add_test(NAME oscillator_test COMMAND oscillator_test)
+
+  add_executable(filter_test tests/filter_test.cpp)
+  target_link_libraries(filter_test PRIVATE llm_synth_core)
+  add_test(NAME filter_test COMMAND filter_test)
+
+  add_executable(voice_test tests/voice_test.cpp)
+  target_link_libraries(voice_test PRIVATE llm_synth_core)
+  add_test(NAME voice_test COMMAND voice_test)
 
   add_executable(synth_test tests/synth_test.cpp)
   target_link_libraries(synth_test PRIVATE llm_synth_core)
