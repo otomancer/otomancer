@@ -312,7 +312,7 @@ void Engine::startVoice(Voice& v, int note, float velocity, float glideFrom, boo
 Voice& Engine::allocateVoice(bool& mustSteal) {
   mustSteal = false;
   for (Voice& v : voices_)
-    if (v.amp.stage == EnvStage::Idle) return v;
+    if (v.amp.stage == EnvStage::Idle && !v.stealing) return v;
   mustSteal = true;
   // Oldest released voice first, then the oldest; voices already fading out are the last resort.
   Voice* best = nullptr;
@@ -383,6 +383,14 @@ void Engine::noteOn(int note, int velocity) {
       }
       return;
     }
+    for (Voice& v : voices_) {  // the mono voice is being stolen: the pending note is the one that counts
+      if (v.stealing && v.pendingMono) {
+        v.pending = true;
+        v.pendingNote = n;
+        v.pendingVelocity = v01;
+        return;
+      }
+    }
   } else {
     heldCount_ = 0;
   }
@@ -447,7 +455,7 @@ void Engine::allNotesOff() {
 void Engine::renderVoice(Voice& v, int count, float* left, float* right) {
   const float stealStep = 1.0f / (kStealFadeSeconds * sampleRate_);
   for (int i = 0; i < count; ++i) {
-    if (v.amp.stage == EnvStage::Idle) return;
+    if (v.amp.stage == EnvStage::Idle && !v.stealing) return;  // a stolen voice that went silent still finishes its fade and starts the pending note
 
     stepEnvelope(v.amp);
     stepEnvelope(v.mod);

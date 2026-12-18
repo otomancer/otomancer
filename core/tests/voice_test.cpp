@@ -154,6 +154,35 @@ static void testMonoRetriggersAndLegatoDoesNot() {
   CHECK_NEAR(levelAfterSecondNote(2), 0.3, 0.03);      // legato: it carries on from sustain
 }
 
+static void testReturningToAHeldKeyRetriggersInMonoOnly() {
+  for (int mode : {1, 2}) {
+    freshEngine();
+    setP(ParamId::voice_mode, static_cast<float>(mode));
+    setP(ParamId::ampEnv_decay, 100.0f);
+    setP(ParamId::ampEnv_sustain, 30.0f);
+    llm_note_on(60, 100);
+    llm_note_on(67, 100);
+    run(1.0f);  // settled at 30 %
+    llm_note_off(67);
+    run(0.001f);
+    const double level = peak(capture(0.004f).l);
+    if (mode == 1) CHECK(level > 0.8);
+    else CHECK_NEAR(level, 0.3, 0.03);
+  }
+}
+
+static void testAStolenVoiceThatFallsSilentBeforeItsFadeEndsStillStartsTheNewNote() {
+  freshEngine();
+  setP(ParamId::ampEnv_release, 1.0f);  // silent in about a millisecond: before the 3 ms steal fade is over
+  for (int i = 0; i < 16; ++i) llm_note_on(48 + 2 * i, 100);
+  run(0.05f);
+  llm_note_off(48);
+  llm_note_on(100, 100);  // steals the released voice
+  run(0.1f);
+  CHECK(amplitudeAt(capture(0.3f).l, noteHz(100)) > 0.5);
+  CHECK(llm_active_voices() == 16);
+}
+
 static void testLegatoRetriggersWhenNothingIsHeld() {
   freshEngine();
   setP(ParamId::voice_mode, 2.0f);
@@ -346,6 +375,8 @@ int main() {
   testMonoReturnsToTheHeldNoteWhenTheLastIsReleased();
   testMonoReleasingAnOlderKeyDoesNotChangeThePitch();
   testMonoRetriggersAndLegatoDoesNot();
+  testReturningToAHeldKeyRetriggersInMonoOnly();
+  testAStolenVoiceThatFallsSilentBeforeItsFadeEndsStillStartsTheNewNote();
   testLegatoRetriggersWhenNothingIsHeld();
   testGlideSlidesLinearlyInSemitonesOverTheGlideTime();
   testGlideInPolySlidesFromTheLastNotePlayed();
