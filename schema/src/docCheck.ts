@@ -5,8 +5,8 @@ import type { Definition, FieldSpec, ParamSpec } from './types.ts';
  * disagreement; an empty array means the document and the definition agree.
  */
 export function checkDocAgainstDefinition(markdown: string, def: Definition): string[] {
-  const doc = parseDoc(markdown);
-  const problems: string[] = [];
+  const doc = parseDoc(markdown, def.modSlots);
+  const problems: string[] = [...doc.problems];
   const want = describeDefinition(def);
 
   compareMaps(problems, doc.fields, want.fields);
@@ -36,10 +36,10 @@ interface ParsedDoc {
   paramTotal: number;
   sectionCounts: Record<string, number>;
   fields: Map<string, Descriptor>;
+  /** Rows of a parameter table that could not be parsed. */
+  problems: string[];
   enums: { wavetables: string[]; divisions: string[]; modDestinations: string[]; modSources: string[] };
 }
-
-const MOD_SLOTS = 6;
 
 const num = (s: string): number => Number(s.replace('−', '-').replace('+', ''));
 const ticks = (s: string): string[] => [...s.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
@@ -60,7 +60,7 @@ function section(md: string, heading: RegExp): string {
   return out.join('\n');
 }
 
-function parseDoc(md: string): ParsedDoc {
+function parseDoc(md: string, modSlots: number): ParsedDoc {
   const wavetables = ticks(
     section(md, /^## Wavetables/).split('\n').filter((l) => /^\| `/.test(l)).map((l) => cells(l)[0]!).join(' '),
   );
@@ -72,7 +72,12 @@ function parseDoc(md: string): ParsedDoc {
   const modDestinations = destRows.flatMap((l) => ticks(cells(l)[0]!));
 
   const fields = new Map<string, Descriptor>();
-  const rows7 = md.split('\n').filter((l) => /^\| `[^`]+` \|/.test(l) && cells(l).length === 7);
+  for (const l of destRows) {
+    const [names, scale] = cells(l);
+    for (const dest of ticks(names!)) fields.set(`modDestination.${dest}`, { fullScale: scale });
+  }
+  const problems: string[] = [];
+  const rows7 = parameterTableRows(md, problems);
   const lfoShapes: { values?: string[] } = {};
   let modSources: string[] = [];
 
@@ -90,25 +95,35 @@ function parseDoc(md: string): ParsedDoc {
     const [idCell, type, range, unit, curve, def, meaning] = cells(row);
     const id = ticks(idCell!)[0]!;
     const d: Descriptor = { meaning };
+    const malformed = (why: string) => problems.push(`malformed row ${id}: ${why}`);
     if (type === 'float' || type === 'int') {
       const m = new RegExp(`^${NUM}\\s*[–…]\\s*${NUM}$`).exec(range!);
-      Object.assign(d, { type, min: m ? num(m[1]!) : NaN, max: m ? num(m[2]!) : NaN, unit, curve, default: num(def!) });
+      if (!m) { malformed(`range "${range}"`); continue; }
+      if (!new RegExp(`^${NUM}$`).test(def!)) { malformed(`default "${def}"`); continue; }
+      Object.assign(d, { type, min: num(m[1]!), max: num(m[2]!), unit, curve, default: num(def!) });
     } else if (type === 'bool') {
+      if (def !== 'true' && def !== 'false') { malformed(`default "${def}"`); continue; }
       Object.assign(d, { type, default: def === 'true' });
     } else if (type === 'enum') {
       const values = resolveEnum(range!);
+      if (values.length === 0 || ticks(def!).length !== 1) { malformed(`enum values "${range}" or default "${def}"`); continue; }
       if (id === 'lfo1.shape') lfoShapes.values = values;
       if (/^mod\[i\]\.source$/.test(id)) modSources = values;
       Object.assign(d, { type, values, default: ticks(def!)[0] });
     } else if (/^array/.test(type!)) {
       const m = /^(\d+)–(\d+) items(?:, each (\d+)–(\d+))?/.exec(range!);
+      if (!m) { malformed(`range "${range}"`); continue; }
       Object.assign(d, {
-        type: 'array', minLength: m ? num(m[1]!) : NaN, maxLength: m ? num(m[2]!) : NaN,
-        ...(m?.[3] !== undefined ? { itemMin: num(m[3]), itemMax: num(m[4]!) } : {}),
+        type: 'array', minLength: num(m[1]!), maxLength: num(m[2]!), unit: unit === '—' ? undefined : unit,
+        ...(m[3] !== undefined ? { itemMin: num(m[3]), itemMax: num(m[4]!) } : {}),
+        default: /^\[.*\]$/.test(def!.replace(/`/g, '')) ? JSON.parse(def!.replace(/`/g, '')) : def,
       });
+    } else {
+      malformed(`unknown type "${type}"`);
+      continue;
     }
     if (/^mod\[i\]\./.test(id)) {
-      for (let slot = 0; slot < MOD_SLOTS; slot++) fields.set(id.replace('[i]', `[${slot}]`), d);
+      for (let slot = 0; slot < modSlots; slot++) fields.set(id.replace('[i]', `[${slot}]`), d);
     } else {
       fields.set(id, d);
     }
@@ -128,6 +143,12 @@ function parseDoc(md: string): ParsedDoc {
   fields.set('macros.amount', {
     min: amountMatch ? num(amountMatch[1]!) : NaN, max: amountMatch ? num(amountMatch[2]!) : NaN, unit: amountMatch?.[3],
   });
+  const paramRow = macroRow('targets[j].param');
+  fields.set('macros.targetRule', {
+    paramType: /^any `(\w+)` parameter/.exec(paramRow?.[2] ?? '')?.[1],
+    excludesOthers: /no `int`, enum or bool/.test(paramRow?.[2] ?? ''),
+    unique: /Unique within one Macro/.test(paramRow?.[3] ?? ''),
+  });
   const macroCount = /`macros` is always an array of exactly \*\*(\d+)\*\* Macros/.exec(macros)?.[1];
   fields.set('macros.count', { count: macroCount ? num(macroCount) : NaN });
   const maxTargets = /(\d+) target slots/.exec(macros)?.[1];
@@ -142,6 +163,7 @@ function parseDoc(md: string): ParsedDoc {
     paramTotal: num(/^## Parameters \((\d+)\)/m.exec(md)?.[1] ?? 'NaN'),
     sectionCounts,
     fields,
+    problems,
     enums: { wavetables, divisions, modDestinations, modSources },
   };
 }
@@ -166,7 +188,14 @@ function describeDefinition(def: Definition): { fields: Map<string, Descriptor> 
   fields.set(def.tempo.id, describeField(def.tempo));
   for (const f of def.pattern.fields) {
     const d = describeField(f);
-    if (f.id === 'pattern.chord') Object.assign(d, { itemMin: def.pattern.chord.itemMin, itemMax: def.pattern.chord.itemMax });
+    if (f.id === 'pattern.chord') {
+      const c = def.pattern.chord;
+      Object.assign(d, { itemMin: c.itemMin, itemMax: c.itemMax, unit: c.unit, default: [...c.default] });
+    }
+    if (f.id === 'pattern.steps') {
+      const n = def.pattern.steps.defaultCount;
+      Object.assign(d, { default: n === 1 ? 'one default step' : `${n} default steps` });
+    }
     fields.set(f.id, d);
   }
   for (const f of def.pattern.stepFields) fields.set(f.id, describeField(f));
@@ -174,6 +203,12 @@ function describeDefinition(def: Definition): { fields: Map<string, Descriptor> 
   fields.set('macros.value', { min: def.macros.value.min, max: def.macros.value.max });
   fields.set('macros.targets', { minLength: 0, maxLength: def.macros.maxTargets });
   fields.set('macros.amount', { min: def.macros.amount.min, max: def.macros.amount.max, unit: def.macros.amount.unit });
+  fields.set('macros.targetRule', {
+    paramType: def.macros.target.paramType,
+    excludesOthers: def.macros.target.paramType === 'float',
+    unique: def.macros.target.unique,
+  });
+  for (const [dest, fullScale] of Object.entries(def.modDestinationFullScale)) fields.set(`modDestination.${dest}`, { fullScale });
   fields.set('macros.count', { count: def.macros.count });
   fields.set('macros.maxTargets', { count: def.macros.maxTargets });
   return { fields };
@@ -204,4 +239,22 @@ function countSections(params: readonly ParamSpec[]): Record<string, number> {
     counts[s] = (counts[s] ?? 0) + 1;
   }
   return counts;
+}
+
+/**
+ * Rows of every table whose header is `| id | type | range | unit | curve | default | meaning |`. A row that does
+ * not have all 7 cells is reported, never skipped.
+ */
+function parameterTableRows(md: string, problems: string[]): string[] {
+  const rows: string[] = [];
+  let inTable = false;
+  for (const line of md.split('\n')) {
+    if (/^\| id \|/.test(line)) { inTable = true; continue; }
+    if (!inTable) continue;
+    if (!line.startsWith('|')) { inTable = false; continue; }
+    if (/^\|[-| ]+\|$/.test(line)) continue;
+    if (cells(line).length !== 7) problems.push(`malformed row ${ticks(line)[0] ?? line}: ${cells(line).length} cells, expected 7`);
+    else rows.push(line);
+  }
+  return rows;
 }

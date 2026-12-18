@@ -2,7 +2,7 @@ import type { NumberSpec } from './types.ts';
 
 type Mapped = Pick<NumberSpec, 'min' | 'max' | 'curve'>;
 
-const LOG0_SPAN = 10; // octaves of the log0 curve: v = max * (2^(10x) - 1) / (2^10 - 1)
+export const LOG0_SPAN = 10; // octaves of the log0 curve: v = max * (2^(10x) - 1) / (2^10 - 1)
 
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 

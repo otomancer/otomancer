@@ -1,6 +1,7 @@
 // Agreement of the C++ and TypeScript normalized <-> real-unit mappings.
 // The fixture is written by the TS generator (schema/src/emit/mappingFixture.ts): per numeric Patch field and
 // position, `id curve min max x real back`, where `real` and `back` come from the TS implementation.
+// The first line, `lines <n>`, gives the number of data lines.
 #include <cstdio>
 #include <cstring>
 
@@ -36,6 +37,8 @@ int main(int argc, char** argv) {
     std::fprintf(stderr, "cannot open %s\n", argv[1]);
     return EXIT_FAILURE;
   }
+  int expectedLines = 0;
+  CHECK(std::fscanf(f, "lines %d", &expectedLines) == 1);
   int lines = 0;
   int seen[4] = {0, 0, 0, 0};
   char id[64], curveName[16];
@@ -65,7 +68,8 @@ int main(int argc, char** argv) {
     if (g_failures > 20) break;
   }
   std::fclose(f);
-  CHECK(lines == 650);  // (52 float + 5 int parameters + tempo + 3 Pattern + 4 step fields) x 10 positions
+  CHECK(expectedLines > 0);
+  CHECK(lines == expectedLines);  // fails on a truncated fixture
   CHECK(seen[0] > 0 && seen[1] > 0 && seen[2] > 0 && seen[3] > 0);  // lin, log, log0 and int are all covered
   return finish();
 }

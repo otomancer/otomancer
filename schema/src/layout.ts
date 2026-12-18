@@ -1,3 +1,4 @@
+import { stepFieldKey } from './ids.ts';
 import type { Definition } from './types.ts';
 
 export type Scalar = 'int32' | 'float32';
@@ -21,6 +22,7 @@ export interface Layout {
  * Order: schemaVersion, tempo, Engine parameters (by numeric id), Macros, Pattern.
  * Enum values are stored as their index in the definition, booleans as 0/1, an unused Macro target as param -1.
  */
+// String fields (the Patch name, Macro names) are intentionally outside this float32/int32 blob: they are UI/library data.
 export function computeLayout(def: Definition): Layout {
   const fields: LayoutField[] = [];
   const add = (path: string, scalar: Scalar) => fields.push({ path, scalar, offset: fields.length * 4 });
@@ -47,7 +49,7 @@ export function computeLayout(def: Definition): Layout {
   add('pattern.stepCount', 'int32');
   for (let s = 0; s < def.pattern.steps.maxLength; s++) {
     for (const f of def.pattern.stepFields) {
-      const name = f.id.replace('steps[k].', '');
+      const name = stepFieldKey(f.id);
       add(`pattern.steps[${s}].${name}`, f.type === 'float' ? 'float32' : 'int32');
     }
   }

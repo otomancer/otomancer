@@ -1,4 +1,5 @@
 import type { Definition, FieldSpec, ParamSpec } from '../types.ts';
+import { stepFieldKey } from '../ids.ts';
 import { enumLists, enumOf } from './names.ts';
 
 const q = (s: string): string => `'${s}'`;
@@ -41,7 +42,7 @@ export function emitTsTypes(def: Definition): string {
   w('} as const;');
   w('export type ParamId = keyof typeof paramNum;');
   w('');
-  const floats = def.params.filter((p) => p.type === 'float');
+  const floats = def.params.filter((p) => p.type === def.macros.target.paramType);
   w('/** Parameters a Macro can move: every float parameter (no int, enum or bool). */');
   w(`export const floatParamIds = [${floats.map((p) => q(p.id)).join(', ')}] as const;`);
   w('export type FloatParamId = (typeof floatParamIds)[number];');
@@ -75,7 +76,7 @@ export function emitTsTypes(def: Definition): string {
   emitNode('Engine', engineRoot);
   // Engine interface needs the mod tuple: emitNode wrote everything but `mod`; patch it in.
   const engineEnd = out.lastIndexOf('}');
-  out.splice(engineEnd, 0, `  mod: [${Array(6).fill('ModSlot').join(', ')}];`);
+  out.splice(engineEnd, 0, `  mod: [${Array(def.modSlots).fill('ModSlot').join(', ')}];`);
   w('');
   w('export interface MacroTarget {');
   w('  param: FloatParamId;');
@@ -87,7 +88,7 @@ export function emitTsTypes(def: Definition): string {
   w('  targets: MacroTarget[];');
   w('}');
   w('export interface PatternStep {');
-  for (const f of def.pattern.stepFields) w(`  ${f.id.replace('steps[k].', '')}: number;`);
+  for (const f of def.pattern.stepFields) w(`  ${stepFieldKey(f.id)}: number;`);
   w('}');
   w('export interface Pattern {');
   for (const f of def.pattern.fields) {

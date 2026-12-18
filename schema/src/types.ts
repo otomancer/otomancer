@@ -42,6 +42,10 @@ export interface Definition {
     readonly patternModes: readonly string[];
     readonly patternOrders: readonly string[];
   };
+  /** Number of modulation slots (`mod[0]` … `mod[n-1]`). */
+  readonly modSlots: number;
+  /** "Full scale at amount ±100 %" text per modulation destination. */
+  readonly modDestinationFullScale: Readonly<Record<string, string>>;
   readonly params: readonly ParamSpec[];
   readonly tempo: NumberSpec;
   readonly macros: {
@@ -50,12 +54,21 @@ export interface Definition {
     readonly nameLength: { readonly min: number; readonly max: number };
     readonly value: { readonly min: number; readonly max: number };
     readonly amount: { readonly min: number; readonly max: number; readonly unit: string };
+    /** Which parameters a Macro target may name, and whether a parameter may appear once per Macro only. */
+    readonly target: { readonly paramType: 'float' | 'int'; readonly unique: boolean };
   };
   readonly pattern: {
     /** Top-level Pattern fields, in Patch key order. */
     readonly fields: readonly (FieldSpec | ArrayFieldSpec)[];
-    readonly chord: { readonly maxLength: number; readonly itemMin: number; readonly itemMax: number };
-    readonly steps: { readonly maxLength: number };
+    readonly chord: {
+      readonly maxLength: number;
+      readonly itemMin: number;
+      readonly itemMax: number;
+      readonly unit: string;
+      readonly default: readonly number[];
+    };
+    /** `defaultCount` default steps, built from the step fields' defaults. */
+    readonly steps: { readonly maxLength: number; readonly defaultCount: number };
     readonly stepFields: readonly NumberSpec[];
   };
 }

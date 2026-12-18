@@ -74,3 +74,44 @@ test('changes to shared tables, Macros, Tempo and Pattern are reported', () => {
     assert.ok(problems.length >= 1 && expected.test(problems.join('\n')), `${from}: ${problems.join(' | ')}`);
   }
 });
+
+const expectProblem = (edited: string, from: string, expected: RegExp) => {
+  assert.notEqual(edited, doc, from);
+  const problems = checkDocAgainstDefinition(edited, definition);
+  assert.ok(problems.length >= 1 && expected.test(problems.join('\n')), `${from}: ${problems.join(' | ')}`);
+};
+
+test('the mod destination full-scale column is compared', () => {
+  expectProblem(doc.replace('| `pan` | full left/right |', '| `pan` | half left/right |'), 'pan', /pan/);
+  expectProblem(doc.replace('| `lfo1-rate` | ±4 oct', '| `lfo1-rate` | ±3 oct'), 'lfo1-rate', /lfo1-rate/);
+  const changed: Definition = {
+    ...definition,
+    modDestinationFullScale: { ...definition.modDestinationFullScale, fm: '±50 % of `oscA.fm` range' },
+  };
+  assert.match(checkDocAgainstDefinition(doc, changed).join('\n'), /fm/);
+});
+
+test('the Pattern chord default, unit and the default step are compared', () => {
+  expectProblem(doc.replace('| `[0]` | Stored chord', '| `[0, 7]` | Stored chord'), 'chord default', /pattern\.chord/);
+  expectProblem(doc.replace('each 0–24 | st |', 'each 0–24 | ct |'), 'chord unit', /pattern\.chord/);
+  expectProblem(doc.replace('| one default step |', '| two default steps |'), 'steps default', /pattern\.steps/);
+  const changed: Definition = { ...definition, pattern: { ...definition.pattern, chord: { ...definition.pattern.chord, default: [0, 7] } } };
+  assert.match(checkDocAgainstDefinition(doc, changed).join('\n'), /pattern\.chord/);
+});
+
+test('the Macro targets length bounds and the target rule are compared', () => {
+  expectProblem(doc.replace('| `targets` | array | 0–8 items', '| `targets` | array | 1–8 items'), 'targets min', /macros\.targets/);
+  expectProblem(doc.replace('no `int`, enum or bool', 'including `int`'), 'param rule', /macros\.targetRule/);
+  expectProblem(doc.replace('Parameter moved. Unique within one Macro.', 'Parameter moved.'), 'unique rule', /macros\.targetRule/);
+  const changed: Definition = { ...definition, macros: { ...definition.macros, target: { paramType: 'int', unique: false } } };
+  assert.match(checkDocAgainstDefinition(doc, changed).join('\n'), /macros\.targetRule/);
+});
+
+test('a malformed row in a parameter table fails instead of being skipped', () => {
+  const row = '| `ampEnv.sustain` | float | 0–100 | % | lin | 80 | Level held while the key is down. |';
+  assert.ok(doc.includes(row));
+  expectProblem(doc.replace(row, '| `ampEnv.sustain` | float | 0–100 | % | 80 | Level held while the key is down. |'), 'missing cell', /malformed.*ampEnv\.sustain/);
+  expectProblem(doc.replace(row, row.replace('0–100', 'zero to 100')), 'bad range', /malformed.*ampEnv\.sustain/);
+  expectProblem(doc.replace(row, row.replace('float', 'double')), 'bad type', /malformed.*ampEnv\.sustain/);
+  expectProblem(doc.replace(row, row.replace('| 80 |', '| eighty |')), 'bad default', /malformed.*ampEnv\.sustain/);
+});

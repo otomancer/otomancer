@@ -1,3 +1,5 @@
+import { LOG0_SPAN } from '../curves.ts';
+import { stepFieldKey } from '../ids.ts';
 import { computeLayout } from '../layout.ts';
 import type { Definition, FieldSpec, NumberSpec } from '../types.ts';
 import { enumLists, enumOf, memberName, valueName } from './names.ts';
@@ -30,6 +32,7 @@ export function emitCppHeader(def: Definition): string {
     if (!f) throw new Error(`no layout field ${path}`);
     return f.offset;
   };
+  const log0Denominator = 2 ** LOG0_SPAN - 1;
   const out: string[] = [];
   const w = (s = '') => out.push(s);
 
@@ -49,7 +52,7 @@ export function emitCppHeader(def: Definition): string {
   w(`inline constexpr int kMacroTargetCapacity = ${def.macros.maxTargets};`);
   w(`inline constexpr int kChordCapacity = ${def.pattern.chord.maxLength};`);
   w(`inline constexpr int kStepCapacity = ${def.pattern.steps.maxLength};`);
-  w(`inline constexpr int kModSlotCount = 6;`);
+  w(`inline constexpr int kModSlotCount = ${def.modSlots};`);
   w(`inline constexpr int32_t kNoParam = -1;  // unused Macro target slot`);
   w('');
 
@@ -99,7 +102,7 @@ export function emitCppHeader(def: Definition): string {
     [def.pattern.fields.find((f) => f.id === 'pattern.root') as NumberSpec, 'pattern.root'],
     [def.pattern.fields.find((f) => f.id === 'pattern.octaves') as NumberSpec, 'pattern.octaves'],
     [def.pattern.fields.find((f) => f.id === 'pattern.swing') as NumberSpec, 'pattern.swing'],
-    ...def.pattern.stepFields.map((f): [NumberSpec, string] => [f, `pattern.steps[0].${f.id.replace('steps[k].', '')}`]),
+    ...def.pattern.stepFields.map((f): [NumberSpec, string] => [f, `pattern.steps[0].${stepFieldKey(f.id)}`]),
   ];
   w('// Numeric Patch fields that are not Engine parameters (Tempo, Pattern, step fields at step 0).');
   w(`inline constexpr int kExtraFieldCount = ${extra.length};`);
@@ -189,7 +192,7 @@ export function emitCppHeader(def: Definition): string {
   w(`  p.pattern.swing = ${lit(defaultOf(patDefault('pattern.swing')))};`);
   w('  p.pattern.stepCount = 1;');
   for (const f of def.pattern.stepFields) {
-    const name = f.id.replace('steps[k].', '');
+    const name = stepFieldKey(f.id);
     w(`  p.pattern.steps[0].${name} = ${f.type === 'float' ? lit(f.default) : f.default};`);
   }
   w('}');
@@ -202,7 +205,7 @@ export function emitCppHeader(def: Definition): string {
   w('  switch (curve) {');
   w('    case Curve::Lin: return min + t * (max - min);');
   w('    case Curve::Log: return min * std::pow(max / min, t);');
-  w('    case Curve::Log0: return max * (std::exp2(10.0f * t) - 1.0f) / 1023.0f;');
+  w(`    case Curve::Log0: return max * (std::exp2(${LOG0_SPAN}.0f * t) - 1.0f) / ${log0Denominator}.0f;`);
   w('    case Curve::Int: return min + std::round(t * (max - min));');
   w('    case Curve::None: break;');
   w('  }');
@@ -216,7 +219,7 @@ export function emitCppHeader(def: Definition): string {
   w('    case Curve::Lin:');
   w('    case Curve::Int: return (c - min) / (max - min);');
   w('    case Curve::Log: return std::log(c / min) / std::log(max / min);');
-  w('    case Curve::Log0: return std::log2(c * 1023.0f / max + 1.0f) / 10.0f;');
+  w(`    case Curve::Log0: return std::log2(c * ${log0Denominator}.0f / max + 1.0f) / ${LOG0_SPAN}.0f;`);
   w('    case Curve::None: break;');
   w('  }');
   w('  return 0.0f;');

@@ -18,6 +18,7 @@ const fmt = (n: number) => Number(n.toPrecision(9)).toString();
 /**
  * Fixture for the native mapping test: one line per (field, position) with the TS result of
  * normalizedToReal and of the inverse. `id curve min max x real back`, positions are float32-exact.
+ * The first line is `lines <n>`, the number of data lines that follow, so a truncated fixture is detected.
  */
 export function emitMappingFixture(def: Definition): string {
   const lines: string[] = [];
@@ -29,5 +30,5 @@ export function emitMappingFixture(def: Definition): string {
       lines.push([f.id, f.curve, fmt(f.min), fmt(f.max), fmt(x), fmt(Math.fround(real)), fmt(back)].join(' '));
     }
   }
-  return lines.join('\n') + '\n';
+  return [`lines ${lines.length}`, ...lines].join('\n') + '\n';
 }

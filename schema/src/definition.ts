@@ -35,6 +35,24 @@ const b = (id: string, def: boolean, meaning: string): FieldSpec => ({ id, type:
 
 const MOD_SLOT_COUNT = 6;
 
+const MOD_DESTINATION_FULL_SCALE: Record<string, string> = {
+  'none': '—',
+  'osc-a-pitch': '±24 st',
+  'osc-b-pitch': '±24 st',
+  'osc-a-position': '±100 % of the table',
+  'osc-b-position': '±100 % of the table',
+  'osc-a-level': '±100 %',
+  'osc-b-level': '±100 %',
+  'noise-level': '±100 %',
+  'fm': '±100 % of `oscA.fm` range',
+  'filter-cutoff': '±8 oct',
+  'filter-resonance': '±100 %',
+  'filter-morph': '±100 %',
+  'pan': 'full left/right',
+  'amp': '±100 % gain (tremolo)',
+  'lfo1-rate': '±4 oct (÷16…×16)',
+};
+
 const MOD_SLOT_PARAMS: FieldSpec[] = Array.from({ length: MOD_SLOT_COUNT }, (_, slot) => [
   e(`mod[${slot}].source`, MOD_SOURCES, 'none', 'What moves the destination.'),
   e(`mod[${slot}].destination`, MOD_DESTINATIONS, 'none', 'What is moved.'),
@@ -126,6 +144,8 @@ export const definition: Definition = {
     patternModes: PATTERN_MODES,
     patternOrders: PATTERN_ORDERS,
   },
+  modSlots: MOD_SLOT_COUNT,
+  modDestinationFullScale: MOD_DESTINATION_FULL_SCALE,
   params,
   tempo: f('tempo', 40, 240, 'BPM', 'lin', 120, 'Speed for Patterns, synced LFOs and synced delay.'),
   macros: {
@@ -134,6 +154,7 @@ export const definition: Definition = {
     nameLength: { min: 1, max: 24 },
     value: { min: 0, max: 1 },
     amount: { min: -100, max: 100, unit: '%' },
+    target: { paramType: 'float', unique: true },
   },
   pattern: {
     fields: [
@@ -146,8 +167,8 @@ export const definition: Definition = {
       f('pattern.swing', 0, 100, '%', 'lin', 0, 'Delay of every second step: 0 straight, 100 triplet feel.'),
       arrayField('pattern.steps', 1, 16, 'The steps, in order; the array length is the Pattern length.'),
     ],
-    chord: { maxLength: 6, itemMin: 0, itemMax: 24 },
-    steps: { maxLength: 16 },
+    chord: { maxLength: 6, itemMin: 0, itemMax: 24, unit: 'st', default: [0] },
+    steps: { maxLength: 16, defaultCount: 1 },
     stepFields: [
       i('steps[k].offset', -24, 24, 'st', 'int', 0, "Transposition of the step's note(s). In `arp` it adds to the arpeggiated note (usually 0)."),
       f('steps[k].velocity', 0, 100, '%', 'lin', 100, "Step velocity; 0 is a rest. Multiplied by the key's velocity (100 % with no key)."),

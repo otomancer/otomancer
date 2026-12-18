@@ -8,9 +8,23 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 add_compile_options(-fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic -Werror)
 
-if(CMAKE_CXX_FLAGS MATCHES "fast-math|Ofast")
-  message(FATAL_ERROR "-ffast-math / -Ofast must not be used (docs/testing.md, native <-> WASM parity)")
+# Check the global flags and the flags of every configuration (Debug, Release, ...).
+set(_flag_vars CMAKE_CXX_FLAGS CMAKE_CXX_FLAGS_DEBUG CMAKE_CXX_FLAGS_RELEASE
+    CMAKE_CXX_FLAGS_RELWITHDEBINFO CMAKE_CXX_FLAGS_MINSIZEREL)
+foreach(_cfg IN LISTS CMAKE_CONFIGURATION_TYPES)
+  string(TOUPPER "${_cfg}" _cfg_upper)
+  list(APPEND _flag_vars CMAKE_CXX_FLAGS_${_cfg_upper})
+endforeach()
+if(CMAKE_BUILD_TYPE)
+  string(TOUPPER "${CMAKE_BUILD_TYPE}" _bt_upper)
+  list(APPEND _flag_vars CMAKE_CXX_FLAGS_${_bt_upper})
 endif()
+list(REMOVE_DUPLICATES _flag_vars)
+foreach(_var IN LISTS _flag_vars)
+  if("${${_var}}" MATCHES "fast-math|Ofast")
+    message(FATAL_ERROR "-ffast-math / -Ofast must not be used (found in ${_var}; docs/testing.md, native <-> WASM parity)")
+  endif()
+endforeach()
 
 enable_testing()
 
