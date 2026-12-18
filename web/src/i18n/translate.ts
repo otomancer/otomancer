@@ -1,9 +1,8 @@
 // The thin wrapper over Paraglide's message functions: the active language is passed explicitly to every call, so
 // a Svelte component that reads it re-renders when it changes.
 
+import type { Language, MessageFunction } from './languages.ts';
 import { PSEUDO_LANGUAGE, sourceLanguageOf } from './pseudo.ts';
-
-type MessageFunction<I> = (inputs: I, options?: { locale?: any }) => string;
 
 export interface TranslateOptions {
   /**
@@ -16,7 +15,7 @@ export interface TranslateOptions {
 export function translate<I extends Record<string, unknown>>(
   message: MessageFunction<I>,
   inputs: I,
-  language: string,
+  language: Language,
   { pseudo }: TranslateOptions,
 ): string {
   const text = message(inputs, { locale: sourceLanguageOf(language) });

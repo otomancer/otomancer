@@ -21,7 +21,7 @@ Status: decided by *Localization in seven languages* (`.scratch/llm-synth/issues
 ## Detection and switching
 
 - **Order**: the language saved in Settings › Language; else the first entry of `navigator.languages` whose primary subtag matches a UI language (`zh-*` → `zh-Hans`); else English.
-- **Selector**: only in Settings › Language. Each language is listed by its own name (table above). No top-bar selector and no first-run step: detection covers first start.
+- **Selector**: only in Settings › Language. (Until Settings exists, a temporary `LanguageSelect` on the main page stands in for it, and the `de` and `ja` smoke runs arrive with those locales.) Each language is listed by its own name (table above). No top-bar selector and no first-run step: detection covers first start.
 - The choice is an app setting in the settings store ([architecture](architecture.md#settings)).
 - `<html lang>` always carries the active UI language.
 - **Switching is immediate and never reloads the page.** A reload would close the AudioContext and break the rule that nothing interrupts sound. Only the Svelte UI tree re-renders or re-mounts; the engine, `state`, the running Pattern, held notes, Morph and the Prompt being typed stay as they are.
@@ -41,6 +41,7 @@ Status: decided by *Localization in seven languages* (`.scratch/llm-synth/issues
   | factory text | `content/factory/i18n/<tag>.json` ([Factory Patches](factory-patches.md#localization-of-factory-text)) |
 
   The schema generator turns the parameter overlay into Paraglide messages (`param_filter_cutoff`, …), so one check covers UI and parameters.
+- **Plugin**: the inlang message-format plugin is a pinned devDependency of `web` and referenced locally from `project.inlang/settings.json`, so compiling and checking messages needs no network.
 - **Pseudo-locale**: `en-XA`, generated from English, in development builds only (see [Layout](#layout)).
 
 ## Terminology glossary

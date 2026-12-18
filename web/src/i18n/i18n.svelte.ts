@@ -3,36 +3,38 @@
 // mechanism). If this ever fails to re-render in place, the fallback is a hand-rolled catalogue, never a reload.
 
 import { locales, setLocale } from '../paraglide/runtime.js';
-import { detectLanguage } from './detect.ts';
+import { browserEnvironment, initialLanguage } from './browser.ts';
 import { createLanguageStore } from './languageStore.ts';
 import { formatDate, formatNumber } from './format.ts';
-import { PSEUDO_LANGUAGE } from './pseudo.ts';
-import { pseudoLocalize } from './pseudo.ts';
-import { loadSavedLanguage, saveLanguage } from './settings.ts';
+import { availableLanguages } from './languages.ts';
+import type { Language, MessageFunction } from './languages.ts';
+import { PSEUDO_LANGUAGE, pseudoLocalize, sourceLanguageOf } from './pseudo.ts';
+import { saveLanguage } from './settings.ts';
 import { translate } from './translate.ts';
 
-// The pseudo-locale exists in development builds only. `import.meta.env.DEV` is a build-time constant, so a
-// production bundle contains neither the language nor its transform.
+// The one place that decides whether the pseudo-locale exists: development builds only. `import.meta.env.DEV` is a
+// build-time constant, so a production bundle contains neither the language nor its transform.
 const pseudo = import.meta.env.DEV ? pseudoLocalize : null;
-const available: readonly string[] = import.meta.env.DEV ? [...locales, PSEUDO_LANGUAGE] : [...locales];
+const available = availableLanguages(locales, pseudo !== null);
 
-const store = createLanguageStore({
-  initial: detectLanguage({
-    saved: loadSavedLanguage(localStorage),
-    browserLanguages: navigator.languages,
-    supported: available,
-  }),
+const env = browserEnvironment();
+
+const store = createLanguageStore<Language>({
+  initial: initialLanguage(available, env) as Language,
   available,
-  // The store only passes locales that are compiled in (the pseudo-locale is passed as English).
-  setLocale: (locale, options) => setLocale(locale as (typeof locales)[number], options),
+  setLocale: (language, options) => setLocale(sourceLanguageOf(language), options),
 });
 
+const setHtmlLang = (language: Language) => {
+  if (typeof document !== 'undefined') document.documentElement.lang = language;
+};
+
 let current = $state(store.current);
-document.documentElement.lang = store.current;
+setHtmlLang(store.current);
 store.subscribe((language) => {
   current = language;
-  document.documentElement.lang = language;
-  saveLanguage(localStorage, language);
+  setHtmlLang(language);
+  if (env.storage !== null) saveLanguage(env.storage, language);
 });
 
 export const i18n = {
@@ -41,14 +43,14 @@ export const i18n = {
     return current;
   },
   available,
+  /** Whether a language is the pseudo-locale, which the selector names differently. */
+  isPseudo: (language: Language) => pseudo !== null && language === PSEUDO_LANGUAGE,
   /** Switches the UI language in place: no reload, no re-mount, the engine is untouched. */
   setLanguage: (language: string) => store.set(language),
 };
 
-type Message<I> = (inputs: I, options?: { locale?: any }) => string;
-
 /** A message in the active language: `t(m.app_title)`, `t(m.engine_failed, { error })`. */
-export function t<I extends Record<string, unknown>>(message: Message<I>, ...args: {} extends I ? [inputs?: I] : [inputs: I]): string {
+export function t<I extends Record<string, unknown>>(message: MessageFunction<I>, ...args: {} extends I ? [inputs?: I] : [inputs: I]): string {
   return translate(message, (args[0] ?? {}) as I, current, { pseudo });
 }
 

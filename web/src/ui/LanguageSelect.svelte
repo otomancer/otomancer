@@ -1,10 +1,9 @@
 <script lang="ts">
   import * as m from '../paraglide/messages.js';
   import { i18n, t } from '../i18n/i18n.svelte.ts';
-  import { PSEUDO_LANGUAGE } from '../i18n/pseudo.ts';
 
   // Each language is listed by its own name, whatever the UI language is (docs/localization.md). The Settings
-  // panel is a later ticket; until it exists the selector sits on the page.
+  // panel is a later ticket; until it exists this selector is a temporary stand-in on the main page.
   const NAMES: Record<string, string> = {
     en: 'English',
     it: 'Italiano',
@@ -24,7 +23,7 @@
     onchange={(e) => i18n.setLanguage(e.currentTarget.value)}
   >
     {#each i18n.available as language (language)}
-      <option value={language}>{import.meta.env.DEV && language === PSEUDO_LANGUAGE ? t(m.language_pseudo) : (NAMES[language] ?? language)}</option>
+      <option value={language}>{i18n.isPseudo(language) ? t(m.language_pseudo) : (NAMES[language] ?? language)}</option>
     {/each}
   </select>
 </label>

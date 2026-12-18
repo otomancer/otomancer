@@ -3,6 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+// Both projects of playwright.config.ts run this file. The production project covers the shipped bundle; the
+// development-build project adds the pseudo-locale, which stands in for the other languages until they exist.
+const development = (testInfo: { project: { name: string } }) => testInfo.project.name === 'development-build';
+
 // The minimum CSP, read from the document that governs it (docs/privacy.md, Site hardening).
 function cspFromPrivacyDoc(): string {
   const doc = readFileSync(fileURLToPath(new URL('../../docs/privacy.md', import.meta.url)), 'utf8');
@@ -82,7 +86,8 @@ test('the app starts, the engine reaches ready, and a note gives non-silent outp
   expect(problems).toEqual([]);
 });
 
-test('the production build has no pseudo-locale, and <html lang> is the active language', async ({ page }) => {
+test('the production build has no pseudo-locale, and <html lang> is the active language', async ({ page }, testInfo) => {
+  test.skip(development(testInfo), 'the development build offers the pseudo-locale');
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByTestId('language-select').locator('option')).toHaveText(['English']);
@@ -107,4 +112,72 @@ test('a higher click on the key plays softer than a low one', async ({ page }) =
   const soft = await peakAt(0.05);
   const hard = await peakAt(0.95);
   expect(hard).toBeGreaterThan(soft);
+});
+
+// Switching the UI language while a note sounds (docs/localization.md, Detection and switching): the page does not
+// reload, the sound does not stop, and the UI re-renders in place. Development build only (pseudo-locale en-XA);
+// the de and ja smoke runs arrive with those locales.
+test.describe('language switching', () => {
+  test.beforeEach(({}, testInfo) => test.skip(!development(testInfo), 'needs the development build'));
+
+  test('smoke: switching the language while a note sounds re-renders in place and the sound continues', async ({ page }) => {
+    const problems: string[] = [];
+    const navigations: string[] = [];
+    page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+    page.on('console', (m) => {
+      if (m.type() === 'error') problems.push(`console: ${m.text()}`);
+    });
+    page.on('framenavigated', (f) => {
+      if (f === page.mainFrame()) navigations.push(f.url());
+    });
+
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.evaluate(() => {
+      (window as unknown as { __notReloaded: boolean }).__notReloaded = true;
+    });
+
+    // A note sounds, and keeps sounding through the switch.
+    const key = page.locator('[data-note="60"]');
+    const box = (await key.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.85);
+    await page.mouse.down();
+    await expect(engine(page)).toHaveAttribute('data-status', 'ready', { timeout: 15_000 });
+    await expect(engine(page)).toHaveText('Engine ready');
+    await expect.poll(() => numberAttr(page, 'data-peak'), { timeout: 10_000 }).toBeGreaterThan(0.05);
+    await expect.poll(() => numberAttr(page, 'data-voices')).toBe(1);
+
+    await page.getByTestId('language-select').selectOption('en-XA');
+
+    // The UI re-rendered, and `<html lang>` follows.
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-XA');
+    await expect(engine(page)).toHaveText(/^\[.*Ëñĝ.*\]$/);
+    await expect(page.getByTestId('keyboard-hint')).toHaveText(/^\[.+\]$/);
+    await expect(page.locator('[data-note="60"]')).toHaveAttribute('aria-label', /^\[.*60.*\]$/);
+
+    // No reload: the page's own state survived, and the main frame never navigated again.
+    expect(await page.evaluate(() => (window as unknown as { __notReloaded?: boolean }).__notReloaded)).toBe(true);
+    expect(navigations).toHaveLength(1);
+
+    // The same note is still held and still sounding, without having been restarted.
+    await expect.poll(() => numberAttr(page, 'data-voices')).toBe(1);
+    await expect.poll(() => numberAttr(page, 'data-peak')).toBeGreaterThan(0.05);
+
+    // Back to English, still sounding; then the note ends normally.
+    await page.getByTestId('language-select').selectOption('en');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(engine(page)).toHaveText('Engine ready');
+    await expect.poll(() => numberAttr(page, 'data-voices')).toBe(1);
+    await page.mouse.up();
+    await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(0);
+    expect(problems).toEqual([]);
+  });
+
+  test('smoke: the chosen language is remembered across a reload', async ({ page }) => {
+    await page.goto('/');
+    await page.getByTestId('language-select').selectOption('en-XA');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-XA');
+    await expect(page.getByTestId('language-select')).toHaveValue('en-XA');
+  });
 });

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createLanguageStore } from '../src/i18n/languageStore.ts';
 import { translate } from '../src/i18n/translate.ts';
-import { pseudoLocalize } from '../src/i18n/pseudo.ts';
+import { pseudoLocalize, sourceLanguageOf } from '../src/i18n/pseudo.ts';
 import { loadSavedLanguage, saveLanguage } from '../src/i18n/settings.ts';
 import type { KeyValueStorage } from '../src/i18n/settings.ts';
 
@@ -50,10 +50,12 @@ test('choosing the language already active tells nobody', () => {
   assert.equal(n, 0);
 });
 
-test('the pseudo-locale uses the English messages in the runtime', () => {
+test('the store hands the chosen language to the runtime hook, which maps the pseudo-locale to English', () => {
   const { store, calls } = setup();
   store.set('en-XA');
-  assert.deepEqual(calls.at(-1), ['en', { reload: false }]);
+  assert.deepEqual(calls.at(-1), ['en-XA', { reload: false }]);
+  assert.equal(sourceLanguageOf('en-XA'), 'en');
+  assert.equal(sourceLanguageOf('en'), 'en');
 });
 
 test('an unsubscribed listener is not called', () => {
@@ -72,7 +74,7 @@ test('a store cannot start on a language that is not available', () => {
 const greeting = (inputs: { name: string }, options?: { locale?: string }) => `Hello ${inputs.name} (${options?.locale})`;
 
 test('translate passes the language explicitly to the message function', () => {
-  assert.equal(translate(greeting, { name: 'Ada' }, 'it', { pseudo: null }), 'Hello Ada (it)');
+  assert.equal(translate(greeting, { name: 'Ada' }, 'en', { pseudo: null }), 'Hello Ada (en)');
 });
 
 test('translate renders the pseudo-locale from English when the build allows it', () => {

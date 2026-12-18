@@ -56,7 +56,7 @@
     {statusText}
   </p>
   <Keyboard {host} />
-  <p class="hint">{t(m.keyboard_hint)}</p>
+  <p class="hint" data-testid="keyboard-hint">{t(m.keyboard_hint)}</p>
   <LanguageSelect />
 </main>
 

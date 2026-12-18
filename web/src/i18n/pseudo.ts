@@ -1,9 +1,13 @@
 // The pseudo-locale `en-XA` (docs/localization.md, Layout): English with accented letters, 40 % longer, in
 // brackets. It exposes unextracted strings and overflow. Development builds only; the caller decides that.
 
+import type { CompiledLanguage, Language } from './languages.ts';
+
 export const PSEUDO_LANGUAGE = 'en-XA';
 
 /** The language whose messages are compiled for a UI language: the pseudo-locale is made from English. */
+export function sourceLanguageOf(language: Language): CompiledLanguage;
+export function sourceLanguageOf(language: string): string;
 export function sourceLanguageOf(language: string): string {
   return language === PSEUDO_LANGUAGE ? 'en' : language;
 }

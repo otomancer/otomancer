@@ -4,7 +4,7 @@ const url = 'http://127.0.0.1:4173';
 const devBuildUrl = 'http://127.0.0.1:4174';
 
 // The smoke test runs against the production build served by `vite preview`, so the production CSP is in force.
-// The language-switch test needs the pseudo-locale, which exists in development builds only: it runs against
+// The language-switching smoke tests need the pseudo-locale, which exists in development builds only: it runs against
 // `vite build --mode development` (dist-dev), served the same way, so the CSP is in force there too.
 export default defineConfig({
   testDir: 'e2e',
@@ -14,7 +14,7 @@ export default defineConfig({
   use: { browserName: 'chromium', trace: 'retain-on-failure' },
   projects: [
     { name: 'production', testMatch: 'smoke.spec.ts', use: { baseURL: url } },
-    { name: 'development-build', testMatch: 'language-switch.spec.ts', use: { baseURL: devBuildUrl } },
+    { name: 'development-build', testMatch: 'smoke.spec.ts', use: { baseURL: devBuildUrl } },
   ],
   webServer: [
     {
