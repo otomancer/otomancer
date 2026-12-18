@@ -1,0 +1,13 @@
+{
+  "name": "@llm-synth/schema",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./generated/*": "./generated/*"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "llm-synth",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node schema/src/cli.ts --out schema/generated",
+    "typecheck": "tsc -p schema && tsc -p web",
+    "test:ts": "pnpm -r test",
+    "test:core": "cmake -S core -B build/core && cmake --build build/core && ctest --test-dir build/core --output-on-failure",
+    "build": "pnpm generate && pnpm typecheck && pnpm test:ts && pnpm test:core",
+    "test": "pnpm build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

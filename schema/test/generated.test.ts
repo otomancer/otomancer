@@ -1,0 +1,56 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { definition } from '../src/index.ts';
+import { writeGenerated } from '../src/cli.ts';
+
+const outDir = mkdtempSync(join(tmpdir(), 'llm-synth-gen-'));
+const written = writeGenerated(definition, outDir);
+
+test('the generator writes the C++ header, TS types, UI metadata and the mapping fixture', () => {
+  assert.deepEqual(readdirSync(outDir).sort(), ['mapping-fixture.txt', 'patch-types.ts', 'patch_schema.h', 'ui-metadata.ts']);
+  assert.deepEqual([...written].sort(), readdirSync(outDir).sort());
+  assert.match(readFileSync(join(outDir, 'patch_schema.h'), 'utf8'), /kParamCount = 83/);
+});
+
+test('generation is deterministic', () => {
+  const again = mkdtempSync(join(tmpdir(), 'llm-synth-gen-'));
+  writeGenerated(definition, again);
+  for (const name of written) {
+    assert.equal(readFileSync(join(again, name), 'utf8'), readFileSync(join(outDir, name), 'utf8'), name);
+  }
+});
+
+test('UI metadata lists every parameter with label, unit, curve and group', async () => {
+  const ui = await import(pathToFileURL(join(outDir, 'ui-metadata.ts')).href);
+  assert.equal(ui.uiParams.length, 83);
+  const cutoff = ui.uiParams.find((p: { id: string }) => p.id === 'filter.cutoff');
+  assert.deepEqual(
+    { label: cutoff.label, unit: cutoff.unit, curve: cutoff.curve, group: cutoff.group, min: cutoff.min, max: cutoff.max },
+    { label: 'Cutoff', unit: 'Hz', curve: 'log', group: 'filter', min: 20, max: 20000 },
+  );
+  const fadeIn = ui.uiParams.find((p: { id: string }) => p.id === 'lfo1.fadeIn');
+  assert.equal(fadeIn.label, 'Fade in');
+  const slot = ui.uiParams.find((p: { id: string }) => p.id === 'mod[2].amount');
+  assert.equal(slot.group, 'mod[2]');
+  assert.deepEqual(ui.uiGroups.map((g: { id: string }) => g.id).slice(0, 4), ['voice', 'oscA', 'oscB', 'noise']);
+  assert.equal(ui.uiGroups.find((g: { id: string }) => g.id === 'oscA').label, 'Osc A');
+  assert.equal(ui.uiTempo.unit, 'BPM');
+  assert.equal(ui.uiMacro.targetCapacity, 8);
+  assert.equal(ui.uiPattern.chordCapacity, 6);
+  assert.equal(ui.uiPattern.stepCapacity, 16);
+});
+
+test('TS types name every parameter id and enumeration', async () => {
+  const types = await import(pathToFileURL(join(outDir, 'patch-types.ts')).href);
+  assert.equal(types.schemaVersion, 1);
+  assert.equal(Object.keys(types.paramNum).length, 83);
+  assert.equal(types.paramNum['voice.mode'], 0);
+  assert.equal(types.paramNum['fx.tone.tilt'], 82);
+  assert.equal(types.floatParamIds.length, 52);
+  assert.equal(types.wavetables.length, 32);
+  assert.deepEqual(types.macroLimits, { count: 4, maxTargets: 8, nameMin: 1, nameMax: 24 });
+});
