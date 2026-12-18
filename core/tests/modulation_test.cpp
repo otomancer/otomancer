@@ -320,6 +320,27 @@ static void testLfo1FadeInRampsTheDepth() {
   CHECK_ABS(mean(panSeries(capture(0.2)), 0.05, 0.1), 1.0, 0.03);
 }
 
+static void testMonoTakeoverLeavesAFreeLfo1Alone() {
+  PatchBlob b = baseBlob();
+  b.engine.voice_mode = static_cast<int32_t>(VoiceMode::mono);
+  b.engine.lfo1_shape = static_cast<int32_t>(LfoShape::square);
+  b.engine.lfo1_rate = 0.5f;  // positive for the first second
+  b.engine.lfo1_retrigger = 0;
+  b.engine.lfo1_fadeIn = 200.0f;
+  setSlot(b, 0, ModSource::lfo1, ModDestination::pan, 100.0f);
+  start(b);
+  llm_note_on(60, 100);
+  capture(0.5);
+  llm_note_on(64, 100);  // the same voice takes the new note: no restart of the fade-in
+  CHECK_ABS(mean(panSeries(capture(0.1)), 0.01, 0.05), 1.0, 0.03);
+  b.engine.lfo1_retrigger = 1;  // with retrigger the new note restarts the cycle and its fade-in
+  start(b);
+  llm_note_on(60, 100);
+  capture(0.5);
+  llm_note_on(64, 100);
+  CHECK(mean(panSeries(capture(0.1)), 0.003, 0.01) < 0.2);
+}
+
 // ---- Mod wheel and the lfo1-rate destination -------------------------------------------------------------------------
 
 static void testModWheelIsAUnipolarSourceThatIsClampedAndIgnoresNaN() {
@@ -871,6 +892,7 @@ int main() {
   testLfo1RetriggerRestartsTheCycleOnEachNote();
   testLfo1WithoutRetriggerRunsFreeAcrossNotes();
   testLfo1FadeInRampsTheDepth();
+  testMonoTakeoverLeavesAFreeLfo1Alone();
   testModWheelIsAUnipolarSourceThatIsClampedAndIgnoresNaN();
   testLfo1RateDestinationScalesTheRateByFourOctavesAtFullAmount();
   testVelocityIsUnipolar();

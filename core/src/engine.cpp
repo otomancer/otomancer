@@ -114,7 +114,14 @@ constexpr int kSlots = 6;
 constexpr float kPitchScaleSemitones = 24.0f;
 constexpr float kCutoffScaleOctaves = 8.0f;
 constexpr float kLfoRateScaleOctaves = 4.0f;
+constexpr float kMinLfoHz = 0.001f;
 constexpr float kMaxLfoHz = 1000.0f;
+
+// The speed of an LFO in Hz: free, or one cycle per division at the Patch tempo; modulated by `octaves`, kept to a sane range.
+float lfoHz(bool sync, int division, float rate, float tempo, float octaves) {
+  const float hz = (sync ? syncedLfoHz(division, tempo) : rate) * std::exp2(octaves);
+  return hz < kMinLfoHz ? kMinLfoHz : (hz > kMaxLfoHz ? kMaxLfoHz : hz);
+}
 
 struct Slots {
   int source[kSlots];
@@ -287,9 +294,7 @@ void Engine::updateVoice(Voice& v, bool snap) {
 
   // LFO1 (per voice): its own rate can be modulated, by every source but its own current output. Its fade-in scales the output.
   if (!snap) {
-    const float baseHz = e.lfo1_sync ? syncedLfoHz(e.lfo1_division, patch_.tempo) : e.lfo1_rate;
-    float hz = baseHz * std::exp2(kLfoRateScaleOctaves * modulationFor(slots, src, ModDestination::lfo1_rate));
-    hz = hz > kMaxLfoHz ? kMaxLfoHz : hz;
+    const float hz = lfoHz(e.lfo1_sync != 0, e.lfo1_division, e.lfo1_rate, patch_.tempo, kLfoRateScaleOctaves * modulationFor(slots, src, ModDestination::lfo1_rate));
     const float step = static_cast<float>(kControlInterval) / sampleRate_;
     float inc = hz * step;
     inc = inc > 0.9f ? 0.9f : inc;
@@ -460,11 +465,9 @@ void Engine::newNote(Voice& v, bool restartLfo) {
 void Engine::stepGlobalModulation() {
   const schema::EngineParams& e = patch_.engine;
   const float step = static_cast<float>(kControlInterval) / sampleRate_;
-  const float hz2 = e.lfo2_sync ? syncedLfoHz(e.lfo2_division, patch_.tempo) : e.lfo2_rate;
-  lfoAdvance(lfo2_, (hz2 > kMaxLfoHz ? kMaxLfoHz : hz2) * step);
+  lfoAdvance(lfo2_, lfoHz(e.lfo2_sync != 0, e.lfo2_division, e.lfo2_rate, patch_.tempo, 0.0f) * step);
   lfo2Value_ = lfoValue(lfo2_, e.lfo2_shape);
-  const float hz1 = e.lfo1_sync ? syncedLfoHz(e.lfo1_division, patch_.tempo) : e.lfo1_rate;
-  lfo1Clock_ += hz1 * step;
+  lfo1Clock_ += lfoHz(e.lfo1_sync != 0, e.lfo1_division, e.lfo1_rate, patch_.tempo, 0.0f) * step;
   lfo1Clock_ -= std::floor(lfo1Clock_);
 }
 
@@ -487,7 +490,7 @@ void Engine::noteOn(int note, int velocity) {
         startEnvelope(m->amp);
         startEnvelope(m->mod);
       }
-      newNote(*m, restart);
+      newNote(*m, restart && patch_.engine.lfo1_retrigger != 0);  // a free LFO1 is not disturbed by a new note
       return;
     }
     for (Voice& v : voices_) {  // the mono voice is being stolen: the pending note is the one that counts
@@ -531,7 +534,7 @@ void Engine::noteOff(int note) {
           startEnvelope(m->amp);
           startEnvelope(m->mod);
         }
-        newNote(*m, mode == 1);
+        newNote(*m, mode == 1 && patch_.engine.lfo1_retrigger != 0);
       } else {
         releaseEnvelope(m->amp);
         releaseEnvelope(m->mod);
