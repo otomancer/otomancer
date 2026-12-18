@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstring>
 
+#include "hash.h"
 #include "sanitize.h"
 #include "wavetables.h"
 
@@ -15,7 +16,6 @@ using schema::ParamInfo;
 constexpr float kStealFadeSeconds = 0.003f;  // 2-5 ms fade when a voice is stolen
 constexpr float kSilence = 1e-4f;            // release ends here (-80 dB)
 constexpr float kAttackTarget = 1.3f;        // attack is an RC rise towards 1.3, stopping at 1
-constexpr float kDriftRate = 0.15f;       // Hz: the bandwidth of each of the two low-pass stages of the pitch wander ("slow")
 constexpr float kAttackShape = 1.4663371f;   // ln(1.3 / (1.3 - 1)): the RC time constants needed to reach 1
 
 float dbToLinear(float db) { return std::pow(10.0f, db / 20.0f); }
@@ -25,6 +25,9 @@ float dbToLinear(float db) { return std::pow(10.0f, db / 20.0f); }
 //  - decay: an exponential fall from 1 towards the sustain level that has closed all but 0.1 % (-60 dB) of the
 //    distance after `decay` ms, where the stage ends and sustain is held: "time to fall to sustain".
 //  - release: an exponential fall by 60 dB (to silence) in `release` ms.
+// Drift is white noise through two one-pole low-passes at this corner frequency (Hz): a slow, smooth wander.
+constexpr float kDriftRate = 0.15f;
+
 constexpr float kSettle = 1e-3f;  // the fraction of a distance left when a timed fall counts as complete
 
 // Per-sample factor that shrinks a distance to kSettle of itself in `ms` milliseconds.
@@ -58,15 +61,6 @@ float readOsc(const Voice::Osc& o, int table, float phase) {
   if (ff == 0.0f) return sa;
   const float sb = readFrame(tableFrame(table, o.mip, f0 + 1), mask, i, fx);
   return sa + (sb - sa) * ff;
-}
-
-uint32_t hash32(uint32_t x) {
-  x ^= x >> 16;
-  x *= 0x7feb352dU;
-  x ^= x >> 15;
-  x *= 0x846ca68bU;
-  x ^= x >> 16;
-  return x;
 }
 
 // Uniform white noise in [-1, 1) from a xorshift32 generator: integer arithmetic only, identical on every target.

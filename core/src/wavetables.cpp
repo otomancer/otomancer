@@ -1,5 +1,7 @@
 #include "wavetables.h"
 
+#include "hash.h"
+
 #include <cmath>
 #include <cstdint>
 
@@ -37,14 +39,6 @@ float frac(float x) { return x - std::floor(x); }
 float gauss(float x, float width) { return std::exp(-0.5f * (x / width) * (x / width)); }
 
 // Deterministic pseudo-random numbers from integer hashing: identical on every target, so the tables are too.
-uint32_t hash32(uint32_t x) {
-  x ^= x >> 16;
-  x *= 0x7feb352dU;
-  x ^= x >> 15;
-  x *= 0x846ca68bU;
-  x ^= x >> 16;
-  return x;
-}
 float random01(uint32_t seed, uint32_t i) {
   return static_cast<float>(hash32(seed * 0x9E3779B1U + i * 0x85EBCA6BU + 0x165667B1U) >> 8) / 16777216.0f;
 }
@@ -172,12 +166,12 @@ void pluck(float t, Harmonics& out) {
 
 // glass: a fixed sparse selection of partials whose centre moves up, clear -> icy.
 void glass(float t, Harmonics& out) {
-  const float centre = 5.0f + 70.0f * t;
+  const float centre = 12.0f + 70.0f * t;
   for (int h = 1; h <= kMaxHarmonics; ++h) {
     const bool picked = random01(21, static_cast<uint32_t>(h)) < 0.22f;
     out.amp[h] = (picked ? 1.0f : 0.0f) * gauss(static_cast<float>(h) - centre, 8.0f + 0.1f * centre);
   }
-  out.amp[1] += 0.35f * (1.0f - t);
+  out.amp[1] += 0.15f * (1.0f - t);
 }
 
 // bell: a bell's partial set mapped to integer harmonics; a harder strike brings more of the upper ones.
