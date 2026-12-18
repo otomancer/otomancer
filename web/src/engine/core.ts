@@ -16,7 +16,7 @@ interface CoreExports {
   llm_process(left: number, right: number, frames: number): void;
   llm_active_voices(): number;
   llm_scratch(channel: number): number;
-  llm_scratch_frames(): number;
+  llm_max_block_frames(): number;
 }
 
 export class Core {
@@ -36,7 +36,7 @@ export class Core {
     this.#x = x;
     this.#left = x.llm_scratch(0);
     this.#right = x.llm_scratch(1);
-    this.scratchFrames = x.llm_scratch_frames();
+    this.scratchFrames = x.llm_max_block_frames();
     this.patchSize = x.llm_patch_size();
     this.maxVoices = x.llm_max_voices();
   }

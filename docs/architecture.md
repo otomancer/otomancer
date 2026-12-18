@@ -68,7 +68,7 @@ The UI, `state`, `llm`, `library` and `settings` never touch the AudioWorklet di
 - **Transport**: `AudioWorkletNode.port.postMessage`. Messages form a typed TypeScript discriminated union. Patches travel as transferable `ArrayBuffer`s holding the binary struct. No SharedArrayBuffer is required.
 - **Application**: the worklet drains its message queue at the start of each `process()` call and applies everything at block boundaries (128 frames). Continuous edits are not coalesced on the UI side.
 - **Inbound** (main → worklet):
-  - `init`, `loadPatch(slot A|B)`, `setParam`; (as built, `init` is implicit: the compiled Module arrives through `processorOptions` and the worklet initializes the core with its own sample rate before posting `ready`);
+  - `init`, `loadPatch(slot A|B)`, `setParam`. In the web build `init` is not a message: the compiled Module arrives through `processorOptions` and the worklet initializes the core with its own sample rate before posting `ready`;
   - `noteOn`, `noteOff`, `pitchBend`, `modWheel`, `sustain`;
   - `macroPosition(n)`;
   - `morphEngage`, `morphPosition`, `morphLeave`, `capture`;
@@ -76,7 +76,7 @@ The UI, `state`, `llm`, `library` and `settings` never touch the AudioWorklet di
   - `allNotesOff`.
 - **Outbound** (worklet → main):
   - `ready`;
-  - status at about 30 Hz, sent only when something changed. It carries the effective pre-modulation values (base + Macro offsets, and the blended values while Morph is engaged), active voices, the current Pattern step and the transport state. Macro and Morph math therefore exists only in the core;
+  - status at about 30 Hz, sent only when something changed. It carries the effective pre-modulation values (base + Macro offsets, and the blended values while Morph is engaged), active voices, the current Pattern step and the transport state. Macro and Morph math therefore exists only in the core. Status also carries `peak`, the largest output sample since the previous status: a diagnostic level meter that the smoke test uses to show a note is audible;
   - `captured`, carrying the binary struct;
   - errors.
 - **Visualizations**: oscilloscope, spectrum and level meters come from an `AnalyserNode` on the main thread, tapping the worklet output. The core is not involved.

@@ -4,54 +4,76 @@ on:
   push:
   pull_request:
 
+# Independent jobs, so an early failure in one does not hide the others. Each step calls the package script
+# that is run locally; `pnpm build` runs them all in order.
 jobs:
-  ci:
+  schema:
+    name: Schema codegen and check, typecheck
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-
       - uses: pnpm/action-setup@v4
         with:
           version: 10
-
       - uses: actions/setup-node@v4
         with:
           node-version: 26
           cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Schema codegen and the doc-vs-definition check
+        run: pnpm check:schema
+      - name: Schema tests (generator, layout, Patch blob)
+        run: pnpm test:schema
+      - name: Typecheck (schema, web, Svelte)
+        run: pnpm typecheck
 
+  native:
+    name: Native C++ tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Native C++ tests (schema header, core behaviour, no heap after init)
+        run: pnpm test:core
+
+  web:
+    name: WASM build, web tests, Playwright smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
       # Emscripten is pinned: a new release must not change the build under us.
       - uses: mymindstorm/setup-emsdk@v14
         with:
           version: 7.0.5
           actions-cache-folder: emsdk-cache
-
       - run: pnpm install --frozen-lockfile
-
-      - name: Schema codegen
-        run: pnpm generate
-
-      - name: Typecheck (schema, web, Svelte)
-        run: pnpm typecheck
-
       - name: WASM build
         run: pnpm build:wasm
-
-      - name: TypeScript tests (schema codegen check, protocol, EngineHost, worklet engine against the built WASM)
+      - name: TypeScript tests (protocol, EngineHost, worklet engine against the built WASM)
         run: pnpm test:ts
-
-      - name: Native C++ tests
-        run: pnpm test:core
-
       - name: Web build
         run: pnpm build:web
-
       - name: Install Chromium for Playwright
         run: pnpm --filter @llm-synth/web exec playwright install --with-deps chromium
-
       - name: Playwright smoke test (production CSP enforced)
         run: pnpm test:e2e
-
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

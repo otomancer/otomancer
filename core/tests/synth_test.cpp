@@ -289,6 +289,49 @@ static void testLoadPatchClampsEveryFieldOfAHostileBlob() {
   CHECK(render(0.2f).finite);
 }
 
+// Peak of the left channel over `seconds` (a window long enough for several periods of a sine).
+static float windowPeak(float seconds) { return render(seconds).peak; }
+
+static void testDecayReachesSustainInTheDecayTime() {
+  freshEngine();
+  setP(ParamId::oscA_position, 0.0f);  // sine: the peak follows the envelope
+  setP(ParamId::ampEnv_attack, 0.5f);
+  setP(ParamId::ampEnv_decay, 300.0f);
+  setP(ParamId::ampEnv_sustain, 80.0f);
+  llm_note_on(60, 127);
+  render(0.096f);                         // to 100 ms
+  const float at100 = windowPeak(0.008f);  // 96..104 ms
+  render(0.236f);                          // to 340 ms: past the 300 ms decay
+  const float settled = windowPeak(0.008f);
+  render(0.5f);
+  const float sustained = windowPeak(0.008f);
+  CHECK_NEAR(settled / sustained, 1.0, 0.002);  // reached sustain by 300 ms
+  // At 100 ms the envelope is still falling: delta = 0.2 * 10^(-1) = 0.02, about 2.5 % above sustain.
+  // (If decay meant "60 dB in decay ms" the level would already be at sustain by ~30 ms.)
+  CHECK(at100 / sustained > 1.015);
+  CHECK(at100 / sustained < 1.04);
+}
+
+static void testProcessClampsItsArguments() {
+  freshEngine();
+  llm_note_on(60, 100);
+  static float buf[4096];
+  float other[8] = {7, 7, 7, 7, 7, 7, 7, 7};
+  llm_process(nullptr, nullptr, 128);     // null pointers: nothing happens
+  llm_process(buf, nullptr, 128);
+  llm_process(nullptr, buf, 128);
+  CHECK(other[0] == 7);
+  const int maxFrames = llm_max_block_frames();
+  CHECK(maxFrames >= 128 && maxFrames < 4096 - 16);
+  static float guardL[4096], guardR[4096];
+  for (int i = 0; i < 4096; ++i) guardL[i] = guardR[i] = 7.0f;
+  llm_process(guardL, guardR, 1000000);   // clamped to the maximum block size
+  CHECK(guardL[maxFrames - 1] != 7.0f);
+  CHECK(guardL[maxFrames] == 7.0f && guardR[maxFrames] == 7.0f);  // nothing written past the limit
+  llm_process(guardL, guardR, -5);        // negative: nothing rendered
+  llm_process(guardL, guardR, 0);
+}
+
 static void testSetParamClampsAndIgnoresBadIds() {
   freshEngine();
   // voice.level +1000 dB clamps to +6 dB: about twice the default (0 dB) amplitude.
@@ -370,6 +413,8 @@ int main() {
   testLoadPatchRejectsAForeignSchemaVersion();
   testLoadPatchClampsEveryField();
   testLoadPatchClampsEveryFieldOfAHostileBlob();
+  testDecayReachesSustainInTheDecayTime();
+  testProcessClampsItsArguments();
   testSetParamClampsAndIgnoresBadIds();
   testSetParamRoundsIntegers();
   testInitClampsTheSampleRate();

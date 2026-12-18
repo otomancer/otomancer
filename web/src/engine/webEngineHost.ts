@@ -10,6 +10,33 @@ export interface WebEngineHostOptions {
   readonly workletUrl: string;
 }
 
+/** The browser pieces WebEngineHost depends on, so tests can substitute fakes. */
+export interface AudioPlatform {
+  /** Fetches and compiles the core. */
+  loadModule(url: string): Promise<WebAssembly.Module>;
+  createContext(): AudioContext;
+  createNode(context: AudioContext, module: WebAssembly.Module): AudioWorkletNode;
+}
+
+export const browserAudio: AudioPlatform = {
+  async loadModule(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`fetching the engine failed: HTTP ${response.status}`);
+    // compile() on the bytes, not compileStreaming: it does not depend on the server's MIME type.
+    return WebAssembly.compile(await response.arrayBuffer());
+  },
+  createContext: () => new AudioContext({ latencyHint: 'interactive' }),
+  createNode(context, module) {
+    const processorOptions: EngineProcessorOptions = { module };
+    return new AudioWorkletNode(context, processorName, {
+      numberOfInputs: 0,
+      numberOfOutputs: 1,
+      outputChannelCount: [2],
+      processorOptions,
+    });
+  },
+};
+
 /**
  * EngineHost over an AudioWorklet. Startup follows docs/architecture.md, Engine startup:
  * the main thread fetches and compiles the `.wasm` (the worklet cannot fetch), hands the Module to the worklet
@@ -26,8 +53,13 @@ export class WebEngineHost implements EngineHost {
   // Commands that arrive before the worklet exists (a click while the engine loads) keep their order.
   #pending: ((client: EngineClient) => void)[] = [];
 
-  constructor(options: WebEngineHostOptions) {
+  readonly #audio: AudioPlatform;
+  // Set by the first gesture; honoured as soon as the context exists, whatever the order of events.
+  #wantsRunning = false;
+
+  constructor(options: WebEngineHostOptions, audio: AudioPlatform = browserAudio) {
     this.#options = options;
+    this.#audio = audio;
   }
 
   get snapshot(): EngineSnapshot {
@@ -45,7 +77,14 @@ export class WebEngineHost implements EngineHost {
   }
 
   async resume(): Promise<void> {
-    if (this.#context && this.#context.state !== 'running') await this.#context.resume();
+    this.#wantsRunning = true;
+    if (this.#context) await this.#runContext(this.#context);
+    // No context yet: start() creates it and honours the flag. Awaiting it keeps the gesture's promise honest.
+    else await this.start();
+  }
+
+  async #runContext(context: AudioContext): Promise<void> {
+    if (context.state !== 'running') await context.resume();
   }
 
   loadPatch(slot: PatchSlot, patch: ArrayBuffer): void {
@@ -72,26 +111,20 @@ export class WebEngineHost implements EngineHost {
   async #start(): Promise<void> {
     this.#set({ ...this.#snapshot, status: 'loading' });
     try {
-      const response = await fetch(this.#options.wasmUrl);
-      if (!response.ok) throw new Error(`fetching the engine failed: HTTP ${response.status}`);
-      // compile() on the bytes, not compileStreaming: it does not depend on the server's MIME type.
-      const module = await WebAssembly.compile(await response.arrayBuffer());
+      const module = await this.#audio.loadModule(this.#options.wasmUrl);
 
-      const context = new AudioContext({ latencyHint: 'interactive' });
+      const context = this.#audio.createContext();
       this.#context = context;
+      // A gesture may have arrived while the engine was loading: resume right away, still inside the user activation.
+      if (this.#wantsRunning) void this.#runContext(context);
       await context.audioWorklet.addModule(this.#options.workletUrl);
-      const processorOptions: EngineProcessorOptions = { module };
-      const node = new AudioWorkletNode(context, processorName, {
-        numberOfInputs: 0,
-        numberOfOutputs: 1,
-        outputChannelCount: [2],
-        processorOptions,
-      });
+      const node = this.#audio.createNode(context, module);
       const client = new EngineClient(node.port);
       client.subscribe((s) => this.#set(s));
       node.onprocessorerror = () => client.fail('engine stopped: restart the page');
       node.connect(context.destination);
       this.#client = client;
+      if (this.#wantsRunning) await this.#runContext(context);
       for (const command of this.#pending.splice(0)) command(client);
     } catch (error) {
       this.#set({ ...this.#snapshot, status: 'failed', error: String(error) });

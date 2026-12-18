@@ -19,27 +19,32 @@ constexpr float kAttackShape = 1.4663371f;   // ln(1.3 / (1.3 - 1)): the RC time
 
 float dbToLinear(float db) { return std::pow(10.0f, db / 20.0f); }
 
-// Per-sample factor that makes a value fall 60 dB in `ms` milliseconds.
-float fallFactor(float ms, float sampleRate) { return std::pow(10.0f, -3.0f / (ms * 0.001f * sampleRate)); }
+// Envelope time conventions (docs/patch-schema.md):
+//  - attack: an RC rise towards 1.3 that stops at 1; `attack` is the time to reach 1.
+//  - decay: an exponential fall from 1 towards the sustain level that has closed all but 0.1 % (-60 dB) of the
+//    distance after `decay` ms, where the stage ends and sustain is held: "time to fall to sustain".
+//  - release: an exponential fall by 60 dB (to silence) in `release` ms.
+constexpr float kSettle = 1e-3f;  // the fraction of a distance left when a timed fall counts as complete
 
-void fillDefaults(schema::PatchBlob& p) { schema::setDefaults(p); }
+// Per-sample factor that shrinks a distance to kSettle of itself in `ms` milliseconds.
+float fallFactor(float ms, float sampleRate) { return std::pow(kSettle, 1.0f / (ms * 0.001f * sampleRate)); }
 
 }  // namespace
 
 void Engine::init(float sampleRate) {
   sampleRate_ = clampFloat(sampleRate, kMinSampleRate, kMaxSampleRate, 48000.0f);
   generateWavetables();
-  fillDefaults(patch_);
+  schema::setDefaults(patch_);
   std::memset(staging_, 0, sizeof(staging_));
   for (Voice& v : voices_) v = Voice{};
   nextOrder_ = 1;
   samplesToControl_ = 0;
 }
 
-void* Engine::patchBuffer(int slot) { return staging_[slot <= 0 ? 0 : 1]; }
+void* Engine::patchBuffer(int slot) { return staging_[clampInt(slot, 0, 1)]; }
 
 int Engine::loadPatch(int slot) {
-  const int s = slot <= 0 ? 0 : 1;
+  const int s = clampInt(slot, 0, 1);
   schema::PatchBlob blob;
   std::memcpy(&blob, staging_[s], sizeof(blob));
   if (blob.schemaVersion != schema::kSchemaVersion) return -1;
@@ -122,8 +127,8 @@ Voice& Engine::allocateVoice(bool& mustSteal) {
 }
 
 void Engine::noteOn(int note, int velocity) {
-  const int n = note < 0 ? 0 : (note > 127 ? 127 : note);
-  const int vel = velocity < 1 ? 1 : (velocity > 127 ? 127 : velocity);
+  const int n = clampInt(note, 0, 127);
+  const int vel = clampInt(velocity, 1, 127);
   const float v01 = static_cast<float>(vel) / 127.0f;
   bool steal = false;
   Voice& v = allocateVoice(steal);
@@ -139,7 +144,7 @@ void Engine::noteOn(int note, int velocity) {
 }
 
 void Engine::noteOff(int note) {
-  const int n = note < 0 ? 0 : (note > 127 ? 127 : note);
+  const int n = clampInt(note, 0, 127);
   for (Voice& v : voices_) {
     if (v.stealing) {
       if (v.pending && v.pendingNote == n) v.pending = false;  // released before it ever started
@@ -170,8 +175,8 @@ void Engine::renderVoice(Voice& v, int count, float* left, float* right) {
         }
         break;
       case EnvStage::Decay:
-        v.env *= v.decayFactor;
-        if (v.env <= v.sustain) {
+        v.env = v.sustain + (v.env - v.sustain) * v.decayFactor;
+        if (v.env - v.sustain <= kSettle * (1.0f - v.sustain)) {
           v.env = v.sustain;
           v.stage = EnvStage::Sustain;
         }

@@ -334,7 +334,7 @@ Ordered: `1/32`, `1/16T`, `1/16`, `1/16D`, `1/8T`, `1/8`, `1/8D`, `1/4T`, `1/4`,
 - Engine response constants, settled in *Engine sound prototype*:
   - `oscA.fm` at 100 % is a phase-modulation index of 2π rad (one cycle of Osc A's phase per unit of Osc B output);
   - envelope attack is an RC-shaped rise (towards 1.3, stopping at 1), so it is fast at first and then slows; `attack` is the time to reach full level;
-  - envelope `decay` and `release` are the time to fall by 60 dB (to sustain, or to silence);
+  - envelope `decay` is the time to fall to sustain: an exponential fall that has closed all but 0.1 % (−60 dB) of the distance from full level to the sustain level after `decay`, where the stage ends; `release` is the time to fall by 60 dB (to silence);
   - `filter.resonance` 0–100 % maps exponentially to Q 0.5–25; the 24 dB slope is two cascaded stages, the first with a fixed low Q;
   - dry/wet `mix` is equal-power for chorus, delay and reverb, and linear for drive.
 - No automatic loudness normalization in the core. Consistent loudness across Patches comes from factory Patches and the few-shot set being levelled to a common reference (−18 LUFS, [Factory Patches, Loudness reference](factory-patches.md#loudness-reference)), and is checked offline (*Test and evaluation strategy*).

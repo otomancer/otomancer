@@ -29,15 +29,17 @@ void llm_note_on(int note, int velocity);
 void llm_note_off(int note);
 void llm_all_notes_off(void);
 
-// Renders `frames` frames (clamped to >= 0) of stereo float32 audio into the caller's buffers.
+// Renders `frames` frames of stereo float32 audio into the caller's buffers. `frames` is clamped to
+// [0, llm_max_block_frames()]: a larger request renders only the maximum, and the caller must call again for the rest.
+// If either pointer is null, nothing happens.
 void llm_process(float* left, float* right, int frames);
+int llm_max_block_frames(void);
 
 // Read-only state.
 int llm_active_voices(void);
 
-// Host-memory helpers for WASM hosts: static scratch output buffers inside the core's memory.
+// Host-memory helper for WASM hosts: static output buffers (llm_max_block_frames() floats each) inside the core's memory.
 float* llm_scratch(int channel);
-int llm_scratch_frames(void);
 
 #ifdef __cplusplus
 }
