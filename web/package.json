@@ -4,17 +4,21 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "paraglide": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy globalVariable baseLocale --silent",
+    "dev": "pnpm paraglide && vite",
+    "build": "pnpm paraglide && vite build && NODE_ENV=development vite build --mode development --outDir dist-dev",
     "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.json",
-    "test": "node ../schema/src/cli.ts --out ../schema/generated && node --test test/*.test.ts",
+    "check": "pnpm paraglide && svelte-check --tsconfig ./tsconfig.json",
+    "check:i18n": "inlang check --project ./project.inlang",
+    "test": "pnpm paraglide && node ../schema/src/cli.ts --out ../schema/generated && node --test test/*.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
     "@llm-synth/schema": "workspace:*"
   },
   "devDependencies": {
+    "@inlang/cli": "^3.9.1",
+    "@inlang/paraglide-js": "3.5.1",
     "@playwright/test": "1.64.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "svelte": "^5.61.1",

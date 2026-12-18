@@ -27,6 +27,8 @@ jobs:
         run: pnpm test:schema
       - name: Typecheck (schema, web, Svelte)
         run: pnpm typecheck
+      - name: Localization check (missing, orphan and placeholder-mismatched message keys)
+        run: pnpm check:i18n
 
   native:
     name: Native C++ tests
@@ -66,13 +68,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: WASM build
         run: pnpm build:wasm
-      - name: TypeScript tests (protocol, EngineHost, worklet engine against the built WASM)
+      - name: TypeScript tests (protocol, EngineHost, worklet engine against the built WASM, i18n)
         run: pnpm test:ts
-      - name: Web build
+      - name: Web build (production, plus the development build the pseudo-locale test uses)
         run: pnpm build:web
       - name: Install Chromium for Playwright
         run: pnpm --filter @llm-synth/web exec playwright install --with-deps chromium
-      - name: Playwright smoke test (production CSP enforced)
+      - name: Playwright smoke test (production CSP enforced; language switch while a note sounds)
         run: pnpm test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()

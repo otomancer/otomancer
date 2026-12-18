@@ -82,6 +82,13 @@ test('the app starts, the engine reaches ready, and a note gives non-silent outp
   expect(problems).toEqual([]);
 });
 
+test('the production build has no pseudo-locale, and <html lang> is the active language', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByTestId('language-select').locator('option')).toHaveText(['English']);
+  await expect(engine(page)).toHaveText(/^(Loading the engine\.\.\.|Engine ready)$/);
+});
+
 test('a higher click on the key plays softer than a low one', async ({ page }) => {
   await page.goto('/');
   const key = page.locator('[data-note="60"]');

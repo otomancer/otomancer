@@ -1,0 +1,12 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "engine_ready": "Engine ready",
+  "engine_failed": "Engine failed: {error}",
+  "engine_loading": "Loading the engine...",
+  "engine_unknown_error": "unknown error",
+  "keyboard_hint": "Click a key. A click lower on the key plays harder.",
+  "keyboard_label": "Keyboard",
+  "key_label": "Note {note}",
+  "language_label": "Language",
+  "language_pseudo": "Pseudo-locale (en-XA)"
+}

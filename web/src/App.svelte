@@ -2,7 +2,10 @@
   import { onMount } from 'svelte';
   import { definition, encodePatchBlob } from '@llm-synth/schema';
   import type { EngineHost, EngineSnapshot } from './engine/engineHost.ts';
+  import * as m from './paraglide/messages.js';
+  import { t } from './i18n/i18n.svelte.ts';
   import Keyboard from './ui/Keyboard.svelte';
+  import LanguageSelect from './ui/LanguageSelect.svelte';
 
   // The UI reaches the engine only through EngineHost.
   let { host }: { host: EngineHost } = $props();
@@ -34,10 +37,10 @@
 
   const statusText = $derived(
     snapshot.status === 'ready'
-      ? 'Engine ready'
+      ? t(m.engine_ready)
       : snapshot.status === 'failed'
-        ? `Engine failed: ${snapshot.error ?? 'unknown error'}`
-        : 'Loading the engine...',
+        ? t(m.engine_failed, { error: snapshot.error ?? t(m.engine_unknown_error) })
+        : t(m.engine_loading),
   );
 </script>
 
@@ -53,7 +56,8 @@
     {statusText}
   </p>
   <Keyboard {host} />
-  <p class="hint">Click a key. A click lower on the key plays harder.</p>
+  <p class="hint">{t(m.keyboard_hint)}</p>
+  <LanguageSelect />
 </main>
 
 <style>

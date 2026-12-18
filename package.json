@@ -7,13 +7,14 @@
     "typecheck": "tsc -p schema && pnpm --filter @llm-synth/web check",
     "test:ts": "pnpm -r test",
     "test:core": "cmake -S core -B build/core && cmake --build build/core && ctest --test-dir build/core --output-on-failure",
-    "build": "pnpm check:schema && pnpm typecheck && pnpm build:wasm && pnpm test:ts && pnpm test:core && pnpm build:web && pnpm test:e2e",
+    "build": "pnpm check:schema && pnpm typecheck && pnpm check:i18n && pnpm build:wasm && pnpm test:ts && pnpm test:core && pnpm build:web && pnpm test:e2e",
     "test": "pnpm build",
     "build:wasm": "bash scripts/build-wasm.sh",
     "build:web": "pnpm --filter @llm-synth/web build",
     "test:e2e": "pnpm --filter @llm-synth/web test:e2e",
     "check:schema": "pnpm generate && node schema/src/check.ts",
-    "test:schema": "pnpm --filter @llm-synth/schema test"
+    "test:schema": "pnpm --filter @llm-synth/schema test",
+    "check:i18n": "pnpm --filter @llm-synth/web check:i18n"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

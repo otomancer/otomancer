@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { EngineHost } from '../engine/engineHost.ts';
+  import * as m from '../paraglide/messages.js';
+  import { t } from '../i18n/i18n.svelte.ts';
   import { velocityFromClick } from './velocity.ts';
 
   let { host }: { host: EngineHost } = $props();
@@ -49,7 +51,7 @@
   }
 </script>
 
-<div class="keyboard" role="group" aria-label="Keyboard">
+<div class="keyboard" role="group" aria-label={t(m.keyboard_label)}>
   {#each cells as cell (cell.white)}
     <div class="cell">
       <button
@@ -57,7 +59,7 @@
         class="white"
         class:down={pressed.has(cell.white)}
         data-note={cell.white}
-        aria-label={`Note ${cell.white}`}
+        aria-label={t(m.key_label, { note: cell.white })}
         onpointerdown={(e) => press(e, cell.white)}
         onpointerup={release}
         onpointercancel={release}
@@ -69,7 +71,7 @@
           class="black"
           class:down={pressed.has(cell.black)}
           data-note={cell.black}
-          aria-label={`Note ${cell.black}`}
+          aria-label={t(m.key_label, { note: cell.black })}
           onpointerdown={(e) => press(e, cell.black!)}
           onpointerup={release}
           onpointercancel={release}
