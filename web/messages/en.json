@@ -26,6 +26,5 @@
   "edit_count": "{shown} of {total} parameters",
   "edit_empty": "No parameter matches.",
   "edit_effective": "now {value}",
-  "edit_effective_title": "Effective value, before modulation",
-  "edit_value_label": "{id}"
+  "edit_effective_title": "Effective value, before modulation"
 }

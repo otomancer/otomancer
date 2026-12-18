@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { definition } from '@llm-synth/schema';
-import { effectiveDiffers, normalizeValue, paramValue, toEngineValue, withParam } from '../src/state/params.ts';
+import { effectiveDiffers, fromEngineValue, normalizeValue, paramValue, toEngineValue, withParam } from '../src/state/params.ts';
 import { loadInit } from '../src/factory/factory.ts';
 
 const spec = (id: string) => definition.params.find((p) => p.id === id)!;
@@ -37,6 +37,12 @@ test('toEngineValue gives the core its numbers: enum index, bool 0/1', () => {
   assert.equal(toEngineValue(spec('voice.mode'), 'legato'), 2);
   assert.equal(toEngineValue(spec('lfo1.sync'), true), 1);
   assert.equal(toEngineValue(spec('filter.cutoff'), 440), 440);
+});
+
+test('fromEngineValue undoes toEngineValue', () => {
+  assert.equal(fromEngineValue(spec('voice.mode'), 2), 'legato');
+  assert.equal(fromEngineValue(spec('lfo1.sync'), 1), true);
+  assert.equal(fromEngineValue(spec('filter.cutoff'), 440), 440);
 });
 
 test('effectiveDiffers ignores float noise but sees a real difference', () => {

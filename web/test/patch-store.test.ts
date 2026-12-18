@@ -153,8 +153,10 @@ test('Macro positions are performance controls: undo lays the live ones over the
   store.endGesture();
   store.setMacroPosition(0, 0.7);
   assert.equal(store.state.canUndo, true);
+  assert.equal(store.state.edited, true);
   store.undo();
   assert.equal(cutoff(store), 12000);
+  assert.equal(store.state.edited, false, 'a Macro position is not an edit');
   assert.equal(store.state.patch.macros[0].value, 0.7, 'the live position survives the undo');
   store.redo();
   assert.equal(store.state.patch.macros[0].value, 0.7);
@@ -186,4 +188,16 @@ test('the history is bounded', () => {
   }
   assert.equal(undone, 3);
   assert.equal(cutoff(store), 300);
+});
+
+test('moving a Macro is neither an edit nor a step', () => {
+  const { store } = setup();
+  store.setMacroPosition(0, 0.5);
+  assert.equal(store.state.edited, false);
+  assert.equal(store.state.canUndo, false);
+  store.setParam('filter.cutoff', 100);
+  store.setMacroPosition(1, 0.3);
+  store.setParam('filter.cutoff', 12000);
+  store.endGesture();
+  assert.equal(store.state.canUndo, false, 'the drag came back to where it began');
 });

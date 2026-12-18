@@ -53,6 +53,13 @@ export function toEngineValue(spec: ParamSpec, value: ParamValue): number {
   return value as number;
 }
 
+/** The inverse of `toEngineValue`: what the core reports, in the parameter's own terms. */
+export function fromEngineValue(spec: ParamSpec, raw: number): ParamValue {
+  if (spec.type === 'enum') return spec.values[raw] ?? raw;
+  if (spec.type === 'bool') return raw !== 0;
+  return raw;
+}
+
 /**
  * Whether the effective value reported by the core differs from the base value. Floats are compared with a
  * tolerance of 0.01 % of the range, which absorbs float32 rounding. No status yet (`undefined`): nothing differs.

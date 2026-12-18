@@ -7,10 +7,12 @@ export interface KeyLike {
   readonly metaKey: boolean;
   readonly shiftKey: boolean;
   readonly altKey: boolean;
+  /** A key during an IME composition belongs to the composition (docs/input.md). */
+  readonly isComposing?: boolean;
 }
 
 export function undoRedoShortcut(e: KeyLike): 'undo' | 'redo' | null {
-  if (e.altKey || (!e.ctrlKey && !e.metaKey)) return null;
+  if (e.isComposing || e.altKey || (!e.ctrlKey && !e.metaKey)) return null;
   const key = e.key.toLowerCase();
   if (key === 'z') return e.shiftKey ? 'redo' : 'undo';
   if (key === 'y' && e.ctrlKey && !e.metaKey && !e.shiftKey) return 'redo';

@@ -54,7 +54,12 @@ export interface PatchStore {
   redo(): void;
 }
 
-const sameJson = (a: PatchJson, b: PatchJson): boolean => a === b || JSON.stringify(a) === JSON.stringify(b);
+/** Whether two Patches are the same sound. Macro positions are performance controls, so they do not count. */
+const samePatch = (a: PatchJson, b: PatchJson): boolean => {
+  if (a === b) return true;
+  const masked = (p: PatchJson) => JSON.stringify({ ...p, macros: p.macros.map((m) => ({ ...m, value: 0 })) });
+  return masked(a) === masked(b);
+};
 
 export function createPatchStore(options: PatchStoreOptions): PatchStore {
   const { host, definition } = options;
@@ -71,7 +76,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
   const snapshot = (): PatchState => ({ patch, edited, canUndo: past.length > 0, canRedo: future.length > 0 });
   let state = snapshot();
   const publish = () => {
-    edited = !sameJson(patch, loaded);
+    edited = !samePatch(patch, loaded);
     state = snapshot();
     for (const l of listeners) l(state);
   };
@@ -110,7 +115,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
     endGesture() {
       const start = gestureStart;
       gestureStart = null;
-      if (start === null || sameJson(start, patch)) {
+      if (start === null || samePatch(start, patch)) {
         publish();
         return;
       }

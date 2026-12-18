@@ -29,6 +29,10 @@ test('other keys and combinations are not ours', () => {
   assert.equal(undoRedoShortcut(key('y', { ctrl: true, shift: true })), null);
 });
 
+test('a key during IME composition is ignored', () => {
+  assert.equal(undoRedoShortcut({ ...key('z', { ctrl: true }), isComposing: true }), null);
+});
+
 test('text fields keep the browser\'s own undo', () => {
   assert.equal(isTextField({ tagName: 'INPUT', type: 'search' }), true);
   assert.equal(isTextField({ tagName: 'INPUT', type: 'text' }), true);

@@ -1,8 +1,9 @@
 <script lang="ts">
   import { definition } from '@llm-synth/schema';
   import { uiGroups, uiParams } from '@llm-synth/schema/generated/ui-metadata.ts';
+  import type { PatchJson } from '@llm-synth/schema';
   import type { EngineSnapshot } from '../engine/engineHost.ts';
-  import { effectiveDiffers, paramValue } from '../state/params.ts';
+  import { effectiveDiffers, fromEngineValue, paramValue } from '../state/params.ts';
   import type { ParamValue } from '../state/params.ts';
   import { filterParams, macrosTargeting } from '../state/paramTable.ts';
   import type { PatchStore } from '../state/patchStore.ts';
@@ -10,7 +11,7 @@
   import { fmt, t } from '../i18n/i18n.svelte.ts';
   import ParamControl from './ParamControl.svelte';
 
-  let { store, patch, snapshot }: { store: PatchStore; patch: PatchStore['state']['patch']; snapshot: EngineSnapshot } = $props();
+  let { store, patch, snapshot }: { store: PatchStore; patch: PatchJson; snapshot: EngineSnapshot } = $props();
 
   const specs = new Map(definition.params.map((p) => [p.id, p]));
   let query = $state('');
@@ -24,12 +25,6 @@
   function show(param: (typeof uiParams)[number], value: ParamValue): string {
     if (typeof value === 'number') return param.type === 'enum' || param.type === 'bool' ? String(value) : `${number(value)}${'unit' in param && param.unit ? ` ${param.unit}` : ''}`;
     return String(value);
-  }
-  /** The effective value in the parameter's own terms (an enum index back to its name). */
-  function effectiveValue(param: (typeof uiParams)[number], raw: number): ParamValue {
-    if (param.type === 'enum') return param.values[raw] ?? raw;
-    if (param.type === 'bool') return raw !== 0;
-    return raw;
   }
   const MACRO_COLOURS = ['#e0736a', '#e6b54f', '#6fbf8f', '#6aa3e0'];
 </script>
@@ -79,7 +74,7 @@
           <span data-testid="value-{param.id}">{show(param, value)}</span>
           {#if differs}
             <span class="effective" title={t(m.edit_effective_title)} data-testid="effective-{param.id}">
-              {t(m.edit_effective, { value: show(param, effectiveValue(param, effective!)) })}
+              {t(m.edit_effective, { value: show(param, fromEngineValue(spec, effective!)) })}
             </span>
           {/if}
         </div>
