@@ -175,15 +175,16 @@ export function createLibrary(env: LibraryEnvironment, factory: readonly Factory
     if (db) {
       const stored = (await db.getAll<unknown>('entries')).filter(isEntry);
       const next = new Map(stored.map((e) => [e.id, e]));
-      for (const [id, e] of unsaved) if (!next.has(id)) next.set(id, e);
-      for (const id of [...unsaved.keys()]) if (stored.some((e) => e.id === id)) unsaved.delete(id);
+      // What could not be written stays in memory, and wins over the stored copy, until a write of it succeeds.
+      for (const [id, e] of unsaved) next.set(id, e);
       entries = next;
+      factoryFavourites = readFavourites(); // another tab may have starred a factory Patch
     }
     markNonEmpty();
     publish();
   }
 
-  const tell = () => {
+  const notifyOtherTabs = () => {
     try {
       channel?.postMessage({ type: 'library-changed' });
     } catch {
@@ -197,12 +198,21 @@ export function createLibrary(env: LibraryEnvironment, factory: readonly Factory
       if (!db) throw new Error('the Library has no storage');
       await fn(db);
       if (writeFailed) writeFailed = false;
-      tell();
+      notifyOtherTabs();
       return true;
     } catch {
       writeFailed = true;
       return false;
     }
+  }
+
+  /** Makes `entry` the current version of its id, shows it, and stores it; a failed write keeps it in memory. */
+  async function commit(entry: LibraryEntry) {
+    entries = new Map(entries).set(entry.id, entry);
+    publish();
+    if (await write((d) => d.put('entries', entry))) unsaved.delete(entry.id);
+    else unsaved.set(entry.id, entry);
+    publish();
   }
 
   /** `navigator.storage.persist()`, asked once, on the first stored entry. */
@@ -271,12 +281,9 @@ export function createLibrary(env: LibraryEnvironment, factory: readonly Factory
         provenance: input.provenance,
         label: { name: input.name ?? input.patch.name, favourite: false },
       };
-      entries = new Map(entries).set(entry.id, entry);
-      publish();
       askPersistence();
-      if (await write((d) => d.put('entries', entry))) markNonEmpty();
-      else unsaved.set(entry.id, entry);
-      publish();
+      await commit(entry);
+      markNonEmpty();
       return railOf(entry);
     },
     async saveEdit(patch, sourceId) {
@@ -291,11 +298,7 @@ export function createLibrary(env: LibraryEnvironment, factory: readonly Factory
       const trimmed = name.trim();
       const entry = entries.get(id);
       if (!entry || trimmed === '' || trimmed === entry.label.name) return;
-      const next = { ...entry, label: { ...entry.label, name: trimmed } };
-      entries = new Map(entries).set(id, next);
-      publish();
-      if (!(await write((d) => d.put('entries', next)))) unsaved.set(id, next);
-      publish();
+      await commit({ ...entry, label: { ...entry.label, name: trimmed } });
     },
     async setFavourite(id, favourite) {
       if (factory.some((f) => f.id === id)) {
@@ -303,17 +306,13 @@ export function createLibrary(env: LibraryEnvironment, factory: readonly Factory
         if (favourite) factoryFavourites.add(id);
         else factoryFavourites.delete(id);
         saveFavourites();
-        tell();
+        notifyOtherTabs();
         publish();
         return;
       }
       const entry = entries.get(id);
       if (!entry || entry.label.favourite === favourite) return;
-      const next = { ...entry, label: { ...entry.label, favourite } };
-      entries = new Map(entries).set(id, next);
-      publish();
-      if (!(await write((d) => d.put('entries', next)))) unsaved.set(id, next);
-      publish();
+      await commit({ ...entry, label: { ...entry.label, favourite } });
     },
     async remove(id) {
       if (!entries.has(id)) return; // factory Patches cannot be deleted

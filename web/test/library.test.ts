@@ -255,3 +255,32 @@ test('without IndexedDB the Library works in memory for the session and flags th
   assert.ok(lib.state.items.some((i) => i.id === item.id));
   assert.equal(lib.state.writeFailed, true);
 });
+
+test('an entry that could not be stored, and its later label edits, survive a refresh', async () => {
+  const idb = new IDBFactory();
+  const ch: ChannelLike = { postMessage() {}, onmessage: null, close() {} };
+  const lib = createLibrary(envOn(idb, { openChannel: () => ch }), factory());
+  await lib.open();
+  const unstorable = { ...patchNamed('Kept'), poison: () => 1 } as unknown as PatchJson;
+  const kept = await lib.addEntry({ origin: 'variation', patch: unstorable, provenance: {} });
+  await lib.setFavourite(kept.id, true);
+  ch.onmessage!({ data: 1 });
+  await new Promise((r) => setTimeout(r, 20));
+  const found = lib.state.items.find((i) => i.id === kept.id);
+  assert.ok(found);
+  assert.equal(found.favourite, true);
+});
+
+test('another tab starring a factory Patch shows up after a refresh', async () => {
+  const idb = new IDBFactory();
+  const local = memoryLocal();
+  const chB: ChannelLike = { postMessage() {}, onmessage: null, close() {} };
+  const a = createLibrary(envOn(idb, { local }), factory());
+  const b = createLibrary(envOn(idb, { local, openChannel: () => chB }), factory());
+  await a.open();
+  await b.open();
+  await a.setFavourite('factory:init', true);
+  chB.onmessage!({ data: 1 });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(b.state.items.find((i) => i.id === 'factory:init')!.favourite, true);
+});

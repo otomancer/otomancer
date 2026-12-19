@@ -151,7 +151,6 @@
   "rail_load": "Load {name}",
   "rail_rename": "Rename",
   "rail_rename_label": "Name of {name}",
-  "rail_delete": "Delete",
   "rail_delete_label": "Delete {name}",
   "rail_clear_history": "Clear history",
   "rail_clear_history_confirm": "Delete every History entry that is not a favourite, and all Generation records? Favourites stay.",

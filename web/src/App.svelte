@@ -125,6 +125,10 @@
     if (step.kind === 'load') loadFromLibrary(step.item.id);
     else if (step.kind === 'refused') toasts.show(t(m.library_morph_refused));
   }
+  function deleteEntry(id: string) {
+    void library.remove(id);
+    if (id === currentId) currentId = null; // the sound stays loaded; it just has no entry any more
+  }
   async function exportNow() {
     const url = URL.createObjectURL(new Blob([await library.backup()], { type: 'application/json' }));
     const a = document.createElement('a');
@@ -370,7 +374,7 @@
         onload={loadFromLibrary}
         onrename={(id, name) => void library.rename(id, name)}
         onfavourite={(id, on) => void library.setFavourite(id, on)}
-        ondelete={(id) => void library.remove(id)}
+        ondelete={deleteEntry}
         onclearhistory={() => void library.clearHistory()}
       />
     {/snippet}
