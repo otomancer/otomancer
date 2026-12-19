@@ -4,7 +4,7 @@
 // the spike measured (`.scratch/llm-synth/research/structured-output-spike.md`). The key goes in a header only.
 import { LlmError, NO_USAGE } from './adapter.ts';
 import type { Adapter, AdapterConfig, LlmEvent, LlmRequest, StopReason, StreamFetch, Usage } from './adapter.ts';
-import { asNumber, isObject, postEvents, retryAfter } from './http.ts';
+import { asNumber, asString, endpoint, isObject, parseBody, postEvents, retryAfter } from './http.ts';
 
 export const OPENAI_BASE_URL = 'https://api.openai.com/v1';
 
@@ -38,15 +38,10 @@ function bodyOf(request: LlmRequest): string {
 function errorFromStatus(status: number, text: string, headers: { get(n: string): string | null }): LlmError {
   if (status === 401 || status === 403) return new LlmError('auth', `OpenAI rejected the key (HTTP ${status})`);
   if (status === 429) return new LlmError('rate_limit', 'OpenAI rate limit', retryAfter(headers.get('retry-after')));
-  let message = '';
-  let param = '';
-  try {
-    const error = (JSON.parse(text) as { error?: { message?: unknown; param?: unknown } }).error;
-    message = typeof error?.message === 'string' ? error.message : '';
-    param = typeof error?.param === 'string' ? error.param : '';
-  } catch {
-    // not JSON
-  }
+  const body = parseBody(text);
+  const error = isObject(body) && isObject(body.error) ? body.error : {};
+  const message = asString(error.message);
+  const param = asString(error.param);
   if (status === 400 && (/schema/i.test(message) || param.includes('schema') || param.includes('text.format'))) {
     return new LlmError('schema_rejected', message || 'OpenAI rejected the schema');
   }
@@ -62,10 +57,11 @@ function errorFromEvent(error: unknown): LlmError {
 }
 
 export function createOpenAiAdapter(config: AdapterConfig, fetchFn: StreamFetch): Adapter {
-  const url = `${config.baseUrl.replace(/\/+$/, '')}/responses`;
+  const url = endpoint(config.baseUrl, 'responses');
   return {
     shape: 'arrays',
-    capabilities: { rangesEnforced: true, caching: 'automatic', effort: 'reasoning.effort' },
+    // No per-model list to go by for constrained output: a rejection switches the model (the fallback).
+    capabilities: { rangesEnforced: true, caching: 'automatic', effortField: 'reasoning.effort', constrainedOutput: () => true },
     async *generate(request, signal): AsyncGenerator<LlmEvent> {
       const headers: Record<string, string> = { 'content-type': 'application/json' };
       if (config.apiKey) headers.authorization = `Bearer ${config.apiKey}`;
@@ -73,6 +69,9 @@ export function createOpenAiAdapter(config: AdapterConfig, fetchFn: StreamFetch)
       const post = { provider: 'OpenAI', fetchFn, url, headers, body: bodyOf(request), signal, errorFromStatus };
       for await (const event of postEvents(post)) {
         switch (event.type) {
+          case 'response.output_item.added':
+            yield { type: 'activity' };
+            break;
           case 'response.output_text.delta':
             if (typeof event.delta === 'string' && event.delta !== '') yield { type: 'text', text: event.delta };
             break;

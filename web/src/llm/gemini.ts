@@ -5,7 +5,7 @@
 // Wire format checked against the Interactions API docs on 2026-12-19; not yet run with a real key.
 import { LlmError, NO_USAGE } from './adapter.ts';
 import type { Adapter, AdapterConfig, LlmEvent, LlmRequest, StreamFetch, StreamResponse, Usage } from './adapter.ts';
-import { asNumber, asString, isObject, postEvents, retryAfter } from './http.ts';
+import { asNumber, asString, endpoint, isObject, parseBody, postEvents, retryAfter } from './http.ts';
 
 export const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 
@@ -35,7 +35,7 @@ function usageOf(interaction: Record<string, unknown>): Usage {
 /** The codes of a safety or policy block: the provider's form of a refusal. */
 const BLOCKED = new Set(['safety', 'recitation', 'language', 'prohibited_content', 'spii', 'blocklist', 'jailbreak', 'content_blocked']);
 const RATE_LIMITED = new Set(['rate_limit_exceeded', 'quota_exceeded', 'too_many_requests']);
-const REFUSED: LlmEvent = { type: 'done', stopReason: 'refusal', usage: NO_USAGE };
+const REFUSED: Extract<LlmEvent, { type: 'done' }> = { type: 'done', stopReason: 'refusal', usage: NO_USAGE };
 
 interface GeminiError {
   /** The Interactions API's snake_case code; empty in the `google.rpc` shape, whose `code` is the HTTP number. */
@@ -69,7 +69,7 @@ function retryDelay(details: GeminiError['details']): number | undefined {
 }
 
 function errorFromStatus(status: number, text: string, headers: StreamResponse['headers']): LlmError {
-  const error = errorOfText(text);
+  const error = errorOf(parseBody(text));
   const said = `Gemini answered HTTP ${status}${error.message ? `: ${error.message}` : ''}`;
   // An invalid key answers 400, not 401.
   if (status === 401 || status === 403 || error.details.some((d) => d.reason === 'API_KEY_INVALID')) return new LlmError('auth', said);
@@ -84,19 +84,12 @@ function errorFromStatus(status: number, text: string, headers: StreamResponse['
   return errorFromCode(error.code, said);
 }
 
-function errorOfText(text: string): GeminiError {
-  try {
-    return errorOf(JSON.parse(text));
-  } catch {
-    return errorOf(undefined);
-  }
-}
-
 export function createGeminiAdapter(config: AdapterConfig, fetchFn: StreamFetch): Adapter {
-  const url = `${config.baseUrl.replace(/\/+$/, '')}/interactions`;
+  const url = endpoint(config.baseUrl, 'interactions');
   return {
     shape: 'arrays',
-    capabilities: { rangesEnforced: true, caching: 'automatic', effort: 'generation_config.thinking_level' },
+    // No per-model list to go by for constrained output: a rejection switches the model (the fallback).
+    capabilities: { rangesEnforced: true, caching: 'automatic', effortField: 'generation_config.thinking_level', constrainedOutput: () => true },
     async *generate(request, signal): AsyncGenerator<LlmEvent> {
       const headers: Record<string, string> = { 'content-type': 'application/json' };
       if (config.apiKey) headers['x-goog-api-key'] = config.apiKey;
@@ -104,7 +97,7 @@ export function createGeminiAdapter(config: AdapterConfig, fetchFn: StreamFetch)
       const outputSteps = new Set<unknown>();
       let blocked = false;
       const statusError = (status: number, text: string, responseHeaders: StreamResponse['headers']): LlmError => {
-        blocked = status === 400 && BLOCKED.has(errorOfText(text).code);
+        blocked = status === 400 && BLOCKED.has(errorOf(parseBody(text)).code);
         return errorFromStatus(status, text, responseHeaders);
       };
       const events = postEvents({ provider: 'Gemini', fetchFn, url, headers, body: bodyOf(request), signal, errorFromStatus: statusError });
@@ -113,6 +106,7 @@ export function createGeminiAdapter(config: AdapterConfig, fetchFn: StreamFetch)
           switch (event.event_type) {
             case 'step.start':
               if (isObject(event.step) && event.step.type === 'model_output') outputSteps.add(event.index);
+              yield { type: 'activity' };
               break;
             case 'step.delta':
               if (outputSteps.has(event.index) && isObject(event.delta) && event.delta.type === 'text') {
@@ -128,6 +122,12 @@ export function createGeminiAdapter(config: AdapterConfig, fetchFn: StreamFetch)
               const interaction = isObject(event.interaction) ? event.interaction : event;
               const status = asString(interaction.status);
               if (status === 'in_progress') break;
+              // A block also shows as a final status with the same codes in the interaction's `errors`.
+              const errors = Array.isArray(interaction.errors) ? interaction.errors.filter(isObject) : [];
+              if (errors.some((e) => BLOCKED.has(asString(e.code)))) {
+                yield { ...REFUSED, usage: usageOf(interaction) };
+                return;
+              }
               if (status !== 'completed' && status !== 'incomplete') throw new LlmError('network', `Gemini ended the answer as ${status || 'unknown'}`);
               // `incomplete` is the output cap.
               yield { type: 'done', stopReason: status === 'incomplete' ? 'max_tokens' : 'end', usage: usageOf(interaction) };

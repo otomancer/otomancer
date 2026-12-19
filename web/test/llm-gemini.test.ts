@@ -36,6 +36,9 @@ test('streams the text of the model output, not the thoughts, then done; thought
   const body = sse(...opening, text('{"engine"'), text(':{}}'), { event_type: 'step.stop', index: 1 }, completed()) + 'event: done\ndata: [DONE]\n\n';
   for (const chunk of [1, 5, 64, 100000]) {
     assert.deepEqual(await collect(adapter(respond(200, body, {}, chunk).fetchFn), request), [
+      // One per step the model opens (thought, then output).
+      { type: 'activity' },
+      { type: 'activity' },
       { type: 'text', text: '{"engine"' },
       { type: 'text', text: ':{}}' },
       { type: 'done', stopReason: 'end', usage },
@@ -87,6 +90,14 @@ test('a safety or policy block is a refusal, in the stream or as HTTP 400', asyn
   }
   const inStream = sse({ event_type: 'error', error: { code: 'safety', message: 'Request blocked.' } });
   assert.deepEqual(await collect(adapter(respond(200, inStream).fetchFn), request), refusal);
+});
+
+test('an interaction that ends failed or incomplete with a blocked code in its errors is a refusal', async () => {
+  for (const status of ['failed', 'incomplete']) {
+    const end = { event_type: 'interaction.completed', interaction: { status, errors: [{ code: 'safety', message: 'Request blocked.' }] } };
+    const events = await collect(adapter(respond(200, sse(end)).fetchFn), request);
+    assert.deepEqual(events.at(-1), { type: 'done', stopReason: 'refusal', usage: { inputTokens: 0, cachedInputTokens: 0, outputTokens: 0 } }, status);
+  }
 });
 
 const httpFailure = (status: number, body: unknown, headers: Record<string, string> = {}) => failure(adapter(respond(status, JSON.stringify(body), headers).fetchFn), request);

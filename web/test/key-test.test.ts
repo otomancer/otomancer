@@ -61,6 +61,11 @@ test('401 and 403 are "key rejected"; Gemini says an invalid key with a 400', as
   );
 });
 
+test('the Anthropic docs answer a blocked organization with a 401: the CORS message makes it "blocked", not "rejected"', async () => {
+  const body = { type: 'error', error: { type: 'authentication_error', message: 'CORS requests are not allowed for this Organization because of its settings.' } };
+  assert.deepEqual(await testKey('anthropic', 'k', fake({ status: 401, body }).fetchFn), { kind: 'blocked' });
+});
+
 test('an Anthropic 403 that talks about browser or CORS access is "blocked by organization"', async () => {
   const body = { type: 'error', error: { type: 'forbidden', message: 'CORS requests are not allowed for this Organization' } };
   assert.deepEqual(await testKey('anthropic', 'k', fake({ status: 403, body }).fetchFn), { kind: 'blocked' });

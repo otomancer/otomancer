@@ -16,7 +16,7 @@ export type FailureClass = LlmErrorKind | 'invalid_json' | 'max_tokens' | 'refus
 
 /** [Generation contract v1, Failure handling](../../../docs/generation-contract.md#failure-handling). */
 export interface Limits {
-  /** No first token within this time fails the call as `timeout`. */
+  /** No first token (answer text or `activity`) within this time fails the call as `timeout`. */
   readonly firstTokenMs: number;
   /** The whole call, from start to the final event. */
   readonly totalMs: number;
@@ -65,17 +65,19 @@ export async function runVariation(input: VariationInput): Promise<VariationResu
 
   try {
     for await (const event of adapter.generate(request, own.signal)) {
-      if (event.type === 'text') {
+      if (event.type !== 'done') {
+        // Thinking counts as a first token; only the total limit bounds it.
         clearTimeout(firstToken);
         firstToken = undefined;
+      }
+      if (event.type === 'text') {
         const progress = parser.push(event.text);
         input.onProgress?.(progress);
         if (parser.longestWhitespaceRun > RUNAWAY_WHITESPACE) {
           abortFor('runaway');
           break;
         }
-      }
-      else {
+      } else if (event.type === 'done') {
         usage = event.usage;
         stop = event.stopReason;
       }

@@ -256,7 +256,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
         makeRequest: (unconstrained) => composeRequest({ shape: resolved.adapter.shape, model: resolved.model, prompt: d.text, direction, unconstrained, ...(refinement ? { refinement } : {}) }),
         ...(refinement ? { refinement: { base: refinement.patch } } : {}),
         signal,
-        unconstrained: resolved.unconstrained === true,
+        unconstrained: resolved.unconstrained === true || !resolved.adapter.capabilities.constrainedOutput(resolved.model),
         onProgress: (progress) => patchCard(id, index, (v) => ({ ...v, progress })),
         onFallback: () => {
           deps.onSchemaRejected?.(resolved.provider, resolved.model);

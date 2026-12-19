@@ -4,7 +4,7 @@
 // only. Wire format checked against the Messages API docs on 2026-12-19; not yet run with a real key.
 import { LlmError } from './adapter.ts';
 import type { Adapter, AdapterConfig, LlmEvent, LlmRequest, StopReason, StreamFetch, StreamResponse } from './adapter.ts';
-import { asNumber, asString, isObject, postEvents, retryAfter } from './http.ts';
+import { asNumber, asString, endpoint, isObject, parseBody, postEvents, retryAfter } from './http.ts';
 
 export const ANTHROPIC_BASE_URL = 'https://api.anthropic.com/v1';
 const ANTHROPIC_VERSION = '2026-10-21';
@@ -76,13 +76,7 @@ function errorFromType(type: string, message: string, retryAfterMs?: number): Ll
 }
 
 function errorFromStatus(status: number, text: string, headers: StreamResponse['headers']): LlmError {
-  let body: unknown;
-  try {
-    body = JSON.parse(text);
-  } catch {
-    // not JSON
-  }
-  const { type, message } = errorOf(body);
+  const { type, message } = errorOf(parseBody(text));
   const said = `Anthropic answered HTTP ${status}${message ? `: ${message}` : ''}`;
   // An organization setting that blocks browser calls answers 401, but the key is not at fault.
   if (message.startsWith('CORS requests are not allowed')) return new LlmError('network', said);
@@ -94,10 +88,11 @@ function errorFromStatus(status: number, text: string, headers: StreamResponse['
 }
 
 export function createAnthropicAdapter(config: AdapterConfig, fetchFn: StreamFetch): Adapter {
-  const url = `${config.baseUrl.replace(/\/+$/, '')}/messages`;
+  const url = endpoint(config.baseUrl, 'messages');
   return {
     shape: 'fixed',
-    capabilities: { rangesEnforced: false, caching: 'markers', effort: 'output_config.effort' },
+    // Constrained output: the docs list JSON outputs as available on every model.
+    capabilities: { rangesEnforced: false, caching: 'markers', effortField: 'output_config.effort', constrainedOutput: () => true },
     async *generate(request, signal): AsyncGenerator<LlmEvent> {
       const headers: Record<string, string> = {
         'content-type': 'application/json',
@@ -113,6 +108,10 @@ export function createAnthropicAdapter(config: AdapterConfig, fetchFn: StreamFet
         switch (event.type) {
           case 'message_start':
             if (isObject(event.message) && isObject(event.message.usage)) usage = event.message.usage;
+            break;
+          case 'content_block_start':
+            // Only a thinking block: a text block's first delta follows at once.
+            if (isObject(event.content_block) && event.content_block.type !== 'text') yield { type: 'activity' };
             break;
           case 'content_block_delta':
             if (isObject(event.delta) && event.delta.type === 'text_delta' && typeof event.delta.text === 'string' && event.delta.text !== '') yield { type: 'text', text: event.delta.text };

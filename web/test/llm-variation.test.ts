@@ -125,6 +125,15 @@ test('timeouts: no first token in time, and the total time, each fail as `timeou
   await assert.rejects(run, { name: 'AbortError' });
 });
 
+test('activity that is not text (thinking) satisfies the first-token time limit, not the total one', async () => {
+  const limits = { firstTokenMs: 40, totalMs: 400 };
+  const thinking = createMockAdapter([[{ activity: true }, { wait: 90 }, ...streamScript(GLASS_RAIN, { size: 100000 })]]);
+  assert.equal((await runVariation({ adapter: thinking, request, signal: signal(), limits })).ok, true);
+  const forever = createMockAdapter([[{ activity: true }, { wait: 5000 }]]);
+  const result = await runVariation({ adapter: forever, request, signal: signal(), limits: { firstTokenMs: 40, totalMs: 80 } });
+  assert.equal((result as { failure: string }).failure, 'timeout');
+});
+
 test('the request can ask for unconstrained output and the schema then rides in the prompt', async () => {
   const constrained = composeRequest({ shape: 'arrays', model: 'm', prompt: 'p', direction: DIRECTIONS[0]! });
   const free = composeRequest({ shape: 'arrays', model: 'm', prompt: 'p', direction: DIRECTIONS[0]!, unconstrained: true });

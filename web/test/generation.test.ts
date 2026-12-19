@@ -318,6 +318,16 @@ test('a model already known to reject the schema (or the debug flag) starts unco
   assert.deepEqual(adapter.requests.map((r) => r.unconstrained), [true]);
 });
 
+test('a model the adapter says has no constrained output starts unconstrained', async () => {
+  const mock = createMockAdapter([streamScript(GLASS_RAIN)]);
+  const asked: string[] = [];
+  const adapter = { ...mock, capabilities: { ...mock.capabilities, constrainedOutput: (model: string) => (asked.push(model), false) } };
+  const { generator } = await setup([], { resolve: () => ({ adapter, provider: 'openai', model: 'plain-model' }) });
+  await generator.generate('glassy rain');
+  assert.deepEqual(mock.requests.map((r) => r.unconstrained), [true]);
+  assert.ok(asked.includes('plain-model'));
+});
+
 test('Cancel aborts every call; completed Variations stay, the rest are cancelled, and a Generation with nothing settled is not archived', async () => {
   const { generator, records, library } = await setup([streamScript(variant('Done')), [{ text: '{' }, { wait: 5000 }], [{ wait: 5000 }]]);
   const run = generator.generate('x', 3);

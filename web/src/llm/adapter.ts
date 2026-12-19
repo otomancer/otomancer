@@ -42,6 +42,8 @@ export type StopReason = 'end' | 'max_tokens' | 'refusal';
 
 export type LlmEvent =
   | { readonly type: 'text'; readonly text: string }
+  /** The model has started on something that is not the answer (thinking): it satisfies the first-token limit. */
+  | { readonly type: 'activity' }
   | { readonly type: 'done'; readonly stopReason: StopReason; readonly usage: Usage };
 
 /** `network` includes CORS and every other failure that is not one of the classes above it. */
@@ -66,7 +68,12 @@ export interface Capabilities {
   /** The prefix is cached with markers in the request, or by the provider on its own. */
   readonly caching: 'markers' | 'automatic';
   /** The request field that controls effort. */
-  readonly effort: string;
+  readonly effortField: string;
+  /**
+   * Whether the provider offers constrained output for this model; without it the call starts in unconstrained JSON
+   * mode. A rejection learned at run time is remembered in the settings, not here.
+   */
+  constrainedOutput(model: string): boolean;
 }
 
 export interface Adapter {

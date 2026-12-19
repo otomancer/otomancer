@@ -8,6 +8,18 @@ export const isObject = (v: unknown): v is Record<string, unknown> => typeof v =
 export const asNumber = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 export const asString = (v: unknown): string => (typeof v === 'string' ? v : '');
 
+/** The endpoint under a base URL, whether or not that ends in a slash. */
+export const endpoint = (baseUrl: string, path: string): string => `${baseUrl.replace(/\/+$/, '')}/${path}`;
+
+/** An error body as JSON; `undefined` when it is not. */
+export function parseBody(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
 /** Seconds (or an HTTP date) to milliseconds. */
 export function retryAfter(value: string | null): number | undefined {
   if (value === null) return undefined;

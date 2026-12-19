@@ -44,6 +44,8 @@ test('streams the text deltas, not the thinking, then done with the usage summed
   );
   for (const chunk of [1, 5, 64, 100000]) {
     assert.deepEqual(await collect(adapter(respond(200, body, {}, chunk).fetchFn), request), [
+      // The thinking block opening: the model has started, though no text has.
+      { type: 'activity' },
       { type: 'text', text: '{"engine"' },
       { type: 'text', text: ':{}}' },
       { type: 'done', stopReason: 'end', usage },

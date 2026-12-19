@@ -7,6 +7,8 @@ import type { LlmShape } from '@llm-synth/schema';
 export type MockStep =
   /** A text delta. */
   | { readonly text: string }
+  /** Thinking: the model has started, with no text yet. */
+  | { readonly activity: true }
   /** Waits (aborting cleanly if the signal fires). */
   | { readonly wait: number }
   /** Fails the call with a typed error. */
@@ -41,7 +43,7 @@ export function createMockAdapter(scripts: readonly (readonly MockStep[])[], sha
   const requests: Parameters<Adapter['generate']>[0][] = [];
   return {
     shape,
-    capabilities: { rangesEnforced: true, caching: 'automatic', effort: 'none' },
+    capabilities: { rangesEnforced: true, caching: 'automatic', effortField: 'none', constrainedOutput: () => true },
     requests,
     async *generate(request, signal): AsyncGenerator<LlmEvent> {
       requests.push(request);
@@ -50,6 +52,7 @@ export function createMockAdapter(scripts: readonly (readonly MockStep[])[], sha
       for (const step of script) {
         if (signal.aborted) throw abortError(signal);
         if ('text' in step) yield { type: 'text', text: step.text };
+        else if ('activity' in step) yield { type: 'activity' };
         else if ('wait' in step) await sleep(step.wait, signal);
         else if ('error' in step) throw new LlmError(step.error, `mock ${step.error}`, step.retryAfterMs);
         else {

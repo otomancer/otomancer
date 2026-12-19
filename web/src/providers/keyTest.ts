@@ -74,8 +74,9 @@ export async function testKey(provider: Provider, key: string, fetchFn: FetchLik
     const listed = new Set(c.models(body));
     return { kind: 'ok', usable: CURATED_MODELS[provider].filter((model) => listed.has(model)) };
   }
-  // Organizations with zero data retention (or similar) refuse browser calls with a 403 that says so.
-  if (provider === 'anthropic' && status === 403 && /cors|browser/i.test(text)) return { kind: 'blocked' };
+  // Organizations with zero data retention (or similar) refuse browser calls with a message that says so. The docs give
+  // it a 401; a 403 with the same message counts too.
+  if (provider === 'anthropic' && (status === 401 || status === 403) && text.includes('CORS requests are not allowed')) return { kind: 'blocked' };
   if (status === 401 || status === 403) return { kind: 'rejected' };
   if (provider === 'gemini' && status === 400 && text.includes('API_KEY_INVALID')) return { kind: 'rejected' };
   return { kind: 'network' };

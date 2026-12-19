@@ -94,7 +94,7 @@ Each Variation call has these limits:
 
 - **Output cap**: `max_output_tokens` ≈ 4,000. A healthy Patch is ≤ ~1,500 tokens.
 - **Runaway abort**: the call is aborted when the stream shows more than ~64 consecutive whitespace characters outside a JSON string.
-- **Time limits**: 15 s with no first token, 60 s in total.
+- **Time limits**: 15 s with no first token, 60 s in total. A token the model spends before the answer counts: a provider's sign that it has started (an `activity` event, for example a thinking block or a reasoning step opening) satisfies the first limit, and only the total one bounds the thinking.
 - **Cancel**: always available. It aborts every pending call of the Generation.
 
 Failure classes:
@@ -138,15 +138,16 @@ Adapters live in the `llm` module and are thin:
   - the provider's streaming protocol;
   - placing prompt-cache markers;
   - mapping stop reasons and errors.
-- **Capabilities.** Each adapter declares its shape (`fixed` or `arrays`), whether ranges are enforced, whether caching is available, how effort is controlled, and whether constrained output is available for the chosen model.
+- **Capabilities.** Each adapter declares its shape (`fixed` or `arrays`), whether ranges are enforced, whether caching is available, how effort is controlled, and whether constrained output is available for the chosen model (all three say yes for every model today; where it is not, the call starts in unconstrained mode).
 - **Interface (sketch).** `generate(request, signal)` returns an async stream of events:
   - `text` events carry JSON deltas;
+  - `activity` events say that the model has started on something that is not the answer (thinking);
   - one final `done` event carries `stopReason` (`end` | `max_tokens` | `refusal`) and `usage`.
 
   Errors are typed: `auth`, `rate_limit`, `network` (including CORS), `schema_rejected`, `timeout`.
 - **Shared code above adapters.** Request composition, Variation fan-out, incremental parsing and progress, runaway detection, timeouts and retries, mapping to the Patch shape, validation, and the Generation record.
 - **OpenAI specifics.** The OpenAI adapter uses the Responses API (`POST {baseUrl}/responses`) with `text.format` `json_schema` and `strict: true`, `reasoning.effort`, `max_output_tokens`, `store: false` and a `prompt_cache_key`. The stable prefix (system prompt, then the few-shot pairs as user/assistant turns) comes first and the variable user message last. It takes the `arrays` shape.
-- **Anthropic specifics.** The Anthropic adapter uses the Messages API (`POST {baseUrl}/messages`, `anthropic-version: 2026-10-21`, `anthropic-dangerous-direct-browser-access`) with `output_config.format`, not a forced tool call, which recent models reject. It sends no sampling parameters and no `thinking` field; effort is `output_config.effort`. It takes the `fixed` shape and translates the dialect: `minimum`, `maximum`, `maxLength`, `maxItems` and the other unsupported constraints are dropped and appended to the field's `description`, and `minItems` above 1 is lowered to 1. Cache markers close the system prompt and the few-shot pairs. `model_context_window_exceeded` counts as `max_tokens`. A 401 saying that the organization does not allow CORS requests is a `network` error, not a rejected key.
+- **Anthropic specifics.** The Anthropic adapter uses the Messages API (`POST {baseUrl}/messages`, `anthropic-version: 2026-10-21`, `anthropic-dangerous-direct-browser-access`) with `output_config.format`, not a forced tool call, which recent models reject. It sends no sampling parameters and no `thinking` field; effort is `output_config.effort`. It takes the `fixed` shape and translates the dialect: `minimum`, `maximum`, `maxLength`, `maxItems` and the other unsupported constraints are dropped and appended to the field's `description`, and `minItems` above 1 is lowered to 1. Cache markers close the system prompt and the few-shot pairs. `model_context_window_exceeded` counts as `max_tokens`. A 401 (or 403) saying that the organization does not allow CORS requests is a `network` error, not a rejected key.
 - **Gemini specifics.** The Gemini adapter uses the Interactions API (`POST {baseUrl}/interactions`) with `response_format` (`mime_type: application/json` and the schema as is), `generation_config` (`max_output_tokens`, `thinking_level`) and `store: false`; the few-shot pairs are `user_input` / `model_output` steps and caching is implicit. It takes the `arrays` shape, since Gemini enforces array lengths and ranges. It sends no `Api-Revision` header, which fails the browser's CORS preflight. A safety or policy block counts as a refusal.
 
 **v1 adapters:**
