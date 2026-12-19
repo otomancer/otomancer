@@ -86,20 +86,22 @@ export function createMorph(deps: MorphDeps): Morph {
   async function frozen(): Promise<{ patch: PatchJson; dropped: readonly number[] } | null> {
     const { a, b } = state;
     if (!a || !b) return null;
+    const fail = (error: unknown) => {
+      set({ error: String((error as Error).message ?? error) });
+      return null;
+    };
     let reply;
     try {
       reply = await host.capture();
     } catch (error) {
-      set({ error: String((error as Error).message ?? error) });
-      return null;
+      return fail(error);
     }
     let decoded: PatchJson;
     try {
       const dominant = reply.side === 1 ? b.patch : a.patch;
       decoded = decodePatchBlob(definition, reply.patch, { name: `${a.name} × ${b.name}`, macroNames: dominant.macros.map((m: { name: string }) => m.name) });
     } catch (error) {
-      set({ error: String((error as Error).message ?? error) });
-      return null;
+      return fail(error);
     }
     const checked = validatePatch(definition, decoded, 'import');
     if (!checked.ok) {
@@ -109,9 +111,17 @@ export function createMorph(deps: MorphDeps): Morph {
     return { patch: checked.patch, dropped: reply.dropped };
   }
 
-  const finish = () => {
+  const sendB = (b: MorphSource, position: number) => {
+    host.loadPatch(1, patchToBlob(definition, b.patch));
+    host.morphEngage();
+    host.morphPosition(position);
+  };
+
+  /** Ends Morph; `heard` (the frozen blend) becomes the current Patch as one undo step. */
+  const end = (heard?: { patch: PatchJson; keepBaseline: boolean }) => {
     if (state.b !== null) host.morphLeave();
     store.setMorphLocked(false);
+    if (heard) store.loadPatch(heard.patch, { keepBaseline: heard.keepBaseline });
     set({ ...idle });
   };
 
@@ -130,12 +140,8 @@ export function createMorph(deps: MorphDeps): Morph {
     },
     setB(b) {
       if (!state.engaged || !state.a) return;
-      const first = state.b === null;
-      host.loadPatch(1, patchToBlob(definition, b.patch));
-      if (first) {
-        host.morphEngage();
-        host.morphPosition(state.position);
-      }
+      if (state.b === null) sendB(b, state.position);
+      else host.loadPatch(1, patchToBlob(definition, b.patch));
       set({ b, summary: summarizeMorph(definition, state.a.patch, b.patch), error: null });
     },
     setPosition(position) {
@@ -147,7 +153,7 @@ export function createMorph(deps: MorphDeps): Morph {
     async leave() {
       if (!state.engaged || state.busy) return;
       if (state.b === null || state.position === 0) {
-        finish();
+        end();
         return;
       }
       set({ busy: true, error: null });
@@ -156,10 +162,7 @@ export function createMorph(deps: MorphDeps): Morph {
         set({ busy: false });
         return;
       }
-      host.morphLeave();
-      store.setMorphLocked(false);
-      store.loadPatch(result.patch, { keepBaseline: true });
-      set({ ...idle });
+      end({ patch: result.patch, keepBaseline: true });
     },
     async capture() {
       const { a, b, position } = state;
@@ -177,17 +180,12 @@ export function createMorph(deps: MorphDeps): Morph {
         name: result.patch.name,
         provenance: { capture: { position, parents: [parentOf(a), parentOf(b)] }, ...(parents.length > 0 ? { links: { parents } } : {}) },
       });
-      host.morphLeave();
-      store.setMorphLocked(false);
-      store.loadPatch(result.patch);
-      set({ ...idle });
+      end({ patch: result.patch, keepBaseline: false });
       return { item, dropped: result.dropped };
     },
     resync() {
       if (!state.engaged || !state.b) return;
-      host.loadPatch(1, patchToBlob(definition, state.b.patch));
-      host.morphEngage();
-      host.morphPosition(state.position);
+      sendB(state.b, state.position);
     },
   };
   return morph;

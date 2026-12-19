@@ -105,7 +105,7 @@ export class Core {
     return {
       patch: bytes.slice().buffer,
       side: this.#x.llm_morph_side() === 1 ? 1 : 0,
-      dropped: [0, 1, 2, 3].map((i) => this.#x.llm_capture_dropped(i)),
+      dropped: Array.from({ length: 4 }, (_, i) => this.#x.llm_capture_dropped(i)),
     };
   }
   /** Pattern Play/Stop. */

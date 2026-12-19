@@ -158,12 +158,11 @@
     download('llm-synth-library.json', await library.backup());
   }
 
-  const currentSource = (): MorphSource => ({
-    id: currentId,
-    name: currentItem?.name ?? store.state.patch.name,
-    patch: store.state.patch,
-    provenance: currentItem?.provenance ?? {},
-  });
+  // An edited, unsaved sound is not the Library entry it came from: it takes neither its id nor its provenance as a parent.
+  const currentSource = (): MorphSource => {
+    const entry = store.state.edited ? null : currentItem;
+    return { id: entry?.id ?? null, name: currentItem?.name ?? store.state.patch.name, patch: store.state.patch, provenance: entry?.provenance ?? {} };
+  };
   function engageMorph() {
     morph.engage(currentSource());
   }

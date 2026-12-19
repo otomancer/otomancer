@@ -6,8 +6,9 @@ export type MidiBindings = readonly (number | null)[];
 export const MIDI_TARGETS = 5;
 /** The target index of the Morph position. */
 export const MORPH_TARGET = 4;
+const MORPH_DEFAULT_CC = 20;
 
-export const defaultBindings = (): MidiBindings => [16, 17, 18, 19, 20];
+export const defaultBindings = (): MidiBindings => [16, 17, 18, 19, MORPH_DEFAULT_CC];
 
 /** CC 1 (mod wheel), 64 (sustain pedal) and 120-127 (channel mode) cannot be learned. */
 export const isReservedCc = (cc: number): boolean => cc === 1 || cc === 64 || (cc >= 120 && cc <= 127);
@@ -44,6 +45,6 @@ export function sanitizeBindings(raw: unknown): MidiBindings {
     return v;
   });
   // Bindings saved before Morph existed have four entries: the Morph position gets its default CC if it is free.
-  if (raw.length === 4 && !seen.has(20)) result[MORPH_TARGET] = 20;
+  if (raw.length === MORPH_TARGET && !seen.has(MORPH_DEFAULT_CC)) result[MORPH_TARGET] = MORPH_DEFAULT_CC;
   return result;
 }

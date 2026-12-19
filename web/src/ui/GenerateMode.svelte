@@ -11,6 +11,7 @@
   import EditTable from './EditTable.svelte';
   import MacroPanel from './MacroPanel.svelte';
   import PatternTab from './PatternTab.svelte';
+  import { MORPH_TARGET } from '../state/midiBindings.ts';
   import MorphTab from './MorphTab.svelte';
   import MorphBanner from './MorphBanner.svelte';
   import type { MorphState } from '../state/morph.ts';
@@ -122,8 +123,8 @@
         onposition={onmorphposition}
         oncapture={onmorphcapture}
         onleave={onmorphleave}
-        midi={midi ? { cc: midi.bindings[4] ?? null, learning: midi.learning === 4, ghost: midi.ghosts[4] ?? null } : null}
-        onlearn={(on) => onlearn(on ? 4 : null)}
+        midi={midi ? { cc: midi.bindings[MORPH_TARGET] ?? null, learning: midi.learning === MORPH_TARGET, ghost: midi.ghosts[MORPH_TARGET] ?? null } : null}
+        onlearn={(on) => onlearn(on ? MORPH_TARGET : null)}
       />
     {/if}
     <Keyboard {host} status={snapshot.status} {hold} {input} {inputState} {layout} {refusedByKeys} {onpanic} midiAvailable={midi !== null} midiEnabled={midi?.enabled ?? false} {onenablemidi} />

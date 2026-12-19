@@ -86,7 +86,7 @@ void llm_set_latch(int on);
 // Seeds the generator behind `probability` and the `random` order. The seed applies at each start of the Pattern;
 // without a call, every start draws a different seed.
 void llm_seed(unsigned int seed);
-// The tempo the core runs at now (the external clock's, else the override, else the Patch's, blended while Morph is engaged).
+// The tempo the core runs at now, for hosts and tests (the external clock's, else the override, else the Patch's, blended while Morph is engaged).
 float llm_current_tempo(void);
 // Read-only transport state: the step clock or a drone is running, Play was pressed, the step that played last (-1: none).
 int llm_pattern_running(void);
