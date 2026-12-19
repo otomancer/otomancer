@@ -25,6 +25,7 @@ void llm_set_macro(int index, float value) { g_engine.setMacro(index, value); }
 float llm_effective_param(int id) { return g_engine.effectiveParam(id); }
 void llm_set_tempo_override(float bpm) { g_engine.setTempoOverride(bpm); }
 void llm_set_clock(float tempoBpm, double beatPosition, int running) {
+  // the beat is reduced in double first, so a long-running host position keeps its float precision
   g_engine.setClock(tempoBpm, static_cast<float>(std::fmod(beatPosition, static_cast<double>(llmsynth::PatternPlayer::kBeatWrap))), running != 0);
 }
 void llm_use_internal_clock(void) { g_engine.useInternalClock(); }

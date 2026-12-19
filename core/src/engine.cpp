@@ -13,6 +13,9 @@ namespace {
 
 using schema::ParamInfo;
 
+// The range of a tempo the core accepts from a host or the user's override; the Patch's own `tempo` is 40..240.
+constexpr float kMinTempo = 1.0f;
+constexpr float kMaxTempo = 999.0f;
 constexpr float kStealFadeSeconds = 0.003f;  // 2-5 ms fade when a voice is stolen
 constexpr float kSilence = 1e-4f;            // release ends here (-80 dB)
 constexpr float kAttackTarget = 1.3f;        // attack is an RC rise towards 1.3, stopping at 1
@@ -743,18 +746,19 @@ FxParams Engine::fxParams() const {
 }
 
 float Engine::tempo() const {
-  const float bpm = externalClock_ ? externalTempo_ : (tempoOverride_ >= 1.0f ? tempoOverride_ : patch_.tempo);
-  return clampFloat(bpm, 1.0f, 999.0f, 120.0f);
+  const float bpm = externalClock_ ? externalTempo_ : (tempoOverride_ >= kMinTempo ? tempoOverride_ : patch_.tempo);
+  return clampFloat(bpm, kMinTempo, kMaxTempo, 120.0f);
 }
 
 void Engine::setTempoOverride(float bpm) {
-  tempoOverride_ = (bpm != bpm || bpm < 1.0f) ? 0.0f : clampFloat(bpm, 1.0f, 999.0f, 0.0f);
+  const float v = clampFloat(bpm, 0.0f, kMaxTempo, 0.0f);
+  tempoOverride_ = v < kMinTempo ? 0.0f : v;  // below 1 BPM (or NaN) clears it
   refreshEffective();
 }
 
 void Engine::setClock(float tempoBpm, float beat, bool running) {
   externalClock_ = true;
-  externalTempo_ = clampFloat(tempoBpm, 1.0f, 999.0f, 120.0f);
+  externalTempo_ = clampFloat(tempoBpm, kMinTempo, kMaxTempo, 120.0f);
   beat_ = std::fmod(clampFloat(beat, 0.0f, 1e9f, 0.0f), PatternPlayer::kBeatWrap);
   refreshEffective();
   player_.setBeat(beat_, true);

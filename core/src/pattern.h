@@ -90,7 +90,7 @@ class PatternPlayer {
     float beatsLeft;
   };
 
-  bool patternMode() const { return pat_.mode == 1 || pat_.mode == 2; }
+  bool patternMode() const { return pat_.mode == 1 || pat_.mode == 2; }  // arp or sequence (indices in pattern.cpp)
   int heldIndex(int note) const;
   void removeHeld(int index);
   bool anyDown() const;
@@ -99,6 +99,7 @@ class PatternPlayer {
   void stopPattern();
   void maybeStopAfterKeys();
   int noteSet(NoteVel* out) const;
+  int chordNotes(int* out) const;
   int arpList(const NoteVel* set, int n, NoteVel* out) const;  // `out` holds kMaxArpOut
   void fireStep();
   void emit(int note, float velocity01, float gateBeats);
@@ -115,7 +116,6 @@ class PatternPlayer {
   bool latch_ = false;
   bool playing_ = false;
   bool running_ = false;
-  bool droneMuted_ = false;
   int droneNotes_[schema::kChordCapacity];
   int droneCount_ = 0;
   Sounding sounding_[kMaxSounding];

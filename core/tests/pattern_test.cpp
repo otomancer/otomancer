@@ -467,6 +467,18 @@ static void testAllNotesOffLeavesThePatternAndLatchAlone() {
   CHECK(ons().size() >= 2);
 }
 
+static void testAllNotesOffOnADroneKeepsTheDroneRunning() {
+  Rig r;
+  r.blob.pattern.mode = 3;
+  r.load();
+  llm_transport(1);
+  run(1000);
+  llm_all_notes_off();
+  run(256);
+  CHECK(llm_transport_playing() == 1 && llm_pattern_running() == 1);
+  CHECK(ons().size() == 6);  // the Pattern is left as it is, so the drone starts again
+}
+
 int main() {
   testLoadingNeverStartsAPattern();
   testArpUpWalksTheStoredChordOnTheGrid();
@@ -493,5 +505,6 @@ int main() {
   testDroneHoldsTheChordUntilStopAndKeysPlayOnTop();
   testLoadingWhileRunningKeepsTheClockAndALoadNeverStarts();
   testAllNotesOffLeavesThePatternAndLatchAlone();
+  testAllNotesOffOnADroneKeepsTheDroneRunning();
   return finish();
 }

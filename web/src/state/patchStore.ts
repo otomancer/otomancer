@@ -146,8 +146,8 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
     sendWhole();
   };
 
-  /** Replaces the Patch with an edit of its Macros: part of the gesture; the engine learns new targets, not names. */
-  const editMacros = (next: PatchJson, tellEngine: boolean) => {
+  /** Replaces the Patch with an edited one: part of the gesture; `tellEngine` sends it whole (a Macro rename needs no send). */
+  const editPatch = (next: PatchJson, tellEngine: boolean) => {
     if (next === patch) return;
     gestureStart ??= patch;
     patch = next;
@@ -155,8 +155,8 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
     publish();
   };
 
-  /** Replaces the Patch with a Tempo or Pattern edit: part of the gesture, and the engine gets the whole Patch. */
-  const editPattern = (next: PatchJson) => editMacros(next, true);
+  /** A Tempo or Pattern edit: part of the gesture; the engine gets the whole Patch. */
+  const editPattern = (next: PatchJson) => editPatch(next, true);
 
   const store: PatchStore = {
     get state() {
@@ -207,19 +207,19 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
     assignMacroOffset(index, id, moved) {
       const result = assignOffset(patch, index, id, moved as ParamValue, paramValue(patch, id));
       if ('refused' in result) return result.refused;
-      editMacros(result.patch, true);
+      editPatch(result.patch, true);
       return 'ok';
     },
     setMacroTargetAmount(index, id, amount) {
-      editMacros(setTargetAmount(patch, index, id, amount), true);
+      editPatch(setTargetAmount(patch, index, id, amount), true);
     },
     removeMacroTarget(index, id) {
       store.endGesture();
-      editMacros(removeTarget(patch, index, id), true);
+      editPatch(removeTarget(patch, index, id), true);
       store.endGesture();
     },
     renameMacro(index, name) {
-      editMacros(renameMacro(patch, index, name), false);
+      editPatch(renameMacro(patch, index, name), false);
     },
     setTempo(bpm) {
       if (lockedTempo !== null) {

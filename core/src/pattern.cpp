@@ -11,6 +11,9 @@ namespace llmsynth {
 namespace {
 constexpr float kEps = 1e-4f;  // beats: below a control interval at any tempo
 constexpr int kDroneVelocity = 100;
+// The enum indices of the generated schema (`pattern.mode`, `pattern.order`).
+constexpr int kModeOff = 0, kModeArp = 1, kModeDrone = 3;  // sequence is 2: whatever is armed and not the arp
+constexpr int kOrderDown = 1, kOrderUpDown = 2, kOrderAsPlayed = 3, kOrderRandom = 4;
 
 int velocityOf(float v01) {
   const int v = static_cast<int>(v01 * 127.0f + 0.5f);
@@ -26,7 +29,6 @@ void PatternPlayer::init(NoteSink* sink) {
   latch_ = false;
   playing_ = false;
   running_ = false;
-  droneMuted_ = false;
   droneCount_ = 0;
   soundingCount_ = 0;
   stepIndex_ = 0;
@@ -145,22 +147,19 @@ void PatternPlayer::setLatch(bool on) {
 void PatternPlayer::allNotesOff() {
   heldCount_ = 0;
   soundingCount_ = 0;
-  if (droneCount_ > 0) droneMuted_ = true;
-  droneCount_ = 0;
+  droneCount_ = 0;  // a held drone starts again at the next control tick: the Pattern is left as it is
   if (running_ && !playing_) running_ = false;
 }
 
 void PatternPlayer::play() {
-  if (pat_.mode == 0) return;
+  if (pat_.mode == kModeOff) return;
   playing_ = true;
-  droneMuted_ = false;
   if (patternMode() && !running_) startPattern();
   reconcileDrone();
 }
 
 void PatternPlayer::stop() {
   playing_ = false;
-  droneMuted_ = false;
   if (running_) stopPattern();
   reconcileDrone();
 }
@@ -169,7 +168,7 @@ void PatternPlayer::setPattern(const schema::Pattern& p) {
   const int oldMode = pat_.mode;
   pat_ = p;
   if (pat_.stepCount < 1) pat_.stepCount = 1;
-  if (pat_.mode == 0) playing_ = false;
+  if (pat_.mode == kModeOff) playing_ = false;
   if (running_ && !patternMode()) stopPattern();
   for (int i = 0; i < heldCount_; ++i) {
     const bool want = !patternMode();
@@ -222,10 +221,18 @@ int PatternPlayer::noteSet(NoteVel* out) const {
     return heldCount_;
   }
   if (!playing_) return 0;
+  int notes[schema::kChordCapacity];
+  const int n = chordNotes(notes);
+  for (int i = 0; i < n; ++i) out[i] = {notes[i], 1.0f};
+  return n;
+}
+
+// The stored chord as MIDI notes, in play order (those that fit 0..127).
+int PatternPlayer::chordNotes(int* out) const {
   int n = 0;
   for (int i = 0; i < pat_.chordLength && i < schema::kChordCapacity; ++i) {
     const int note = pat_.root + pat_.chord[i];
-    if (note >= 0 && note <= 127) out[n++] = {note, 1.0f};
+    if (note >= 0 && note <= 127) out[n++] = note;
   }
   return n;
 }
@@ -233,8 +240,8 @@ int PatternPlayer::noteSet(NoteVel* out) const {
 int PatternPlayer::arpList(const NoteVel* set, int n, NoteVel* out) const {
   NoteVel base[kMaxHeldKeys];
   for (int i = 0; i < n; ++i) base[i] = set[i];
-  const int order = pat_.order;  // 0 up, 1 down, 2 up-down, 3 as-played, 4 random
-  if (order != 3) {
+  const int order = pat_.order;
+  if (order != kOrderAsPlayed) {
     for (int i = 1; i < n; ++i) {  // insertion sort, ascending
       const NoteVel v = base[i];
       int j = i - 1;
@@ -253,11 +260,11 @@ int PatternPlayer::arpList(const NoteVel* set, int n, NoteVel* out) const {
       if (note <= 127 && m < kMaxArp) up[m++] = {note, base[i].velocity};
     }
   int count = 0;
-  if (order == 1) {
+  if (order == kOrderDown) {
     for (int i = m - 1; i >= 0; --i) out[count++] = up[i];
   } else {
     for (int i = 0; i < m; ++i) out[count++] = up[i];
-    if (order == 2)
+    if (order == kOrderUpDown)
       for (int i = m - 2; i >= 1; --i) out[count++] = up[i];
   }
   return count;
@@ -288,17 +295,17 @@ void PatternPlayer::fireStep() {
     const int n = noteSet(set);
     const float gate = s.gate * 0.01f * length;
     const float vel = s.velocity * 0.01f;
-    if (n > 0 && pat_.mode == 1) {
+    if (n > 0 && pat_.mode == kModeArp) {
       NoteVel list[kMaxArpOut];
       const int m = arpList(set, n, list);
       if (m > 0) {
         int index = arpPos_ % m;
-        if (pat_.order == 4) {
+        if (pat_.order == kOrderRandom) {
           index = static_cast<int>(rand01() * static_cast<float>(m));
           if (index >= m) index = m - 1;
+        } else {
+          arpPos_ = index + 1;
         }
-        arpPos_ = index + 1;
-        if (pat_.order == 4) arpPos_ = 0;
         emit(list[index].note + s.offset, list[index].velocity * vel, gate);
       }
     } else if (n > 0) {
@@ -313,12 +320,7 @@ void PatternPlayer::fireStep() {
 void PatternPlayer::reconcileDrone() {
   int want[schema::kChordCapacity];
   int wantCount = 0;
-  if (playing_ && pat_.mode == 3 && !droneMuted_) {
-    for (int i = 0; i < pat_.chordLength && i < schema::kChordCapacity; ++i) {
-      const int note = pat_.root + pat_.chord[i];
-      if (note >= 0 && note <= 127) want[wantCount++] = note;
-    }
-  }
+  if (playing_ && pat_.mode == kModeDrone) wantCount = chordNotes(want);
   int keep[schema::kChordCapacity];
   int keepCount = 0;
   for (int i = 0; i < droneCount_; ++i) {
