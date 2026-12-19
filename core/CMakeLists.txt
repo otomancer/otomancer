@@ -172,4 +172,24 @@ else()
   add_executable(no_heap_test tests/no_heap_test.cpp)
   target_link_libraries(no_heap_test PRIVATE llm_synth_core)
   add_test(NAME no_heap_test COMMAND no_heap_test)
+  # Daisy benchmark (firmware/daisy-bench): the platform-independent runner, tested on the host with a fake cycle counter.
+  # llm_bench is the host build of the same runner at 8 voices (the Daisy polyphony), compiling the core sources directly.
+  # Native timings are not Daisy figures. The firmware itself needs the ARM toolchain and stays out of this build.
+  set(BENCH_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../firmware/daisy-bench)
+  add_executable(bench_runner_test ${BENCH_DIR}/host/bench_runner_test.cpp ${BENCH_DIR}/src/bench_runner.cpp)
+  target_include_directories(bench_runner_test PRIVATE ${BENCH_DIR}/src src tests)
+  target_link_libraries(bench_runner_test PRIVATE llm_synth_core)
+  add_test(NAME bench_runner_test COMMAND bench_runner_test)
+
+  add_executable(llm_bench ${BENCH_DIR}/host/llm_bench.cpp ${BENCH_DIR}/src/bench_runner.cpp ${CORE_SOURCES})
+  target_compile_definitions(llm_bench PRIVATE LLM_MAX_VOICES=8)
+  target_compile_options(llm_bench PRIVATE -O2)  # the native ranking should not be an -O0 ranking (still no fast-math)
+  target_include_directories(llm_bench PRIVATE ${BENCH_DIR}/src src include)
+  target_link_libraries(llm_bench PRIVATE llm_synth_schema)
+
+  # The firmware's main.cpp, compiled (not linked) against HOST STUBS of libDaisy: a syntax and type check only.
+  add_library(daisy_bench_main_check OBJECT ${BENCH_DIR}/src/main.cpp)
+  target_compile_definitions(daisy_bench_main_check PRIVATE LLM_MAX_VOICES=8)
+  target_include_directories(daisy_bench_main_check PRIVATE ${BENCH_DIR}/src ${BENCH_DIR}/stubs ${BENCH_DIR}/host/syntax_fixture src include)
+  target_link_libraries(daisy_bench_main_check PRIVATE llm_synth_schema)
 endif()

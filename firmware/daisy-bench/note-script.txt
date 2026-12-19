@@ -1,0 +1,16 @@
+# The fixed note script of the Daisy benchmark (source of truth; `pnpm bench:prepare` converts it for the firmware and the host tool).
+# Grammar: "<seconds> on <note> <velocity>", "<seconds> off <note>", "measure <seconds>", "until <seconds>"; '#' starts a comment.
+# Eight notes held, 10 ms apart (a Cmaj7 spread over two octaves), so 8 voices sound for the whole measuring window.
+# No Pattern transport: the benchmark counts the 8-voice case, and a Pattern would thin it out.
+# Events apply at the first block boundary at or after their time. Blocks from `measure` to `until` are measured; the
+# 1.5 s before it lets every envelope pass its attack (the slowest factory attack so far is about 1.2 s).
+0.00 on 48 100
+0.01 on 52 100
+0.02 on 55 100
+0.03 on 59 100
+0.04 on 60 100
+0.05 on 64 100
+0.06 on 67 100
+0.07 on 71 100
+measure 1.5
+until 5.0
