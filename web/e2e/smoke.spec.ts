@@ -1041,7 +1041,7 @@ test('a local endpoint: the notice and disclosure, origin help when it cannot be
 
 test('a saved endpoint that refuses for want of credit: the card shows what it said', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { 'endpoint:or': 'sk-or-e2e-1' } }));
+    localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { 'endpoint:or@https://openrouter.ai': 'sk-or-e2e-1' } }));
     localStorage.setItem('llm-synth.settings', JSON.stringify({ version: 1, provider: 'endpoint:or', endpoints: [{ id: 'endpoint:or', preset: 'openrouter', name: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1' }] }));
   });
   await page.route('https://openrouter.ai/**', (route) =>
@@ -1054,6 +1054,39 @@ test('a saved endpoint that refuses for want of credit: the card shows what it s
   await page.getByTestId('prompt-composer').fill('glassy rain');
   await page.getByTestId('prompt-composer').press('Enter');
   await expect(page.getByTestId('failure-detail')).toContainText('Insufficient credits');
+});
+
+test('a session-only key does not follow its endpoint when another tab moves it to another server', async ({ page, context }) => {
+  const sent: (string | undefined)[] = [];
+  for (const host of ['a.example', 'b.example']) {
+    await context.route(`https://${host}/**`, async (route) => {
+      if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+      sent.push(`${host} ${route.request().headers().authorization ?? 'no key'}`);
+      return route.fulfill(json({ data: [{ id: 'm' }] }));
+    });
+  }
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('settings').click();
+  await page.getByTestId('endpoint-preset').selectOption('custom');
+  await page.getByTestId('endpoint-add-url').fill('https://a.example/v1');
+  await page.getByTestId('endpoint-add').click();
+  await page.getByTestId('endpoint-key-custom').fill('sk-SESSION-4444');
+  await page.getByTestId('endpoint-remember-custom').uncheck();
+  await page.getByTestId('endpoint-test-custom').click();
+  await expect(page.getByTestId('endpoint-result-custom')).toHaveAttribute('data-kind', 'ok');
+
+  const other = await context.newPage();
+  await other.goto('/');
+  await other.getByTestId('settings').click();
+  await other.getByTestId('endpoint-url-custom').fill('https://b.example/v1');
+  await other.getByTestId('endpoint-url-custom').blur();
+
+  await expect(page.getByTestId('endpoint-url-custom')).toHaveValue('https://b.example/v1');
+  await expect(page.getByTestId('endpoint-key-mask-custom')).toHaveCount(0);
+  await page.getByTestId('endpoint-test-custom').click();
+  await expect(page.getByTestId('endpoint-result-custom')).toHaveAttribute('data-kind', 'ok');
+  expect(sent).toEqual(['a.example Bearer sk-SESSION-4444', 'b.example no key']);
 });
 
 /** OpenRouter's auth page (which sends straight back with a code), key exchange, key test and model list. */
@@ -1116,5 +1149,18 @@ test('Connect with OpenRouter with the popup blocked: a warning first, then the 
   expect(seen.challenge).toBe('');
   await page.getByTestId('openrouter-redirect').click();
   await expectConnected(page, seen);
+  expect(new URL(page.url()).pathname).toBe('/');
+});
+
+test('Connect with OpenRouter in the same tab, then denied: back to the app, which says so', async ({ page, context }) => {
+  await context.route('https://openrouter.ai/auth**', (route) => {
+    const back = new URL(route.request().url()).searchParams.get('callback_url')!;
+    return route.fulfill({ status: 200, contentType: 'text/html', body: `<meta http-equiv="refresh" content="0;url=${back}">` });
+  });
+  await page.addInitScript(() => (window.open = () => null));
+  await addOpenRouter(page);
+  await page.getByTestId('openrouter-connect').click();
+  await page.getByTestId('openrouter-redirect').click();
+  await expect(page.getByTestId('settings-panel')).toContainText('OpenRouter refused the authorization');
   expect(new URL(page.url()).pathname).toBe('/');
 });

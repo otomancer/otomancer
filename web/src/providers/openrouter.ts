@@ -72,6 +72,15 @@ interface Pending {
   readonly endpointId: string;
   readonly remember: boolean;
   readonly verifier: string;
+  readonly state: string;
+}
+
+function readPending(raw: string): Pending | null {
+  try {
+    return JSON.parse(raw) as Pending | null;
+  } catch {
+    return null;
+  }
 }
 
 export function createOpenRouterConnect(env: ConnectEnvironment): OpenRouterConnect {
@@ -116,39 +125,37 @@ export function createOpenRouterConnect(env: ConnectEnvironment): OpenRouterConn
       if (popup === null) return 'blocked';
       popup.opener = null;
       const own = attempt;
-      const pending: Pending = { endpointId, remember, verifier: random() };
-      const state = random();
+      const pending: Pending = { endpointId, remember, verifier: random(), state: random() };
       channel = env.openChannel();
       channel.onmessage = (event) => {
         const message = event.data as { code?: unknown; state?: unknown } | null;
-        // PKCE already makes a foreign code useless; the state keeps another tab's answer out.
-        if (own !== attempt || typeof message?.code !== 'string' || (message.state !== null && message.state !== state)) return;
+        // PKCE already makes a foreign code useless; the state, which OpenRouter returns, keeps other answers out.
+        if (own !== attempt || typeof message?.code !== 'string' || message.state !== pending.state) return;
         cancel();
         void exchange(message.code, pending);
       };
       void challengeOf(pending.verifier).then((challenge) => {
-        if (own === attempt) popup.location.href = authUrl(callback, challenge, state);
+        if (own === attempt) popup.location.href = authUrl(callback, challenge, pending.state);
       });
       return 'waiting';
     },
     async redirect(endpointId, remember) {
       cancel();
       forget();
-      const pending: Pending = { endpointId, remember, verifier: random() };
+      const pending: Pending = { endpointId, remember, verifier: random(), state: random() };
       env.session.setItem(PENDING, JSON.stringify(pending));
-      env.navigate(authUrl(callback, await challengeOf(pending.verifier), random()));
+      env.navigate(authUrl(callback, await challengeOf(pending.verifier), pending.state));
     },
     async resume() {
       const code = env.session.getItem(CODE);
       const raw = env.session.getItem(PENDING);
+      // No code at all: nothing came back (the user pressed Back, say).
       if (code === null || raw === null) return;
       forget();
-      let pending: Pending;
-      try {
-        pending = JSON.parse(raw) as Pending;
-      } catch {
-        return;
-      }
+      const pending = readPending(raw);
+      if (pending === null) return;
+      // Empty: OpenRouter sent the user back without authorizing.
+      if (code === '') return env.onFailure('rejected');
       await exchange(code, pending);
     },
     cancel,
@@ -161,14 +168,16 @@ export type CallbackOutcome = { kind: 'sent' } | { kind: 'redirect'; to: string 
 export function handleCallback(env: { url: string; session: SessionLike | null; openChannel: () => ChannelLike }): CallbackOutcome {
   const url = new URL(env.url);
   const code = url.searchParams.get('code');
-  if (!code) return { kind: 'nocode' };
-  // A pending connect in this tab's own session: the app went there in this tab, so go back to it.
-  if (env.session?.getItem(PENDING)) {
-    env.session.setItem(CODE, code);
+  const state = url.searchParams.get('state');
+  // A pending connect in this tab's own session: the app went there in this tab, so go back to it, authorized or not.
+  const raw = env.session?.getItem(PENDING);
+  if (raw) {
+    env.session!.setItem(CODE, code && readPending(raw)?.state === state ? code : '');
     return { kind: 'redirect', to: new URL('../', url).href };
   }
+  if (!code) return { kind: 'nocode' };
   const channel = env.openChannel();
-  channel.postMessage({ code, state: url.searchParams.get('state') });
+  channel.postMessage({ code, state });
   channel.close();
   return { kind: 'sent' };
 }

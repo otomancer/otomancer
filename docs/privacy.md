@@ -25,7 +25,7 @@ Status: decided by *API key handling and privacy* (`.scratch/llm-synth/issues/21
   | LM Studio | `http://localhost:1234/v1` | optional |
   | Custom | user-entered | optional |
 
-  llama.cpp's default port is 9931 in its server README and source (checked on 2026-12-19; its container examples and older releases use 8080, and the URL is editable). A base URL is `https://` to any host, or `http://` to `localhost` or `127.0.0.1` only, with no user name, password, query or fragment. A key stays with the origin it was saved for: changing an endpoint's URL to another origin forgets it.
+  llama.cpp's default port is 9931 in its server README and source (checked on 2026-12-19; its container examples and older releases use 8080, and the URL is editable). A base URL is `https://` to any host, or `http://` to `localhost` or `127.0.0.1` only, with no user name, password, query or fragment. A key stays with the origin it was saved for: it is filed in `keys` under the endpoint and that origin, so no other server can be sent it, also when another tab changes the URL; changing an endpoint's URL to another origin forgets it.
 
 - **Where each part lives.** The endpoint list (preset, name, base URL) and the active provider are settings in the Settings object. Only key values go in the `keys` object. "Remember on this device" applies per key, so unticking it never loses an endpoint.
 - **Active provider.** The one chosen in Settings, as before. The model field accepts any id; models outside the curated list are labelled "untested" ([Test and evaluation strategy](testing.md#model-bar)).
@@ -61,10 +61,10 @@ Status: decided by *API key handling and privacy* (`.scratch/llm-synth/issues/21
 
 v1 ships **"Connect with OpenRouter"** (OAuth PKCE), so the user gets a user-owned, revocable key without pasting one.
 
-1. The app opens `https://openrouter.ai/auth?callback_url=…&code_challenge=…&code_challenge_method=S256&state=…&limit=5` in a **popup or new tab**. `limit` pre-fills a 5 USD spending limit, which the user can change; `state` comes back on the callback, so another tab's answer is ignored ([OpenRouter's PKCE guide](https://openrouter.ai/docs/guides/overview/auth/oauth), checked on 2026-12-19).
+1. The app opens `https://openrouter.ai/auth?callback_url=…&code_challenge=…&code_challenge_method=S256&state=…&limit=5` in a **popup or new tab**. `limit` pre-fills a 5 USD spending limit, which the user can change; `state` comes back on the callback, and an answer without the same `state` is ignored ([OpenRouter's PKCE guide](https://openrouter.ai/docs/guides/overview/auth/oauth), checked on 2026-12-19).
 2. The `callback_url` is a small page of its own on the app's origin, `oauth/openrouter.html`, with the same CSP and `referrer: no-referrer`. It reads `code`, passes it to the main tab over a `BroadcastChannel`, and closes itself. The popup is opened empty inside the click and its `opener` is cut before it navigates.
 3. The main tab exchanges `code` and `code_verifier` at `POST https://openrouter.ai/api/v1/auth/keys` and stores the key under the rules of [Key storage](#key-storage).
-4. If the popup is blocked, the app falls back to a same-tab redirect and warns first that sound and runtime state (Morph position, Latch, an unsaved thread) will be lost. The verifier then waits in `sessionStorage`; the callback page leaves the code there too and returns to the app, which finishes the exchange and removes both.
+4. If the popup is blocked, the app falls back to a same-tab redirect and warns first that sound and runtime state (Morph position, Latch, an unsaved thread) will be lost. The verifier then waits in `sessionStorage`; the callback page leaves the code there too and returns to the app, which finishes the exchange and removes both. A denial, or a `state` that does not match, also returns to the app, which says the authorization was refused.
 
 The flow never reloads the main tab otherwise, so sound and runtime state survive.
 
@@ -92,7 +92,7 @@ There is no first-run modal. The disclosure appears in two places, and is locali
 - For a cloud provider: "Your key stays in this browser and is sent only to ‹provider›. Each Generation sends ‹provider› your Prompt or instruction and, for a Refinement, the current Patch and your earlier Prompts." Then a "Details" link.
 - For a local endpoint: "Requests go to the server on your computer; nothing leaves your machine through the app."
 
-Which of the two a saved endpoint shows follows its URL, not its preset: a loopback address is local, and any other host is named as the recipient.
+Which of the two a saved endpoint shows follows its URL, not its preset: a loopback address is local, and any other host is named as the recipient (OpenRouter by name only for its own origin).
 
 **Settings › Privacy** says:
 

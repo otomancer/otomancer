@@ -53,11 +53,14 @@ export class LlmError extends Error {
   readonly kind: LlmErrorKind;
   /** The provider's wait before a retry, when it gave one. */
   readonly retryAfterMs: number | undefined;
-  constructor(kind: LlmErrorKind, message: string, retryAfterMs?: number) {
+  /** The provider's own words, when it sent any: the only text of an error that is shown, untranslated. */
+  readonly providerText: string | undefined;
+  constructor(kind: LlmErrorKind, message: string, retryAfterMs?: number, providerText?: string) {
     super(message);
     this.name = 'LlmError';
     this.kind = kind;
     this.retryAfterMs = retryAfterMs;
+    this.providerText = providerText;
   }
 }
 

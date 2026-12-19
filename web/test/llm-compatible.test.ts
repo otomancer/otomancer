@@ -91,7 +91,8 @@ test('unconstrained mode: plain JSON where the server supports it, and no format
     await run(preset, OLLAMA, fetchFn, { ...request, unconstrained: true });
     const body = JSON.parse(calls[0]!.body);
     assert.deepEqual(body.response_format, format, preset);
-    assert.equal(body.reasoning, undefined);
+    // Effort does not depend on the mode.
+    assert.deepEqual(body.reasoning, preset === 'openrouter' ? { effort: 'low' } : undefined);
     assert.equal(calls[0]!.body.includes('synth_patch'), false);
   }
 });
@@ -163,4 +164,25 @@ test('declares the fixed shape (no array lengths to enforce) and unenforced rang
   const adapter = createCompatibleAdapter({ baseUrl: OLLAMA }, 'ollama', respond(200, '').fetchFn);
   assert.equal(adapter.shape, 'fixed');
   assert.equal(adapter.capabilities.rangesEnforced, false);
+});
+
+test('OpenRouter: its documented 503 for routing requirements counts as no endpoint, also in unconstrained mode', async () => {
+  const body = JSON.stringify({ error: { code: 503, message: 'There is no available model provider that meets your routing requirements' } });
+  for (const unconstrained of [false, true]) {
+    const { fetchFn, calls } = respond(503, body);
+    const error = await failure(createCompatibleAdapter({ baseUrl: OPENROUTER }, 'openrouter', fetchFn), { ...request, unconstrained });
+    assert.equal(error.kind, 'schema_rejected');
+    // Once with effort, once without.
+    assert.deepEqual(calls.map((c) => 'reasoning' in JSON.parse(c.body)), [true, false]);
+  }
+});
+
+test('only the provider\'s own words are kept apart to be shown; the app\'s are not', async () => {
+  const textOf = async (status: number, body: string) => (await failure(createCompatibleAdapter({ baseUrl: OLLAMA }, 'custom', respond(status, body).fetchFn), request)).providerText;
+  assert.equal(await textOf(402, JSON.stringify({ error: { message: 'Insufficient credits' } })), 'Insufficient credits');
+  assert.equal(await textOf(500, ''), undefined);
+  assert.equal(await textOf(200, sse({ error: { code: 502, message: 'upstream died' } })), 'upstream died');
+  assert.equal(await textOf(200, sse({ error: { code: 502 } })), undefined);
+  const down = createCompatibleAdapter({ baseUrl: OLLAMA }, 'ollama', async () => Promise.reject(new TypeError('Failed to fetch')));
+  assert.equal((await failure(down, request)).providerText, undefined);
 });

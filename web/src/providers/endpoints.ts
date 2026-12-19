@@ -1,6 +1,8 @@
 // Saved OpenAI-compatible endpoints (docs/privacy.md, Providers and endpoints; Local runtimes): the presets, the rules
 // for a base URL, and what "loopback" means. The list lives in Settings; a key lives in `keys` under the endpoint's id.
 
+import { DEFAULT_MODEL } from './models.ts';
+
 export const PRESET_IDS = ['openrouter', 'ollama', 'llamacpp', 'lmstudio', 'custom'] as const;
 export type PresetId = (typeof PRESET_IDS)[number];
 export const isPreset = (value: unknown): value is PresetId => PRESET_IDS.includes(value as PresetId);
@@ -10,12 +12,23 @@ export interface Preset {
   readonly name: string;
   readonly baseUrl: string;
   readonly keyRequired: boolean;
+  /** Takes `response_format: json_object`, for unconstrained mode. */
+  readonly jsonObject?: boolean;
+  /** Routes each request among providers: it is told to require every parameter, and takes a reasoning effort. */
+  readonly routes?: boolean;
+  /** Tests a key on `GET /key`, with its limit and credit: the model list is public. */
+  readonly testsKey?: boolean;
+  /** Offers "Connect with OpenRouter" (OAuth PKCE). */
+  readonly connects?: boolean;
+  /** The model before one is chosen; without it, the first one the server lists. */
+  readonly defaultModel?: string;
 }
 
 export const PRESETS: Readonly<Record<PresetId, Preset>> = {
-  openrouter: { name: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', keyRequired: true },
-  ollama: { name: 'Ollama', baseUrl: 'http://localhost:11434/v1', keyRequired: false },
-  llamacpp: { name: 'llama.cpp', baseUrl: 'http://localhost:9931/v1', keyRequired: false },
+  // OpenRouter lists many models and has no obvious first one: it starts on the OpenAI default's id there.
+  openrouter: { name: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', keyRequired: true, routes: true, testsKey: true, connects: true, defaultModel: `openai/${DEFAULT_MODEL.openai}` },
+  ollama: { name: 'Ollama', baseUrl: 'http://localhost:11434/v1', keyRequired: false, jsonObject: true },
+  llamacpp: { name: 'llama.cpp', baseUrl: 'http://localhost:9931/v1', keyRequired: false, jsonObject: true },
   lmstudio: { name: 'LM Studio', baseUrl: 'http://localhost:1234/v1', keyRequired: false },
   custom: { name: '', baseUrl: '', keyRequired: false },
 };
@@ -79,3 +92,17 @@ export function sanitizeEndpoints(value: unknown): Endpoint[] {
   }
   return [...out.values()];
 }
+
+/** What an endpoint is called on screen; `custom` is the translated word for a Custom one with no name. */
+export const endpointName = (e: Endpoint, custom: string): string => e.name || PRESETS[e.preset].name || custom;
+
+/**
+ * Where an endpoint's key is filed in `keys`: under the endpoint and the origin it was saved for, so it cannot be
+ * looked up for any other server, whatever this or another tab does to the URL, now or after a reload.
+ */
+export const keyIdOf = (e: Endpoint): string => `${e.id}@${parsed(e.baseUrl)?.origin ?? ''}`;
+
+export const pointsToOpenRouter = (e: Endpoint): boolean => sameOrigin(e.baseUrl, PRESETS.openrouter.baseUrl);
+
+/** Who the disclosure names for a server that is not on this computer: it follows the URL, never the preset. */
+export const recipientOf = (e: Endpoint): string => (pointsToOpenRouter(e) ? PRESETS.openrouter.name : (parsed(e.baseUrl)?.host ?? ''));

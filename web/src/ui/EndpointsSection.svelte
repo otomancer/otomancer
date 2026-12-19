@@ -1,9 +1,7 @@
 <script lang="ts" module>
   import type { Endpoint, PresetId } from '../providers/endpoints.ts';
-  import type { EndpointTestResult } from '../providers/endpointTest.ts';
+  import type { EndpointStatus } from '../providers/endpointTest.ts';
 
-  /** `denied`: the failure is Chrome's loopback permission. */
-  export type EndpointStatus = 'testing' | (EndpointTestResult & { denied?: boolean });
   export interface ConnectStatus {
     readonly id: string;
     readonly status: 'waiting' | 'blocked' | 'rejected' | 'network';
@@ -23,6 +21,7 @@
     onconnect: (id: string, remember: boolean) => void;
     onredirect: (id: string, remember: boolean) => void;
     oncancelconnect: () => void;
+    onforgetkey: (id: string) => void;
   }
 </script>
 
@@ -30,7 +29,7 @@
   import * as m from '../paraglide/messages.js';
   import { fmt, t } from '../i18n/i18n.svelte.ts';
   import type { KeyState } from '../keys/keyStore.ts';
-  import { PRESETS, PRESET_IDS, checkBaseUrl, isLoopback, sameOrigin } from '../providers/endpoints.ts';
+  import { PRESETS, PRESET_IDS, checkBaseUrl, endpointName, isLoopback, keyIdOf, pointsToOpenRouter, recipientOf } from '../providers/endpoints.ts';
   import type { BaseUrlProblem } from '../providers/endpoints.ts';
   import OriginHelp from './OriginHelp.svelte';
 
@@ -40,7 +39,7 @@
     keys,
     models,
     onmodel,
-    onforget,
+    onforgetkey,
     ondetails,
     endpoints,
     results,
@@ -56,7 +55,6 @@
     keys: KeyState;
     models: Readonly<Record<string, string>>;
     onmodel: (id: string, model: string) => void;
-    onforget: (id: string) => void;
     ondetails: () => void;
   } = $props();
 
@@ -70,12 +68,10 @@
   let urlProblems = $state<Record<string, BaseUrlProblem | null>>({});
   let keyDropped = $state<Record<string, boolean>>({});
 
-  const rememberOf = (id: string) => remember[id] ?? keys.entries[id]?.remember ?? true;
+  const rememberOf = (e: Endpoint) => remember[e.id] ?? keys.entries[keyIdOf(e)]?.remember ?? true;
   const presetLabel = (id: PresetId) => PRESETS[id].name || t(m.endpoints_preset_custom);
-  const nameOf = (e: Endpoint) => e.name || presetLabel(e.preset);
+  const nameOf = (e: Endpoint) => endpointName(e, t(m.endpoints_preset_custom));
   const problemText = (p: BaseUrlProblem) => t(p === 'invalid' ? m.endpoints_url_invalid : p === 'insecure' ? m.endpoints_url_insecure : m.endpoints_url_extras);
-  /** Who the disclosure names for a server that is not on this computer. */
-  const recipient = (e: Endpoint) => (e.preset === 'openrouter' ? PRESETS.openrouter.name : new URL(e.baseUrl).host);
   const usd = (value: number) => fmt.number(value, { style: 'currency', currency: 'USD' });
 
   function add() {
@@ -92,7 +88,7 @@
   async function test(e: Endpoint) {
     const key = drafts[e.id]?.trim() ?? '';
     drafts[e.id] = '';
-    await onendpointtest(e.id, key, rememberOf(e.id));
+    await onendpointtest(e.id, key, rememberOf(e));
   }
 </script>
 
@@ -101,7 +97,7 @@
   <p class="hint">{t(m.endpoints_intro)}</p>
 
   {#each endpoints as e (e.id)}
-    {@const entry = keys.entries[e.id]}
+    {@const entry = keys.entries[keyIdOf(e)]}
     {@const result = results[e.id]}
     {@const local = isLoopback(e.baseUrl)}
     {@const listed = result && result !== 'testing' && result.kind === 'ok' ? result.models : []}
@@ -134,9 +130,9 @@
       {/if}
 
       <!-- The key it creates is OpenRouter's, so only for an endpoint that points there. -->
-      {#if e.preset === 'openrouter' && sameOrigin(e.baseUrl, PRESETS.openrouter.baseUrl)}
+      {#if PRESETS[e.preset].connects && pointsToOpenRouter(e)}
         <div class="row">
-          <button type="button" data-testid="openrouter-connect" disabled={connecting?.status === 'waiting'} onclick={() => onconnect(e.id, rememberOf(e.id))}>{t(m.openrouter_connect)}</button>
+          <button type="button" data-testid="openrouter-connect" disabled={connecting?.status === 'waiting'} onclick={() => onconnect(e.id, rememberOf(e))}>{t(m.openrouter_connect)}</button>
         </div>
         <p class="hint">{t(m.openrouter_connect_hint)}</p>
         {#if connecting?.id === e.id}
@@ -148,7 +144,7 @@
           {:else if connecting.status === 'blocked'}
             <div class="warning" role="alert" data-testid="openrouter-blocked">
               <p>{t(m.openrouter_blocked)}</p>
-              <button type="button" data-testid="openrouter-redirect" onclick={() => onredirect(e.id, rememberOf(e.id))}>{t(m.openrouter_redirect)}</button>
+              <button type="button" data-testid="openrouter-redirect" onclick={() => onredirect(e.id, rememberOf(e))}>{t(m.openrouter_redirect)}</button>
               <button type="button" onclick={oncancelconnect}>{t(m.openrouter_cancel)}</button>
             </div>
           {:else}
@@ -160,7 +156,7 @@
       <div class="row" data-testid="endpoint-key-status-{e.preset}">
         {#if entry}
           <span data-testid="endpoint-key-mask-{e.preset}">{t(m.providers_key_saved, { mask: `••••${entry.last4}` })}</span>
-          <button type="button" data-testid="endpoint-key-forget-{e.preset}" aria-label={t(m.providers_forget_label, { provider: nameOf(e) })} onclick={() => onforget(e.id)}>{t(m.providers_forget)}</button>
+          <button type="button" data-testid="endpoint-key-forget-{e.preset}" aria-label={t(m.providers_forget_label, { provider: nameOf(e) })} onclick={() => onforgetkey(e.id)}>{t(m.providers_forget)}</button>
         {:else}
           <span>{t(m.providers_key_none)}</span>
         {/if}
@@ -170,10 +166,10 @@
         <input type="password" autocomplete="off" spellcheck="false" data-testid="endpoint-key-{e.preset}" placeholder={t(m.providers_key_placeholder)} bind:value={drafts[e.id]} />
       </label>
       <label class="row">
-        <input type="checkbox" data-testid="endpoint-remember-{e.preset}" checked={rememberOf(e.id)} onchange={(ev) => (remember[e.id] = ev.currentTarget.checked)} />
+        <input type="checkbox" data-testid="endpoint-remember-{e.preset}" checked={rememberOf(e)} onchange={(ev) => (remember[e.id] = ev.currentTarget.checked)} />
         {t(m.providers_remember)}
       </label>
-      {#if !rememberOf(e.id)}<p class="hint">{t(m.providers_remember_off_hint)}</p>{/if}
+      {#if !rememberOf(e)}<p class="hint">{t(m.providers_remember_off_hint)}</p>{/if}
 
       <!-- Before the first call, so Chrome's prompt is expected (docs/privacy.md, Local runtimes). -->
       {#if local}<p class="hint" data-testid="loopback-notice-{e.preset}">{t(m.endpoints_loopback_notice)}</p>{/if}
@@ -212,7 +208,7 @@
       {/if}
 
       <p class="hint" data-testid="endpoint-disclosure-{e.preset}">
-        {local ? t(m.disclosure_local) : t(m.disclosure_cloud, { provider: recipient(e) })}
+        {local ? t(m.disclosure_local) : t(m.disclosure_cloud, { provider: recipientOf(e) })}
         <button type="button" class="link" onclick={ondetails}>{t(m.disclosure_details)}</button>
       </p>
     </fieldset>

@@ -48,7 +48,8 @@ export interface VariationView {
   readonly explanation: string;
   readonly report: readonly Correction[];
   readonly failure: FailureClass | null;
-  readonly message: string | null;
+  /** The provider's own words about a failure, untranslated; the app's English error text is never shown. */
+  readonly providerText: string | null;
   /** The Library entry made for it, when it succeeded. */
   readonly entryId: string | null;
   /** It is the current Patch (it is not while Morph is engaged, and only one card of a turn is). */
@@ -165,7 +166,7 @@ const emptyCard = (direction: string): VariationView => ({
   explanation: '',
   report: [],
   failure: null,
-  message: null,
+  providerText: null,
   entryId: null,
   loaded: false,
   retries: 0,
@@ -282,7 +283,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     if (result.ok) await applyOk(id, index, result);
     else {
       d.records[index] = { direction: direction.id, outcome: { kind: 'failed', failure: result.failure }, validationReport: [], usage: result.usage, latencyMs: result.latencyMs, retries: result.retries, costEstimate: null, ...(result.unconstrained ? { unconstrained: true } : {}) };
-      patchCard(id, index, (v) => ({ ...v, status: 'failed', failure: result.failure, message: result.message ?? null, retries: result.retries, unconstrained: result.unconstrained }));
+      patchCard(id, index, (v) => ({ ...v, status: 'failed', failure: result.failure, providerText: result.providerText ?? null, retries: result.retries, unconstrained: result.unconstrained }));
     }
   }
 
@@ -319,7 +320,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       ...v,
       status: 'ok',
       failure: null,
-      message: null,
+      providerText: null,
       card: { name: result.patch.name, macroNames: result.patch.macros.map((m) => m.name), oscATable: result.patch.engine.oscA.table, patternMode: result.patch.pattern.mode, tempo: result.patch.tempo },
       explanation: result.explanation,
       report: result.report,

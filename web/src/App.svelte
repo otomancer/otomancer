@@ -38,12 +38,14 @@
   import { DEFAULT_MODEL, DEFAULT_PROVIDER, isProvider } from './providers/models.ts';
   import type { Provider } from './providers/models.ts';
   import { createCompatibleAdapter } from './llm/compatible.ts';
-  import { PRESETS, isLoopback, newEndpoint, sameOrigin } from './providers/endpoints.ts';
-  import type { Endpoint, PresetId } from './providers/endpoints.ts';
+  import { PRESETS, endpointName, isLoopback, keyIdOf, pointsToOpenRouter } from './providers/endpoints.ts';
+  import type { Endpoint } from './providers/endpoints.ts';
+  import { createEndpointStore } from './state/endpoints.ts';
+  import type { EndpointState } from './state/endpoints.ts';
   import { loopbackDenied, testEndpoint } from './providers/endpointTest.ts';
   import { CHANNEL, createOpenRouterConnect } from './providers/openrouter.ts';
   import type { ChannelLike as ConnectChannel, PopupLike } from './providers/openrouter.ts';
-  import type { ConnectStatus, EndpointStatus } from './ui/EndpointsSection.svelte';
+  import type { ConnectStatus } from './ui/EndpointsSection.svelte';
   import { PROVIDER_NAMES } from './providers/info.ts';
   import { testKey } from './providers/keyTest.ts';
   import type { FetchLike } from './providers/keyTest.ts';
@@ -143,88 +145,6 @@
   const keyEnvironment = { local: browserKeyStorage('localStorage'), session: browserKeyStorage('sessionStorage') };
   const keyStore = createKeyStore(keyEnvironment);
   let keyState = $state(keyStore.state);
-  // The active provider is a first-party one or a saved OpenAI-compatible endpoint, by id.
-  let endpoints = $state.raw<readonly Endpoint[]>(saved?.endpoints ?? []);
-  let activeProvider = $state<string>(saved?.provider ?? DEFAULT_PROVIDER);
-  let chosenModels = $state.raw<Readonly<Record<string, string>>>(saved?.models ?? {});
-  /** OpenRouter lists many models and has no obvious first one; it starts on the OpenAI default's id there. */
-  const OPENROUTER_MODEL = `openai/${DEFAULT_MODEL.openai}`;
-  const endpointOf = (id: string) => endpoints.find((e) => e.id === id);
-  const modelFor = (id: string): string => chosenModels[id] ?? (isProvider(id) ? DEFAULT_MODEL[id] : endpointOf(id)?.preset === 'openrouter' ? OPENROUTER_MODEL : '');
-  const shownModels = $derived<Readonly<Record<string, string>>>({
-    ...Object.fromEntries(endpoints.filter((e) => e.preset === 'openrouter').map((e) => [e.id, OPENROUTER_MODEL])),
-    ...chosenModels,
-  });
-  const providerName = (id: string): string => {
-    if (isProvider(id)) return PROVIDER_NAMES[id];
-    const target = endpointOf(id);
-    return target ? target.name || PRESETS[target.preset].name || t(m.endpoints_preset_custom) : id;
-  };
-  /** Why Generation is off for the active provider, or null. */
-  const generationOff = $derived.by((): 'nokey' | 'nomodel' | null => {
-    const target = endpoints.find((e) => e.id === activeProvider);
-    if (!keyState.entries[activeProvider] && (target === undefined || PRESETS[target.preset].keyRequired)) return 'nokey';
-    return target !== undefined && target.preset !== 'openrouter' && !chosenModels[target.id] ? 'nomodel' : null;
-  });
-  function chooseProvider(provider: string) {
-    activeProvider = provider;
-    if (settingsStorage !== null) updateSettings(settingsStorage, { provider });
-  }
-  function chooseModel(provider: string, id: string) {
-    const trimmed = id.trim();
-    const { [provider]: _dropped, ...rest } = chosenModels;
-    chosenModels = trimmed === '' ? rest : { ...rest, [provider]: trimmed };
-    if (settingsStorage !== null) updateSettings(settingsStorage, { models: chosenModels });
-  }
-
-  // Saved endpoints (docs/privacy.md, Providers and endpoints). Test results, with the model lists, are not stored.
-  let endpointResults = $state.raw<Readonly<Record<string, EndpointStatus>>>({});
-  let connecting = $state.raw<ConnectStatus | null>(null);
-  function saveEndpoints(next: readonly Endpoint[]) {
-    endpoints = next;
-    if (settingsStorage !== null) updateSettings(settingsStorage, { endpoints });
-  }
-  function dropResult(id: string) {
-    const { [id]: _dropped, ...rest } = endpointResults;
-    endpointResults = rest;
-  }
-  function addEndpoint(preset: PresetId, baseUrl?: string) {
-    const added = newEndpoint(preset, crypto.randomUUID());
-    saveEndpoints([...endpoints, baseUrl === undefined ? added : { ...added, baseUrl }]);
-  }
-  function editEndpoint(id: string, changes: { name?: string; baseUrl?: string }): boolean {
-    const before = endpointOf(id);
-    if (!before) return false;
-    saveEndpoints(endpoints.map((e) => (e.id === id ? { ...e, ...changes } : e)));
-    if (changes.baseUrl === undefined) return false;
-    dropResult(id);
-    // A key is only ever sent to the server it was saved for.
-    if (sameOrigin(before.baseUrl, changes.baseUrl) || keyStore.get(id) === null) return false;
-    keyStore.forget(id);
-    return true;
-  }
-  function removeEndpoint(id: string) {
-    if (connecting?.id === id) cancelConnect();
-    keyStore.forget(id);
-    chooseModel(id, '');
-    dropResult(id);
-    saveEndpoints(endpoints.filter((e) => e.id !== id));
-    if (activeProvider === id) chooseProvider(DEFAULT_PROVIDER);
-  }
-  async function testSavedEndpoint(id: string, key: string, remember: boolean) {
-    const target = endpointOf(id);
-    if (!target) return;
-    if (key !== '') keyStore.set(id, key, { remember });
-    endpointResults = { ...endpointResults, [id]: 'testing' };
-    let result: EndpointStatus = await testEndpoint(target, keyStore.get(id), providerFetch);
-    if (result.kind === 'network' && isLoopback(target.baseUrl)) result = { ...result, denied: await loopbackDenied(navigator.permissions) };
-    // Edited or removed meanwhile: the answer is about another server.
-    if (endpointOf(id)?.baseUrl !== target.baseUrl) return;
-    endpointResults = { ...endpointResults, [id]: result };
-    // A local runtime has no default model: take the first installed one, which the menu can change.
-    if (result.kind === 'ok' && target.preset !== 'openrouter' && !chosenModels[id] && result.models[0]) chooseModel(id, result.models[0]);
-  }
-
   // "Connect with OpenRouter" (docs/privacy.md, OpenRouter connect).
   const connect = createOpenRouterConnect({
     appUrl: new URL(import.meta.env.BASE_URL, window.location.origin).href,
@@ -241,12 +161,13 @@
     onKey: (id, key, remember) => {
       connecting = null;
       // Only for an endpoint that still points at OpenRouter.
-      if (!sameOrigin(endpointOf(id)?.baseUrl ?? '', PRESETS.openrouter.baseUrl)) return;
+      const target = endpointStore.find(id);
+      if (!target || !pointsToOpenRouter(target)) return;
       openSettings('providers');
       void testSavedEndpoint(id, key, remember);
     },
     onFailure: (reason) => {
-      const id = connecting?.id ?? endpoints.find((e) => e.preset === 'openrouter')?.id;
+      const id = connecting?.id ?? endpointStore.state.endpoints.find((e) => PRESETS[e.preset].connects)?.id;
       if (id === undefined) return;
       connecting = { id, status: reason };
       openSettings('providers');
@@ -260,6 +181,65 @@
     connecting = null;
   }
   const providerFetch: FetchLike = (url, init) => fetch(url, init);
+
+  // Saved OpenAI-compatible endpoints (docs/privacy.md, Providers and endpoints).
+  const endpointStore = createEndpointStore({
+    keys: keyStore,
+    initial: saved?.endpoints ?? [],
+    save: (endpoints) => settingsStorage !== null && updateSettings(settingsStorage, { endpoints }),
+    test: async (target, key) => {
+      const result = await testEndpoint(target, key, providerFetch);
+      return result.kind === 'network' && isLoopback(target.baseUrl) ? { ...result, denied: await loopbackDenied(navigator.permissions) } : result;
+    },
+    uuid: () => crypto.randomUUID(),
+  });
+  let endpointState = $state.raw<EndpointState>(endpointStore.state);
+  const endpoints = $derived(endpointState.endpoints);
+  // svelte-ignore state_referenced_locally: the store never changes for the life of the app
+  endpointStore.subscribe((s) => (endpointState = s));
+  let connecting = $state.raw<ConnectStatus | null>(null);
+
+  // The active provider is a first-party one or a saved endpoint, by id.
+  let activeProvider = $state<string>(saved?.provider ?? DEFAULT_PROVIDER);
+  let chosenModels = $state.raw<Readonly<Record<string, string>>>(saved?.models ?? {});
+  const defaultModel = (e: Endpoint | undefined): string => (e && PRESETS[e.preset].defaultModel) ?? '';
+  const modelFor = (id: string): string => chosenModels[id] ?? (isProvider(id) ? DEFAULT_MODEL[id] : defaultModel(endpointStore.find(id)));
+  const shownModels = $derived<Readonly<Record<string, string>>>({
+    ...Object.fromEntries(endpoints.filter((e) => defaultModel(e) !== '').map((e) => [e.id, defaultModel(e)])),
+    ...chosenModels,
+  });
+  const providerName = (id: string): string => {
+    if (isProvider(id)) return PROVIDER_NAMES[id];
+    const target = endpoints.find((e) => e.id === id);
+    return target ? endpointName(target, t(m.endpoints_preset_custom)) : id;
+  };
+  /** Why Generation is off for the active provider, or null. */
+  const generationOff = $derived.by((): 'nokey' | 'nomodel' | null => {
+    const target = endpoints.find((e) => e.id === activeProvider);
+    if (!keyState.entries[target ? keyIdOf(target) : activeProvider] && (target === undefined || PRESETS[target.preset].keyRequired)) return 'nokey';
+    return target !== undefined && !defaultModel(target) && !chosenModels[target.id] ? 'nomodel' : null;
+  });
+  function chooseProvider(provider: string) {
+    activeProvider = provider;
+    if (settingsStorage !== null) updateSettings(settingsStorage, { provider });
+  }
+  function chooseModel(provider: string, id: string) {
+    const trimmed = id.trim();
+    const { [provider]: _dropped, ...rest } = chosenModels;
+    chosenModels = trimmed === '' ? rest : { ...rest, [provider]: trimmed };
+    if (settingsStorage !== null) updateSettings(settingsStorage, { models: chosenModels });
+  }
+  function removeEndpoint(id: string) {
+    if (connecting?.id === id) cancelConnect();
+    chooseModel(id, '');
+    endpointStore.remove(id);
+    if (activeProvider === id) chooseProvider(DEFAULT_PROVIDER);
+  }
+  async function testSavedEndpoint(id: string, key: string, remember: boolean) {
+    const result = await endpointStore.test(id, key, remember);
+    // A local runtime has no default model: take the first installed one, which the menu can change.
+    if (result?.kind === 'ok' && !defaultModel(endpointStore.find(id)) && !chosenModels[id] && result.models[0]) chooseModel(id, result.models[0]);
+  }
   async function saveKey(provider: Provider, key: string, remember: boolean) {
     const trimmed = key.trim();
     keyStore.set(provider, trimmed, { remember });
@@ -281,8 +261,8 @@
     store,
     morph: { engaged: () => morph.state.engaged, setB: (b) => morph.setB(b) },
     resolve: () => {
-      const key = keyStore.get(activeProvider);
-      const target = endpointOf(activeProvider);
+      const target = endpointStore.find(activeProvider);
+      const key = keyStore.get(target ? keyIdOf(target) : activeProvider);
       const model = modelFor(activeProvider);
       // Unconstrained JSON mode: a model remembered as rejecting the schema, or the debug flag `?unconstrained`.
       const unconstrained = forceUnconstrained || unconstrainedModels.includes(`${activeProvider}/${model}`);
@@ -595,9 +575,9 @@
       // Another tab changed the endpoints: follow, so a key saved there is never sent to this tab's older URL.
       if (e.key === SETTINGS_KEY && settingsStorage !== null) {
         const stored = loadSettings(settingsStorage);
-        endpoints = stored.endpoints ?? [];
+        endpointStore.adopt(stored.endpoints ?? []);
         chosenModels = stored.models ?? {};
-        if (!isProvider(activeProvider) && !endpointOf(activeProvider)) activeProvider = DEFAULT_PROVIDER;
+        if (!isProvider(activeProvider) && !endpointStore.find(activeProvider)) activeProvider = DEFAULT_PROVIDER;
       }
       keyStore.handleStorageEvent(e);
     };
@@ -715,22 +695,20 @@
       onmodel: chooseModel,
       onsave: saveKey,
       ontest: retestKey,
-      onforget: (p) => {
-        keyStore.forget(p);
-        dropResult(p);
-      },
+      onforget: (p) => keyStore.forget(p),
       onforgetall: () => {
         keyStore.forgetAll();
-        endpointResults = {};
+        endpointStore.clearResults();
       },
       endpoints: {
         endpoints,
-        results: endpointResults,
+        results: endpointState.results,
         connecting,
-        onadd: addEndpoint,
-        onedit: editEndpoint,
+        onadd: endpointStore.add,
+        onedit: endpointStore.edit,
         onremove: removeEndpoint,
         onendpointtest: testSavedEndpoint,
+        onforgetkey: endpointStore.forgetKey,
         onconnect: startConnect,
         onredirect: (id, remember) => void connect.redirect(id, remember),
         oncancelconnect: cancelConnect,

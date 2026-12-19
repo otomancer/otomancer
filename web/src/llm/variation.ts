@@ -38,7 +38,7 @@ export interface VariationInput {
 
 export type VariationResult =
   | { readonly ok: true; readonly patch: PatchJson; readonly explanation: string; readonly report: readonly Correction[]; readonly changesMacros?: boolean; readonly changesPattern?: boolean; readonly usage: Usage; readonly latencyMs: number }
-  | { readonly ok: false; readonly failure: FailureClass; readonly message?: string; readonly retryAfterMs?: number; readonly usage: Usage; readonly latencyMs: number };
+  | { readonly ok: false; readonly failure: FailureClass; readonly message?: string; readonly providerText?: string; readonly retryAfterMs?: number; readonly usage: Usage; readonly latencyMs: number };
 
 /** A model asked for plain JSON may still wrap it in a Markdown code fence. */
 const unfenced = (text: string): string => /^\s*```(?:json)?[ \t]*\n([\s\S]*?)\n?```\s*$/.exec(text)?.[1] ?? text;
@@ -64,7 +64,7 @@ export async function runVariation(input: VariationInput): Promise<VariationResu
   else signal.addEventListener('abort', onCancel, { once: true });
   let firstToken: ReturnType<typeof setTimeout> | undefined = setTimeout(() => abortFor('timeout'), limits.firstTokenMs);
   const total = setTimeout(() => abortFor('timeout'), limits.totalMs);
-  const failed = (failure: FailureClass, message?: string, retryAfterMs?: number): VariationResult => ({ ok: false, failure, ...(message !== undefined ? { message } : {}), ...(retryAfterMs !== undefined ? { retryAfterMs } : {}), usage, latencyMs: now() - started });
+  const failed = (failure: FailureClass, message?: string, retryAfterMs?: number, providerText?: string): VariationResult => ({ ok: false, failure, ...(message !== undefined ? { message } : {}), ...(providerText !== undefined ? { providerText } : {}), ...(retryAfterMs !== undefined ? { retryAfterMs } : {}), usage, latencyMs: now() - started });
 
   try {
     for await (const event of adapter.generate(request, own.signal)) {
@@ -89,7 +89,7 @@ export async function runVariation(input: VariationInput): Promise<VariationResu
   } catch (e) {
     if (signal.aborted) throw e;
     if (limit !== null) return failed(limit);
-    if (e instanceof LlmError) return failed(e.kind, e.message, e.retryAfterMs);
+    if (e instanceof LlmError) return failed(e.kind, e.message, e.retryAfterMs, e.providerText);
     throw e;
   } finally {
     clearTimeout(firstToken);

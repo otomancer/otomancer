@@ -6,7 +6,7 @@
   import type { Provider } from '../providers/models.ts';
   import { PROVIDER_NAMES } from '../providers/info.ts';
   import type { KeyTestResult } from '../providers/keyTest.ts';
-  import { PRESETS } from '../providers/endpoints.ts';
+  import { endpointName } from '../providers/endpoints.ts';
   import EndpointsSection from './EndpointsSection.svelte';
   import type { EndpointsProps } from './EndpointsSection.svelte';
 
@@ -79,7 +79,7 @@
     {t(m.providers_active)}
     <select data-testid="provider-select" value={provider} onchange={(e) => onprovider(e.currentTarget.value)}>
       {#each PROVIDERS as p (p)}<option value={p}>{PROVIDER_NAMES[p]}</option>{/each}
-      {#each endpoints.endpoints as e (e.id)}<option value={e.id}>{e.name || PRESETS[e.preset].name || t(m.endpoints_preset_custom)}</option>{/each}
+      {#each endpoints.endpoints as e (e.id)}<option value={e.id}>{endpointName(e, t(m.endpoints_preset_custom))}</option>{/each}
     </select>
   </label>
 
@@ -149,7 +149,7 @@
     </fieldset>
   {/each}
 
-  <EndpointsSection {...endpoints} {keys} {models} {onmodel} {onforget} {ondetails} />
+  <EndpointsSection {...endpoints} {keys} {models} {onmodel} {ondetails} />
 
   <button type="button" data-testid="keys-forget-all" disabled={Object.keys(keys.entries).length === 0} onclick={() => {
       results = {};

@@ -2,7 +2,7 @@
 // A local runtime or custom server lists its models (`GET /v1/models`, which fills the model menu); OpenRouter tests
 // the key on `GET /api/v1/key`, which also gives its limit and remaining credit, since its model list is public.
 
-import { loopbackInit } from './endpoints.ts';
+import { PRESETS, loopbackInit } from './endpoints.ts';
 import type { Endpoint } from './endpoints.ts';
 import type { FetchLike } from './keyTest.ts';
 import { endpoint as urlOf } from '../llm/http.ts';
@@ -14,6 +14,9 @@ export interface Credit {
 }
 
 export type EndpointTestResult = { kind: 'ok'; models: string[]; credit?: Credit } | { kind: 'rejected' } | { kind: 'network' };
+
+/** A test under way, or its result; `denied`: the failure is Chrome's loopback permission. */
+export type EndpointStatus = 'testing' | (EndpointTestResult & { denied?: boolean });
 
 type Answer = { kind: 'ok'; body: unknown } | { kind: 'rejected' } | { kind: 'network' };
 
@@ -38,7 +41,7 @@ const money = (value: unknown): number | null => (typeof value === 'number' && N
 
 export async function testEndpoint(target: Endpoint, key: string | null, fetchFn: FetchLike): Promise<EndpointTestResult> {
   const list = urlOf(target.baseUrl, 'models');
-  if (target.preset !== 'openrouter') {
+  if (!PRESETS[target.preset].testsKey) {
     const answer = await get(list, key, fetchFn);
     if (answer.kind !== 'ok') return answer;
     const models = modelIds(answer.body);

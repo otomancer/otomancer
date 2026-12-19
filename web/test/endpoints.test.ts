@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PRESETS, checkBaseUrl, isLoopback, newEndpoint, sameOrigin, sanitizeEndpoints } from '../src/providers/endpoints.ts';
+import { PRESETS, checkBaseUrl, isLoopback, newEndpoint, endpointName, keyIdOf, recipientOf, sameOrigin, sanitizeEndpoints } from '../src/providers/endpoints.ts';
 
 test('the presets carry the documented base URLs; only OpenRouter needs a key', () => {
   assert.deepEqual(
@@ -43,4 +43,22 @@ test('stored endpoints are sanitized: unknown presets, bad URLs, foreign ids and
     [good, { ...good, id: 'endpoint:4' }],
   );
   assert.deepEqual(sanitizeEndpoints('x'), []);
+});
+
+test('a key is filed under the endpoint and its origin', () => {
+  const e = newEndpoint('ollama', '1');
+  assert.equal(keyIdOf(e), 'endpoint:1@http://localhost:11434');
+  assert.notEqual(keyIdOf({ ...e, baseUrl: 'https://a.example/v1' }), keyIdOf(e));
+});
+
+test('the disclosure names OpenRouter only for its own origin, whatever the preset; otherwise the host', () => {
+  const e = newEndpoint('openrouter', '1');
+  assert.equal(recipientOf(e), 'OpenRouter');
+  assert.equal(recipientOf({ ...e, baseUrl: 'https://proxy.example:8443/v1' }), 'proxy.example:8443');
+  assert.equal(recipientOf({ ...newEndpoint('custom', '2'), baseUrl: 'https://openrouter.ai/api/v1' }), 'OpenRouter');
+});
+
+test('an endpoint is shown by its name, else its preset, else the word for Custom', () => {
+  const e = newEndpoint('custom', '1');
+  assert.deepEqual([endpointName({ ...e, name: 'Mine' }, 'Custom'), endpointName(newEndpoint('ollama', '2'), 'Custom'), endpointName(e, 'Custom')], ['Mine', 'Ollama', 'Custom']);
 });

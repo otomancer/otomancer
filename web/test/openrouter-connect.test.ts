@@ -84,15 +84,18 @@ test('popup: the code comes back over the channel, is exchanged with the verifie
   assert.deepEqual(s.session.data, {}, 'the verifier does not stay behind');
 });
 
-test('a code with another state is ignored, and Cancel stops listening', async () => {
+test('a code with another state, or none, is ignored, and Cancel stops listening', async () => {
   const s = setup();
   s.connect.start('endpoint:1', true);
   await settle();
   handleCallback({ url: 'https://synth.example/oauth/openrouter.html?code=C&state=other', session: storage(), openChannel: s.openChannel });
   await settle();
   assert.deepEqual(s.calls, []);
+  handleCallback({ url: 'https://synth.example/oauth/openrouter.html?code=C', session: storage(), openChannel: s.openChannel });
+  await settle();
+  assert.deepEqual(s.calls, []);
   s.connect.cancel();
-  handleCallback({ url: `https://synth.example/oauth/openrouter.html?code=C`, session: storage(), openChannel: s.openChannel });
+  handleCallback({ url: `https://synth.example/oauth/openrouter.html?code=C&state=${new URL(s.popup.location.href).searchParams.get('state')}`, session: storage(), openChannel: s.openChannel });
   await settle();
   assert.deepEqual(s.calls, []);
 });
@@ -101,7 +104,7 @@ test('a refused exchange is reported and no key is stored', async () => {
   const s = setup({ answer: { status: 403, body: { error: { message: 'Invalid code' } } } });
   s.connect.start('endpoint:1', true);
   await settle();
-  handleCallback({ url: 'https://synth.example/oauth/openrouter.html?code=C', session: storage(), openChannel: s.openChannel });
+  handleCallback({ url: `https://synth.example/oauth/openrouter.html?code=C&state=${new URL(s.popup.location.href).searchParams.get('state')}`, session: storage(), openChannel: s.openChannel });
   await settle();
   assert.deepEqual(s.keys, []);
   assert.deepEqual(s.failures, ['rejected']);
@@ -138,4 +141,17 @@ test('resume with nothing pending, or an abandoned redirect, does nothing', asyn
 
 test('a callback without a code says so', () => {
   assert.equal(handleCallback({ url: 'https://synth.example/oauth/openrouter.html', session: storage(), openChannel: channels() }).kind, 'nocode');
+});
+
+test('same tab: a denial, or a code with another state, returns to the app, which reports it without an exchange', async () => {
+  for (const query of ['', '?code=C', '?code=C&state=other']) {
+    const s = setup({ blocked: true });
+    await s.connect.redirect('endpoint:1', true);
+    const outcome = handleCallback({ url: `https://synth.example/oauth/openrouter.html${query}`, session: s.session, openChannel: s.openChannel });
+    assert.deepEqual(outcome, { kind: 'redirect', to: 'https://synth.example/' }, query);
+    await createOpenRouterConnect(s.env).resume();
+    assert.deepEqual(s.calls, []);
+    assert.deepEqual(s.failures, ['rejected']);
+    assert.deepEqual(s.session.data, {});
+  }
 });

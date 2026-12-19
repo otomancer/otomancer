@@ -1,8 +1,8 @@
 // The OpenAI-compatible adapter: Chat Completions, which OpenRouter, Ollama, llama.cpp and LM Studio all speak, with a
 // configurable base URL (docs/generation-contract.md, Provider adapters). The preset only decides the dialect:
 //
-// - OpenRouter gets `provider.require_parameters`, so a request is routed only where every parameter is honoured, and
-//   `reasoning.effort`.
+// - A preset that routes (OpenRouter) gets `provider.require_parameters`, so a request is routed only where every
+//   parameter is honoured, and `reasoning.effort`.
 // - The `fixed` shape, because array lengths are not enforced everywhere; ranges are not assumed to be either.
 // - Unconstrained mode sends `json_object` only where the server is known to take it (Ollama, llama.cpp); elsewhere no
 //   format at all, which for OpenRouter also lets a model without structured output be routed.
@@ -12,15 +12,14 @@ import { asNumber, asString, endpoint, isObject, parseBody, postEvents, retryAft
 import { PRESETS, loopbackInit } from '../providers/endpoints.ts';
 import type { PresetId } from '../providers/endpoints.ts';
 
-const JSON_OBJECT: ReadonlySet<PresetId> = new Set(['ollama', 'llamacpp']);
 /** OpenRouter's answer when no provider takes every parameter of the request. */
-const UNROUTABLE = /no endpoints found that|requested parameters/i;
+const UNROUTABLE = /no endpoints found that|requested parameters|no available (model )?provider/i;
 
 function bodyOf(preset: PresetId, request: LlmRequest, reasoning: boolean): string {
-  const openRouter = preset === 'openrouter';
+  const { routes, jsonObject } = PRESETS[preset];
   const format = !request.unconstrained
     ? { type: 'json_schema', json_schema: { name: request.schemaName, strict: true, schema: request.schema } }
-    : JSON_OBJECT.has(preset)
+    : jsonObject
       ? { type: 'json_object' }
       : undefined;
   return JSON.stringify({
@@ -37,9 +36,9 @@ function bodyOf(preset: PresetId, request: LlmRequest, reasoning: boolean): stri
     stream: true,
     ...(format ? { response_format: format } : {}),
     // OpenRouter always sends the usage; the others only when asked.
-    ...(openRouter ? {} : { stream_options: { include_usage: true } }),
-    ...(openRouter && reasoning ? { reasoning: { effort: request.effort } } : {}),
-    ...(openRouter ? { provider: { require_parameters: true } } : {}),
+    ...(routes ? {} : { stream_options: { include_usage: true } }),
+    ...(routes && reasoning ? { reasoning: { effort: request.effort } } : {}),
+    ...(routes ? { provider: { require_parameters: true } } : {}),
   });
 }
 
@@ -60,6 +59,7 @@ function usageOf(usage: unknown): Usage | null {
 
 export function createCompatibleAdapter(config: AdapterConfig, preset: PresetId, fetchFn: StreamFetch): Adapter {
   const provider = PRESETS[preset].name || 'the endpoint';
+  const { routes } = PRESETS[preset];
   const url = endpoint(config.baseUrl, 'chat/completions');
 
   /** `unroutable` marks OpenRouter's "no endpoints", which a request with fewer parameters may avoid. */
@@ -68,21 +68,22 @@ export function createCompatibleAdapter(config: AdapterConfig, preset: PresetId,
     const { message, moderated } = errorBody(text);
     if (status === 401 || (status === 403 && !moderated)) return new LlmError('auth', `${provider} rejected the key (HTTP ${status})`);
     if (status === 429) return new LlmError('rate_limit', `${provider} rate limit`, retryAfter(headers.get('retry-after')));
-    if (preset === 'openrouter' && (status === 404 || status === 503) && UNROUTABLE.test(message)) {
+    if (routes && (status === 404 || status === 503) && UNROUTABLE.test(message)) {
       const error = new LlmError('schema_rejected', message);
       unroutable.add(error);
       return error;
     }
     if (status === 400 && /schema|response_format|grammar/i.test(message)) return new LlmError('schema_rejected', message);
-    return new LlmError('network', `${provider} answered HTTP ${status}${message ? `: ${message}` : ''}`);
+    return new LlmError('network', `${provider} answered HTTP ${status}${message ? `: ${message}` : ''}`, undefined, message || undefined);
   }
 
   function errorFromEvent(error: unknown): LlmError {
     const code = isObject(error) ? error.code : undefined;
-    const message = (isObject(error) && asString(error.message)) || `${provider} reported an error`;
+    const own = isObject(error) ? asString(error.message) : '';
+    const message = own || `${provider} reported an error`;
     if (code === 429) return new LlmError('rate_limit', message);
     if (code === 401) return new LlmError('auth', message);
-    return new LlmError('network', message);
+    return new LlmError('network', message, undefined, own || undefined);
   }
 
   async function* attempt(request: LlmRequest, reasoning: boolean, signal: AbortSignal): AsyncGenerator<LlmEvent> {
@@ -112,13 +113,13 @@ export function createCompatibleAdapter(config: AdapterConfig, preset: PresetId,
 
   return {
     shape: 'fixed',
-    capabilities: { rangesEnforced: false, caching: 'automatic', effortField: preset === 'openrouter' ? 'reasoning.effort' : 'none', constrainedOutput: () => true },
+    capabilities: { rangesEnforced: false, caching: 'automatic', effortField: routes ? 'reasoning.effort' : 'none', constrainedOutput: () => true },
     async *generate(request, signal) {
       try {
-        yield* attempt(request, !request.unconstrained, signal);
+        yield* attempt(request, true, signal);
       } catch (e) {
         // A model without reasoning cannot be routed with `reasoning`. That costs no tokens, so ask again without it.
-        if (!(e instanceof LlmError && unroutable.has(e)) || request.unconstrained) throw e;
+        if (!(e instanceof LlmError && unroutable.has(e))) throw e;
         yield* attempt(request, false, signal);
       }
     },
