@@ -5,8 +5,7 @@
   import * as m from '../paraglide/messages.js';
   import { t } from '../i18n/i18n.svelte.ts';
 
-  // Settings › MIDI (docs/input.md): enable, the device filter, and the Macro bindings with clear and reset. It is a
-  // panel opened from the MIDI indicator until the Settings screen exists (ticket 19).
+  // Settings › MIDI (docs/input.md): enable, the device filter, and the Macro bindings with clear and reset.
   let {
     connection,
     input,
@@ -15,7 +14,6 @@
     onprefer,
     onclear,
     onreset,
-    onclose,
   }: {
     connection: MidiConnectionState;
     input: MidiInputState;
@@ -24,15 +22,11 @@
     onprefer: (id: string | null) => void;
     onclear: (target: number) => void;
     onreset: () => void;
-    onclose: () => void;
   } = $props();
 </script>
 
 <section class="midi" data-testid="midi-settings" aria-label={t(m.midi_settings_label)}>
-  <div class="head">
-    <h3>{t(m.midi_settings_title)}</h3>
-    <button type="button" data-testid="midi-settings-close" onclick={onclose}>{t(m.midi_close)}</button>
-  </div>
+  <h3>{t(m.midi_settings_title)}</h3>
   {#if connection.status !== 'on'}
     <button type="button" data-testid="midi-settings-enable" onclick={onenable}>{t(m.midi_enable)}</button>
     {#if connection.status === 'denied'}<p class="warn" data-testid="midi-denied">{t(m.midi_denied)}</p>{/if}
@@ -69,24 +63,9 @@
 
 <style>
   .midi {
-    position: fixed;
-    top: 3rem;
-    right: 1rem;
-    z-index: 20;
-    width: 20rem;
-    max-width: calc(100vw - 2rem);
-    padding: 0.75rem;
-    background: #1d2029;
-    border: 1px solid #2b2f3b;
-    border-radius: 6px;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-  }
-  .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
   }
   h3,
   h4 {

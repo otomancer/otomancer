@@ -137,6 +137,8 @@ test('the production build has no pseudo-locale, and <html lang> is the active l
   test.skip(development(testInfo), 'the development build offers the pseudo-locale');
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByTestId('settings').click();
+  await page.getByTestId('settings-tab-language').click();
   await expect(page.getByTestId('language-select').locator('option')).toHaveText(['English']);
   await expect(engine(page)).toHaveText(/^(Loading the engine\.\.\.|Engine ready)$/);
 });
@@ -186,8 +188,10 @@ test.describe('language switching', () => {
       (window as unknown as { __notReloaded: boolean }).__notReloaded = true;
     });
 
-    // A note sounds, and keeps sounding through the switch.
+    // A note sounds, and keeps sounding through the switch. The selector is in Settings › Language.
     await engineReady(page);
+    await page.getByTestId('settings').click();
+    await page.getByTestId('settings-tab-language').click();
     const key = page.locator('[data-note="60"]');
     await key.scrollIntoViewIfNeeded(); // the mouse API does not scroll by itself
   const box = (await key.boundingBox())!;
@@ -226,9 +230,13 @@ test.describe('language switching', () => {
 
   test('smoke: the chosen language is remembered across a reload', async ({ page }) => {
     await page.goto('/');
+    await page.getByTestId('settings').click();
+    await page.getByTestId('settings-tab-language').click();
     await page.getByTestId('language-select').selectOption('en-XA');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-XA');
+    await page.getByTestId('settings').click();
+    await page.getByTestId('settings-tab-language').click();
     await expect(page.getByTestId('language-select')).toHaveValue('en-XA');
   });
 });
@@ -576,6 +584,7 @@ test('Library: a saved edit persists across a reload, loads from the rail, and �
   await expect(page.getByTestId('rail-row')).toHaveCount(1);
 
   await page.getByTestId('settings').click();
+  await page.getByTestId('settings-tab-storage').click();
   await expect(page.getByTestId('settings-persistence')).not.toBeEmpty();
 });
 
@@ -681,4 +690,76 @@ test('Morph: engage, pick B from the rail, the editor is read-only with undo pau
   await expect(page.getByTestId('morph-indicator')).toHaveCount(0); // undoing does not re-engage Morph
   await page.getByTestId('tab-edit').click();
   await expect(cutoff).toBeEnabled();
+});
+
+// A provider API stand-in: answers the token-free model-list call, preflight included, with the status asked for.
+async function stubProvider(page: Page, status: number, body: unknown) {
+  await page.route('https://api.openai.com/**', (route) =>
+    route.fulfill({
+      status: route.request().method() === 'OPTIONS' ? 204 : status,
+      headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'content-type': 'application/json' },
+      body: route.request().method() === 'OPTIONS' ? '' : JSON.stringify(body),
+    }),
+  );
+}
+
+test('Providers: without a key a banner offers Add key; a key is tested on save, masked, remembered or session-only, and forgotten', async ({ page }) => {
+  await stubProvider(page, 200, { data: [{ id: 'gpt-6.2-sol' }] });
+  await page.goto('/');
+  await engineReady(page);
+  await expect(page.getByTestId('no-key-banner')).toBeVisible();
+  await page.getByTestId('add-key').click();
+  await expect(page.getByTestId('providers-section')).toBeVisible();
+  await expect(page.getByTestId('disclosure-openai')).toContainText('sent only to OpenAI');
+
+  const secret = 'sk-test-SECRET-9876';
+  await page.getByTestId('key-input-openai').fill(secret);
+  await page.getByTestId('key-save-openai').click();
+  await expect(page.getByTestId('key-result-openai')).toHaveAttribute('data-kind', 'ok');
+  await expect(page.getByTestId('key-result-openai')).toContainText('gpt-6.2-sol');
+  await expect(page.getByTestId('key-mask-openai')).toContainText('••••9876');
+  await expect(page.getByTestId('key-mask-openai')).not.toContainText('SECRET');
+  await expect(page.getByTestId('no-key-banner')).toHaveCount(0);
+  // Remembered on this device by default: localStorage, in its own object, never in the settings object.
+  const stored = await page.evaluate(() => ({ keys: localStorage.getItem('llm-synth.keys'), settings: localStorage.getItem('llm-synth.settings'), session: sessionStorage.getItem('llm-synth.keys') }));
+  expect(stored.keys).toContain(secret);
+  expect(stored.settings ?? '').not.toContain(secret);
+  expect(stored.session).toBeNull();
+  await page.reload();
+  await engineReady(page);
+  await expect(page.getByTestId('no-key-banner')).toHaveCount(0);
+
+  // Forget all, then a session-only key: sessionStorage only.
+  await page.getByTestId('settings').click();
+  await page.getByTestId('keys-forget-all').click();
+  await expect(page.getByTestId('no-key-banner')).toBeVisible();
+  await page.getByTestId('key-remember-openai').uncheck();
+  await page.getByTestId('key-input-openai').fill(secret);
+  await page.getByTestId('key-save-openai').click();
+  await expect(page.getByTestId('key-mask-openai')).toBeVisible();
+  const session = await page.evaluate(() => ({ local: localStorage.getItem('llm-synth.keys'), session: sessionStorage.getItem('llm-synth.keys') }));
+  expect(session.local).toBeNull();
+  expect(session.session).toContain(secret);
+  await page.getByTestId('key-forget-openai').click();
+  await expect(page.getByTestId('no-key-banner')).toBeVisible();
+});
+
+test('Providers: a rejected key is reported, the model field takes any id and labels it untested, and Privacy explains what leaves the browser', async ({ page }) => {
+  await stubProvider(page, 401, { error: { message: 'bad' } });
+  await page.goto('/');
+  await page.getByTestId('add-key').click();
+  await page.getByTestId('key-input-openai').fill('sk-nope-1111');
+  await page.getByTestId('key-save-openai').click();
+  await expect(page.getByTestId('key-result-openai')).toHaveAttribute('data-kind', 'rejected');
+
+  await expect(page.getByTestId('model-tag-openai')).toHaveText('Tested');
+  await page.getByTestId('model-openai').fill('some-new-model');
+  await page.getByTestId('model-openai').blur();
+  await expect(page.getByTestId('model-tag-openai')).toHaveText('untested');
+  await page.reload();
+  await page.getByTestId('add-key').or(page.getByTestId('settings')).first().click();
+  await expect(page.getByTestId('model-openai')).toHaveValue('some-new-model');
+
+  await page.getByTestId('disclosure-details-openai').click();
+  await expect(page.getByTestId('privacy-section')).toContainText('no analytics');
 });

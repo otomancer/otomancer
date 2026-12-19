@@ -29,14 +29,22 @@
   import { createMorph } from './state/morph.ts';
   import type { MorphSource, MorphState } from './state/morph.ts';
   import { createToasts } from './state/toasts.ts';
-  import MidiSettings from './ui/MidiSettings.svelte';
+  import { createKeyStore } from './keys/keyStore.ts';
+  import type { KeyStorage } from './keys/keyStore.ts';
+  import { DEFAULT_PROVIDER } from './providers/models.ts';
+  import type { Provider } from './providers/models.ts';
+  import { PROVIDER_NAMES } from './providers/info.ts';
+  import { testKey } from './providers/keyTest.ts';
+  import type { FetchLike } from './providers/keyTest.ts';
   import Toasts from './ui/Toasts.svelte';
   import EngineBanner from './ui/EngineBanner.svelte';
   import GenerateMode from './ui/GenerateMode.svelte';
   import TopBar from './ui/TopBar.svelte';
   import LibraryRail from './ui/LibraryRail.svelte';
   import LibraryBanner from './ui/LibraryBanner.svelte';
-  import SettingsPanel from './ui/SettingsPanel.svelte';
+  import SettingsScreen from './ui/SettingsScreen.svelte';
+  import type { Section } from './ui/SettingsScreen.svelte';
+  import NoKeyBanner from './ui/NoKeyBanner.svelte';
   import ShareDialog from './ui/ShareDialog.svelte';
   import SharedBanner from './ui/SharedBanner.svelte';
   import ImportSummaryBanner from './ui/ImportSummaryBanner.svelte';
@@ -106,6 +114,44 @@
   let currentId = $state<string | null>('factory:init');
   let evictedDismissed = $state(false);
   let settingsOpen = $state(false);
+  let settingsSection = $state<Section>('providers');
+  function openSettings(section: Section) {
+    settingsSection = section;
+    settingsOpen = true;
+  }
+
+  // Provider keys (docs/privacy.md): their own `keys` object, apart from the Settings object and the Library.
+  function browserKeyStorage(area: 'localStorage' | 'sessionStorage'): KeyStorage | null {
+    try {
+      return typeof window === 'undefined' ? null : window[area];
+    } catch {
+      return null; // reading these can throw when storage is blocked
+    }
+  }
+  const keyEnvironment = { local: browserKeyStorage('localStorage'), session: browserKeyStorage('sessionStorage') };
+  const keyStore = createKeyStore(keyEnvironment);
+  let keyState = $state(keyStore.state);
+  let activeProvider = $state<Provider>(saved?.provider ?? DEFAULT_PROVIDER);
+  let chosenModels = $state<Partial<Record<Provider, string>>>(saved?.models ?? {});
+  function chooseProvider(provider: Provider) {
+    activeProvider = provider;
+    if (settingsStorage !== null) updateSettings(settingsStorage, { provider });
+  }
+  function chooseModel(provider: Provider, id: string) {
+    const trimmed = id.trim();
+    const { [provider]: _dropped, ...rest } = chosenModels;
+    chosenModels = trimmed === '' ? rest : { ...rest, [provider]: trimmed };
+    if (settingsStorage !== null) updateSettings(settingsStorage, { models: chosenModels });
+  }
+  const providerFetch: FetchLike = (url, init) => fetch(url, init);
+  async function saveKey(provider: Provider, key: string, remember: boolean) {
+    keyStore.set(provider, key, { remember });
+    return testKey(provider, key, providerFetch);
+  }
+  async function retestKey(provider: Provider) {
+    const key = keyStore.get(provider);
+    return key === null ? ({ kind: 'rejected' } as const) : testKey(provider, key, providerFetch);
+  }
   const visible = $derived(visibleItems(libraryState.items, filter, query));
 
   // Morph (docs/ui.md, Morph tab): the app owns A, B and the position; the core blends.
@@ -308,7 +354,6 @@
   });
   let midiState = $state(midi.state);
   let connState = $state(connection.state);
-  let midiPanelOpen = $state(false);
   const midiView = $derived(
     connState.available
       ? {
@@ -370,6 +415,10 @@
     const unsubscribeMidi = midi.subscribe((s) => (midiState = s));
     const unsubscribeConnection = connection.subscribe((s) => (connState = s));
     const unsubscribeToasts = toasts.subscribe((l) => (toastList = l));
+    // Several tabs: another tab saving or forgetting a key reaches this one through the `storage` event.
+    const unsubscribeKeys = keyStore.subscribe((s) => (keyState = s));
+    const onStorage = (e: StorageEvent) => keyStore.handleStorageEvent(e);
+    window.addEventListener('storage', onStorage);
     void connection.reconnectIfGranted();
     void loadLayoutMap(navigator as Navigator & { keyboard?: { getLayoutMap(): Promise<LayoutMapLike> } }).then((map) => (layout = map));
     const onKey = (e: KeyboardEvent) =>
@@ -428,6 +477,8 @@
       unsubscribeMidi();
       unsubscribeConnection();
       unsubscribeToasts();
+      unsubscribeKeys();
+      window.removeEventListener('storage', onStorage);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('focusin', onFocusIn);
@@ -456,7 +507,7 @@
   {snapshot}
   {keysTo}
   midi={connState.available ? { devices: connState.devices.map((d) => d.name), activity: midiState.activity } : null}
-  onmidi={() => (midiPanelOpen = !midiPanelOpen)}
+  onmidi={() => openSettings('midi')}
   favourite={currentItem?.favourite ?? null}
   onfavourite={() => currentItem && void library.setFavourite(currentItem.id, !currentItem.favourite)}
   onsave={() => void saveToLibrary()}
@@ -464,11 +515,37 @@
     rowShare = null;
     shareOpen = !shareOpen;
   }}
-  onsettings={() => (settingsOpen = !settingsOpen)}
+  onsettings={() => (settingsOpen ? (settingsOpen = false) : openSettings('providers'))}
   morph={morphState.engaged ? { position: morphState.position } : null}
 />
 {#if settingsOpen}
-  <SettingsPanel status={() => library.storageStatus()} onclose={() => (settingsOpen = false)} />
+  <SettingsScreen
+    bind:section={settingsSection}
+    status={() => library.storageStatus()}
+    providers={{
+      keys: keyState,
+      provider: activeProvider,
+      models: chosenModels,
+      onprovider: chooseProvider,
+      onmodel: chooseModel,
+      onsave: saveKey,
+      ontest: retestKey,
+      onforget: (p) => keyStore.forget(p),
+      onforgetall: () => keyStore.forgetAll(),
+    }}
+    midi={connState.available
+      ? {
+          connection: connState,
+          input: midiState,
+          macroNames: midiState.bindings.map((_, i) => (i === MORPH_TARGET ? t(m.morph_position_label) : patchState.patch.macros[i]!.name || t(m.macro_default_name, { n: i + 1 }))),
+          onenable: () => void connection.enable(),
+          onprefer: preferDevice,
+          onclear: (i) => midi.clearBinding(i),
+          onreset: () => midi.resetBindings(),
+        }
+      : null}
+    onclose={() => (settingsOpen = false)}
+  />
 {/if}
 {#if shareOpen}
   <ShareDialog
@@ -478,21 +555,12 @@
     onclose={() => (shareOpen = false)}
   />
 {/if}
-{#if midiPanelOpen && connState.available}
-  <MidiSettings
-    connection={connState}
-    input={midiState}
-    macroNames={midiState.bindings.map((_, i) => (i === MORPH_TARGET ? t(m.morph_position_label) : patchState.patch.macros[i]!.name || t(m.macro_default_name, { n: i + 1 })))}
-    onenable={() => void connection.enable()}
-    onprefer={preferDevice}
-    onclear={(i) => midi.clearBinding(i)}
-    onreset={() => midi.resetBindings()}
-    onclose={() => (midiPanelOpen = false)}
-  />
-{/if}
 <Toasts toasts={toastList} ondismiss={(id) => toasts.dismiss(id)} />
 <main>
   <EngineBanner {host} {snapshot} />
+  {#if !keyState.entries[activeProvider]}
+    <NoKeyBanner provider={PROVIDER_NAMES[activeProvider]} onadd={() => openSettings('providers')} />
+  {/if}
   <LibraryBanner writeFailed={libraryState.writeFailed} evicted={libraryState.evicted && !evictedDismissed} onexport={() => void exportNow()} ondismissevicted={() => (evictedDismissed = true)} />
   {#if shared}
     <SharedBanner name={shared.patch.name} provenance={shared.provenance} onsave={() => void saveShared()} ondismiss={() => (shared = null)} />

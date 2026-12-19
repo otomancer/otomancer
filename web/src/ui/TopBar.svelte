@@ -3,7 +3,6 @@
   import type { PatchStore } from '../state/patchStore.ts';
   import * as m from '../paraglide/messages.js';
   import { t } from '../i18n/i18n.svelte.ts';
-  import LanguageSelect from './LanguageSelect.svelte';
 
   let {
     store,
@@ -79,7 +78,6 @@
   <button type="button" data-testid="save" title={t(m.topbar_save_title)} onclick={onsave}>{t(m.topbar_save)}</button>
   <button type="button" data-testid="share" title={t(m.topbar_share_title)} onclick={onshare}>{t(m.topbar_share)}</button>
   <button type="button" data-testid="settings" onclick={onsettings}>{t(m.topbar_settings)}</button>
-  <LanguageSelect />
 </header>
 
 <style>

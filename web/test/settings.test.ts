@@ -89,3 +89,18 @@ test('MIDI bindings and the preferred device round-trip; stored bindings are san
   const bad = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ version: 1, midiBindings: [1, 5, 5, 'x'], midiDevice: 7 }) });
   assert.deepEqual(loadSettings(bad), { version: SETTINGS_VERSION, midiBindings: [null, 5, null, null, 20] });
 });
+
+test('the active provider and the model per provider are stored in settings, never a key', () => {
+  const storage = memoryStorage();
+  updateSettings(storage, { provider: 'anthropic', models: { anthropic: 'claude-haiku-5-5' } });
+  const loaded = loadSettings(storage);
+  assert.equal(loaded.provider, 'anthropic');
+  assert.deepEqual(loaded.models, { anthropic: 'claude-haiku-5-5' });
+});
+
+test('an unknown provider or a malformed model map is ignored on read; any model id is accepted', () => {
+  const storage = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ version: 1, provider: 'nope', models: { openai: 'my-new-model', gemini: 3, x: 'y' } }) });
+  const loaded = loadSettings(storage);
+  assert.equal(loaded.provider, undefined);
+  assert.deepEqual(loaded.models, { openai: 'my-new-model' });
+});

@@ -5,6 +5,8 @@
 import { MAX_OCTAVE, MIN_OCTAVE } from '../state/keyMap.ts';
 import { sanitizeBindings } from '../state/midiBindings.ts';
 import type { MidiBindings } from '../state/midiBindings.ts';
+import { PROVIDERS, isProvider } from '../providers/models.ts';
+import type { Provider } from '../providers/models.ts';
 
 export interface KeyValueStorage {
   getItem(key: string): string | null;
@@ -30,6 +32,10 @@ export interface Settings {
   readonly midiBindings?: MidiBindings;
   /** The preferred MIDI input's id; absent means every device. */
   readonly midiDevice?: string;
+  /** The active first-party provider (docs/privacy.md); absent means the default. */
+  readonly provider?: Provider;
+  /** The model chosen per provider; any id is accepted. Absent means the provider's default. */
+  readonly models?: Partial<Record<Provider, string>>;
 }
 
 type Stored = Record<string, unknown>;
@@ -58,6 +64,8 @@ export function loadSettings(storage: KeyValueStorage): Settings {
   const keyLabels = stored?.keyLabels;
   const midiBindings = stored?.midiBindings;
   const midiDevice = stored?.midiDevice;
+  const provider = stored?.provider;
+  const models = readModels(stored?.models);
   return {
     version: SETTINGS_VERSION,
     ...(typeof language === 'string' ? { language } : {}),
@@ -67,7 +75,19 @@ export function loadSettings(storage: KeyValueStorage): Settings {
     ...(typeof keyLabels === 'boolean' ? { keyLabels } : {}),
     ...(Array.isArray(midiBindings) ? { midiBindings: sanitizeBindings(midiBindings) } : {}),
     ...(typeof midiDevice === 'string' && midiDevice !== '' ? { midiDevice } : {}),
+    ...(isProvider(provider) ? { provider } : {}),
+    ...(models !== null ? { models } : {}),
   };
+}
+
+function readModels(value: unknown): Partial<Record<Provider, string>> | null {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
+  const models: Partial<Record<Provider, string>> = {};
+  for (const p of PROVIDERS) {
+    const id = (value as Record<string, unknown>)[p];
+    if (typeof id === 'string' && id.trim() !== '') models[p] = id.trim();
+  }
+  return Object.keys(models).length > 0 ? models : null;
 }
 
 /** Merges `changes` into the stored object. Settings written by a newer version are left alone. */

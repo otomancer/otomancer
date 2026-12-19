@@ -2,8 +2,8 @@
   import * as m from '../paraglide/messages.js';
   import { i18n, t } from '../i18n/i18n.svelte.ts';
 
-  // Each language is listed by its own name, whatever the UI language is (docs/localization.md). The Settings
-  // panel is a later ticket; until it exists this selector is a temporary stand-in on the main page.
+  // Each language is listed by its own name, whatever the UI language is (docs/localization.md). The selector
+  // lives in Settings › Language.
   const NAMES: Record<string, string> = {
     en: 'English',
     it: 'Italiano',

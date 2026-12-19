@@ -42,7 +42,7 @@ Status: decided by *API key handling and privacy* (`.scratch/llm-synth/issues/21
   | OpenRouter | `GET /api/v1/key`; it also returns the key's limit and remaining credit, shown in Settings |
   | Local runtimes | `GET /v1/models`; the installed models fill a menu |
 
-  Whether each of these accepts a browser call (CORS) is not documented for every provider and must be checked during implementation.
+  **Browser access (CORS), checked on 2026-12-19** with a preflight (`OPTIONS`) from a foreign origin, asking for the headers each call sends. All four answered 200/204 and allowed them: Anthropic (`x-api-key`, `anthropic-version`, `anthropic-dangerous-direct-browser-access`; any origin), OpenAI (`authorization`; any origin), Gemini (`x-goog-api-key`, which is why the Gemini key travels in that header and never in the URL; the requesting origin is echoed) and OpenRouter (`Authorization`; any origin). Only Anthropic documents browser-direct access, so this is a fact about today's behaviour, not a promise; the typed `network` result is the fallback if a provider changes it. Real error shapes, seen with an invalid key: Anthropic and OpenAI answer 401, Gemini answers 400 with reason `API_KEY_INVALID`. The "organization blocks browser calls" result is not reproducible without such an organization: it is a 403 from Anthropic whose message mentions CORS or the browser, and any other 401/403 is "key rejected".
 - **Typed result.** The test reports one of:
   - ok;
   - key rejected;
@@ -113,6 +113,8 @@ The disclosure does not claim that a Gemini key can be locked to the app's site:
   ```
 
   This string is the **minimum**. Anything the build turns out to need (`style-src` for inline styles, `img-src blob: data:` for generated covers, a script hash for an inline bootstrap) is added only with a justification in this document. `'unsafe-eval'` and third-party origins are never added.
+
+  **Review at ticket 19 (Settings and keys):** the Settings screen, the key test calls (`fetch` to `https:` origins, covered by `connect-src https:`) and the provider links (plain `<a>` navigations, which CSP does not restrict) needed nothing beyond the minimum, so the string is unchanged.
 
   The Vite **dev server** is the one exception: it injects component CSS as inline `<style>` elements and talks to its HMR websocket, so its copy of the page adds `style-src 'self' 'unsafe-inline'` and `ws://localhost:*` / `ws://127.0.0.1:*` to `connect-src`. Only `vite` in dev mode does this (`web/vite.config.ts`); `vite build`, `vite preview` and everything deployed carry the minimum above, and the Playwright smoke test runs against the preview.
 
