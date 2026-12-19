@@ -10,6 +10,10 @@ export const root = fileURLToPath(new URL('../../', import.meta.url));
 export const nativeRender = join(root, 'build/core/llm_render');
 export const wasmPath = join(root, 'build/wasm/llm_synth_core.wasm');
 
+/** The loudness reference of the factory ([Factory Patches, Loudness reference](../../docs/factory-patches.md#loudness-reference)). */
+export const LOUDNESS_TARGET_LUFS = -18;
+export const LOUDNESS_TOLERANCE_LU = 1;
+
 export interface RenderReport {
   lufs: number | null;
   truePeakDbtp: number | null;

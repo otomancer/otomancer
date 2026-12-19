@@ -42,7 +42,7 @@ test('20 batch Prompts of 5-15 words, unique, with ids that are file names', () 
 });
 
 test('no parameter names and no synthesis jargon in a Prompt', () => {
-  const banned = /\b(lfo|lfos|fm|wavetable|oscillators?|osc|cutoff|resonance|adsr|envelopes?|filters?|sync|legato|glide|arp|arpeggio|sequence|sequencer|pattern|macro|macros|detune|detuned|reverb|delay|vco|vcf|hz|db|lufs|voice|level|tempo|bpm|polyphonic|monophonic|mono|subtractive|additive)\b/i;
+  const banned = /\b(acid|bassline|echo|echoes|saw|sawtooth|sine|square|triangle|lowpass|highpass|attack|release|sustain|decay|modulation|lfo|lfos|fm|wavetable|oscillators?|osc|cutoff|resonance|adsr|envelopes?|filters?|sync|legato|glide|arp|arpeggio|sequence|sequencer|pattern|macro|macros|detune|detuned|reverb|delay|vco|vcf|hz|db|lufs|voice|level|tempo|bpm|polyphonic|monophonic|mono|subtractive|additive)\b/i;
   for (const s of batch) assert.doesNotMatch(s.prompt!, banned, `slot ${s.slot}: ${s.prompt}`);
 });
 
@@ -53,7 +53,9 @@ test('no overlap with the few-shot or the evaluation Prompts', () => {
     const y = new Set(words(b));
     return [...x].filter((w) => y.has(w)).length / new Set([...x, ...y]).size;
   };
-  const fewShot = ['glacier at dawn — slow, shimmering, endless', 'fat rubbery bass that bounces, funky and round', 'wooden kalimba notes rippling up and down like water drops', 'a broken radio hunting for a station in the middle of a storm'];
+  // The few-shot Prompts are the curated Prompts of the few-shot Patches: read from them, not copied.
+  const fewShot = set.slots.filter((s) => s.fewShot).map((s) => JSON.parse(readFileSync(new URL(`../../content/factory/${s.slug}.json`, import.meta.url), 'utf8')).provenance.prompt as string);
+  assert.equal(fewShot.length, 4);
   const others = [...fewShot, ...loadPromptSet().prompts.map((p) => p.text)];
   for (const s of batch) {
     for (const other of others) {
@@ -68,4 +70,24 @@ test('the batch as a Prompt set: one Prompt per batch slot, ids slot-NN, version
   assert.equal(prompts.promptSetVersion, set.setVersion);
   assert.deepEqual(prompts.prompts.map((p) => p.id), batch.map((s) => `slot-${String(s.slot).padStart(2, '0')}`));
   assert.ok(prompts.prompts.every((p) => p.language === 'en' && p.category === 'english'));
+});
+
+test('the batch Prompts do not share imagery with each other', () => {
+  const stop = new Set(['slowly', 'through', 'every', 'where', 'there', 'their', 'while', 'about', 'over', 'from', 'into']);
+  const images = (t: string) => new Set(words(t).filter((w) => w.length >= 5 && !stop.has(w)));
+  for (const a of batch) {
+    for (const b of batch) {
+      if (a.slot >= b.slot) continue;
+      const shared = [...images(a.prompt!)].filter((w) => images(b.prompt!).has(w));
+      assert.ok(shared.length === 0, `slots ${a.slot} and ${b.slot} share "${shared.join('", "')}"`);
+    }
+  }
+});
+
+test('the briefs are in the Prompts: the lead with glide is a single voice', () => {
+  assert.match(set.slots.find((s) => s.slot === 14)!.prompt!, /\b(single|solo|lone|lonely|one)\b/);
+});
+
+test('every slug is marked to be frozen on release', () => {
+  for (const s of set.slots.filter((x) => x.slug)) assert.equal(s.freezeOnRelease, true, `slot ${s.slot}`);
 });

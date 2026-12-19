@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import type { PatchJson } from '@llm-synth/schema';
 import { add, check, formatReport, readFactoryFiles, renderLufs } from '../src/curate.ts';
 import type { Locations } from '../src/curate.ts';
-import { levelPatch, sentenceCount } from '../src/factorySet.ts';
+import { bundledSlugs, levelPatch, sentenceCount, syncBundle } from '../src/factorySet.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -21,7 +21,7 @@ function scratch() {
   const candidate = (edit: (file: { patch: PatchJson; provenance: { prompt?: string; explanation?: string } }) => void = () => {}) => {
     // A "Variation" of the run directory's shape, too loud and with a name the set does not have yet.
     const base = JSON.parse(readFileSync(join(ROOT, 'content/factory/glacier-pad.json'), 'utf8')) as { patch: PatchJson; provenance: { prompt?: string; explanation?: string } };
-    const file = { patch: structuredClone(base.patch), provenance: { prompt: 'whatever the model was asked', explanation: 'Slow shifting colours stand for the mosaic. Drift moves the tone and Melt adds space.' } };
+    const file = { patch: structuredClone(base.patch), provenance: { prompt: 'whatever the model was asked', explanation: 'Slow shifting colours stand for the mosaic. Thaw and Dawn open the tone while Endless and Shimmer add space.' } };
     file.patch.name = 'Melting Mosaic';
     file.patch.engine.voice.level = 4;
     edit(file);
@@ -51,11 +51,12 @@ test('add levels with voice.level only, writes the factory file, records the slu
     // The Prompt is the slot's, whatever the Variation was asked.
     const slots = JSON.parse(readFileSync(join(s.at.content, 'factory-set.json'), 'utf8')) as { slots: { slot: number; slug: string | null; prompt: string }[] };
     assert.equal(slots.slots[1]!.slug, 'melting-mosaic');
-    assert.deepEqual(written.provenance, { prompt: slots.slots[1]!.prompt, explanation: 'Slow shifting colours stand for the mosaic. Drift moves the tone and Melt adds space.' });
+    assert.equal((slots.slots[1] as { freezeOnRelease?: boolean }).freezeOnRelease, true, 'the slug is marked to be frozen on release');
+    assert.deepEqual(written.provenance, { prompt: slots.slots[1]!.prompt, explanation: 'Slow shifting colours stand for the mosaic. Thaw and Dawn open the tone while Endless and Shimmer add space.' });
     // Bundled in slot order: slot 1 before slot 2 before slot 10.
     const bundle = readFileSync(s.at.bundle, 'utf8');
     assert.ok(bundle.indexOf('glacier-pad.json') < bundle.indexOf('melting-mosaic.json') && bundle.indexOf('melting-mosaic.json') < bundle.indexOf('rubber-bass.json'));
-    assert.match(bundle, /\[initEntry, glacierPad, meltingMosaic, rubberBass,/);
+    assert.deepEqual(bundledSlugs(bundle).slice(0, 4), ['init', 'glacier-pad', 'melting-mosaic', 'rubber-bass']);
 
     const report = check(s.at, null);
     assert.equal(report.rows[1]!.status, 'ok');
@@ -74,6 +75,7 @@ test('add refuses, and writes nothing, for each rule of the factory Patch', () =
     ['a Pattern the table does not ask for', (f) => void (f.patch.pattern = { ...f.patch.pattern, mode: 'arp' }), /Pattern mode is arp, the table says off/],
     ['a name of 4 words', (f) => void (f.patch.name = 'Four Word Long Name'), /1-3/],
     ['a name already in the set', (f) => void (f.patch.name = 'glacier pad'), /not unique/],
+    ['an Explanation that leaves a Macro unnamed', (f) => void (f.provenance.explanation = 'Slow shifting colours stand for the mosaic. Thaw and Dawn open the tone.'), /does not name the Macro.*Endless/],
     ['no Explanation', (f) => void delete f.provenance.explanation, /no Explanation/],
     ['a one-sentence Explanation', (f) => void (f.provenance.explanation = 'Just one.'), /2-4/],
   ];
@@ -106,6 +108,11 @@ test('a Pattern slot needs its Pattern; a few-shot slot, a taken slug and a re-s
     const again = add(s.at, { slot: 2, from: s.candidate((f) => void (f.patch.name = 'Other Name')), slug: 'moving-mosaic' });
     assert.ok(!again.ok && /frozen on release/.test(again.problems[0]!));
     assert.ok(add(s.at, { slot: 2, from: s.candidate((f) => void (f.patch.name = 'Other Name')), slug: 'moving-mosaic', force: true }).ok);
+    // The replaced slug leaves no orphan file, and the bundle follows.
+    assert.ok(!existsSync(join(s.at.content, 'factory/melting-mosaic.json')));
+    assert.ok(existsSync(join(s.at.content, 'factory/moving-mosaic.json')));
+    assert.deepEqual(bundledSlugs(readFileSync(s.at.bundle, 'utf8')).slice(0, 3), ['init', 'glacier-pad', 'moving-mosaic']);
+    assert.deepEqual(check(s.at, null).general, []);
   } finally {
     s.drop();
   }
@@ -157,4 +164,34 @@ test('the real set, as CI sees it: what exists is valid, levelled and bundled; g
   assert.deepEqual(report.general, []);
   assert.deepEqual(report.rows.filter((r) => r.status === 'invalid'), []);
   assert.ok(report.rows.filter((r) => r.status === 'ok').length >= 4);
+});
+
+test('the bundle names its imports by position, so any valid slug bundles: leading digits, reserved words, look-alikes', () => {
+  const source = '// factory-imports:start\n// factory-imports:end\n// factory-asset:start\n// factory-asset:end\n';
+  const slugs = ['3d-pad', 'class', 'x-1', 'x1', 'init-entry', 'init'];
+  const out = syncBundle(source, slugs.filter((x) => x !== 'init'));
+  const names = [...out.matchAll(/^import (\w+) from/gm)].map((m) => m[1]!);
+  assert.equal(names.length, 6);
+  assert.equal(new Set(names).size, 6);
+  for (const n of names) assert.match(n, /^[A-Za-z_$][\w$]*$/);
+  assert.ok(!names.includes('class'));
+  assert.deepEqual(bundledSlugs(out), ['init', '3d-pad', 'class', 'x-1', 'x1', 'init-entry']);
+  const asset = /factoryAsset: readonly AssetEntry\[\] = \[(.*)\]/.exec(out)![1]!.split(', ');
+  assert.deepEqual(asset, names);
+});
+
+test('a failing bundle sync leaves nothing changed: no file, no slug', () => {
+  const s = scratch();
+  try {
+    const bundle = readFileSync(s.at.bundle, 'utf8');
+    writeFileSync(s.at.bundle, bundle.replace('// factory-asset:start', '// gone'));
+    const before = readFileSync(join(s.at.content, 'factory-set.json'), 'utf8');
+    const result = add(s.at, { slot: 2, from: s.candidate(), slug: 'melting-mosaic' });
+    assert.ok(!result.ok && result.problems.some((p) => /markers/.test(p)), JSON.stringify(result));
+    assert.ok(!existsSync(join(s.at.content, 'factory/melting-mosaic.json')));
+    assert.equal(readFileSync(join(s.at.content, 'factory-set.json'), 'utf8'), before);
+    assert.ok(!readFileSync(s.at.bundle, 'utf8').includes('melting-mosaic'));
+  } finally {
+    s.drop();
+  }
 });

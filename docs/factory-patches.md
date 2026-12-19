@@ -89,14 +89,14 @@ Needs `pnpm build:native` and one API key in the environment (`ANTHROPIC_API_KEY
 3. **Edit by hand.** Copy the chosen `patches/slot-NN_vK.json` somewhere (e.g. `/tmp/slot-02.json`) and edit the copy: the Patch (it can be opened in the app through import) and its name, 4 Macros with targets, and the Pattern the table asks for. Edit `provenance.explanation` so it describes the final Patch, edits included, in 2–4 sentences naming the Macros. Do not level by hand.
 4. **Add it.** `pnpm factory:add --slot N --from /tmp/slot-02.json --slug <slug>`. The tool:
    - levels the Patch to −18 LUFS ± 1 changing `voice.level` only, with the render tool on the standard test signal;
-   - checks that all 4 Macros have a name and targets, that the Pattern mode is the table's (`off` where the table has none), that the name has 1–3 words and is unique in the set, and that the Explanation has 2–4 sentences;
+   - checks that all 4 Macros have a name and targets, that the Pattern mode is the table's (`off` where the table has none), that the name has 1–3 words and is unique in the set, and that the Explanation has 2–4 sentences and names every Macro;
    - sets the provenance Prompt to the slot's Prompt;
-   - writes `content/factory/<slug>.json`, records the slug in `content/factory-set.json`, and rewrites the bundle in `web/src/factory/factory.ts` (Init first, then slot order).
-   It writes nothing if a check fails, and lists every problem. Fix the copy and run it again. A slot's slug cannot be changed without `--force`.
+   - writes `content/factory/<slug>.json`, records the slug in `content/factory-set.json` with `freezeOnRelease: true`, and rewrites the bundle in `web/src/factory/factory.ts` (Init first, then slot order).
+   It does every check, the levelling and the new bundle before writing anything, and writes nothing if one fails; it lists every problem. `--force` on a slot that already has a slug also removes the old `content/factory/<old>.json`. Fix the copy and run it again. A slot's slug cannot be changed without `--force`.
 5. **Check the set.** `pnpm factory:check` validates Init and the 24 slots: factory validation (reject, never repair), the checks above, the loudness reference, and that the bundle matches the files. It lists each slot as `ok`, `MISSING` or `INVALID` and exits 1 until all 24 + Init pass. `--no-render` skips the loudness renders. It is **not** part of `pnpm build`: CI (`pnpm build`) only needs what exists to be valid and bundled, so it stays green while slots are missing. `pnpm check:renders` and `pnpm check:parity` already cover every file in `content/factory/`.
 6. **Approve by ear**, then record the slugs as frozen on release.
 
-**Slugs.** A slug is recorded in `content/factory-set.json` when its slot is added and is **to be frozen on release** (see [Content files](#content-files), Stability): until then `--force` can replace it, after release it must not change. Choose it for the sound, not for a translation.
+**Slugs.** A slug is recorded in `content/factory-set.json` when its slot is added, with `freezeOnRelease: true`, and is **to be frozen on release** (see [Content files](#content-files), Stability): until then `--force` can replace it, after release it must not change. Choose it for the sound, not for a translation.
 
 ## Loudness reference
 

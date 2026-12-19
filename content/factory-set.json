@@ -1,6 +1,6 @@
 {
   "setVersion": 1,
-  "note": "Slots of docs/factory-patches.md. A slug is recorded by `pnpm factory:add` and is frozen on release.",
+  "note": "Slots of docs/factory-patches.md. `pnpm factory:add` records a slug and marks it `freezeOnRelease`: from the release on the slug (and the sound under it) must not change.",
   "slots": [
     {
       "slot": 1,
@@ -8,7 +8,8 @@
       "brief": "slow, shimmering glacier pad",
       "pattern": null,
       "fewShot": true,
-      "slug": "glacier-pad"
+      "slug": "glacier-pad",
+      "freezeOnRelease": true
     },
     {
       "slot": 2,
@@ -32,7 +33,7 @@
       "brief": "dark cathedral drone",
       "pattern": "drone",
       "slug": null,
-      "prompt": "a dark cathedral at night, one endless low note humming in the stone"
+      "prompt": "a dark cathedral at night, one low note humming forever under the vaulted ceiling"
     },
     {
       "slot": 5,
@@ -40,7 +41,7 @@
       "brief": "breathing wind-and-noise texture",
       "pattern": null,
       "slug": null,
-      "prompt": "wind breathing through dry grass on an empty plain"
+      "prompt": "wind breathing through dry grass on a wide plain"
     },
     {
       "slot": 6,
@@ -48,7 +49,7 @@
       "brief": "glassy FM pad with bell overtones",
       "pattern": null,
       "slug": null,
-      "prompt": "glass bells chiming softly inside a frozen crystal cave"
+      "prompt": "a crystal chandelier ringing softly in an empty ballroom at midnight"
     },
     {
       "slot": 7,
@@ -56,7 +57,7 @@
       "brief": "alien landscape, slow LFOs",
       "pattern": null,
       "slug": null,
-      "prompt": "a strange planet of drifting lights and slowly humming spores"
+      "prompt": "a strange planet of drifting lights and slowly spinning spores"
     },
     {
       "slot": 8,
@@ -64,7 +65,7 @@
       "brief": "vocal pad, filter moving between vowels",
       "pattern": null,
       "slug": null,
-      "prompt": "a distant choir whispering changing vowels behind a curtain of mist"
+      "prompt": "a faraway choir whispering changing vowels behind a curtain of mist"
     },
     {
       "slot": 9,
@@ -72,7 +73,7 @@
       "brief": "cloud of delay and reverb",
       "pattern": "drone",
       "slug": null,
-      "prompt": "floating inside a cloud of echoes, everything dissolving into soft space"
+      "prompt": "a soft cloud swallowing every sound and giving it back from far away"
     },
     {
       "slot": 10,
@@ -80,7 +81,8 @@
       "brief": "fat, rubbery, funky bass",
       "pattern": null,
       "fewShot": true,
-      "slug": "rubber-bass"
+      "slug": "rubber-bass",
+      "freezeOnRelease": true
     },
     {
       "slot": 11,
@@ -88,7 +90,7 @@
       "brief": "aggressive sync lead",
       "pattern": null,
       "slug": null,
-      "prompt": "a sharp screaming lead that cuts through the night like a blade"
+      "prompt": "a sharp screaming lead that slices through the sky like a blade"
     },
     {
       "slot": 12,
@@ -96,7 +98,7 @@
       "brief": "deep sub bass",
       "pattern": null,
       "slug": null,
-      "prompt": "a deep pure rumble that shakes the floor, felt more than heard"
+      "prompt": "a deep pure rumble that shakes the walls, felt more than heard"
     },
     {
       "slot": 13,
@@ -104,7 +106,7 @@
       "brief": "acid bass sequence",
       "pattern": "sequence",
       "slug": null,
-      "prompt": "a squelchy hypnotic bassline winding through an empty warehouse at 3am"
+      "prompt": "a squelchy hypnotic low groove winding through a dark warehouse at 3am"
     },
     {
       "slot": 14,
@@ -112,7 +114,7 @@
       "brief": "mono lead with glide (`legato`)",
       "pattern": null,
       "slug": null,
-      "prompt": "a lonely whistle sliding from note to note like wind over water"
+      "prompt": "a single lonely whistle sliding from note to note across a quiet valley"
     },
     {
       "slot": 15,
@@ -128,7 +130,8 @@
       "brief": "wooden kalimba arpeggio",
       "pattern": "arp",
       "fewShot": true,
-      "slug": "kalimba-ripples"
+      "slug": "kalimba-ripples",
+      "freezeOnRelease": true
     },
     {
       "slot": 17,
@@ -160,7 +163,8 @@
       "brief": "broken radio searching for a station",
       "pattern": null,
       "fewShot": true,
-      "slug": "radio-static"
+      "slug": "radio-static",
+      "freezeOnRelease": true
     },
     {
       "slot": 21,
@@ -184,7 +188,7 @@
       "brief": "sci-fi alarm",
       "pattern": null,
       "slug": null,
-      "prompt": "a spaceship alarm blaring red warnings through empty corridors"
+      "prompt": "a spaceship alarm blaring red warnings down long corridors"
     },
     {
       "slot": 24,
