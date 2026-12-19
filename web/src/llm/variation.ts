@@ -38,7 +38,7 @@ export interface VariationInput {
 
 export type VariationResult =
   | { readonly ok: true; readonly patch: PatchJson; readonly explanation: string; readonly report: readonly Correction[]; readonly changesMacros?: boolean; readonly changesPattern?: boolean; readonly usage: Usage; readonly latencyMs: number }
-  | { readonly ok: false; readonly failure: FailureClass; readonly message?: string; readonly providerText?: string; readonly retryAfterMs?: number; readonly usage: Usage; readonly latencyMs: number };
+  | { readonly ok: false; readonly failure: FailureClass; readonly message?: string; readonly providerText?: string; readonly passing?: boolean; readonly retryAfterMs?: number; readonly usage: Usage; readonly latencyMs: number };
 
 /** A model asked for plain JSON may still wrap it in a Markdown code fence. */
 const unfenced = (text: string): string => /^\s*```(?:json)?[ \t]*\n([\s\S]*?)\n?```\s*$/.exec(text)?.[1] ?? text;
@@ -89,7 +89,7 @@ export async function runVariation(input: VariationInput): Promise<VariationResu
   } catch (e) {
     if (signal.aborted) throw e;
     if (limit !== null) return failed(limit);
-    if (e instanceof LlmError) return failed(e.kind, e.message, e.retryAfterMs, e.providerText);
+    if (e instanceof LlmError) return { ...failed(e.kind, e.message, e.retryAfterMs, e.providerText), ...(e.passing ? { passing: true } : {}) };
     throw e;
   } finally {
     clearTimeout(firstToken);

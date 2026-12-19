@@ -26,8 +26,8 @@ export interface CallInput {
   readonly onProgress?: (progress: Progress) => void;
   /** Start in unconstrained mode (a remembered model, or the debug flag). */
   readonly unconstrained?: boolean;
-  /** The schema was rejected and the call switched to unconstrained mode. */
-  readonly onFallback?: () => void;
+  /** The schema was rejected and the call switched to unconstrained mode. `lasting`: worth remembering for the model. */
+  readonly onFallback?: (lasting: boolean) => void;
   readonly limits?: Limits;
   /** A Refinement: see `VariationInput.refinement`. */
   readonly refinement?: { readonly base: PatchJson };
@@ -76,7 +76,7 @@ export async function runCall(input: CallInput): Promise<CallResult> {
     if (result.ok) return done();
     if (result.failure === 'schema_rejected' && !unconstrained) {
       unconstrained = true;
-      input.onFallback?.();
+      input.onFallback?.(!result.passing);
       continue;
     }
     if (!RETRIED.has(result.failure) || retries >= 1) return done();

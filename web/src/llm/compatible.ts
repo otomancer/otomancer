@@ -69,7 +69,8 @@ export function createCompatibleAdapter(config: AdapterConfig, preset: PresetId,
     if (status === 401 || (status === 403 && !moderated)) return new LlmError('auth', `${provider} rejected the key (HTTP ${status})`);
     if (status === 429) return new LlmError('rate_limit', `${provider} rate limit`, retryAfter(headers.get('retry-after')));
     if (routes && (status === 404 || status === 503) && UNROUTABLE.test(message)) {
-      const error = new LlmError('schema_rejected', message);
+      // A 503 may as well be an outage of the model's providers.
+      const error = new LlmError('schema_rejected', message, undefined, undefined, status === 503);
       unroutable.add(error);
       return error;
     }

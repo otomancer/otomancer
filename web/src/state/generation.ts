@@ -265,8 +265,8 @@ export function createGenerator(deps: GeneratorDeps): Generator {
         signal,
         unconstrained: resolved.unconstrained === true || !resolved.adapter.capabilities.constrainedOutput(resolved.model),
         onProgress: (progress) => patchCard(id, index, (v) => ({ ...v, progress })),
-        onFallback: () => {
-          deps.onSchemaRejected?.(resolved.rememberAs ?? resolved.provider, resolved.model);
+        onFallback: (lasting) => {
+          if (lasting) deps.onSchemaRejected?.(resolved.rememberAs ?? resolved.provider, resolved.model);
           patchCard(id, index, (v) => ({ ...v, unconstrained: true }));
         },
         ...(deps.sleep ? { sleep: deps.sleep } : {}),

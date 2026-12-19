@@ -55,12 +55,15 @@ export class LlmError extends Error {
   readonly retryAfterMs: number | undefined;
   /** The provider's own words, when it sent any: the only text of an error that is shown, untranslated. */
   readonly providerText: string | undefined;
-  constructor(kind: LlmErrorKind, message: string, retryAfterMs?: number, providerText?: string) {
+  /** A `schema_rejected` that may be a passing condition: fall back for this call, remember nothing about the model. */
+  readonly passing: boolean;
+  constructor(kind: LlmErrorKind, message: string, retryAfterMs?: number, providerText?: string, passing = false) {
     super(message);
     this.name = 'LlmError';
     this.kind = kind;
     this.retryAfterMs = retryAfterMs;
     this.providerText = providerText;
+    this.passing = passing;
   }
 }
 

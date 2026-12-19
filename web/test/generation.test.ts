@@ -15,6 +15,7 @@ import type { GenerationRecord } from '../src/llm/record.ts';
 import type { RefineSource } from '../src/llm/refine.ts';
 import type { MorphSource } from '../src/state/morph.ts';
 import { openDb } from '../src/library/idb.ts';
+import { createCompatibleAdapter } from '../src/llm/compatible.ts';
 
 async function setup(scripts: Parameters<typeof createMockAdapter>[0], overrides: Partial<GeneratorDeps> = {}) {
   const idb = new IDBFactory();
@@ -524,4 +525,19 @@ test('a Generation started for B does not load into A when Morph was left meanwh
   assert.deepEqual(loaded, []);
   assert.equal(store.state.patch.name, 'Init');
   assert.ok(library.state.items.some((i) => i.origin === 'variation'), 'still kept in the Library');
+});
+
+test('a routing 503 may be a passing outage: that call falls back, and nothing is remembered about the model', async () => {
+  const formats: boolean[] = [];
+  const adapter = createCompatibleAdapter({ baseUrl: 'https://openrouter.ai/api/v1' }, 'openrouter', async (_url, init) => {
+    formats.push('response_format' in JSON.parse(init.body));
+    const body = JSON.stringify({ error: { code: 503, message: 'There is no available model provider that meets your routing requirements' } });
+    return { status: 503, headers: { get: () => null }, body: null, text: async () => body };
+  });
+  const remembered: string[] = [];
+  const { generator } = await setup([], { resolve: () => ({ adapter, provider: 'openrouter', model: 'a/b' }), onSchemaRejected: (_p, m) => void remembered.push(m) });
+  await generator.generate('x');
+  assert.ok(formats.includes(false), 'the call did fall back');
+  assert.equal(generator.state.turns[0]!.variations[0]!.unconstrained, true);
+  assert.deepEqual(remembered, []);
 });
