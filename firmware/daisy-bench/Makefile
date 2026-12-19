@@ -11,8 +11,9 @@ SYSTEM_FILES_DIR = $(LIBDAISY_DIR)/core
 REVERB_LINES ?= 8
 
 CORE = ../../core/src
-CPP_SOURCES = src/main.cpp src/bench_runner.cpp \
-  $(CORE)/c_api.cpp $(CORE)/effects.cpp $(CORE)/engine.cpp $(CORE)/modulation.cpp $(CORE)/pattern.cpp $(CORE)/wavetables.cpp
+# Every core source, by the same glob as core/CMakeLists.txt (and gen-ldscript.sh): the one list of the core's files.
+CORE_SOURCES = $(sort $(wildcard $(CORE)/*.cpp))
+CPP_SOURCES = src/main.cpp src/bench_runner.cpp $(CORE_SOURCES)
 
 C_INCLUDES += -Isrc -I../../core/include -I$(CORE) -Igenerated
 C_DEFS += -DLLM_MAX_VOICES=8 -DLLM_REVERB_LINES=$(REVERB_LINES)
@@ -20,7 +21,11 @@ C_DEFS += -DLLM_MAX_VOICES=8 -DLLM_REVERB_LINES=$(REVERB_LINES)
 # The core is C++20. libDaisy's own default standard is older and is overridable.
 CPP_STANDARD = -std=gnu++20
 
-# ~19 MB of static storage do not fit the internal RAM: the core's .bss goes to SDRAM (see core_sdram.lds). The extra -T
-# script is added after libDaisy's Makefile is included so that nothing there resets LDFLAGS.
+# ~19 MB of static storage do not fit the internal RAM: the core's .bss goes to SDRAM (see core_sdram.lds.in). The extra
+# linker script is generated from the core source list when make parses this file (BUILD_DIR is libDaisy's: build).
+CORE_LDS = build/core_sdram.lds
+$(shell mkdir -p build && bash gen-ldscript.sh $(CORE) build > $(CORE_LDS))
+
 include $(SYSTEM_FILES_DIR)/Makefile
-LDFLAGS += -Wl,-T,$(CURDIR)/core_sdram.lds
+# Added after the include so that nothing in libDaisy's Makefile resets it (libDaisy only appends to LDFLAGS).
+LDFLAGS += -Wl,-T,$(CURDIR)/$(CORE_LDS)

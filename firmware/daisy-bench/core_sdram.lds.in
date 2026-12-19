@@ -1,0 +1,16 @@
+/* Extra linker script (passed with -T after libDaisy's own): the core's static storage (~19 MB: Engine with its delay and
+ * reverb lines, 16.7 MB of wavetables) goes to SDRAM instead of the 512 KB of internal RAM. INSERT BEFORE .bss makes
+ * these output sections win the matching input sections over libDaisy's own .bss. TEMPLATE: gen-ldscript.sh fills in
+ * the placeholder line below with one line per core/src/*.cpp, matched by the path build/<name>.o (libDaisy's own objects are archive
+ * members of libdaisy.a and cannot match a path in the build directory). If libDaisy's memory region is not called SDRAM, change it here. */
+SECTIONS
+{
+  .llm_core_bss (NOLOAD) : ALIGN(32)
+  {
+    __llm_core_bss_start = .;
+@CORE_OBJECTS@
+    . = ALIGN(32);
+    __llm_core_bss_end = .;
+  } > SDRAM
+}
+INSERT BEFORE .bss;

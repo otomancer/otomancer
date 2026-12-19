@@ -49,8 +49,8 @@ bool parseScript(const std::string& text, std::vector<NoteEvent>* events, Script
     unsigned long a = 0, b = 0, c = 0;
     if (word == "measure" && (t >> a)) measure = static_cast<uint32_t>(a);
     else if (word == "until" && (t >> a)) until = static_cast<uint32_t>(a);
-    else if (word == "on" && (t >> a >> b >> c)) events->push_back({static_cast<uint32_t>(a), 1u, static_cast<uint32_t>(b), static_cast<uint32_t>(c)});
-    else if (word == "off" && (t >> a >> b)) events->push_back({static_cast<uint32_t>(a), 0u, static_cast<uint32_t>(b), 0u});
+    else if (word == "on" && (t >> a >> b >> c)) events->push_back({static_cast<uint32_t>(a), NoteKind::On, static_cast<uint32_t>(b), static_cast<uint32_t>(c)});
+    else if (word == "off" && (t >> a >> b)) events->push_back({static_cast<uint32_t>(a), NoteKind::Off, static_cast<uint32_t>(b), 0u});
     else {
       *error = "line " + std::to_string(n) + ": not a resolved script line";
       return false;

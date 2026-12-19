@@ -21,11 +21,16 @@
 namespace llmsynth::bench {
 
 inline constexpr int kMaxBlock = 256;
+// libDaisy's USB log buffer holds 128 bytes; a report line is at most kMaxReportLine characters, and a longer one is an ERROR.
+inline constexpr int kLogBuffer = 128;
+inline constexpr int kMaxReportLine = 120;
+
+enum class NoteKind : uint32_t { Off = 0, On = 1 };
 
 // A note event of the script. All fields are 32-bit so that the input hash is the same on every target.
 struct NoteEvent {
   uint32_t frame;
-  uint32_t kind;  // 1 = note-on, 0 = note-off
+  NoteKind kind;
   uint32_t note;
   uint32_t velocity;
 };
@@ -60,6 +65,11 @@ struct Job {
 // `fxScratch` is a second, caller-owned Effects instance (it is large: place it in SDRAM on the Daisy).
 // Returns 0, or non-zero after an ERROR line. The first call of the process measures the wavetable generation.
 int run(const Job& job, const Platform& platform, Effects* fxScratch);
+
+// The fx parameters of a Patch blob, as the Effects chain takes them. This mirrors Engine::fxParams() (core/src/engine.cpp),
+// which is private; bench_runner_test compares the two through llm_effective_param, so a drift fails a test. Needs a blob
+// of llm_patch_size() bytes.
+FxParams fxParamsFromBlob(const void* blob);
 
 // The FNV-1a hash of the inputs (Patch blob, events, window, sample rate, block): the same inputs give the same hash on
 // every target, so a report can be matched to the Patch and note script it came from.

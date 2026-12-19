@@ -35,6 +35,8 @@ export interface BenchReport {
 /** The share of the cycle budget the 8 voices plus effects may use. */
 export const BUDGET_SHARE = 0.7;
 export const WAVETABLE_LIMIT_MS = 3000;
+/** The CPU clocks a Daisy Seed runs at (libDaisy: 400 MHz, or 480 MHz with the boost). Anything else means the clock was read wrongly. */
+export const DAISY_CPU_HZ = [400_000_000, 480_000_000];
 
 const fields = (line: string): Record<string, string> => {
   const out: Record<string, string> = {};
@@ -115,10 +117,15 @@ export interface Evaluation {
   warnings: string[];
 }
 
+/** Printed under the per-module table: the rows come from differences between runs and overlap. */
+export const MODULE_COST_NOTE =
+  'The rows overlap and do not sum: "engine, no voice sounding" already contains the effects chain (on silence), "effects chain" is measured on a noise input, and "one voice" and "8 voices" are differences between runs. Only the last row is an acceptance figure. The core has no per-stage bypass, so Drive, Chorus, Delay, Reverb and Tone cannot be split without instrumenting it (README, per-module cost).';
+
 /**
  * The two acceptance figures: 8 voices plus effects <= 70 % of the budget (cpu_hz / sample rate, ~10k cycles per sample at
- * 480 MHz and 48 kHz), wavetable generation at boot <= 3 s. A host capture (fw=host) is refused unless `allowHost` is set:
- * native timings are not Daisy figures.
+ * 480 MHz and 48 kHz), wavetable generation at boot <= 3 s. The budget comes from the reported `cpu_hz`, so a clock that is
+ * not 400 or 480 MHz fails the check instead of silently giving a wrong budget. A host capture (fw=host) is refused.
+ * `allowHost` is for tests only (it also skips the clock check); the CLI has no flag for it.
  */
 export function evaluate(r: BenchReport, opts: { allowHost?: boolean } = {}): Evaluation {
   const checks: Check[] = [];
@@ -127,6 +134,7 @@ export function evaluate(r: BenchReport, opts: { allowHost?: boolean } = {}): Ev
 
   add('report is complete', r.complete && r.errors.length === 0, r.errors.length ? `firmware error: ${r.errors.join('; ')}` : r.complete ? 'DONE seen' : 'no DONE line: the capture is cut off');
   add('measured on a Daisy', r.firmware === 'daisy' || !!opts.allowHost, r.firmware === 'daisy' ? 'fw=daisy' : `fw=${r.firmware}: not a board measurement`);
+  add('plausible Daisy CPU clock', !!opts.allowHost || DAISY_CPU_HZ.includes(r.cpuHz), `cpu_hz=${r.cpuHz} (a Daisy Seed runs at ${DAISY_CPU_HZ.join(' or ')})`);
   add('polyphony 8', r.voices === 8, `the core was built with ${r.voices} voices`);
 
   const budget = r.sampleRate > 0 ? r.cpuHz / r.sampleRate : NaN;
@@ -154,10 +162,10 @@ export function evaluate(r: BenchReport, opts: { allowHost?: boolean } = {}): Ev
   const modules: ModuleCost[] = [];
   const run = (n: string) => r.runs[n]?.cyclesPerSample;
   const v0 = run('voices-0'), v1 = run('voices-1'), fx = run('fx-only');
-  if (v0 !== undefined) modules.push({ name: 'engine, no voice sounding', cyclesPerSample: v0, note: 'voices-0: control rate, silent voices skipped, effects chain on silence' });
-  if (fx !== undefined) modules.push({ name: 'effects chain', cyclesPerSample: fx, note: 'fx-only: Drive, Chorus, Delay, Reverb, Tone and limiter on a noise input' });
-  if (v1 !== undefined && v8) modules.push({ name: 'one voice', cyclesPerSample: (v8.cyclesPerSample - v1) / 7, note: '(voices-8 minus voices-1) / 7: oscillators, filter, envelopes, modulation' });
-  if (v0 !== undefined && v8) modules.push({ name: '8 voices', cyclesPerSample: v8.cyclesPerSample - v0, note: 'voices-8 minus voices-0' });
+  if (v0 !== undefined) modules.push({ name: 'engine, no voice sounding', cyclesPerSample: v0, note: 'voices-0: control rate plus the effects chain on silence (includes the effects row, on a different input)' });
+  if (fx !== undefined) modules.push({ name: 'effects chain', cyclesPerSample: fx, note: 'fx-only: the whole chain (Drive, Chorus, Delay, Reverb, Tone, limiter) on a noise input; not split further' });
+  if (v1 !== undefined && v8) modules.push({ name: 'one voice', cyclesPerSample: (v8.cyclesPerSample - v1) / 7, note: '(voices-8 minus voices-1) / 7: oscillators, filter, envelopes, modulation; effects cost cancels out only if constant' });
+  if (v0 !== undefined && v8) modules.push({ name: '8 voices', cyclesPerSample: v8.cyclesPerSample - v0, note: 'voices-8 minus voices-0: the voices plus the extra effects cost on a sounding input' });
   if (v8) modules.push({ name: 'total, 8 voices plus effects', cyclesPerSample: v8.cyclesPerSample, note: 'voices-8: the acceptance figure' });
 
   return { checks, accepted: checks.every((c) => c.ok), budgetPerSample: budget, limitPerSample: limit, figure, modules, warnings };
@@ -169,6 +177,7 @@ export function formatEvaluation(r: BenchReport, e: Evaluation): string {
   out.push('');
   out.push('Per-module cost (cycles per sample):');
   for (const m of e.modules) out.push(`  ${m.name.padEnd(30)} ${m.cyclesPerSample.toFixed(0).padStart(7)}  ${((100 * m.cyclesPerSample) / e.budgetPerSample).toFixed(1).padStart(5)} %  ${m.note}`);
+  out.push('  ' + MODULE_COST_NOTE);
   out.push('');
   out.push('Acceptance:');
   for (const c of e.checks) out.push(`  ${c.ok ? 'ok  ' : 'FAIL'} ${c.name}: ${c.detail}`);

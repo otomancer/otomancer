@@ -19,7 +19,7 @@
 using namespace daisy;
 
 // The core keeps ~19 MB of static storage (Engine with the delay and reverb lines, 16.7 MB of wavetables): it cannot
-// live in the 512 KB of internal RAM. core_sdram.lds places the core objects' .bss in SDRAM (see the README). Two
+// live in the 512 KB of internal RAM. core_sdram.lds.in (generated per build) places the core objects' .bss in SDRAM (see the README). Two
 // consequences handled here:
 //  - SDRAM only works after the board is initialised, but the core's static constructors (Engine) run before main().
 //    A higher-priority constructor initialises the board first, then clears the SDRAM section (not zeroed by startup).
@@ -74,7 +74,7 @@ int main() {
   job.sampleRate = kSampleRate;
   job.block = kBlock;
   job.only = nullptr;
-  const llmsynth::bench::Platform platform{nullptr, cycles, millis, emit, SystemCoreClock, "daisy"};
+  const llmsynth::bench::Platform platform{nullptr, cycles, millis, emit, System::GetSysClkFreq(), "daisy"};
 
   llmsynth::bench::run(job, platform, fx);
 

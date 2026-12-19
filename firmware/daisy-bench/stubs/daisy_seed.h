@@ -17,7 +17,6 @@ inline CoreDebug_Type g_stubCoreDebug;
 #define CoreDebug (&g_stubCoreDebug)
 #define CoreDebug_DEMCR_TRCENA_Msk (1u << 24)
 #define DWT_CTRL_CYCCNTENA_Msk (1u << 0)
-inline uint32_t SystemCoreClock = 480000000u;
 
 #define DSY_SDRAM_BSS __attribute__((section(".sdram_bss")))
 
@@ -32,6 +31,7 @@ class DaisySeed {
 inline void DaisySeed::PrintLine(const char*, ...) {}
 class System {
  public:
+  static uint32_t GetSysClkFreq() { return 480000000u; }
   static uint32_t GetNow() { return 0; }
   static void Delay(uint32_t ms) { (void)ms; }
 };

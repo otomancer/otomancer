@@ -12,7 +12,6 @@ namespace {
 
 constexpr uint32_t kFnvOffset = 2166136261u;
 constexpr uint32_t kFnvPrime = 16777619u;
-constexpr int kLineMax = 128;
 
 uint32_t fnv(uint32_t h, const void* data, size_t n) {
   const auto* p = static_cast<const unsigned char*>(data);
@@ -31,12 +30,12 @@ struct Out {
 };
 
 bool Out::line(const char* fmt, ...) {
-  char buf[kLineMax];
+  char buf[kLogBuffer];
   va_list args;
   va_start(args, fmt);
   const int n = std::vsnprintf(buf, sizeof buf, fmt, args);
   va_end(args);
-  const bool fits = n >= 0 && n <= 120;
+  const bool fits = n >= 0 && n <= kMaxReportLine;
   if (!fits) std::snprintf(buf, sizeof buf, "ERROR report line too long");  // never truncate silently: a cut line would be misread
   p.emit(p.ctx, buf);
   return fits;
@@ -101,7 +100,7 @@ RunStats runCore(const Job& job, const Platform& p, uint32_t overhead, int maxNo
   for (uint32_t f = 0; f + static_cast<uint32_t>(job.block) <= job.script.untilFrame; f += static_cast<uint32_t>(job.block)) {
     while (next < job.script.count && job.script.events[next].frame <= f) {
       const NoteEvent& e = job.script.events[next++];
-      if (e.kind == 1) {
+      if (e.kind == NoteKind::On) {
         if (notes < maxNotes) {
           llm_note_on(static_cast<int>(e.note), static_cast<int>(e.velocity));
           ++notes;
@@ -135,26 +134,7 @@ RunStats runFxOnly(const Job& job, const Platform& p, uint32_t overhead, Effects
     *ok = false;
     return s;
   }
-  schema::PatchBlob patch;
-  std::memcpy(&patch, job.blob, sizeof patch);
-  const schema::EngineParams& e = patch.engine;
-  FxParams f;
-  f.driveAmount = e.fx_drive_amount;
-  f.driveMix = e.fx_drive_mix;
-  f.chorusRate = e.fx_chorus_rate;
-  f.chorusDepth = e.fx_chorus_depth;
-  f.chorusMix = e.fx_chorus_mix;
-  f.delayTimeMs = delayTimeMs(e.fx_delay_sync != 0, e.fx_delay_time, e.fx_delay_division, patch.tempo);
-  f.delayFeedback = e.fx_delay_feedback;
-  f.delayDamping = e.fx_delay_damping;
-  f.delayPingPong = e.fx_delay_pingPong != 0;
-  f.delayMix = e.fx_delay_mix;
-  f.reverbSize = e.fx_reverb_size;
-  f.reverbDecay = e.fx_reverb_decay;
-  f.reverbDamping = e.fx_reverb_damping;
-  f.reverbPreDelay = e.fx_reverb_preDelay;
-  f.reverbMix = e.fx_reverb_mix;
-  f.toneTilt = e.fx_tone_tilt;
+  const FxParams f = fxParamsFromBlob(job.blob);
 
   fx->init(job.sampleRate);
   uint32_t rng = 12345u;
@@ -195,13 +175,37 @@ bool report(Out& out, const char* name, int notes, const RunStats& s) {
 
 }  // namespace
 
+FxParams fxParamsFromBlob(const void* blob) {
+  schema::PatchBlob patch;
+  std::memcpy(&patch, blob, sizeof patch);
+  const schema::EngineParams& e = patch.engine;
+  FxParams f;
+  f.driveAmount = e.fx_drive_amount;
+  f.driveMix = e.fx_drive_mix;
+  f.chorusRate = e.fx_chorus_rate;
+  f.chorusDepth = e.fx_chorus_depth;
+  f.chorusMix = e.fx_chorus_mix;
+  f.delayTimeMs = delayTimeMs(e.fx_delay_sync != 0, e.fx_delay_time, e.fx_delay_division, patch.tempo);
+  f.delayFeedback = e.fx_delay_feedback;
+  f.delayDamping = e.fx_delay_damping;
+  f.delayPingPong = e.fx_delay_pingPong != 0;
+  f.delayMix = e.fx_delay_mix;
+  f.reverbSize = e.fx_reverb_size;
+  f.reverbDecay = e.fx_reverb_decay;
+  f.reverbDamping = e.fx_reverb_damping;
+  f.reverbPreDelay = e.fx_reverb_preDelay;
+  f.reverbMix = e.fx_reverb_mix;
+  f.toneTilt = e.fx_tone_tilt;
+  return f;
+}
+
 uint32_t inputsHash(const Job& job) {
   uint32_t h = kFnvOffset;
   h = fnv(h, job.blob, static_cast<size_t>(job.blobSize));
   for (int i = 0; i < job.script.count; ++i) {
     const NoteEvent& e = job.script.events[i];
     h = fnvU32(h, e.frame);
-    h = fnvU32(h, e.kind);
+    h = fnvU32(h, static_cast<uint32_t>(e.kind));
     h = fnvU32(h, e.note);
     h = fnvU32(h, e.velocity);
   }
@@ -219,7 +223,7 @@ int run(const Job& job, const Platform& p, Effects* fxScratch) {
     return 2;
   }
   int onCount = 0;
-  for (int i = 0; i < job.script.count; ++i) onCount += job.script.events[i].kind == 1 ? 1 : 0;
+  for (int i = 0; i < job.script.count; ++i) onCount += job.script.events[i].kind == NoteKind::On ? 1 : 0;
 
   // Boot: the first llm_init of the process generates the wavetables. Timed by the wall clock and by the cycle counter.
   const uint32_t ms0 = p.millis(p.ctx);

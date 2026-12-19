@@ -70,3 +70,11 @@ export function measureNative(llmBench: string, id: string, blob: Uint8Array, sc
     rmSync(dir, { recursive: true, force: true });
   }
 }
+
+/** How many of the top candidates `bench:prepare` lists for the board (the native order is only a proxy). */
+export const DEFAULT_CANDIDATES = 3;
+
+/** The commands that prepare the firmware inputs for the top `n` candidates, in native rank order. */
+export function candidateCommands(ranking: Candidate[], n: number): string[] {
+  return ranking.slice(0, n).map((c, i) => `pnpm bench:prepare --patch ${c.id}   # native rank ${i + 1}`);
+}

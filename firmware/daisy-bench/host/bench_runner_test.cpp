@@ -35,7 +35,7 @@ void fakeEmit(void* ctx, const char* line) { static_cast<FakeClock*>(ctx)->lines
 // 8 notes held from the start (a few frames apart), measured from 0.5 s to 1.5 s at 48 kHz, block 48.
 std::vector<NoteEvent> chord() {
   std::vector<NoteEvent> e;
-  for (uint32_t i = 0; i < 8; ++i) e.push_back({i * 480u, 1, 48 + 4 * i, 100});
+  for (uint32_t i = 0; i < 8; ++i) e.push_back({i * 480u, NoteKind::On, 48 + 4 * i, 100});
   return e;
 }
 
@@ -90,7 +90,40 @@ const std::string* runLine(const std::vector<std::string>& lines, const char* na
 
 }  // namespace
 
+// The runner's copy of Engine::fxParams() against the core's own effective values (C ABI), field by field.
+static void checkFxParamsMirrorTheEngine() {
+  using llmsynth::schema::ParamId;
+  llmsynth::schema::PatchBlob p = initBlob();
+  llmsynth::schema::EngineParams& e = p.engine;
+  e.fx_drive_amount = 41; e.fx_drive_mix = 62; e.fx_chorus_rate = 1.7f; e.fx_chorus_depth = 33; e.fx_chorus_mix = 27;
+  e.fx_delay_time = 612; e.fx_delay_sync = 0; e.fx_delay_feedback = 44; e.fx_delay_damping = 57; e.fx_delay_pingPong = 0;
+  e.fx_delay_mix = 19; e.fx_reverb_size = 71; e.fx_reverb_decay = 4.5f; e.fx_reverb_damping = 23; e.fx_reverb_preDelay = 37;
+  e.fx_reverb_mix = 29; e.fx_tone_tilt = -3.5f;
+  llm_init(48000.0f);
+  std::memcpy(llm_patch_buffer(0), &p, sizeof p);
+  CHECK(llm_load_patch(0) == 0);
+  const llmsynth::FxParams f = fxParamsFromBlob(&p);
+  auto eff = [](ParamId id) { return llm_effective_param(static_cast<int>(id)); };
+  CHECK_NEAR(f.driveAmount, eff(ParamId::fx_drive_amount), 1e-6);
+  CHECK_NEAR(f.driveMix, eff(ParamId::fx_drive_mix), 1e-6);
+  CHECK_NEAR(f.chorusRate, eff(ParamId::fx_chorus_rate), 1e-6);
+  CHECK_NEAR(f.chorusDepth, eff(ParamId::fx_chorus_depth), 1e-6);
+  CHECK_NEAR(f.chorusMix, eff(ParamId::fx_chorus_mix), 1e-6);
+  CHECK_NEAR(f.delayTimeMs, eff(ParamId::fx_delay_time), 1e-6);  // not synced: the time as set
+  CHECK_NEAR(f.delayFeedback, eff(ParamId::fx_delay_feedback), 1e-6);
+  CHECK_NEAR(f.delayDamping, eff(ParamId::fx_delay_damping), 1e-6);
+  CHECK((eff(ParamId::fx_delay_pingPong) != 0.0f) == f.delayPingPong);
+  CHECK_NEAR(f.delayMix, eff(ParamId::fx_delay_mix), 1e-6);
+  CHECK_NEAR(f.reverbSize, eff(ParamId::fx_reverb_size), 1e-6);
+  CHECK_NEAR(f.reverbDecay, eff(ParamId::fx_reverb_decay), 1e-6);
+  CHECK_NEAR(f.reverbDamping, eff(ParamId::fx_reverb_damping), 1e-6);
+  CHECK_NEAR(f.reverbPreDelay, eff(ParamId::fx_reverb_preDelay), 1e-6);
+  CHECK_NEAR(f.reverbMix, eff(ParamId::fx_reverb_mix), 1e-6);
+  CHECK_NEAR(f.toneTilt, eff(ParamId::fx_tone_tilt), 1e-6);
+}
+
 int main() {
+  checkFxParamsMirrorTheEngine();
   const std::vector<std::string> a = runAll();
 
   // The report has the documented shape and every line fits the 128-byte libDaisy log buffer.

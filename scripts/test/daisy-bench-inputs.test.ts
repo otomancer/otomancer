@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { definition, encodePatchJson, initPatch } from '../../schema/src/index.ts';
 import { loadFactoryPatches, llmBench, noteScriptPath } from '../daisy-bench/prepare.ts';
-import { pickHeaviest } from '../daisy-bench/rank.ts';
+import { candidateCommands, pickHeaviest } from '../daisy-bench/rank.ts';
 import { parseReport } from '../daisy-bench/report.ts';
 import {
   BENCH_BLOCK, BENCH_SAMPLE_RATE, formatNoteScriptHeader, formatPatchBlobHeader, formatResolvedScript, inputsHash, parseNoteScript, parsePatchBlobHeader,
@@ -99,4 +99,12 @@ test('the heaviest Patch is the highest native cost among Patches that reach 8 v
   assert.equal(tie.chosen.id, 'b');
   assert.match(tie.warnings.join('\n'), /within 5 %/);
   assert.throws(() => pickHeaviest([{ id: 'a', nsPerSample: 1, peakVoices: 2 }]), /8 sounding voices/);
+});
+
+test('the top candidates are listed with a command each, in native rank order', () => {
+  const ranking = [{ id: 'x', nsPerSample: 3, peakVoices: 8 }, { id: 'y', nsPerSample: 2, peakVoices: 8 }, { id: 'z', nsPerSample: 1, peakVoices: 8 }];
+  const cmds = candidateCommands(ranking, 2);
+  assert.equal(cmds.length, 2);
+  assert.match(cmds[0]!, /--patch x .*rank 1/);
+  assert.match(cmds[1]!, /--patch y .*rank 2/);
 });

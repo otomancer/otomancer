@@ -2,13 +2,18 @@
 // checks; none of them is, or resembles, a measurement on a Daisy Seed3.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { root } from '../lib/render.ts';
 import { evaluate, formatEvaluation, parseReport } from '../daisy-bench/report.ts';
 
-const SYNTHETIC_CAPTURE = (over: { v8?: number; initMs?: number; fw?: string; done?: boolean; peak?: number } = {}): string =>
+const SYNTHETIC_CAPTURE = (over: { v8?: number; initMs?: number; fw?: string; done?: boolean; peak?: number; cpu?: number } = {}): string =>
   [
     'some unrelated log line',
     'LLMBENCH 1 fw=' + (over.fw ?? 'daisy') + ' patch=factory:synthetic inputs=0xdeadbeef',
-    'CONFIG sr=48000 block=48 voices=8 reverb_lines=8 cpu_hz=480000000 overhead=7',
+    'CONFIG sr=48000 block=48 voices=8 reverb_lines=8 cpu_hz=' + (over.cpu ?? 480000000) + ' overhead=7',
     'SCRIPT notes=8 measure_from=72000 until=240000',
     `WAVETABLE init_ms=${over.initMs ?? 2000} init_cycles=960000000`,
     'RUN name=voices-0 notes=0 blocks=3500 cps100=100000 max_block=5000 min_block=4000 peak=0 sum=0x00000001',
@@ -69,4 +74,32 @@ test('a worst block over the whole budget is a warning, not a failure', () => {
   const e = evaluate(r);
   assert.equal(e.accepted, true);
   assert.match(e.warnings.join('\n'), /underrun/);
+});
+
+test('a CPU clock that is not 400 or 480 MHz fails instead of giving a wrong budget', () => {
+  assert.equal(evaluate(parseReport(SYNTHETIC_CAPTURE({ cpu: 400000000, v8: 580000 }))).accepted, true); // 400 MHz: limit 5833
+  assert.equal(evaluate(parseReport(SYNTHETIC_CAPTURE({ cpu: 400000000, v8: 600000 }))).accepted, false); // 6000 > 0.7 * 8333
+  const stale = evaluate(parseReport(SYNTHETIC_CAPTURE({ cpu: 64000000 })));
+  assert.equal(stale.accepted, false);
+  assert.match(stale.checks.find((c) => !c.ok)!.name, /CPU clock/);
+});
+
+test('the per-module table says plainly that its rows overlap', () => {
+  const r = parseReport(SYNTHETIC_CAPTURE());
+  assert.match(formatEvaluation(r, evaluate(r)), /overlap and do not sum/);
+});
+
+test('the command line has no way to accept a host capture', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'llm-check-'));
+  try {
+    const file = join(dir, 'c.txt');
+    writeFileSync(file, SYNTHETIC_CAPTURE({ fw: 'host' })); // a SYNTHETIC host capture
+    const cli = join(root, 'scripts/daisy-bench/check.ts');
+    assert.equal(spawnSync('node', [cli, file], { encoding: 'utf8' }).status, 1);
+    assert.equal(spawnSync('node', [cli, file, '--allow-host'], { encoding: 'utf8' }).status, 1, 'the old flag is gone');
+    writeFileSync(file, SYNTHETIC_CAPTURE());
+    assert.equal(spawnSync('node', [cli, file], { encoding: 'utf8' }).status, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
