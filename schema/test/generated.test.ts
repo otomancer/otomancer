@@ -11,8 +11,8 @@ const outDir = mkdtempSync(join(tmpdir(), 'llm-synth-gen-'));
 const written = writeGenerated(definition, outDir);
 
 test('the generator writes the C++ header, TS types, UI metadata, both LLM-facing schemas and the mapping fixture', () => {
-  assert.deepEqual(readdirSync(outDir).sort(), ['llm-schemas.json', 'mapping-fixture.txt', 'patch-types.ts', 'patch_schema.h', 'ui-metadata.ts']);
-  assert.deepEqual([...written].sort(), readdirSync(outDir).sort());
+  assert.deepEqual(readdirSync(outDir).sort(), ['llm-schemas.json', 'mapping-fixture.txt', 'messages', 'patch-types.ts', 'patch_schema.h', 'ui-metadata.ts']);
+  assert.deepEqual([...written].map((n) => n.split('/')[0]).filter((n, i, a) => a.indexOf(n) === i).sort(), readdirSync(outDir).sort());
   assert.match(readFileSync(join(outDir, 'patch_schema.h'), 'utf8'), /kParamCount = 83/);
 });
 

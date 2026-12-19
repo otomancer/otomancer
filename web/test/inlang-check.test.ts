@@ -24,6 +24,8 @@ function withItalian(messages: Record<string, string>, run: (project: string) =>
     cpSync(join(web, 'project.inlang/settings.json'), join(dir, 'project.inlang/settings.json'));
     const settings = JSON.parse(readFileSync(join(dir, 'project.inlang/settings.json'), 'utf8'));
     settings.locales = ['en', 'it'];
+    // The temporary project has only the UI messages, not the schema's generated ones.
+    settings['plugin.inlang.messageFormat'].pathPattern = './messages/{locale}.json';
     settings.modules = [join(web, 'node_modules/@inlang/plugin-message-format/dist/index.js')];
     writeFileSync(join(dir, 'project.inlang/settings.json'), JSON.stringify(settings));
     writeFileSync(join(dir, 'messages/it.json'), JSON.stringify(messages));

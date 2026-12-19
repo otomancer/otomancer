@@ -141,13 +141,13 @@ test('the Edit table lists all 83 parameters, an edit marks the Patch, and undo 
   expect(problems).toEqual([]);
 });
 
-test('the production build has no pseudo-locale, and <html lang> is the active language', async ({ page }, testInfo) => {
+test('the production build lists the seven languages by their own names and no pseudo-locale, and <html lang> is the active language', async ({ page }, testInfo) => {
   test.skip(development(testInfo), 'the development build offers the pseudo-locale');
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.getByTestId('settings').click();
   await page.getByTestId('settings-tab-language').click();
-  await expect(page.getByTestId('language-select').locator('option')).toHaveText(['English']);
+  await expect(page.getByTestId('language-select').locator('option')).toHaveText(['English', 'Italiano', 'Français', 'Español', 'Deutsch', '日本語', '简体中文']);
   await expect(engine(page)).toHaveText(/^(Loading the engine\.\.\.|Engine ready)$/);
 });
 
@@ -175,7 +175,7 @@ test('a higher click on the key plays softer than a low one', async ({ page }) =
 
 // Switching the UI language while a note sounds (docs/localization.md, Detection and switching): the page does not
 // reload, the sound does not stop, and the UI re-renders in place. Development build only (pseudo-locale en-XA);
-// the de and ja smoke runs arrive with those locales.
+// the de and ja runs are in translations.spec.ts.
 test.describe('language switching', () => {
   test.beforeEach(({}, testInfo) => test.skip(!development(testInfo), 'needs the development build'));
 

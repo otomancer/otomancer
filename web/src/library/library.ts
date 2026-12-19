@@ -91,6 +91,8 @@ export interface Library {
   remove(id: string): Promise<void>;
   /** Clear history: deletes non-favourite `variation` entries and all Generation records. */
   clearHistory(): Promise<void>;
+  /** Shows the factory Patches in another UI language: the same Patches with other texts, so favourites stay. */
+  setFactory(entries: readonly FactoryEntry[]): void;
   /** The Patch as it leaves the Library: migrated, validated, and carrying the label's name. */
   read(id: string): ReadResult;
   /** Imports a file's text, whichever of the three shapes it is ([Export and import](../../../docs/library.md#export-and-import)). */
@@ -110,9 +112,11 @@ const isEntry = (v: unknown): v is LibraryEntry => {
   return typeof e.id === 'string' && typeof e.createdAt === 'number' && ORIGINS.has(e.origin as string) && typeof e.patch === 'object' && e.patch !== null && typeof e.label?.name === 'string';
 };
 
-export function createLibrary(env: LibraryEnvironment, factory: readonly FactoryEntry[], def: Definition = definition): Library {
+export function createLibrary(env: LibraryEnvironment, initialFactory: readonly FactoryEntry[], def: Definition = definition): Library {
   const now = env.now ?? (() => Date.now());
   const uuid = env.uuid ?? (() => globalThis.crypto.randomUUID());
+  /** The factory Patches with their texts in the UI language; `setFactory` swaps them when the language changes. */
+  let factory = initialFactory;
   let db: Db | null = null;
   let entries = new Map<string, LibraryEntry>();
   /** Entries whose write failed: kept in memory (and in a backup) until a later refresh finds them stored. */
@@ -419,6 +423,10 @@ export function createLibrary(env: LibraryEnvironment, factory: readonly Factory
         await d.clear('generations');
       });
       markNonEmpty();
+      publish();
+    },
+    setFactory(entries) {
+      factory = entries;
       publish();
     },
     read(id) {

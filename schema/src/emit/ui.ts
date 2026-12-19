@@ -12,10 +12,10 @@ export function humanize(key: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-const groupOf = (id: string): string => id.split('.').slice(0, -1).join('.');
+export const groupOf = (id: string): string => id.split('.').slice(0, -1).join('.');
 const leaf = (id: string): string => id.split('.').at(-1)!;
 
-function groupLabel(group: string): string {
+export function groupLabel(group: string): string {
   const slot = /^mod\[(\d+)\]$/.exec(group);
   return slot ? `Mod ${Number(slot[1]) + 1}` : (GROUP_LABELS[group] ?? humanize(group));
 }

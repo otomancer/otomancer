@@ -10,6 +10,7 @@
   import type { MacroRefusal } from '../state/macros.ts';
   import * as m from '../paraglide/messages.js';
   import { fmt, t } from '../i18n/i18n.svelte.ts';
+  import { groupMessage, paramMessage } from '../i18n/schemaText.ts';
   import { MACRO_COLOURS } from './macroColours.ts';
   import ParamControl from './ParamControl.svelte';
 
@@ -46,7 +47,7 @@
   let group = $state('');
   let changedOnly = $state(false);
 
-  const rows = $derived(filterParams({ params: uiParams, patch, definition, query, group: group || null, changedOnly }));
+  const rows = $derived(filterParams({ params: uiParams, patch, definition, query, group: group || null, changedOnly, extraText: (id) => t(paramMessage(id)) }));
 
   const number = (v: number) => fmt.number(v, { maximumFractionDigits: 3 });
   /** A value as the user reads it: numbers in the UI language with their unit, enums and booleans as they are. */
@@ -68,7 +69,7 @@
     <select data-testid="edit-group" aria-label={t(m.edit_group_label)} bind:value={group}>
       <option value="">{t(m.edit_group_all)}</option>
       {#each uiGroups as g (g.id)}
-        <option value={g.id}>{g.label}</option>
+        <option value={g.id}>{t(groupMessage(g.id))}</option>
       {/each}
     </select>
     <label class="changed"><input type="checkbox" data-testid="edit-changed-only" bind:checked={changedOnly} /> {t(m.edit_changed_only)}</label>
@@ -92,7 +93,7 @@
               title={t(m.edit_macro_dot, { n: macro + 1, name: patch.macros[macro]!.name || t(m.macro_default_name, { n: macro + 1 }) })}
             ></span>
           {/each}
-          <span class="meaning">{param.meaning}</span>
+          <span class="meaning">{t(paramMessage(param.id))}</span>
         </div>
         <div
           class="control"

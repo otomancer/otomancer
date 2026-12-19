@@ -21,7 +21,7 @@ Status: decided by *Localization in seven languages* (`.scratch/llm-synth/issues
 ## Detection and switching
 
 - **Order**: the language saved in Settings › Language; else the first entry of `navigator.languages` whose primary subtag matches a UI language (`zh-*` → `zh-Hans`); else English.
-- **Selector**: only in Settings › Language. (The `de` and `ja` smoke runs arrive with those locales.) Each language is listed by its own name (table above). No top-bar selector and no first-run step: detection covers first start.
+- **Selector**: only in Settings › Language. Each language is listed by its own name (table above). No top-bar selector and no first-run step: detection covers first start.
 - The choice is an app setting in the settings store ([architecture](architecture.md#settings)).
 - `<html lang>` always carries the active UI language.
 - **Switching is immediate and never reloads the page.** A reload would close the AudioContext and break the rule that nothing interrupts sound. Only the Svelte UI tree re-renders or re-mounts; the engine, `state`, the running Pattern, held notes, Morph and the Prompt being typed stay as they are.
@@ -72,7 +72,30 @@ Status: decided by *Localization in seven languages* (`.scratch/llm-synth/issues
   | Provenance | provenienza |
   | Generate mode / Perform mode | modalità Genera / modalità Suona |
 
-- **French, Spanish, German, Japanese, Simplified Chinese**: drafted by the agent under the same rule at the start of implementation, before any translation, and added here. Not reviewed by a native speaker for v1.
+- **French, Spanish, German, Japanese, Simplified Chinese**: drafted by the agent under the same rule at the start of ticket 31, before any translation (machine drafts, not reviewed by a native speaker for v1). They follow what synth players say in each language: English jargon where musicians keep it (prompt, patch, pattern, Latch, Morph), the ordinary word elsewhere, katakana for Japanese loanwords, and 音色 for *patch* in Chinese.
+
+  | Term | French | Spanish | German | Japanese | Simplified Chinese |
+  |---|---|---|---|---|---|
+  | Prompt | prompt (m.) | prompt (m.) | Prompt (m.) | プロンプト | 提示词 |
+  | Patch | patch (m.) | patch (m.) | Patch (m.) | パッチ | 音色 |
+  | Engine | moteur | motor | Klangerzeugung | エンジン | 引擎 |
+  | Generation | génération | generación | Generierung | 生成 | 生成 |
+  | Macro | macro (f.) | macro (f.) | Makro (n.) | マクロ | 宏 |
+  | Pattern | pattern (m.) | patrón | Pattern (n.) | パターン | 音型 |
+  | Tempo | tempo | tempo | Tempo | テンポ | 速度 |
+  | Note set | notes actives | notas activas | aktive Noten | 有効なノート | 当前音符 |
+  | Latch | Latch | Latch | Latch | ラッチ | 锁定 |
+  | Refinement | affinage (button "Affiner") | refinamiento (button "Refinar") | Verfeinerung (button "Verfeinern") | リファイン (button 「リファイン」) | 精修 (button "精修") |
+  | Variation | variante | variación | Variante | バリエーション | 变体 |
+  | Morph / Morph position | Morph / position du Morph | Morph / posición del Morph | Morph / Morph-Position | モーフ / モーフ位置 | 变形 / 变形位置 |
+  | Capture | capture (button "Capturer") | captura (button "Capturar") | Erfassung (button "Erfassen") | キャプチャー (button 「キャプチャー」) | 捕获 (button "捕获") |
+  | Explanation | explication | explicación | Erklärung | 説明 | 说明 |
+  | Factory Patch | patch d'usine | patch de fábrica | Werks-Patch | ファクトリーパッチ | 出厂音色 |
+  | Library / Library entry | bibliothèque / entrée de la bibliothèque | biblioteca / entrada de la biblioteca | Bibliothek / Bibliothekseintrag | ライブラリー / ライブラリー項目 | 音色库 / 音色库条目 |
+  | Provenance | provenance | procedencia | Herkunft | 由来 | 来源 |
+  | Generate mode / Perform mode | mode Générer / mode Jouer | modo Generar / modo Tocar | Modus Generieren / Modus Spielen | 生成モード / 演奏モード | 生成模式 / 演奏模式 |
+
+  Not terms of the table: the app's name, ids, enum values and units stay as in every language. The factory Patch *Init* keeps its name in every language (synth jargon, also what the Init Patch is called on other instruments).
 
 ## Parameter table
 
@@ -105,7 +128,7 @@ Status: decided by *Localization in seven languages* (`.scratch/llm-synth/issues
 
 - English is the source. An agent produces the other six, using the glossary. The owner reviews Italian. Native review of French, Spanish, German, Japanese and Chinese does not gate v1; corrections are welcome from the community.
 - Whoever changes an English string updates the other six in the same commit. Stale translations are not tracked in v1.
-- **CI fails** on: a key missing in any language, an orphan key not in English, a placeholder or plural-category mismatch against English, an invalid message. `@inlang/cli check` covers UI strings and parameter meanings; a small script checks the factory overlays against the factory slugs.
+- **CI fails** on: a key missing in any language, an orphan key not in English, a placeholder or plural-category mismatch against English, an invalid message. `@inlang/cli check` covers UI strings and parameter meanings; `pnpm check:i18n` also runs `scripts/check-factory-overlays.ts`, which checks the factory overlays against the factory files: every existing factory slug has an overlay (name, one name per named Macro, Prompt and Explanation where the Patch has them) in each of the six languages, the few-shot Patches have none (they stay English), and no overlay names an unknown slug. Slots not made yet have no file and are no error; `pnpm factory:add` creates one, and the check then fails until its overlays exist. The parameter overlays `schema/i18n/<tag>.json` are checked by the schema generator (exactly the schema's ids) and turned into the `param_*` and `group_*` messages under `schema/generated/messages/`, which `inlang check` reads next to `web/messages/`.
 - At runtime a missing message falls back to English.
 
 ## What stays in English

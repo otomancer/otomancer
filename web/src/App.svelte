@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { definition } from '@llm-synth/schema';
-  import { loadFactory, loadInit } from './factory/factory.ts';
+  import { loadInit } from './factory/factory.ts';
   import { createLibrary } from './library/library.ts';
   import type { ChannelLike, LibraryEnvironment } from './library/library.ts';
   import { stepTarget, visibleItems } from './library/browse.ts';
@@ -9,7 +9,8 @@
   import type { EngineHost, EngineSnapshot } from './engine/engineHost.ts';
   import { noPattern } from './engine/protocol.ts';
   import * as m from './paraglide/messages.js';
-  import { t } from './i18n/i18n.svelte.ts';
+  import { i18n, t } from './i18n/i18n.svelte.ts';
+  import { localizedFactory } from './factory/localize.ts';
   import { browserEnvironment } from './i18n/browser.ts';
   import { SETTINGS_KEY, loadSettings, updateSettings } from './settings/settings.ts';
   import { bindEngineToStore } from './state/engineSync.ts';
@@ -134,7 +135,9 @@
       openChannel: typeof BroadcastChannel === 'undefined' ? null : () => new BroadcastChannel('llm-synth-library') as unknown as ChannelLike,
     };
   }
-  const library = createLibrary(libraryEnvironment(), loadFactory());
+  // Factory text follows the UI language: the same Patches, shown (and sent out) with their translated texts.
+  const library = createLibrary(libraryEnvironment(), localizedFactory(i18n.language));
+  $effect(() => library.setFactory(localizedFactory(i18n.language)));
   let libraryState = $state(library.state);
   let filter = $state<Filter>('all');
   let query = $state('');

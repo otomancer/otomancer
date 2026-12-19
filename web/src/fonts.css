@@ -1,0 +1,15 @@
+/* System fonts only for CJK (docs/localization.md, Fonts). Each language gets its own stack so Han characters take
+   Japanese or Chinese glyph forms; nothing is bundled. The language is the UI language on <html lang>. */
+:lang(ja) {
+  font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', system-ui, sans-serif;
+}
+
+:lang(zh-Hans) {
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'WenQuanYi Micro Hei', system-ui, sans-serif;
+}
+
+/* Form controls do not inherit the font by default. */
+:lang(ja) :is(button, input, select, textarea),
+:lang(zh-Hans) :is(button, input, select, textarea) {
+  font-family: inherit;
+}

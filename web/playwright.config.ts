@@ -13,7 +13,7 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { browserName: 'chromium', trace: 'retain-on-failure' },
   projects: [
-    { name: 'production', testMatch: 'smoke.spec.ts', use: { baseURL: url } },
+    { name: 'production', testMatch: ['smoke.spec.ts', 'translations.spec.ts'], use: { baseURL: url } },
     { name: 'development-build', testMatch: 'smoke.spec.ts', use: { baseURL: devBuildUrl } },
   ],
   webServer: [

@@ -1,3 +1,4 @@
+import './fonts.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
 import { WebEngineHost } from './engine/webEngineHost.ts';

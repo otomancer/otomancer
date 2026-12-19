@@ -4,12 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "paraglide": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy globalVariable baseLocale --silent",
+    "paraglide": "node ../schema/src/cli.ts --out ../schema/generated && paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy globalVariable baseLocale --silent",
     "dev": "pnpm paraglide && vite",
     "build": "pnpm paraglide && vite build && NODE_ENV=development vite build --mode development --outDir dist-dev",
     "preview": "vite preview",
     "check": "pnpm paraglide && svelte-check --tsconfig ./tsconfig.json",
-    "check:i18n": "inlang check --project ./project.inlang",
+    "check:i18n": "node ../schema/src/cli.ts --out ../schema/generated && inlang check --project ./project.inlang",
     "test": "pnpm paraglide && node ../schema/src/cli.ts --out ../schema/generated && node --test test/*.test.ts",
     "test:e2e": "playwright test"
   },
