@@ -1,0 +1,72 @@
+// The adapter interface of the `llm` module ([Generation contract v1, Provider adapters](../../../docs/generation-contract.md#provider-adapters)).
+// An adapter is thin: HTTP and auth, the provider's schema dialect, its streaming protocol, cache markers, and the
+// mapping of stop reasons and errors. Everything else (composition, fan-out, parsing, validation) is shared code above.
+import type { LlmShape } from '@llm-synth/schema';
+
+export interface AdapterConfig {
+  /** The API root, for example `https://api.openai.com/v1`. */
+  readonly baseUrl: string;
+  /** Sent in a header, never in the URL or the body. Optional for local runtimes. */
+  readonly apiKey?: string;
+}
+
+/** One Variation's request, provider-neutral. The prefix (`system`, `examples`) is stable; `user` is the variable part. */
+export interface LlmRequest {
+  readonly model: string;
+  readonly effort: 'low' | 'medium' | 'high';
+  readonly system: string;
+  /** Few-shot pairs, oldest first. Part of the cached prefix. */
+  readonly examples: readonly { readonly user: string; readonly assistant: string }[];
+  readonly user: string;
+  /** The LLM-facing JSON Schema for the adapter's shape. */
+  readonly schema: Readonly<Record<string, unknown>>;
+  readonly schemaName: string;
+  readonly maxOutputTokens: number;
+  /** Identifies the shared prefix, so the provider can route repeat calls to the same cache. */
+  readonly cacheKey: string;
+}
+
+export interface Usage {
+  readonly inputTokens: number;
+  readonly cachedInputTokens: number;
+  readonly outputTokens: number;
+}
+
+export type StopReason = 'end' | 'max_tokens' | 'refusal';
+
+export type LlmEvent =
+  | { readonly type: 'text'; readonly text: string }
+  | { readonly type: 'done'; readonly stopReason: StopReason; readonly usage: Usage };
+
+/** `network` includes CORS and every other failure that is not one of the classes above it. */
+export type LlmErrorKind = 'auth' | 'rate_limit' | 'network' | 'schema_rejected' | 'timeout';
+
+export class LlmError extends Error {
+  readonly kind: LlmErrorKind;
+  /** The provider's wait before a retry, when it gave one. */
+  readonly retryAfterMs: number | undefined;
+  constructor(kind: LlmErrorKind, message: string, retryAfterMs?: number) {
+    super(message);
+    this.name = 'LlmError';
+    this.kind = kind;
+    this.retryAfterMs = retryAfterMs;
+  }
+}
+
+export interface Adapter {
+  /** The LLM-facing shape this provider needs. */
+  readonly shape: LlmShape;
+  /** Streams the answer. Throws an `LlmError`; an abort through `signal` throws the platform's `AbortError`. */
+  generate(request: LlmRequest, signal: AbortSignal): AsyncIterable<LlmEvent>;
+}
+
+/** The slice of `fetch` the adapters use. */
+export interface StreamResponse {
+  readonly status: number;
+  readonly headers: { get(name: string): string | null };
+  readonly body: ReadableStream<Uint8Array> | null;
+  text(): Promise<string>;
+}
+export type StreamFetch = (url: string, init: { method: 'POST'; headers: Record<string, string>; body: string; signal: AbortSignal }) => Promise<StreamResponse>;
+
+export const NO_USAGE: Usage = { inputTokens: 0, cachedInputTokens: 0, outputTokens: 0 };

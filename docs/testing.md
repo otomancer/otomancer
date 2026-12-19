@@ -182,7 +182,7 @@ Indicative cost: about $5–10 per mid-tier model per full run.
   - the app starts;
   - the engine reaches `ready`;
   - a note produces non-silent output;
-  - a Generation with a mock adapter completes and loads.
+  - a Generation with a mock adapter completes and loads. The shipped bundle has no mock switch, so the provider endpoint is answered at the network seam (a scripted Server-Sent Events stream), with the held note still sounding while the call is in flight.
 
   The smoke test runs with the production CSP enforced, and any CSP violation fails it ([API keys and privacy v1](privacy.md#site-hardening)).
 - localization checks ([Localization v1](localization.md#producing-and-checking-translations)): `@inlang/cli check` on UI strings and parameter meanings, a script on the factory overlays; the smoke test also runs in `de` and `ja` and fails on text overflowing its control, and switches the UI language once while a note sounds.

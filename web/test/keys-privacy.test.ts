@@ -8,6 +8,14 @@ import { loadFactory, loadInit } from '../src/factory/factory.ts';
 import { encodeShare, exportPatch } from '../src/library/transfer.ts';
 import { KEYS_KEY, createKeyStore } from '../src/keys/keyStore.ts';
 import { SETTINGS_KEY, updateSettings } from '../src/settings/settings.ts';
+import { createGenerator } from '../src/state/generation.ts';
+import { createPatchStore } from '../src/state/patchStore.ts';
+import { createOpenAiAdapter } from '../src/llm/openai.ts';
+import { createMockAdapter, streamScript } from '../src/llm/mock.ts';
+import { openDb } from '../src/library/idb.ts';
+import { GLASS_RAIN } from './support/glassRain.ts';
+import { definition } from '@llm-synth/schema';
+import type { StreamFetch } from '../src/llm/adapter.ts';
 
 const SECRET = 'sk-SECRET-VALUE-0042';
 
@@ -51,4 +59,43 @@ test('clearing the Library never touches keys, and forgetting keys never touches
   assert.equal(keys.get('anthropic'), 'sk-ant-SECOND-7777');
   keys.forgetAll();
   assert.ok(library.state.items.some((i) => i.id === saved.id));
+});
+
+test('a Generation run with a key in the adapter leaves the key out of the record, the entry and the backup', async () => {
+  const idb = new IDBFactory();
+  const local = shared();
+  const keys = createKeyStore({ local, session: shared() });
+  keys.set('openai', SECRET);
+  let n = 0;
+  const library = createLibrary({ indexedDB: idb, local, storageManager: null, openChannel: null, now: () => 2000 + n, uuid: () => `id-${++n}` }, loadFactory());
+  await library.open();
+  const host = { setParam: () => {}, setMacro: () => {}, loadPatch: () => {}, setTempoOverride: () => {}, setLatch: () => {} };
+  const store = createPatchStore({ host, definition, initial: loadInit().patch });
+
+  // Two runs: the real OpenAI adapter over a fake network (it holds the key, and sends it in a header), and the mock one.
+  const seen: { url: string; headers: Record<string, string>; body: string }[] = [];
+  const events = JSON.stringify({ type: 'response.output_text.delta', delta: GLASS_RAIN });
+  const done = JSON.stringify({ type: 'response.completed', response: { usage: { input_tokens: 10, output_tokens: 20 } } });
+  const fetchFn: StreamFetch = async (url, init) => {
+    seen.push({ url, headers: init.headers, body: init.body });
+    const bytes = new TextEncoder().encode(`data: ${events}\n\ndata: ${done}\n\n`);
+    return { status: 200, headers: { get: () => null }, text: async () => '', body: new ReadableStream({ start: (c) => (c.enqueue(bytes), c.close()) }) };
+  };
+  const adapters = [createOpenAiAdapter({ baseUrl: 'https://api.openai.com/v1', apiKey: keys.get('openai')! }, fetchFn), createMockAdapter([streamScript(GLASS_RAIN)])];
+  for (const adapter of adapters) {
+    const generator = createGenerator({ library, store, resolve: () => ({ adapter, provider: 'openai', model: 'gpt-6.2-sol' }), uuid: () => `gen-${++n}` });
+    await generator.generate('glassy rain');
+    assert.equal(generator.state.turns.at(-1)!.status, 'done');
+  }
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0]!.headers.authorization, `Bearer ${SECRET}`, 'the key does go out, in the header');
+  assert.equal(seen[0]!.url.includes(SECRET) || seen[0]!.body.includes(SECRET), false);
+
+  const db = await openDb(idb);
+  const records = await db.getAll<unknown>('generations');
+  assert.equal(records.length, 2);
+  const entries = library.state.items.filter((i) => i.origin === 'variation');
+  assert.equal(entries.length, 2);
+  for (const out of [JSON.stringify(records), JSON.stringify(entries), await library.backup()]) assert.equal(out.includes(SECRET), false);
+  assert.ok((await library.backup()).includes('"contractVersion"'), 'the backup carries the Generation records');
 });

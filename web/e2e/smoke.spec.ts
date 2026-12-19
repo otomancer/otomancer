@@ -763,3 +763,79 @@ test('Providers: a rejected key is reported, the model field takes any id and la
   await page.getByTestId('disclosure-details-openai').click();
   await expect(page.getByTestId('privacy-section')).toContainText('no analytics');
 });
+
+// A Generation with the mock adapter at the network seam. The shipped bundle has no mock switch (it would be a test hook
+// in production), so the "mock adapter" here is the provider endpoint itself, answered from a scripted Server-Sent
+// Events stream. Everything above `fetch` is the code that ships, under the production CSP.
+test('a Generation: the Prompt streams into a card, the sound loads as one undo step, and audio never stops', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push(`console: ${m.text()}`);
+  });
+  const answer = readFileSync(fileURLToPath(new URL('../test/fixtures/glass-rain.arrays.json', import.meta.url)), 'utf8');
+  const events = [
+    { type: 'response.created' },
+    ...(answer.match(/[\s\S]{1,200}/g) ?? []).map((delta) => ({ type: 'response.output_text.delta', delta })),
+    { type: 'response.completed', response: { status: 'completed', usage: { input_tokens: 4480, output_tokens: 1118, input_tokens_details: { cached_tokens: 4460 } } } },
+  ];
+  const sse = events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
+  const secret = 'sk-e2e-GENERATION-4321';
+  const calls: { url: string; authorization: string | undefined; body: string }[] = [];
+  await page.addInitScript((key) => localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { openai: key } })), secret);
+  await page.route('https://api.openai.com/**', async (route) => {
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    calls.push({ url: route.request().url(), authorization: route.request().headers().authorization, body: route.request().postData() ?? '' });
+    await new Promise((r) => setTimeout(r, 2500)); // the call is in flight while the player plays
+    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream' }, body: sse });
+  });
+
+  await page.goto('/');
+  await engineReady(page);
+  await expect(page.getByTestId('no-key-banner')).toHaveCount(0);
+  await expect(page.getByTestId('patch-name')).toHaveText('Init');
+
+  // Enter focuses the composer; Enter there sends. Esc leaves the box, so keys play notes again.
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('prompt-composer')).toBeFocused();
+  await page.keyboard.type('glassy rain');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('turn-text')).toHaveText('glassy rain');
+  await expect(page.getByTestId('progress-label')).toContainText('engine 0/83');
+  await page.keyboard.press('Escape');
+
+  // While the call is in flight the engine keeps sounding: a held note stays audible.
+  await page.keyboard.down('KeyZ');
+  await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(1);
+  await expect.poll(() => numberAttr(page, 'data-peak')).toBeGreaterThan(0.05);
+  await expect(engine(page)).toHaveAttribute('data-status', 'ready');
+  await expect(page.getByTestId('patch-name')).toHaveText('Init'); // nothing is applied until the Variation is complete
+
+  await expect(page.getByTestId('card-name')).toHaveText('Glass Rain', { timeout: 15_000 });
+  await expect(page.getByTestId('card-macros')).toHaveText('Shimmer · Drizzle · Thaw · Hush');
+  await expect(page.getByTestId('card-osc-a')).toHaveText('glass');
+  await expect(page.getByTestId('card-pattern')).toContainText('off');
+  await expect(page.getByTestId('explanation')).toContainText('glassy tables');
+  await expect(page.getByTestId('patch-name')).toHaveText('Glass Rain');
+  await expect(engine(page)).toHaveAttribute('data-status', 'ready');
+  await expect.poll(() => numberAttr(page, 'data-voices')).toBe(1); // the held note never stopped
+  await page.keyboard.up('KeyZ');
+  await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(0);
+
+  // The result is a History entry with the Prompt, and applying it was one undo step.
+  await page.getByTestId('rail-search').fill('glassy rain');
+  await expect(page.locator('[data-testid="rail-row"][data-origin="variation"]')).toContainText('Glass Rain');
+  await page.getByTestId('undo').click();
+  await expect(page.getByTestId('patch-name')).toHaveText('Init');
+  await expect(page.getByTestId('undo')).toBeDisabled();
+
+  // One call, to OpenAI, with the key in the header only.
+  expect(calls).toHaveLength(1);
+  expect(calls[0]!.url).toBe('https://api.openai.com/v1/responses');
+  expect(calls[0]!.authorization).toBe(`Bearer ${secret}`);
+  expect(calls[0]!.url + calls[0]!.body).not.toContain(secret);
+  expect(JSON.parse(calls[0]!.body).text.format.strict).toBe(true);
+  expect(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)).toEqual([]);
+  expect(problems).toEqual([]);
+});

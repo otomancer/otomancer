@@ -4,14 +4,14 @@ import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { definition } from '../src/index.ts';
+import { definition, llmJsonSchema } from '../src/index.ts';
 import { writeGenerated } from '../src/cli.ts';
 
 const outDir = mkdtempSync(join(tmpdir(), 'llm-synth-gen-'));
 const written = writeGenerated(definition, outDir);
 
-test('the generator writes the C++ header, TS types, UI metadata and the mapping fixture', () => {
-  assert.deepEqual(readdirSync(outDir).sort(), ['mapping-fixture.txt', 'patch-types.ts', 'patch_schema.h', 'ui-metadata.ts']);
+test('the generator writes the C++ header, TS types, UI metadata, both LLM-facing schemas and the mapping fixture', () => {
+  assert.deepEqual(readdirSync(outDir).sort(), ['llm-schemas.json', 'mapping-fixture.txt', 'patch-types.ts', 'patch_schema.h', 'ui-metadata.ts']);
   assert.deepEqual([...written].sort(), readdirSync(outDir).sort());
   assert.match(readFileSync(join(outDir, 'patch_schema.h'), 'utf8'), /kParamCount = 83/);
 });
@@ -53,4 +53,11 @@ test('TS types name every parameter id and enumeration', async () => {
   assert.equal(types.floatParamIds.length, 52);
   assert.equal(types.wavetables.length, 32);
   assert.deepEqual(types.macroLimits, { count: 4, maxTargets: 8, nameMin: 1, nameMax: 24 });
+});
+
+test('the LLM-facing schemas are generated for both shapes', () => {
+  const schemas = JSON.parse(readFileSync(join(outDir, 'llm-schemas.json'), 'utf8'));
+  assert.deepEqual(Object.keys(schemas), ['arrays', 'fixed']);
+  assert.deepEqual(schemas.arrays, llmJsonSchema(definition, 'arrays'));
+  assert.deepEqual(schemas.fixed, llmJsonSchema(definition, 'fixed'));
 });

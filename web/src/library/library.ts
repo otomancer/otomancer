@@ -82,6 +82,8 @@ export interface Library {
   /** Loads the stored entries (and checks for eviction). Resolves once the rail can be shown. */
   open(): Promise<void>;
   addEntry(entry: NewEntry): Promise<RailItem>;
+  /** Stores a Generation record (an archive of usage, cost and failures; entries never depend on it). A failed write raises the banner. */
+  addGeneration(record: { readonly id: string }): Promise<void>;
   /** Saving an edit: a new `saved` entry with the source's Provenance plus "edited from <name>". `sourceId` may be gone or null. */
   saveEdit(patch: PatchJson, sourceId: string | null): Promise<RailItem>;
   rename(id: string, name: string): Promise<void>;
@@ -363,6 +365,11 @@ export function createLibrary(env: LibraryEnvironment, factory: readonly Factory
       await commit(entry);
       markNonEmpty();
       return railOf(entry);
+    },
+    async addGeneration(record) {
+      askPersistence();
+      await write((d) => d.put('generations', record));
+      publish();
     },
     async saveEdit(patch, sourceId) {
       const source = sourceId === null ? undefined : lookup(sourceId);

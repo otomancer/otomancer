@@ -43,7 +43,7 @@ Each call has a stable, cacheable prefix and a small variable part.
 
 The schema itself goes into the provider's structured-output field, which the adapter translates.
 
-`contractVersion` identifies one combination of system prompt, few-shot set and direction list. It changes whenever any of them changes.
+`contractVersion` identifies one combination of system prompt, few-shot set and direction list. It changes whenever any of them changes. It is derived: `c1-` and an 8-digit fingerprint of those three (`web/src/llm/compose.ts`), so it cannot be forgotten.
 
 ## Variations
 
@@ -142,6 +142,7 @@ Adapters live in the `llm` module and are thin:
 
   Errors are typed: `auth`, `rate_limit`, `network` (including CORS), `schema_rejected`, `timeout`.
 - **Shared code above adapters.** Request composition, Variation fan-out, incremental parsing and progress, runaway detection, timeouts and retries, mapping to the Patch shape, validation, and the Generation record.
+- **OpenAI specifics.** The OpenAI adapter uses the Responses API (`POST {baseUrl}/responses`) with `text.format` `json_schema` and `strict: true`, `reasoning.effort`, `max_output_tokens`, `store: false` and a `prompt_cache_key`. The stable prefix (system prompt, then the few-shot pairs as user/assistant turns) comes first and the variable user message last. It takes the `arrays` shape.
 - **Anthropic specifics.** The Anthropic adapter uses `output_config.format`, not a forced tool call, which recent models reject. It sends no sampling parameters.
 
 **v1 adapters:**

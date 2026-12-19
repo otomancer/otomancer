@@ -14,6 +14,9 @@
   import { MORPH_TARGET } from '../state/midiBindings.ts';
   import MorphTab from './MorphTab.svelte';
   import MorphBanner from './MorphBanner.svelte';
+  import Composer from './Composer.svelte';
+  import ThreadTurn from './ThreadTurn.svelte';
+  import type { GeneratorState } from '../state/generation.ts';
   import type { MorphState } from '../state/morph.ts';
   import Keyboard from './Keyboard.svelte';
   import type { HoldState } from '../state/holdState.ts';
@@ -40,6 +43,12 @@
     onmorphcapture,
     onmorphleave,
     rail,
+    thread,
+    generationOff,
+    providerName,
+    ongenerate,
+    oncancelgeneration,
+    onsettings,
   }: {
     host: EngineHost;
     store: PatchStore;
@@ -63,6 +72,16 @@
     onenablemidi: () => void;
     /** The Library rail. */
     rail: Snippet;
+    /** The Generations of this session (docs/ui.md, Thread). */
+    thread: GeneratorState;
+    /** Why the composer cannot send, or null. */
+    generationOff: 'nokey' | 'morph' | 'unsupported' | null;
+    /** The active provider's name. */
+    providerName: string;
+    ongenerate: (prompt: string) => void;
+    oncancelgeneration: () => void;
+    /** Opens Settings › Providers. */
+    onsettings: () => void;
   } = $props();
 
   // Arming a Macro (🎯): until Done or Esc, moving a float parameter sets that Macro's offset (docs/ui.md).
@@ -93,12 +112,18 @@
 
 <svelte:window onkeydown={onKey} />
 
-<!-- Generate mode: Library rail, Thread, Design panel (docs/ui.md). The thread is a placeholder for now. -->
+<!-- Generate mode: Library rail, Thread, Design panel (docs/ui.md). -->
 <div class="generate">
   {@render rail()}
   <section class="thread" data-testid="thread">
     <h2>{t(m.thread_title)}</h2>
-    <p class="placeholder">{t(m.thread_placeholder)}</p>
+    {#if thread.turns.length === 0}
+      <p class="placeholder">{t(m.thread_placeholder)}</p>
+    {/if}
+    {#each thread.turns as turn (turn.id)}
+      <ThreadTurn {turn} {onsettings} />
+    {/each}
+    <Composer provider={providerName} running={thread.running} off={generationOff} {ongenerate} oncancel={oncancelgeneration} onaddkey={onsettings} />
   </section>
   <section class="design" data-testid="design-panel">
     <h2>{t(m.design_title)}</h2>

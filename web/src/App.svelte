@@ -29,6 +29,11 @@
   import { createMorph } from './state/morph.ts';
   import type { MorphSource, MorphState } from './state/morph.ts';
   import { createToasts } from './state/toasts.ts';
+  import { createGenerator } from './state/generation.ts';
+  import type { GeneratorState } from './state/generation.ts';
+  import { createAdapter, hasAdapter } from './llm/adapters.ts';
+  import type { StreamFetch } from './llm/adapter.ts';
+  import { DEFAULT_MODEL } from './providers/models.ts';
   import { createKeyStore } from './keys/keyStore.ts';
   import type { KeyStorage } from './keys/keyStore.ts';
   import { DEFAULT_PROVIDER } from './providers/models.ts';
@@ -154,6 +159,22 @@
     return key === null ? ({ kind: 'rejected' } as const) : testKey(provider, key, providerFetch);
   }
   const visible = $derived(visibleItems(libraryState.items, filter, query));
+
+  // Generation (docs/generation-contract.md): the calls run here, on the main thread, with async `fetch`; audio keeps playing.
+  const streamFetch: StreamFetch = (url, init) => fetch(url, init);
+  // svelte-ignore state_referenced_locally: the store and the library never change for the life of the app
+  const generator = createGenerator({
+    library,
+    store,
+    resolve: () => {
+      const key = keyStore.get(activeProvider);
+      if (key === null) return null;
+      const adapter = createAdapter(activeProvider, { apiKey: key }, streamFetch);
+      return adapter ? { adapter, provider: activeProvider, model: chosenModels[activeProvider] ?? DEFAULT_MODEL[activeProvider] } : null;
+    },
+    onLoaded: (entry) => (currentId = entry.id),
+  });
+  let generatorState = $state<GeneratorState>(generator.state);
 
   // Morph (docs/ui.md, Morph tab): the app owns A, B and the position; the core blends.
   // svelte-ignore state_referenced_locally: the host never changes for the life of the app
@@ -314,7 +335,7 @@
       host.transport(!snapshot.pattern.playing);
     },
     stopPattern: () => host.transport(false),
-    // The composer arrives with Generation; until then Enter has nowhere to go.
+    // Enter focuses the Prompt composer (docs/input.md).
     focusPrompt: () => document.querySelector<HTMLElement>('[data-prompt-composer]')?.focus(),
     stepLibrary,
     canPlay: () => snapshot.status === 'ready',
@@ -405,6 +426,7 @@
       wasReady = ready;
     });
     const unsubscribeLibrary = library.subscribe((s) => (libraryState = s));
+    const unsubscribeGenerator = generator.subscribe((s) => (generatorState = s));
     void library.open();
     void openShareLink();
     const onHashChange = () => void openShareLink();
@@ -472,6 +494,7 @@
       unsubscribeMorph();
       unsubscribeResync();
       unsubscribeLibrary();
+      unsubscribeGenerator();
       window.removeEventListener('hashchange', onHashChange);
       library.close();
       unsubscribeInput();
@@ -589,6 +612,12 @@
     onmorphposition={(p) => morph.setPosition(p)}
     onmorphcapture={() => void captureMorph()}
     onmorphleave={() => void leaveMorph()}
+    thread={generatorState}
+    generationOff={morphState.engaged ? 'morph' : !keyState.entries[activeProvider] ? 'nokey' : !hasAdapter(activeProvider) ? 'unsupported' : null}
+    providerName={PROVIDER_NAMES[activeProvider]}
+    ongenerate={(prompt) => void generator.generate(prompt)}
+    oncancelgeneration={() => generator.cancel()}
+    onsettings={() => openSettings('providers')}
   >
     {#snippet rail()}
       <LibraryRail
