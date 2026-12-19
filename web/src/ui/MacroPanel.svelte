@@ -16,7 +16,10 @@
     midi = null,
     onlearn = () => {},
     readOnly = false,
+    perform = false,
   }: {
+    /** Perform mode: large knobs, long names truncated, and no target editing (that is Generate mode's). */
+    perform?: boolean;
     store: PatchStore;
     patch: PatchJson;
     /** The armed Macro, or null. */
@@ -37,12 +40,12 @@
   const editedMacro = $derived(editing === null || readOnly ? null : patch.macros[editing]!);
 </script>
 
-<section class="macros" data-testid="macros">
+<section class="macros" class:perform data-testid="macros">
   <h3>{t(m.macros_title)}</h3>
   <div class="knobs">
     {#each patch.macros as macro, i (i)}
       <div class="knob" data-testid="macro-{i}" style:--colour={MACRO_COLOURS[i]} class:armed={armed === i}>
-        <span class="name" data-testid="macro-name-{i}">{label(i)}</span>
+        <span class="name" data-testid="macro-name-{i}" title={perform ? label(i) : undefined}>{label(i)}</span>
         <div class="slider">
           <input
             type="range"
@@ -58,25 +61,27 @@
             <span class="ghost" data-testid="macro-ghost-{i}" title={t(m.midi_ghost_label)} style:--at={midi.ghosts[i]}></span>
           {/if}
         </div>
-        <span class="buttons">
-          <button
-            type="button"
-            data-testid="macro-edit-{i}"
-            aria-pressed={editing === i}
-            disabled={readOnly}
-            aria-label={t(m.macro_edit_label, { name: label(i) })}
-            onclick={() => (editing = editing === i ? null : i)}>{t(m.macro_edit)}</button
-          >
-          <button
-            type="button"
-            data-testid="macro-assign-{i}"
-            aria-pressed={armed === i}
-            disabled={readOnly}
-            aria-label={t(m.macro_assign_label, { name: label(i) })}
-            title={t(m.macro_assign)}
-            onclick={() => onarm(armed === i ? null : i)}>🎯</button
-          >
-        </span>
+        {#if !perform}
+          <span class="buttons">
+            <button
+              type="button"
+              data-testid="macro-edit-{i}"
+              aria-pressed={editing === i}
+              disabled={readOnly}
+              aria-label={t(m.macro_edit_label, { name: label(i) })}
+              onclick={() => (editing = editing === i ? null : i)}>{t(m.macro_edit)}</button
+            >
+            <button
+              type="button"
+              data-testid="macro-assign-{i}"
+              aria-pressed={armed === i}
+              disabled={readOnly}
+              aria-label={t(m.macro_assign_label, { name: label(i) })}
+              title={t(m.macro_assign)}
+              onclick={() => onarm(armed === i ? null : i)}>🎯</button
+            >
+          </span>
+        {/if}
         {#if midi}
           <span class="midi">
             <button
@@ -209,6 +214,28 @@
     50% {
       opacity: 0.45;
     }
+  }
+  .perform .knob {
+    padding: 0.8rem 0.6rem;
+    border-top-width: 6px;
+    gap: 0.7rem;
+    text-align: center;
+    align-items: stretch;
+  }
+  .perform .name {
+    font-size: 1.15rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .perform .slider input {
+    height: 2.5rem;
+    accent-color: var(--colour);
+  }
+  .perform .midi {
+    justify-content: center;
+    flex-wrap: wrap;
   }
   .buttons {
     display: flex;

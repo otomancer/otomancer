@@ -53,6 +53,10 @@ export interface KeyboardControllerDeps {
   onRefused(): void;
   /** ← / →: the previous / next Patch in the Library under the rail's active filter. */
   stepLibrary(direction: -1 | 1): void;
+  /** `-`: switches between Generate mode and Perform mode. */
+  toggleMode(): void;
+  /** Perform mode's Prompt sheet is open: keys type, whatever has focus (docs/ui.md, Computer keyboard and focus). */
+  promptSheetOpen(): boolean;
 }
 
 /** The keys that are standard for a control reached with Tab: they stay with it. */
@@ -63,7 +67,7 @@ export function createKeyboardController(deps: KeyboardControllerDeps): Keyboard
   const down = new Map<string, number>(); // code -> note, so the release matches the note that was pressed
   let lastGoesTo: 'notes' | 'typing' = 'notes';
 
-  const keysGoTo = (target: TargetLike | null) => (isTextField(target) ? 'typing' : 'notes');
+  const keysGoTo = (target: TargetLike | null) => (deps.promptSheetOpen() || isTextField(target) ? 'typing' : 'notes');
 
   const controller: KeyboardController = {
     keyDown(e) {
@@ -72,6 +76,7 @@ export function createKeyboardController(deps: KeyboardControllerDeps): Keyboard
         if (e.code === 'Escape' || e.key === 'Escape') e.target?.blur?.();
         return;
       }
+      if (deps.promptSheetOpen()) return;
       const history = undoRedoShortcut(e);
       if (history) {
         e.preventDefault();
@@ -127,7 +132,10 @@ export function createKeyboardController(deps: KeyboardControllerDeps): Keyboard
           e.preventDefault();
           if (!e.repeat) deps.stepLibrary(e.code === 'ArrowLeft' ? -1 : 1);
           return;
-        // `-` (mode switch) is wired when Perform mode exists.
+        case 'Minus':
+          e.preventDefault();
+          if (!e.repeat) deps.toggleMode();
+          return;
       }
     },
     keyUp(e) {

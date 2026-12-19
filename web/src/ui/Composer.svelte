@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Draft } from './draft.ts';
   import * as m from '../paraglide/messages.js';
   import { t } from '../i18n/i18n.svelte.ts';
 
@@ -14,7 +15,10 @@
     onaddkey,
     refineName,
     morph,
+    draft = $bindable(),
   }: {
+    /** What is typed and chosen; the app's, so both modes share it and a mode switch keeps it. */
+    draft: Draft;
     running: boolean;
     /** Why Generation is unavailable, or null. */
     off: 'nokey' | 'nomodel' | null;
@@ -28,17 +32,14 @@
     onaddkey: () => void;
   } = $props();
 
-  let text = $state('');
-  let count = $state(1);
-  let mode = $state<'new' | 'refine'>('new');
-  const refining = $derived(mode === 'refine');
-  const canSend = $derived(off === null && !running && text.trim() !== '' && (!refining || refineName !== null));
+  const refining = $derived(draft.mode === 'refine');
+  const canSend = $derived(off === null && !running && draft.text.trim() !== '' && (!refining || refineName !== null));
 
   function send() {
     if (!canSend) return;
-    if (refining) onrefine(text, count);
-    else ongenerate(text, count);
-    text = '';
+    if (refining) onrefine(draft.text, draft.count);
+    else ongenerate(draft.text, draft.count);
+    draft.text = '';
   }
   function onkeydown(e: KeyboardEvent) {
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
@@ -49,8 +50,8 @@
 
 <form class="composer" onsubmit={(e) => (e.preventDefault(), send())}>
   <div class="mode" role="radiogroup" aria-label={t(m.composer_mode)}>
-    <button type="button" role="radio" data-testid="mode-new" aria-checked={!refining} onclick={() => (mode = 'new')}>{morph ? t(m.composer_generate_b) : t(m.composer_mode_new)}</button>
-    <button type="button" role="radio" data-testid="mode-refine" aria-checked={refining} onclick={() => (mode = 'refine')}>
+    <button type="button" role="radio" data-testid="mode-new" aria-checked={!refining} onclick={() => (draft.mode = 'new')}>{morph ? t(m.composer_generate_b) : t(m.composer_mode_new)}</button>
+    <button type="button" role="radio" data-testid="mode-refine" aria-checked={refining} onclick={() => (draft.mode = 'refine')}>
       {morph ? t(m.composer_mode_refine_b, { name: refineName ?? '…' }) : t(m.composer_mode_refine, { name: refineName ?? '…' })}
     </button>
   </div>
@@ -61,7 +62,7 @@
     data-testid="prompt-composer"
     rows="3"
     placeholder={refining ? t(m.composer_placeholder_refine) : t(m.composer_placeholder)}
-    bind:value={text}
+    bind:value={draft.text}
     {onkeydown}
   ></textarea>
   {#if off !== null}
@@ -74,7 +75,7 @@
   {/if}
   <div class="actions">
     <label class="count">{t(m.composer_variations)}
-      <select data-testid="variations-count" bind:value={count} disabled={running}>
+      <select data-testid="variations-count" bind:value={draft.count} disabled={running}>
         {#each [1, 2, 3, 4] as n (n)}<option value={n}>{n}</option>{/each}
       </select>
     </label>

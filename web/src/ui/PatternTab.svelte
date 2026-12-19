@@ -27,7 +27,10 @@
     latch,
     snapshot,
     readOnly = false,
+    strip = false,
   }: {
+    /** Perform mode's strip: mode, transport, tempo, division, swing and the steps; no root, order, octaves or chord. */
+    strip?: boolean;
     host: EngineHost;
     store: PatchStore;
     patch: PatchJson;
@@ -62,7 +65,7 @@
   };
 </script>
 
-<section class="pattern" data-testid="pattern-tab">
+<section class="pattern" class:strip data-testid="pattern-tab">
   <div class="row transport">
     <button
       type="button"
@@ -106,38 +109,40 @@
         {/each}
       </select>
     </label>
-    <label>
-      {t(m.pattern_root)}
-      <input
-        type="number"
-        data-testid="pattern-root"
-        min="24"
-        max="96"
-        step="1"
-        value={pattern.root}
-        onchange={(e) => discrete(() => store.setPatternField('root', e.currentTarget.valueAsNumber))}
-      />
-    </label>
-    <label>
-      {t(m.pattern_order)}
-      <select data-testid="pattern-order" value={pattern.order} onchange={(e) => discrete(() => store.setPatternField('order', e.currentTarget.value))}>
-        {#each PATTERN_ORDERS as order (order)}
-          <option value={order}>{order}</option>
-        {/each}
-      </select>
-    </label>
-    <label>
-      {t(m.pattern_octaves)}
-      <input
-        type="number"
-        data-testid="pattern-octaves"
-        min="1"
-        max="4"
-        step="1"
-        value={pattern.octaves}
-        onchange={(e) => discrete(() => store.setPatternField('octaves', e.currentTarget.valueAsNumber))}
-      />
-    </label>
+    {#if !strip}
+      <label>
+        {t(m.pattern_root)}
+        <input
+          type="number"
+          data-testid="pattern-root"
+          min="24"
+          max="96"
+          step="1"
+          value={pattern.root}
+          onchange={(e) => discrete(() => store.setPatternField('root', e.currentTarget.valueAsNumber))}
+        />
+      </label>
+      <label>
+        {t(m.pattern_order)}
+        <select data-testid="pattern-order" value={pattern.order} onchange={(e) => discrete(() => store.setPatternField('order', e.currentTarget.value))}>
+          {#each PATTERN_ORDERS as order (order)}
+            <option value={order}>{order}</option>
+          {/each}
+        </select>
+      </label>
+      <label>
+        {t(m.pattern_octaves)}
+        <input
+          type="number"
+          data-testid="pattern-octaves"
+          min="1"
+          max="4"
+          step="1"
+          value={pattern.octaves}
+          onchange={(e) => discrete(() => store.setPatternField('octaves', e.currentTarget.valueAsNumber))}
+        />
+      </label>
+    {/if}
     <label>
       {t(m.pattern_division)}
       <select data-testid="pattern-division" value={pattern.division} onchange={(e) => discrete(() => store.setPatternField('division', e.currentTarget.value))}>
@@ -161,35 +166,36 @@
     </label>
   </div>
 
-  <fieldset class="chord" data-testid="pattern-chord">
-    <legend>{t(m.pattern_chord)}</legend>
-    {#each pattern.chord as interval, i (i)}
-      <span class="interval">
-        <input
-          type="number"
-          min="0"
-          max="24"
-          step="1"
-          aria-label={t(m.pattern_chord_interval, { n: i + 1 })}
-          data-testid="pattern-chord-{i}"
-          value={interval}
-          onchange={(e) => {
-            discrete(() => store.setChordInterval(i, e.currentTarget.valueAsNumber));
-            e.currentTarget.value = String(store.state.patch.pattern.chord[i]); // a refused duplicate springs back
-          }}
-        />
-        <button
-          type="button"
-          aria-label={t(m.pattern_chord_remove, { n: i + 1 })}
-          disabled={pattern.chord.length <= 1}
-          onclick={() => discrete(() => store.removeChordInterval(i))}>−</button
-        >
-      </span>
-    {/each}
-    <button type="button" data-testid="pattern-chord-add" disabled={pattern.chord.length >= CHORD_MAX} onclick={() => discrete(() => store.addChordInterval())}>{t(m.pattern_chord_add)}</button>
-    <span class="count">{t(m.pattern_chord_count, { count: pattern.chord.length, max: CHORD_MAX })}</span>
-  </fieldset>
-
+  {#if !strip}
+    <fieldset class="chord" data-testid="pattern-chord">
+      <legend>{t(m.pattern_chord)}</legend>
+      {#each pattern.chord as interval, i (i)}
+        <span class="interval">
+          <input
+            type="number"
+            min="0"
+            max="24"
+            step="1"
+            aria-label={t(m.pattern_chord_interval, { n: i + 1 })}
+            data-testid="pattern-chord-{i}"
+            value={interval}
+            onchange={(e) => {
+              discrete(() => store.setChordInterval(i, e.currentTarget.valueAsNumber));
+              e.currentTarget.value = String(store.state.patch.pattern.chord[i]); // a refused duplicate springs back
+            }}
+          />
+          <button
+            type="button"
+            aria-label={t(m.pattern_chord_remove, { n: i + 1 })}
+            disabled={pattern.chord.length <= 1}
+            onclick={() => discrete(() => store.removeChordInterval(i))}>−</button
+          >
+        </span>
+      {/each}
+      <button type="button" data-testid="pattern-chord-add" disabled={pattern.chord.length >= CHORD_MAX} onclick={() => discrete(() => store.addChordInterval())}>{t(m.pattern_chord_add)}</button>
+      <span class="count">{t(m.pattern_chord_count, { count: pattern.chord.length, max: CHORD_MAX })}</span>
+    </fieldset>
+  {/if}
   <div class="steps" data-testid="pattern-steps">
     <div class="row">
       <span class="lanes" role="group" aria-label={t(m.pattern_lane)}>
@@ -237,6 +243,10 @@
     padding: 0;
     margin: 0;
     min-width: 0;
+  }
+  .strip .frame {
+    align-items: stretch;
+    flex-wrap: nowrap;
   }
   .pattern {
     display: flex;

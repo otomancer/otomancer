@@ -18,6 +18,7 @@
     { keys: 'Space', label: () => t(m.shortcut_space) },
     { keys: 'Enter', label: () => t(m.shortcut_enter) },
     { keys: 'Esc', label: () => t(m.shortcut_escape) },
+    { keys: '-', label: () => t(m.shortcut_mode) },
     { keys: '1', label: () => t(m.shortcut_latch) },
     { keys: '↑ / ↓', label: () => t(m.shortcut_octave) },
     { keys: 'Ctrl/⌘+Z, Ctrl/⌘+Shift+Z, Ctrl+Y', label: () => t(m.shortcut_undo) },

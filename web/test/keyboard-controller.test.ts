@@ -10,7 +10,7 @@ const textInput: TargetLike = { tagName: 'INPUT', type: 'text', blur: () => call
 const tabbedSlider: TargetLike = { tagName: 'INPUT', type: 'range', tabFocused: true };
 let calls: string[] = [];
 
-function setup(options: { playable?: boolean; patternPlaying?: boolean } = {}) {
+function setup(options: { playable?: boolean; patternPlaying?: boolean; sheet?: () => boolean } = {}) {
   calls = [];
   const hold = createHoldState({
     noteOn: (n, v) => calls.push(`on ${n} ${v}`),
@@ -39,6 +39,8 @@ function setup(options: { playable?: boolean; patternPlaying?: boolean } = {}) {
     canPlay: () => options.playable ?? true,
     onRefused: () => calls.push('refused'),
     stepLibrary: (d) => calls.push(`step ${d}`),
+    toggleMode: () => calls.push('mode'),
+    promptSheetOpen: options.sheet ?? (() => false),
   });
   return { controller, input, hold };
 }
@@ -196,16 +198,6 @@ test('a control reached with Tab keeps its standard keys, but note keys and 1 st
   assert.deepEqual(calls, ['on 48 100', 'latch true']);
 });
 
-test('keys not yet wired (-) are left to the browser', () => {
-  const { controller } = setup();
-  for (const code of ['Minus', 'KeyA', 'KeyF', 'KeyK', 'Backquote']) {
-    const e = key(code, { key: code });
-    controller.keyDown(e);
-    assert.equal(e.prevented, false, code);
-  }
-  assert.deepEqual(calls, []);
-});
-
 test('Shift+Backspace is Panic: notes off, the Pattern stopped, Latch off', () => {
   const { controller } = setup();
   controller.keyDown(key('Digit1', { key: '1' }));
@@ -271,4 +263,37 @@ test('← and → step through the Library; a control reached with Tab keeps the
   controller.keyDown(key('ArrowLeft', { target: textInput }));
   controller.keyDown(key('ArrowLeft', { shiftKey: true }));
   assert.deepEqual(calls, []);
+});
+
+test('- switches the mode once per press, and never releases a held note', () => {
+  const { controller } = setup();
+  controller.keyDown(key('KeyZ'));
+  const minus = key('Minus');
+  controller.keyDown(minus);
+  controller.keyDown(key('Minus', { repeat: true }));
+  assert.deepEqual(calls, ['on 48 100', 'mode']);
+  assert.equal(minus.prevented, true);
+});
+
+test('while the Prompt sheet is open keys type: no notes and no shortcuts, even on a control that is not a text field', () => {
+  let open = true;
+  const { controller } = setup({ sheet: () => open });
+  const z = key('KeyZ');
+  for (const e of [z, key('Space'), key('Minus'), key('ArrowRight'), key('Digit1'), key('Backspace', { shiftKey: true })]) controller.keyDown(e);
+  assert.deepEqual(calls, []);
+  assert.equal(z.prevented, false);
+  assert.equal(controller.keysGoTo(body), 'typing');
+  open = false;
+  assert.equal(controller.keysGoTo(body), 'notes');
+  controller.keyDown(key('KeyZ'));
+  assert.deepEqual(calls, ['on 48 100']);
+});
+
+test('opening the Prompt sheet releases the notes the computer keyboard holds: their key up will not play', () => {
+  let open = false;
+  const { controller } = setup({ sheet: () => open });
+  controller.keyDown(key('KeyZ'));
+  open = true;
+  controller.focusMoved(body);
+  assert.deepEqual(calls, ['on 48 100', 'off 48']);
 });

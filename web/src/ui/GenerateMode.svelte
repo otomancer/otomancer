@@ -14,6 +14,7 @@
   import { MORPH_TARGET } from '../state/midiBindings.ts';
   import MorphTab from './MorphTab.svelte';
   import MorphBanner from './MorphBanner.svelte';
+  import type { Draft } from './draft.ts';
   import Composer from './Composer.svelte';
   import ThreadTurn from './ThreadTurn.svelte';
   import type { GeneratorState } from '../state/generation.ts';
@@ -53,7 +54,9 @@
     onretryvariation,
     oncancelgeneration,
     onsettings,
+    draft = $bindable(),
   }: {
+    draft: Draft;
     host: EngineHost;
     store: PatchStore;
     state: PatchStore['state'];
@@ -130,7 +133,7 @@
     {#each thread.turns as turn (turn.id)}
       <ThreadTurn {turn} {onsettings} onselect={(i) => onselectvariation(turn.id, i)} onretry={(i) => onretryvariation(turn.id, i)} />
     {/each}
-    <Composer running={thread.running} off={generationOff} {refineName} morph={morph.engaged} {ongenerate} {onrefine} oncancel={oncancelgeneration} onaddkey={onsettings} />
+    <Composer bind:draft running={thread.running} off={generationOff} {refineName} morph={morph.engaged} {ongenerate} {onrefine} oncancel={oncancelgeneration} onaddkey={onsettings} />
   </section>
   <section class="design" data-testid="design-panel">
     <h2>{t(m.design_title)}</h2>

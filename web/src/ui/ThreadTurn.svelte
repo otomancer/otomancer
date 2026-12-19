@@ -10,7 +10,20 @@
   // One turn of the thread (docs/ui.md, Generate mode): the Prompt, then the Variation card while it streams and once it
   // is done, with the Explanation and the validation report. 1-4 cards in direction order; a failed card shows its class
   // and Retry; clicking a finished card makes it the current Patch.
-  let { turn, onsettings, onselect, onretry }: { turn: Turn; onsettings: () => void; onselect: (index: number) => void; onretry: (index?: number) => void } = $props();
+  let {
+    turn,
+    onsettings,
+    onselect,
+    onretry,
+    pads = false,
+  }: {
+    turn: Turn;
+    onsettings: () => void;
+    onselect: (index: number) => void;
+    onretry: (index?: number) => void;
+    /** Perform mode: the Variations as compact pads A-D. */
+    pads?: boolean;
+  } = $props();
 
   const ENGINE_VALUES = 83;
   const STAGES = [
@@ -54,7 +67,7 @@
   };
 </script>
 
-<article class="turn" data-testid="turn" data-status={turn.status}>
+<article class="turn" class:pads data-testid="turn" data-status={turn.status}>
   <p class="you">
     <span class="tag" data-testid="turn-tag">
       {#if turn.kind === 'refinement'}{t(turn.target === 'b' ? m.turn_refine_b : m.turn_refine, { name: turn.sourceName ?? '' })}{:else}{turn.target === 'b' ? t(m.turn_generate_b) : t(m.turn_new_sound)}{/if}
@@ -98,17 +111,18 @@
         </div>
       {:else if v.card}
         <button type="button" class="card pick" class:current={v.loaded} aria-pressed={v.loaded} data-testid="variation-card" data-index={i} data-status="ok" data-entry={v.entryId} onclick={() => onselect(i)}>
+          {#if pads}<span class="letter" data-testid="pad-letter">{'ABCD'[i]}</span>{/if}
           <span class="direction">{directionLabel(v.direction)}{#if v.loaded} · {turn.target === 'b' ? t(m.card_target_b) : t(m.card_current)}{/if}</span>
           <span class="cover"><Cover cover={v.card.cover} /></span>
-          <h3 data-testid="card-name">{v.card.name}</h3>
-          <dl>
+          <h3 data-testid="card-name" title={pads ? v.card.name : undefined}>{v.card.name}</h3>
+          {#if !pads}<dl>
             <dt>{t(m.card_macros)}</dt>
             <dd data-testid="card-macros">{v.card.macroNames.join(' · ')}</dd>
             <dt>{t(m.card_osc_a)}</dt>
             <dd data-testid="card-osc-a">{v.card.oscATable}</dd>
             <dt>{t(m.card_pattern)}</dt>
             <dd data-testid="card-pattern">{modeLabel(v.card.patternMode)} · {t(m.card_tempo, { bpm: fmt.number(v.card.tempo) })}</dd>
-          </dl>
+          </dl>{/if}
           {#if v.unconstrained}<span class="unconstrained" data-testid="card-unconstrained">{t(m.card_unconstrained)}</span>{/if}
         </button>
       {/if}
@@ -259,6 +273,22 @@
   .report {
     font-size: 0.85rem;
     color: #e6b54f;
+  }
+  .pads .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .letter {
+    display: block;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  .pads h3 {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pads .card {
+    min-width: 0;
   }
   button {
     background: #1d2029;

@@ -17,7 +17,16 @@
     onshare = () => {},
     onsettings = () => {},
     morph = null,
+    mode,
+    onmode,
+    onstep = () => {},
+    onlibrary = () => {},
   }: {
+    mode: 'generate' | 'perform';
+    onmode: (mode: 'generate' | 'perform') => void;
+    /** Perform mode: ◀ ▶ and the Library drawer. */
+    onstep?: (direction: -1 | 1) => void;
+    onlibrary?: () => void;
     store: PatchStore;
     state: PatchStore['state'];
     snapshot: EngineSnapshot;
@@ -55,7 +64,18 @@
 
 <header class="topbar">
   <h1>LLM Synth</h1>
+  <span class="views" role="group" aria-label={t(m.view_label)} title={t(m.view_title)}>
+    <button type="button" data-testid="view-generate" aria-pressed={mode === 'generate'} onclick={() => onmode('generate')}>{t(m.view_generate)}</button>
+    <button type="button" data-testid="view-perform" aria-pressed={mode === 'perform'} onclick={() => onmode('perform')}>{t(m.view_perform)}</button>
+  </span>
+  {#if mode === 'perform'}
+    <button type="button" data-testid="previous-patch" aria-label={t(m.topbar_previous)} title={t(m.topbar_previous)} onclick={() => onstep(-1)}>◀</button>
+  {/if}
   <span class="patch" data-testid="patch-name" title={t(m.topbar_patch_name)}>{patchState.patch.name}</span>
+  {#if mode === 'perform'}
+    <button type="button" data-testid="next-patch" aria-label={t(m.topbar_next)} title={t(m.topbar_next)} onclick={() => onstep(1)}>▶</button>
+    <button type="button" data-testid="open-library" onclick={onlibrary}>{t(m.topbar_library)}</button>
+  {/if}
   {#if patchState.edited}
     <span class="edited" data-testid="edited-marker">● {t(m.topbar_edited)}</span>
   {/if}
@@ -138,6 +158,13 @@
   }
   .led.on {
     background: #7fd1ae;
+  }
+  .views {
+    display: inline-flex;
+  }
+  .views button[aria-pressed='true'] {
+    border-color: #7fd1ae;
+    color: #7fd1ae;
   }
   button:disabled {
     opacity: 0.4;

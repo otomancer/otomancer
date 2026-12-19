@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { definition } from '@llm-synth/schema';
   import { loadFactory, loadInit } from './factory/factory.ts';
   import { createLibrary } from './library/library.ts';
@@ -52,6 +52,9 @@
   import Toasts from './ui/Toasts.svelte';
   import EngineBanner from './ui/EngineBanner.svelte';
   import GenerateMode from './ui/GenerateMode.svelte';
+  import PerformMode from './ui/PerformMode.svelte';
+  import type { Draft } from './ui/draft.ts';
+  import { createModWheel } from './state/modWheel.ts';
   import TopBar from './ui/TopBar.svelte';
   import LibraryRail from './ui/LibraryRail.svelte';
   import LibraryBanner from './ui/LibraryBanner.svelte';
@@ -95,7 +98,17 @@
   });
   let inputState = $state(input.state);
   let layout = $state<LayoutMapLike | null>(null);
-  let keysTo = $state<'notes' | 'typing'>('notes');
+  let focusKeysTo = $state<'notes' | 'typing'>('notes');
+
+  // The two modes are views over the same state (docs/ui.md, Two modes). Generate is the start-up default.
+  let mode = $state<'generate' | 'perform'>('generate');
+  let sheetOpen = $state(false);
+  let drawerOpen = $state(false);
+  let draft = $state<Draft>({ text: '', mode: 'new', count: 1, b: '' });
+  const keysTo = $derived(sheetOpen ? 'typing' : focusKeysTo);
+  // svelte-ignore state_referenced_locally: the host never changes for the life of the app
+  const wheel = createModWheel(host);
+  let wheelValue = $state(wheel.value);
   let refusedByKeys = $state(false);
   // svelte-ignore state_referenced_locally: the host never changes for the life of the app
   const hold = createHoldState({
@@ -454,6 +467,40 @@
     if (files.length === 1 && total.selectedId !== null) loadFromLibrary(total.selectedId);
   }
 
+  const focusComposer = () => document.querySelector<HTMLElement>('[data-prompt-composer]')?.focus();
+  /** Keys now go elsewhere, with or without a focus event: update the indicator and release computer-held notes. */
+  function keysMoved() {
+    const target = targetOf(document.activeElement);
+    focusKeysTo = controller.keysGoTo(target);
+    controller.focusMoved(target);
+  }
+  async function openSheet() {
+    drawerOpen = false;
+    sheetOpen = true;
+    keysMoved();
+    await tick();
+    focusComposer();
+  }
+  async function closeSheet() {
+    sheetOpen = false;
+    await tick();
+    keysMoved();
+  }
+  /** Changes only the view: sound and state stay as they are. */
+  function setMode(next: 'generate' | 'perform') {
+    if (next === mode) return;
+    mode = next;
+    drawerOpen = false;
+    void closeSheet();
+  }
+
+  const refineName = $derived(morphState.engaged ? (morphState.b?.name ?? null) : (currentItem?.name ?? patchState.patch.name));
+  const ongenerate = (prompt: string, count: number) => void generator.generate(prompt, count);
+  const onrefine = (instruction: string, count: number) => {
+    const source = refineSource();
+    if (source) void generator.refine(source, instruction, count);
+  };
+
   const controller = createKeyboardController({
     hold,
     input,
@@ -464,8 +511,10 @@
       host.transport(!snapshot.pattern.playing);
     },
     stopPattern: () => host.transport(false),
-    // Enter focuses the Prompt composer (docs/input.md).
-    focusPrompt: () => document.querySelector<HTMLElement>('[data-prompt-composer]')?.focus(),
+    // Enter: the Prompt sheet in Perform mode, the composer in Generate mode (docs/input.md).
+    focusPrompt: () => (mode === 'perform' ? void openSheet() : focusComposer()),
+    toggleMode: () => setMode(mode === 'generate' ? 'perform' : 'generate'),
+    promptSheetOpen: () => sheetOpen,
     stepLibrary,
     canPlay: () => snapshot.status === 'ready',
     onRefused: () => {
@@ -486,7 +535,7 @@
     n.kind === 'moved' ? t(m.midi_moved, { cc: n.cc, from: targetName(n.from), to: targetName(n.to) }) : t(m.midi_reserved, { cc: n.cc });
   const midi = createMidiInput({
     hold,
-    engine: { pitchBend: (v) => host.pitchBend(v), modWheel: (v) => host.modWheel(v) },
+    engine: { pitchBend: (v) => host.pitchBend(v), modWheel: (v) => wheel.set(v) },
     macros: { get: (i) => store.state.patch.macros[i]!.value, set: (i, v) => store.setMacroPosition(i, v) },
     morph: { engaged: () => morph.state.engaged, get: () => morph.state.position, set: (v) => morph.setPosition(v) },
     bindings: saved?.midiBindings ?? defaultBindings(),
@@ -564,6 +613,13 @@
     // Every new engine (first start or restart) is loaded from the app's current Patch, edits made meanwhile included.
     const unbindEngine = bindEngineToStore(host, store);
     const unsubscribeInput = input.subscribe((s) => (inputState = s));
+    const unsubscribeWheel = wheel.subscribe((v) => (wheelValue = v));
+    // A new engine starts with the wheel down: send it where the wheel is.
+    let wheelReady = false;
+    const unsubscribeWheelResync = host.subscribe((s) => {
+      if (s.status === 'ready' && !wheelReady && wheel.value > 0) wheel.resync();
+      wheelReady = s.status === 'ready';
+    });
     const unsubscribeMidi = midi.subscribe((s) => (midiState = s));
     const unsubscribeConnection = connection.subscribe((s) => (connState = s));
     const unsubscribeToasts = toasts.subscribe((l) => (toastList = l));
@@ -600,12 +656,14 @@
     const onKeyUp = (e: KeyboardEvent) => controller.keyUp({ code: e.code });
     const onFocusIn = (e: FocusEvent) => {
       const target = targetOf(e.target);
-      keysTo = controller.keysGoTo(target);
+      focusKeysTo = controller.keysGoTo(target);
       controller.focusMoved(target);
     };
     const onFocusOut = (e: FocusEvent) => {
       const target = targetOf(e.relatedTarget);
-      keysTo = controller.keysGoTo(target);
+      const goesTo = controller.keysGoTo(target);
+      // Removing a focused control (a mode switch) fires this while Svelte renders, where state cannot be written.
+      queueMicrotask(() => (focusKeysTo = goesTo));
       controller.focusMoved(target);
     };
     const onHidden = () => document.visibilityState === 'hidden' && controller.focusLost();
@@ -638,6 +696,8 @@
       window.removeEventListener('hashchange', onHashChange);
       library.close();
       unsubscribeInput();
+      unsubscribeWheel();
+      unsubscribeWheelResync();
       unsubscribeMidi();
       unsubscribeConnection();
       unsubscribeToasts();
@@ -682,6 +742,10 @@
   }}
   onsettings={() => (settingsOpen ? (settingsOpen = false) : openSettings('providers'))}
   morph={morphState.engaged ? { position: morphState.position } : null}
+  {mode}
+  onmode={setMode}
+  onstep={stepLibrary}
+  onlibrary={() => (drawerOpen = !drawerOpen)}
 />
 {#if settingsOpen}
   <SettingsScreen
@@ -738,6 +802,27 @@
 {/if}
 <Toasts toasts={toastList} ondismiss={(id) => toasts.dismiss(id)} />
 <main>
+  {#snippet rail()}
+    <LibraryRail
+      items={visible}
+      {filter}
+      {query}
+      {currentId}
+      onfilter={(f) => (filter = f)}
+      onquery={(q) => (query = q)}
+      onnew={newSound}
+      onload={loadFromLibrary}
+      onrename={(id, name) => void library.rename(id, name)}
+      onfavourite={(id, on) => void library.setFavourite(id, on)}
+      ondelete={deleteEntry}
+      onclearhistory={() => void library.clearHistory()}
+      onimport={(files) => void importFiles(files)}
+      onexport={() => void exportNow()}
+      morphEngaged={morphState.engaged}
+      onuseb={useAsB}
+      onshare={shareRow}
+    />
+  {/snippet}
   <EngineBanner {host} {snapshot} />
   {#if generationOff !== null}
     <NoKeyBanner provider={providerName(activeProvider)} reason={generationOff} onadd={() => openSettings('providers')} />
@@ -759,51 +844,70 @@
     {statusText}
   </p>
   <p class="hint" data-testid="keyboard-hint">{t(m.keyboard_hint)}</p>
-  <GenerateMode {host} {store} state={patchState} {snapshot} {hold} {input} {inputState} {layout} {refusedByKeys}
-    onpanic={() => controller.panic()}
-    midi={midiView}
-    onlearn={(i) => (i === null ? midi.cancelLearn() : midi.startLearn(i))}
-    onenablemidi={() => void connection.enable()}
-    morph={morphState}
-    onmorphengage={engageMorph}
-    onmorphposition={(p) => morph.setPosition(p)}
-    onmorphcapture={() => void captureMorph()}
-    onmorphleave={() => void leaveMorph()}
-    thread={generatorState}
-    {generationOff}
-    refineName={morphState.engaged ? (morphState.b?.name ?? null) : (currentItem?.name ?? patchState.patch.name)}
-    ongenerate={(prompt, count) => void generator.generate(prompt, count)}
-    onrefine={(instruction, count) => {
-      const source = refineSource();
-      if (source) void generator.refine(source, instruction, count);
-    }}
-    onselectvariation={(turnId, index) => generator.select(turnId, index)}
-    onretryvariation={(turnId, index) => void generator.retry(turnId, index)}
-    oncancelgeneration={() => generator.cancel()}
-    onsettings={() => openSettings('providers')}
-  >
-    {#snippet rail()}
-      <LibraryRail
-        items={visible}
-        {filter}
-        {query}
-        {currentId}
-        onfilter={(f) => (filter = f)}
-        onquery={(q) => (query = q)}
-        onnew={newSound}
-        onload={loadFromLibrary}
-        onrename={(id, name) => void library.rename(id, name)}
-        onfavourite={(id, on) => void library.setFavourite(id, on)}
-        ondelete={deleteEntry}
-        onclearhistory={() => void library.clearHistory()}
-        onimport={(files) => void importFiles(files)}
-        onexport={() => void exportNow()}
-        morphEngaged={morphState.engaged}
-        onuseb={useAsB}
-        onshare={shareRow}
-      />
-    {/snippet}
-  </GenerateMode>
+  {#if mode === 'generate'}
+    <GenerateMode {host} {store} state={patchState} {snapshot} {hold} {input} {inputState} {layout} {refusedByKeys}
+      onpanic={() => controller.panic()}
+      midi={midiView}
+      onlearn={(i) => (i === null ? midi.cancelLearn() : midi.startLearn(i))}
+      onenablemidi={() => void connection.enable()}
+      morph={morphState}
+      onmorphengage={engageMorph}
+      onmorphposition={(p) => morph.setPosition(p)}
+      onmorphcapture={() => void captureMorph()}
+      onmorphleave={() => void leaveMorph()}
+      thread={generatorState}
+      {generationOff}
+      {refineName}
+      {ongenerate}
+      {onrefine}
+      onselectvariation={(turnId, index) => generator.select(turnId, index)}
+      onretryvariation={(turnId, index) => void generator.retry(turnId, index)}
+      oncancelgeneration={() => generator.cancel()}
+      onsettings={() => openSettings('providers')}
+      {rail}
+      bind:draft
+    />
+  {:else}
+    <PerformMode
+      {host}
+      {store}
+      state={patchState}
+      {snapshot}
+      {hold}
+      {input}
+      {inputState}
+      {layout}
+      {refusedByKeys}
+      onpanic={() => controller.panic()}
+      midi={midiView}
+      onlearn={(i) => (i === null ? midi.cancelLearn() : midi.startLearn(i))}
+      onenablemidi={() => void connection.enable()}
+      morph={morphState}
+      onmorphengage={engageMorph}
+      onmorphposition={(p) => morph.setPosition(p)}
+      onmorphcapture={() => void captureMorph()}
+      onmorphleave={() => void leaveMorph()}
+      items={libraryState.items}
+      onuseb={useAsB}
+      thread={generatorState}
+      {generationOff}
+      {refineName}
+      {ongenerate}
+      {onrefine}
+      onselectvariation={(turnId, index) => generator.select(turnId, index)}
+      onretryvariation={(turnId, index) => void generator.retry(turnId, index)}
+      oncancelgeneration={() => generator.cancel()}
+      onsettings={() => openSettings('providers')}
+      bind:draft
+      {sheetOpen}
+      onopensheet={() => void openSheet()}
+      onclosesheet={() => void closeSheet()}
+      bind:drawerOpen
+      modWheel={{ value: wheelValue, onchange: (v) => wheel.set(v) }}
+      {rail}
+      {keysTo}
+    />
+  {/if}
 </main>
 
 <style>

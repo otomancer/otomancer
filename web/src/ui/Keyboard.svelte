@@ -23,7 +23,13 @@
     midiAvailable = false,
     midiEnabled = false,
     onenablemidi = () => {},
+    modWheel = null,
+    keysTo = null,
   }: {
+    /** Where the computer keys go, shown here too in Perform mode. */
+    keysTo?: 'notes' | 'typing' | null;
+    /** Perform mode's mod wheel, beside a larger keyboard; null without one. */
+    modWheel?: { readonly value: number; onchange: (value: number) => void } | null;
     host: EngineHost;
     status: EngineStatus;
     hold: HoldState;
@@ -103,7 +109,17 @@
     held.set(event.pointerId, note);
     pressed = new Set(pressed).add(note);
     void host.resume();
-    hold.keyDown(`pointer:${event.pointerId}`, note, velocityFromClick(event.clientY - rect.top, rect.height));
+    const id = event.pointerId;
+    hold.keyDown(`pointer:${id}`, note, velocityFromClick(event.clientY - rect.top, rect.height));
+    // A mode switch takes this keyboard away while the key is down: its own pointerup never comes, the window's does.
+    const lifted = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      window.removeEventListener('pointerup', lifted);
+      window.removeEventListener('pointercancel', lifted);
+      hold.keyUp(`pointer:${id}`);
+    };
+    window.addEventListener('pointerup', lifted);
+    window.addEventListener('pointercancel', lifted);
   }
 
   function release(event: PointerEvent) {
@@ -138,6 +154,9 @@
     {t(m.kbd_labels)}
   </label>
   <span class="spacer"></span>
+  {#if keysTo}
+    <span class="focus" data-testid="keyboard-focus" data-keys={keysTo} title={t(m.keys_indicator_label)}>{keysTo === 'notes' ? t(m.keys_to_notes) : t(m.keys_to_typing)}</span>
+  {/if}
   {#if midiAvailable && !midiEnabled}
     <button type="button" data-testid="midi-enable" title={t(m.midi_enable_title)} onclick={onenablemidi}>{t(m.midi_enable)}</button>
   {/if}
@@ -148,7 +167,21 @@
   <KeyMap {layout} octave={inputState.octave} onclose={() => (keyMapOpen = false)} />
 {/if}
 
-<div class="instrument">
+<div class="instrument" class:large={modWheel !== null}>
+{#if modWheel}
+  <label class="wheel">
+    <input
+      type="range"
+      data-testid="mod-wheel"
+      min="0"
+      max="1"
+      step="0.001"
+      value={modWheel.value}
+      oninput={(e) => modWheel.onchange(e.currentTarget.valueAsNumber)}
+    />
+    {t(m.kbd_mod_wheel)}
+  </label>
+{/if}
 <div class="keyboard" role="group" aria-label={t(m.keyboard_label)}>
   {#each cells as cell (cell.white)}
     <div class="cell">
@@ -222,6 +255,12 @@
   .spacer {
     flex: 1;
   }
+  .focus {
+    color: #7fd1ae;
+  }
+  .focus[data-keys='typing'] {
+    color: #e6b54f;
+  }
   .cap {
     display: block;
     position: absolute;
@@ -240,6 +279,29 @@
   }
   .instrument {
     position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .wheel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.75rem;
+    max-width: 4rem;
+    text-align: center;
+  }
+  .wheel input {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    flex: 1;
+    min-height: 0;
+    width: 2rem;
+  }
+  .large .keyboard,
+  .large .wheel {
+    height: 14rem;
   }
   .overlay {
     position: absolute;
@@ -254,12 +316,15 @@
     padding: 1rem;
   }
   .refusal {
+    flex-basis: 100%;
     margin: 0.25rem 0 0;
     color: #ffcf8d;
     font-size: 0.9rem;
   }
   .keyboard {
     display: flex;
+    flex: 1 1 0;
+    min-width: 0;
     height: 11rem;
     user-select: none;
     touch-action: none;

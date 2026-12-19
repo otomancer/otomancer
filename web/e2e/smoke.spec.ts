@@ -1194,3 +1194,206 @@ test('Connect with OpenRouter in the same tab, then denied: back to the app, whi
   await expect(page.getByTestId('settings-panel')).toContainText('OpenRouter refused the authorization');
   expect(new URL(page.url()).pathname).toBe('/');
 });
+
+// Perform mode: the same state seen as an instrument.
+test('switching mode while a held note and a Pattern run keeps them running, and keeps the typed Prompt', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message} ${e.stack}`));
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('prompt-composer').fill('glass rain, half typed');
+  await page.getByTestId('tab-pattern').click();
+  await page.getByTestId('pattern-mode').selectOption('arp');
+  await page.getByTestId('pattern-latch').click();
+  await page.getByTestId('macro-knob-0').fill('0.7');
+  await page.keyboard.down('z');
+  await page.getByTestId('pattern-play').click();
+  const sounding = async () => {
+    await expect(page.getByTestId('pattern-indicator')).toBeVisible();
+    await expect.poll(() => numberAttr(page, 'data-peak'), { timeout: 10_000 }).toBeGreaterThan(0.01);
+  };
+  await sounding();
+
+  await page.keyboard.press('Minus');
+  await expect(page.getByTestId('perform-mode')).toBeVisible();
+  await expect(page.locator('[data-param]')).toHaveCount(0); // no parameter editor
+  await sounding();
+  await expect(page.getByTestId('pattern-mode')).toHaveValue('arp');
+  await expect(page.getByTestId('pattern-latch')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('macro-knob-0')).toHaveValue('0.7');
+  await page.keyboard.up('z');
+  await sounding(); // latched
+
+  await page.getByTestId('view-generate').click();
+  await sounding();
+  await expect(page.getByTestId('prompt-composer')).toHaveValue('glass rain, half typed');
+
+  // Morph and its position, engaged in one mode, are the other's.
+  await page.getByTestId('view-perform').click();
+  await page.getByTestId('morph-toggle').click();
+  await page.keyboard.press('Minus');
+  await expect(page.getByTestId('morph-indicator')).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('a note held with the pointer survives a mode switch and ends when the pointer lifts', async ({ page }) => {
+  await page.goto('/');
+  await engineReady(page);
+  const key = page.locator('[data-note="60"]');
+  await key.scrollIntoViewIfNeeded();
+  const box = (await key.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.85);
+  await page.mouse.down();
+  await expect.poll(() => numberAttr(page, 'data-voices')).toBe(1);
+  await page.keyboard.press('Minus');
+  await expect(page.getByTestId('perform-mode')).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(await numberAttr(page, 'data-voices')).toBe(1);
+  await page.mouse.up();
+  await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(0);
+});
+
+test('Perform mode: the Prompt sheet generates pads A-D with the Explanation, keys type only while it is open, and the thread keeps the turn', async ({ page }) => {
+  const answer = readFileSync(fileURLToPath(new URL('../test/fixtures/glass-rain.arrays.json', import.meta.url)), 'utf8');
+  const longName = 'Glass Rain over an endless frozen lake at midnight, seen from very far away';
+  const truncated = (e: Element) => e.scrollWidth > e.clientWidth && getComputedStyle(e).textOverflow === 'ellipsis';
+  const events = [
+    ...(answer.replace('"Glass Rain"', JSON.stringify(longName)).match(/[\s\S]{1,300}/g) ?? []).map((delta) => ({ type: 'response.output_text.delta', delta })),
+    { type: 'response.completed', response: { status: 'completed', usage: { input_tokens: 10, output_tokens: 10, input_tokens_details: { cached_tokens: 0 } } } },
+  ];
+  const sse = events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
+  await page.addInitScript(() => localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { openai: 'sk-e2e-PERFORM-1' } })));
+  await page.route('https://api.openai.com/**', async (route) => {
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream' }, body: sse });
+  });
+
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('view-perform').click();
+  await page.keyboard.press('Enter');
+  const prompt = page.getByTestId('prompt-composer');
+  await expect(prompt).toBeFocused();
+  await expect(page.getByTestId('keys-indicator')).toHaveAttribute('data-keys', 'typing');
+  await expect(page.getByTestId('keyboard-focus')).toHaveAttribute('data-keys', 'typing'); // and beside the keyboard
+  await page.keyboard.type('z-');
+  await expect(prompt).toHaveValue('z-');
+  expect(await numberAttr(page, 'data-voices')).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('prompt-sheet')).toHaveCount(0);
+  await expect(page.getByTestId('keys-indicator')).toHaveAttribute('data-keys', 'notes');
+  await page.keyboard.down('z');
+  await expect.poll(() => numberAttr(page, 'data-voices')).toBe(1);
+  await page.keyboard.up('z');
+
+  // Reopened, the text is still there; on a control that is not a text field keys still do not play.
+  await page.getByTestId('prompt-bar').click();
+  await expect(prompt).toHaveValue('z-');
+  await page.getByTestId('variations-count').selectOption('2');
+  await expect(page.getByTestId('keys-indicator')).toHaveAttribute('data-keys', 'typing');
+  await prompt.fill('glassy rain');
+  await page.getByTestId('generate').click();
+  await expect(page.getByTestId('pad-letter')).toHaveText(['A', 'B']);
+  await expect(page.getByTestId('explanation')).not.toBeEmpty();
+  await expect(page.getByTestId('patch-name')).toHaveText(longName);
+  // A long pad name truncates, with the full one in a tooltip.
+  const padName = page.getByTestId('card-name').first();
+  await expect(padName).toHaveAttribute('title', longName);
+  expect(await padName.evaluate(truncated)).toBe(true);
+  await page.locator('[data-testid="variation-card"]').nth(1).click();
+  await expect(page.locator('[data-testid="variation-card"]').nth(1)).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByTestId('sheet-close').click();
+
+  // "describe B…" in Morph's picker generates into B and leaves A alone.
+  await page.getByTestId('morph-toggle').click();
+  await page.getByTestId('morph-pad-b').click();
+  await page.getByTestId('morph-describe').fill('another one');
+  await page.getByTestId('morph-generate').click();
+  await expect(page.getByTestId('morph-pad-b')).toContainText('Glass Rain');
+  for (const pad of ['morph-pad-a', 'morph-pad-b']) {
+    await expect(page.getByTestId(pad)).toHaveAttribute('title', longName);
+    expect(await page.getByTestId(pad).locator('span').evaluate(truncated)).toBe(true);
+  }
+
+  await page.getByTestId('view-generate').click();
+  await expect(page.getByTestId('turn-text')).toHaveText(['glassy rain', 'another one']);
+});
+
+test('Perform mode: Macros, large visualizations, Morph with its B picker, the Pattern strip, the large keyboard and the Library drawer', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await engineReady(page);
+  const longName = 'WWWWWWWWWWWWWWWWWWWWWWWW'; // a Macro name holds 24 characters
+  await page.getByTestId('macro-edit-0').click();
+  await page.getByTestId('macro-rename').fill(longName);
+  await page.getByTestId('view-perform').click();
+
+  // Macros: large, long names truncated with the full one in a tooltip, Learn hidden without MIDI, no target editing.
+  const name = page.getByTestId('macro-name-0');
+  await expect(name).toHaveAttribute('title', longName);
+  expect(await name.evaluate((e) => e.scrollWidth > e.clientWidth && getComputedStyle(e).textOverflow === 'ellipsis')).toBe(true);
+  await expect(page.getByTestId('macro-edit-0')).toHaveCount(0);
+
+  // The `large` size, in its real layout: the heights of the class, and a canvas drawn at the box's own resolution.
+  const scope = page.getByTestId('scope');
+  expect(await scope.evaluate((c) => c.clientHeight)).toBe(176);
+  expect(await page.getByTestId('spectrum').evaluate((c) => c.clientHeight)).toBe(112);
+  await expect.poll(() => scope.evaluate((c: HTMLCanvasElement) => c.width - Math.round(c.clientWidth * devicePixelRatio))).toBe(0);
+
+  // Three octaves and a mod wheel.
+  await expect(page.locator('[data-note]')).toHaveCount(37);
+  await expect(page.getByTestId('mod-wheel')).toBeVisible();
+
+  // The Pattern strip.
+  await expect(page.getByTestId('pattern-root')).toHaveCount(0);
+  await expect(page.getByTestId('pattern-chord')).toHaveCount(0);
+  await expect(page.getByTestId('pattern-division')).toBeVisible();
+  await expect(page.getByTestId('pattern-steps')).toBeVisible();
+
+  // ◀ ▶ step through the Library; the drawer loads from it.
+  await page.getByTestId('save').click();
+  const saved = await page.getByTestId('patch-name').textContent();
+  await page.getByTestId('next-patch').click();
+  await expect(page.getByTestId('patch-name')).toHaveText('Init');
+  await page.getByTestId('previous-patch').click();
+  await expect(page.getByTestId('patch-name')).toHaveText(saved!);
+  await page.getByTestId('open-library').click();
+  await page.getByTestId('library-drawer').locator('[data-testid="rail-row"][data-origin="factory"]').getByTestId('rail-load').click();
+  await expect(page.getByTestId('patch-name')).toHaveText('Init');
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('library-drawer')).toHaveCount(0);
+
+  // Morph: ON, B from the picker, the crossfader, then OFF keeps what is heard.
+  await expect(page.getByTestId('morph-pad-b')).toBeDisabled();
+  await page.getByTestId('morph-toggle').click();
+  await page.getByTestId('morph-pad-b').click();
+  await page.getByTestId('morph-picker').locator('[data-testid="morph-choice"][data-id="factory:init"]').click();
+  await expect(page.getByTestId('morph-picker')).toHaveCount(0);
+  await expect(page.getByTestId('morph-pad-b')).toContainText('Init');
+  await page.getByTestId('morph-position').fill('0.5');
+  await expect(page.getByTestId('morph-indicator')).toContainText('50 %');
+  await page.getByTestId('morph-capture').click();
+  await expect(page.getByTestId('patch-name')).toContainText('×');
+  await expect(page.getByTestId('morph-toggle')).toHaveAttribute('aria-pressed', 'false');
+  expect(problems).toEqual([]);
+});
+
+test('Perform mode: MIDI learn under each Macro, and CC 1 moves the on-screen mod wheel', async ({ page }) => {
+  await installFakeMidi(page);
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('view-perform').click();
+  await page.getByTestId('midi-enable').click();
+  for (let i = 0; i < 4; i++) await expect(page.getByTestId(`macro-learn-${i}`)).toBeVisible();
+  await expect(page.getByTestId('morph-learn')).toBeVisible();
+  await page.getByTestId('macro-learn-1').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('macro-learn-1')).toHaveAttribute('aria-pressed', 'false');
+  await midi(page, 'plug', 'k1', 'Test Keys');
+  await midi(page, 'send', 'k1', 0xb0, 1, 127);
+  await expect(page.getByTestId('mod-wheel')).toHaveValue('1');
+});
