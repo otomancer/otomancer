@@ -8,15 +8,19 @@ const SPECTRUM_HZ = { min: 30, max: 16000 };
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
 const toDb = (amplitude: number): number => Math.max(FLOOR_DB, 20 * Math.log10(amplitude));
 
-/** Peak and RMS of a block of samples, in dBFS. */
-export function levelsOf(samples: Float32Array): { peak: number; rms: number } {
+/** Peak and RMS in dBFS, each of the loudest of the channels' blocks, so one clipping channel is not averaged away. */
+export function levelsOf(...channels: readonly Float32Array[]): { peak: number; rms: number } {
   let peak = 0;
-  let squares = 0;
-  for (const s of samples) {
-    peak = Math.max(peak, Math.abs(s));
-    squares += s * s;
+  let meanSquare = 0;
+  for (const samples of channels) {
+    let squares = 0;
+    for (const s of samples) {
+      peak = Math.max(peak, Math.abs(s));
+      squares += s * s;
+    }
+    meanSquare = Math.max(meanSquare, squares / samples.length);
   }
-  return { peak: toDb(peak), rms: toDb(Math.sqrt(squares / samples.length)) };
+  return { peak: toDb(peak), rms: toDb(Math.sqrt(meanSquare)) };
 }
 
 /** A level in dB as a share of the meter, 0..1. */

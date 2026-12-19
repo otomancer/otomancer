@@ -11,6 +11,12 @@ test('a full-scale sine reads 0 dB peak and -3 dB RMS; half the amplitude is 6 d
   close(levelsOf(sine(2048, 64, 0.5)).peak, -6.02);
 });
 
+test('over several channels the meter reads the loudest, so one clipping channel is not averaged away', () => {
+  const levels = levelsOf(new Float32Array(2048), sine(2048, 64));
+  close(levels.peak, 0);
+  close(levels.rms, -3.01);
+});
+
 test('silence reads the floor', () => {
   assert.deepEqual(levelsOf(new Float32Array(2048)), { peak: FLOOR_DB, rms: FLOOR_DB });
 });

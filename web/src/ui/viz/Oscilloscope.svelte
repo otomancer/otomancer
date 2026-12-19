@@ -3,13 +3,13 @@
   import { t } from '../../i18n/i18n.svelte.ts';
   import type { AudioTap } from '../../engine/engineHost.ts';
   import { scopeStart } from '../../state/audioAnalysis.ts';
-  import { frames } from './frames.ts';
-  import type { Draw } from './frames.ts';
+  import VizCanvas from './VizCanvas.svelte';
+  import type { Draw } from './VizCanvas.svelte';
 
   let { tap }: { tap: AudioTap } = $props();
 
   // svelte-ignore state_referenced_locally: the tap never changes for the life of the app
-  const samples = new Float32Array(tap.size);
+  const samples = new Float32Array(tap.waveformLength);
   const draw: Draw = (context, width, height) => {
     if (!tap.waveform(samples)) samples.fill(0);
     // Half the window is shown; the other half is room to find the trigger.
@@ -25,18 +25,9 @@
     context.strokeStyle = '#7fd1ae';
     context.lineWidth = 1.5 * window.devicePixelRatio;
     context.stroke();
+    // Under about a thousandth of full scale the trace is a flat line.
+    return samples.some((s) => Math.abs(s) > 0.001);
   };
 </script>
 
-<!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role: a canvas is not interactive, and the role names what it draws -->
-<canvas use:frames={draw} role="img" aria-label={t(m.viz_scope)} data-testid="scope"></canvas>
-
-<style>
-  canvas {
-    display: block;
-    width: 100%;
-    height: var(--scope-height);
-    background: #0f1116;
-    border-radius: 4px;
-  }
-</style>
+<VizCanvas {draw} height="var(--scope-height)" role="img" aria-label={t(m.viz_scope)} data-testid="scope" />

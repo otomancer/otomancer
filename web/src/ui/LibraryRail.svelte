@@ -240,8 +240,7 @@
   }
   .thumb {
     flex: none;
-    width: 2.5rem;
-    height: 1.6rem;
+    width: 3rem;
   }
   .label {
     display: flex;

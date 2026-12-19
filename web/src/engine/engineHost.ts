@@ -20,13 +20,15 @@ export interface EngineSnapshot {
  * across restarts. Each read fills the caller's buffer, or returns false (and leaves it) while there is no engine.
  */
 export interface AudioTap {
-  /** Samples in the waveform; the spectrum has half as many bins. */
-  readonly size: number;
+  /** Samples in a waveform; the spectrum has half as many bins. */
+  readonly waveformLength: number;
   /** 0 while there is no engine. */
   readonly sampleRate: number;
-  /** The latest `size` samples, mixed down to mono. */
+  /** The latest `waveformLength` samples, mixed down to mono. */
   waveform(into: Float32Array<ArrayBuffer>): boolean;
-  /** The magnitude in dB of `size / 2` bins from 0 Hz to half the sample rate. */
+  /** The same of one channel (0 left, 1 right), for the level meter. */
+  channelWaveform(channel: 0 | 1, into: Float32Array<ArrayBuffer>): boolean;
+  /** The magnitude in dB of `waveformLength / 2` bins from 0 Hz to half the sample rate. */
   spectrum(into: Float32Array<ArrayBuffer>): boolean;
 }
 

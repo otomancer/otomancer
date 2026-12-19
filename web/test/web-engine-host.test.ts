@@ -16,8 +16,20 @@ class FakeContext {
   readonly audioWorklet = { addModule: () => this.moduleLoaded };
   readonly sampleRate = 48000;
   readonly analyser = new FakeAnalyser();
+  /** The mono analyser first, then one per channel. */
+  readonly channelAnalysers = [new FakeAnalyser(), new FakeAnalyser()];
+  #analysersMade = 0;
   createAnalyser() {
-    return this.analyser;
+    return [this.analyser, ...this.channelAnalysers][this.#analysersMade++]!;
+  }
+  readonly splitter = {
+    connections: [] as [unknown, number][],
+    connect(to: unknown, output: number) {
+      this.connections.push([to, output]);
+    },
+  };
+  createChannelSplitter() {
+    return this.splitter;
   }
   async resume() {
     this.resumeCalls++;
@@ -212,17 +224,32 @@ test('restart while the engine is still loading does not build a second node', a
 
 test('the output tap reads an analyser that branches off the worklet output', async () => {
   const { host, context, node } = setup();
-  const wave = new Float32Array(host.output.size);
+  const wave = new Float32Array(host.output.waveformLength);
   assert.equal(host.output.waveform(wave), false); // no engine yet: nothing is written
   await host.start();
-  assert.deepEqual(node.connections, [context.destination, context.analyser]);
-  assert.equal(context.analyser.fftSize, host.output.size);
+  assert.deepEqual(node.connections, [context.destination, context.analyser, context.splitter]);
+  assert.deepEqual(context.splitter.connections, [[context.channelAnalysers[0], 0], [context.channelAnalysers[1], 1]]);
+  assert.equal(context.analyser.fftSize, host.output.waveformLength);
   assert.equal(host.output.sampleRate, 48000);
   assert.equal(host.output.waveform(wave), true);
   assert.equal(wave[0], 0.25);
-  const spectrum = new Float32Array(host.output.size / 2);
+  const spectrum = new Float32Array(host.output.waveformLength / 2);
   assert.equal(host.output.spectrum(spectrum), true);
   assert.equal(spectrum[0], -20);
+});
+
+test('each channel can be read on its own', async () => {
+  const { host, context } = setup();
+  context.channelAnalysers[0]!.level = 1;
+  context.channelAnalysers[1]!.level = 0;
+  const wave = new Float32Array(host.output.waveformLength);
+  assert.equal(host.output.channelWaveform(0, wave), false);
+  await host.start();
+  assert.equal(host.output.channelWaveform(0, wave), true);
+  assert.equal(wave[0], 1);
+  assert.equal(host.output.channelWaveform(1, wave), true);
+  assert.equal(wave[0], 0);
+  assert.equal(context.channelAnalysers[0]!.fftSize, host.output.waveformLength);
 });
 
 test('after a restart the same tap reads the new engine', async () => {
@@ -238,7 +265,7 @@ test('after a restart the same tap reads the new engine', async () => {
   await host.start();
   nodes[0]!.port.deliver({ type: 'ready' });
   await host.restart();
-  const wave = new Float32Array(tap.size);
+  const wave = new Float32Array(tap.waveformLength);
   assert.equal(tap.waveform(wave), true);
   assert.equal(wave[0], 0.75);
 });

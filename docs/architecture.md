@@ -79,7 +79,7 @@ The UI, `state`, `llm`, `library` and `settings` never touch the AudioWorklet di
   - status at about 30 Hz, sent only when something changed. It carries the effective pre-modulation values (base + Macro offsets, and the blended values while Morph is engaged), active voices, the current Pattern step and the transport state. Macro and Morph math therefore exists only in the core. Status also carries `peak`, the largest output sample since the previous status: a diagnostic level meter that the smoke test uses to show a note is audible;
   - `captured`, carrying the binary struct;
   - errors.
-- **Visualizations**: oscilloscope, spectrum and level meters come from an `AnalyserNode` on the main thread, tapping the worklet output. The core is not involved. The UI reads it through `EngineHost.output` (waveform and spectrum buffers), which any other EngineHost provides too.
+- **Visualizations**: oscilloscope, spectrum and level meters come from an `AnalyserNode` on the main thread, tapping the worklet output. The core is not involved. The UI reads it through `EngineHost.output` (mono and per-channel waveform buffers and a spectrum buffer), which any other EngineHost provides too.
 
 ## Capture
 

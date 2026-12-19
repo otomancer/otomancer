@@ -63,6 +63,7 @@ export class WebEngineHost implements EngineHost {
   #wantsRunning = false;
 
   #analyser: AnalyserNode | null = null;
+  #channelAnalysers: AnalyserNode[] = [];
   readonly output: AudioTap;
 
   constructor(options: WebEngineHostOptions, audio: AudioPlatform = browserAudio) {
@@ -70,13 +71,18 @@ export class WebEngineHost implements EngineHost {
     this.#audio = audio;
     const host = this;
     this.output = {
-      size: TAP_SIZE,
+      waveformLength: TAP_SIZE,
       get sampleRate() {
         return host.#analyser ? host.#context!.sampleRate : 0;
       },
       waveform(into) {
         host.#analyser?.getFloatTimeDomainData(into);
         return host.#analyser !== null;
+      },
+      channelWaveform(channel, into) {
+        const analyser = host.#channelAnalysers[channel];
+        analyser?.getFloatTimeDomainData(into);
+        return analyser !== undefined;
       },
       spectrum(into) {
         host.#analyser?.getFloatFrequencyData(into);
@@ -119,6 +125,7 @@ export class WebEngineHost implements EngineHost {
     this.#client = null;
     this.#node = null;
     this.#analyser = null;
+    this.#channelAnalysers = [];
     this.#context = null;
     this.#pending = [];
     this.#starting = null;
@@ -212,11 +219,22 @@ export class WebEngineHost implements EngineHost {
       this.#unsubscribeClient = client.subscribe((s) => this.#set(s));
       node.onprocessorerror = () => client.fail('engine stopped \u2014 restart');
       node.connect(context.destination);
-      // A side branch for the visualizations, on the main thread; nothing is heard through it.
-      const analyser = context.createAnalyser();
-      analyser.fftSize = TAP_SIZE;
-      node.connect(analyser);
-      this.#analyser = analyser;
+      // Side branches for the visualizations, on the main thread; nothing is heard through them. One analyser takes the
+      // mono mix (scope, spectrum) and one each channel (level meter).
+      const tap = () => {
+        const analyser = context.createAnalyser();
+        analyser.fftSize = TAP_SIZE;
+        return analyser;
+      };
+      this.#analyser = tap();
+      node.connect(this.#analyser);
+      const splitter = context.createChannelSplitter(2);
+      node.connect(splitter);
+      this.#channelAnalysers = [0, 1].map((channel) => {
+        const analyser = tap();
+        splitter.connect(analyser, channel);
+        return analyser;
+      });
       this.#client = client;
       this.#node = node;
       if (this.#wantsRunning) await this.#runContext(context);

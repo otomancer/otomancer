@@ -11,7 +11,7 @@ import { encodePatchJson } from '@llm-synth/schema';
 
 /** An EngineHost that records what the app sent and whose status a test drives. A restart goes failed -> loading. */
 class FakeHost implements EngineHost {
-  readonly output = { size: 0, sampleRate: 0, waveform: () => false, spectrum: () => false };
+  readonly output = { waveformLength: 0, sampleRate: 0, waveform: () => false, channelWaveform: () => false, spectrum: () => false };
   snapshot: EngineSnapshot = { status: 'idle', activeVoices: 0, peak: 0, effective: [], pattern: noPattern };
   readonly loads: ArrayBuffer[] = [];
   restarts = 0;

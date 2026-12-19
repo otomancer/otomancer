@@ -818,6 +818,19 @@ test('a Generation: the Prompt streams into a card, the sound loads as one undo 
   await expect(page.getByTestId('scope')).toBeVisible();
   await expect(page.getByTestId('spectrum')).toBeVisible();
   await expect.poll(level).toBe(-60);
+  const meter = page.getByTestId('level-meter');
+  await expect(meter).toHaveAttribute('aria-valuetext', '-60 dB');
+  // A silent meter rewrites nothing, so a screen reader is not flooded.
+  const writes = await meter.evaluate(
+    (el) =>
+      new Promise<number>((resolve) => {
+        let count = 0;
+        const observer = new MutationObserver((records) => (count += records.length));
+        observer.observe(el, { attributes: true, attributeFilter: ['aria-valuenow', 'aria-valuetext'] });
+        setTimeout(() => (observer.disconnect(), resolve(count)), 500);
+      }),
+  );
+  expect(writes).toBe(0);
 
   // While the call is in flight the engine keeps sounding: a held note stays audible.
   await page.keyboard.down('KeyZ');
@@ -844,7 +857,13 @@ test('a Generation: the Prompt streams into a card, the sound loads as one undo 
   // The card and the Library row of one Patch carry the same procedural cover, drawn under the CSP.
   const cover = await page.getByTestId('variation-card').getByTestId('cover').innerHTML();
   expect(cover).toContain('<path');
-  expect(await page.locator('[data-testid="rail-row"][data-origin="variation"]').getByTestId('cover').innerHTML()).toBe(cover);
+  const thumbnail = page.locator('[data-testid="rail-row"][data-origin="variation"]').getByTestId('cover');
+  expect(await thumbnail.innerHTML()).toBe(cover);
+  // Both show the whole 100 x 40 drawing: a box of another shape would crop the disc.
+  for (const shown of [thumbnail, page.getByTestId('variation-card').getByTestId('cover')]) {
+    const box = (await shown.boundingBox())!;
+    expect(box.width / box.height).toBeCloseTo(2.5, 1);
+  }
   await page.getByTestId('undo').click();
   await expect(page.getByTestId('patch-name')).toHaveText('Init');
   await expect(page.getByTestId('undo')).toBeDisabled();

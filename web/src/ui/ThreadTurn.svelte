@@ -201,7 +201,6 @@
   }
   .cover {
     display: block;
-    aspect-ratio: 5 / 2;
     margin: 0 0 0.4rem;
   }
   h3 {

@@ -412,5 +412,6 @@
   "failure_detail": "Details: {message}",
   "viz_scope": "Oscilloscope",
   "viz_spectrum": "Spectrum",
-  "viz_level": "Output level"
+  "viz_level": "Output level",
+  "viz_level_db": "{db} dB"
 }
