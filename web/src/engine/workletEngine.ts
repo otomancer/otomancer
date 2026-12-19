@@ -113,6 +113,12 @@ export class WorkletEngine {
         case 'allNotesOff':
           core.allNotesOff();
           break;
+        case 'pitchBend':
+          core.pitchBend(m.value);
+          break;
+        case 'modWheel':
+          core.modWheel(m.value);
+          break;
         case 'transport':
           core.transport(m.play);
           break;

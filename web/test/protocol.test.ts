@@ -11,6 +11,8 @@ test('every inbound message round-trips through the parser', () => {
     { type: 'noteOn', note: 60, velocity: 100 },
     { type: 'noteOff', note: 60 },
     { type: 'allNotesOff' },
+    { type: 'pitchBend', value: -0.5 },
+    { type: 'modWheel', value: 0.75 },
   ];
   for (const m of messages) assert.deepEqual(parseInbound(m), m);
 });
@@ -32,6 +34,11 @@ test('Pattern transport, Latch and tempo override messages are validated', () =>
   assert.equal(parseInbound({ type: 'latch' }), null);
   assert.deepEqual(parseInbound({ type: 'tempoOverride', bpm: 0 }), { type: 'tempoOverride', bpm: 0 });
   assert.equal(parseInbound({ type: 'tempoOverride', bpm: '90' }), null);
+});
+
+test('pitch bend and mod wheel messages need numbers', () => {
+  assert.equal(parseInbound({ type: 'pitchBend', value: '1' }), null);
+  assert.equal(parseInbound({ type: 'modWheel' }), null);
 });
 
 test('outbound messages are validated too', () => {

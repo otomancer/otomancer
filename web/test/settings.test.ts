@@ -79,3 +79,13 @@ test('the computer-keyboard settings round-trip, and invalid stored values are d
   const fractional = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ version: 1, octave: 1.5, velocity: 100.5 }) });
   assert.deepEqual(loadSettings(fractional), { version: SETTINGS_VERSION });
 });
+
+test('MIDI bindings and the preferred device round-trip; stored bindings are sanitized and absent means defaults', () => {
+  const storage = memoryStorage();
+  assert.equal(loadSettings(storage).midiBindings, undefined);
+  updateSettings(storage, { midiBindings: [null, 30, 18, 19], midiDevice: 'dev-1' });
+  assert.deepEqual(loadSettings(storage).midiBindings, [null, 30, 18, 19]);
+  assert.equal(loadSettings(storage).midiDevice, 'dev-1');
+  const bad = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ version: 1, midiBindings: [1, 5, 5, 'x'], midiDevice: 7 }) });
+  assert.deepEqual(loadSettings(bad), { version: SETTINGS_VERSION, midiBindings: [null, 5, null, null] });
+});

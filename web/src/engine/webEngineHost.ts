@@ -149,6 +149,12 @@ export class WebEngineHost implements EngineHost {
   setTempoOverride(bpm: number): void {
     this.#send((c) => c.setTempoOverride(bpm));
   }
+  pitchBend(value: number): void {
+    this.#send((c) => c.pitchBend(value));
+  }
+  modWheel(value: number): void {
+    this.#send((c) => c.modWheel(value));
+  }
 
   #send(command: (client: EngineClient) => void): void {
     if (this.#client) command(this.#client);

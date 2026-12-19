@@ -406,3 +406,129 @@ test('the computer keyboard plays notes, types in text fields, and Panic silence
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('macro-armed-banner')).toHaveCount(0);
 });
+
+// A fake WebMIDI: `window.__midi` plugs and unplugs inputs and sends bytes, with the permission reported as `granted`.
+async function installFakeMidi(page: Page, permission: 'granted' | 'prompt' = 'prompt') {
+  await page.addInitScript((state) => {
+    interface Port {
+      id: string;
+      name: string;
+      state: string;
+      onmidimessage: ((e: { data: Uint8Array }) => void) | null;
+    }
+    const ports = new Map<string, Port>();
+    const access = { inputs: ports, onstatechange: null as null | (() => void) };
+    const w = window as unknown as { __midi: unknown; __midiRequests: number };
+    w.__midiRequests = 0;
+    w.__midi = {
+      plug: (id: string, name: string) => {
+        ports.set(id, { id, name, state: 'connected', onmidimessage: null });
+        access.onstatechange?.();
+      },
+      unplug: (id: string) => {
+        const p = ports.get(id)!;
+        p.state = 'disconnected';
+        p.onmidimessage = null;
+        access.onstatechange?.();
+      },
+      send: (id: string, ...bytes: number[]) => ports.get(id)?.onmidimessage?.({ data: Uint8Array.from(bytes) }),
+    };
+    (navigator as unknown as Record<string, unknown>).requestMIDIAccess = async () => {
+      w.__midiRequests++;
+      return access;
+    };
+    const query = navigator.permissions.query.bind(navigator.permissions);
+    navigator.permissions.query = (d) => (d.name === ('midi' as PermissionName) ? Promise.resolve({ state } as PermissionStatus) : query(d));
+  }, permission);
+}
+type MidiApi = { plug(id: string, name: string): void; unplug(id: string): void; send(id: string, ...bytes: number[]): void };
+const midi = <K extends keyof MidiApi>(page: Page, method: K, ...args: Parameters<MidiApi[K]>) =>
+  page.evaluate(([m, a]) => ((window as unknown as { __midi: Record<string, (...x: unknown[]) => void> }).__midi[m as string] as (...x: unknown[]) => void)(...(a as unknown[])), [method, args] as const);
+
+test('MIDI: enabling on a gesture, notes and the pedal, hot-plug toasts, learn with a moved CC, and pickup with its ghost', async ({ page }) => {
+  await installFakeMidi(page);
+  await page.goto('/');
+  await engineReady(page);
+  // Nothing is requested before the gesture; the indicator says there is no MIDI.
+  expect(await page.evaluate(() => (window as unknown as { __midiRequests: number }).__midiRequests)).toBe(0);
+  await expect(page.getByTestId('midi-indicator')).toContainText('no MIDI');
+  await page.getByTestId('midi-enable').click();
+  await expect(page.getByTestId('midi-enable')).toHaveCount(0);
+
+  await midi(page, 'plug', 'k1', 'Test Keys');
+  await expect(page.getByTestId('toast').first()).toContainText('Test Keys connected');
+  await expect(page.getByTestId('midi-indicator')).toContainText('Test Keys');
+
+  // A note, held past its release by the sustain pedal, then ended by lifting the pedal.
+  await midi(page, 'send', 'k1', 0xb0, 64, 127);
+  await midi(page, 'send', 'k1', 0x90, 60, 100);
+  await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(1);
+  await midi(page, 'send', 'k1', 0x80, 60, 0);
+  await page.waitForTimeout(300);
+  expect(await numberAttr(page, 'data-voices')).toBe(1);
+  await midi(page, 'send', 'k1', 0xb0, 64, 0);
+  await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(0);
+
+  // A held note is released when its device disconnects.
+  await midi(page, 'send', 'k1', 0x90, 62, 100);
+  await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(1);
+  await midi(page, 'unplug', 'k1');
+  await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(0);
+  await expect(page.getByTestId('midi-indicator')).toContainText('no MIDI');
+  await midi(page, 'plug', 'k1', 'Test Keys');
+
+  // Pickup: CC 16 is bound to Macro 1 (at 0). The controller far away only shows a ghost, and drives it once it crosses.
+  await midi(page, 'send', 'k1', 0xb0, 16, 100);
+  await expect(page.getByTestId('macro-ghost-0')).toBeVisible();
+  await expect(page.getByTestId('macro-knob-0')).toHaveValue('0');
+  await midi(page, 'send', 'k1', 0xb0, 16, 0);
+  await midi(page, 'send', 'k1', 0xb0, 16, 127);
+  await expect(page.getByTestId('macro-knob-0')).toHaveValue('1');
+  await expect(page.getByTestId('macro-ghost-0')).toHaveCount(0);
+  // The mouse moving the knob re-arms pickup.
+  await page.getByTestId('macro-knob-0').fill('0.2');
+  await expect(page.getByTestId('macro-ghost-0')).toBeVisible();
+
+  // Learn: Macro 4 takes CC 16, which moves from Macro 1 with a toast; Esc cancels an armed learn; reserved CCs are refused.
+  await page.getByTestId('macro-learn-3').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('macro-learn-3')).toHaveAttribute('aria-pressed', 'false');
+  await page.getByTestId('macro-learn-3').click();
+  await midi(page, 'send', 'k1', 0xb0, 64, 127);
+  await expect(page.getByTestId('toast').last()).toContainText('reserved');
+  await midi(page, 'send', 'k1', 0xb0, 16, 5);
+  await expect(page.getByTestId('toast').last()).toContainText('CC 16 moved from Macro 1 to Macro 4');
+  await expect(page.getByTestId('macro-cc-3')).toHaveText('CC 16');
+  await expect(page.getByTestId('macro-cc-0')).toHaveCount(0);
+
+  // Settings › MIDI lists the bindings, clears one and resets; the bindings survive a reload.
+  await page.getByTestId('midi-indicator').click();
+  await expect(page.getByTestId('midi-binding-3')).toContainText('CC 16');
+  await page.getByTestId('midi-clear-1').click();
+  await expect(page.getByTestId('midi-binding-1')).toContainText('Not bound');
+  await page.reload();
+  await engineReady(page);
+  await expect(page.getByTestId('macro-cc-1')).toHaveCount(0);
+  await expect(page.getByTestId('macro-cc-3')).toHaveText('CC 16');
+  await page.getByTestId('midi-indicator').click();
+  await page.getByTestId('midi-reset').click();
+  await expect(page.getByTestId('macro-cc-0')).toHaveText('CC 16');
+  await expect(page.getByTestId('macro-cc-1')).toHaveText('CC 17');
+});
+
+test('MIDI: a granted permission reconnects silently at start-up, and without WebMIDI nothing MIDI shows', async ({ page }) => {
+  await installFakeMidi(page, 'granted');
+  await page.goto('/');
+  await engineReady(page);
+  await expect(page.getByTestId('midi-indicator')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __midiRequests: number }).__midiRequests)).toBe(1);
+  await expect(page.getByTestId('midi-enable')).toHaveCount(0);
+
+  const bare = await page.context().newPage();
+  await bare.addInitScript(() => delete (Navigator.prototype as unknown as Record<string, unknown>).requestMIDIAccess);
+  await bare.goto('/');
+  await engineReady(bare);
+  await expect(bare.getByTestId('midi-indicator')).toHaveCount(0);
+  await expect(bare.getByTestId('midi-enable')).toHaveCount(0);
+  await expect(bare.getByTestId('macro-learn-0')).toHaveCount(0);
+});

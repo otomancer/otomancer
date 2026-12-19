@@ -3,6 +3,8 @@
 // (MIDI learn, provider, ...); keys this version does not know are kept when it writes.
 
 import { MAX_OCTAVE, MIN_OCTAVE } from '../state/keyMap.ts';
+import { sanitizeBindings } from '../state/midiBindings.ts';
+import type { MidiBindings } from '../state/midiBindings.ts';
 
 export interface KeyValueStorage {
   getItem(key: string): string | null;
@@ -24,6 +26,10 @@ export interface Settings {
   readonly velocity?: number;
   /** Whether on-screen keys show their computer key. Absent means shown. */
   readonly keyLabels?: boolean;
+  /** The CC bound to each Macro (null: none), global, keyed by CC alone (docs/input.md). Absent means the defaults, CC 16-19. */
+  readonly midiBindings?: MidiBindings;
+  /** The preferred MIDI input's id; absent means every device. */
+  readonly midiDevice?: string;
 }
 
 type Stored = Record<string, unknown>;
@@ -50,6 +56,8 @@ export function loadSettings(storage: KeyValueStorage): Settings {
   const octave = stored?.octave;
   const velocity = stored?.velocity;
   const keyLabels = stored?.keyLabels;
+  const midiBindings = stored?.midiBindings;
+  const midiDevice = stored?.midiDevice;
   return {
     version: SETTINGS_VERSION,
     ...(typeof language === 'string' ? { language } : {}),
@@ -57,6 +65,8 @@ export function loadSettings(storage: KeyValueStorage): Settings {
     ...(Number.isInteger(octave) && (octave as number) >= MIN_OCTAVE && (octave as number) <= MAX_OCTAVE ? { octave: octave as number } : {}),
     ...(Number.isInteger(velocity) && (velocity as number) >= 1 && (velocity as number) <= 127 ? { velocity: velocity as number } : {}),
     ...(typeof keyLabels === 'boolean' ? { keyLabels } : {}),
+    ...(Array.isArray(midiBindings) ? { midiBindings: sanitizeBindings(midiBindings) } : {}),
+    ...(typeof midiDevice === 'string' && midiDevice !== '' ? { midiDevice } : {}),
   };
 }
 

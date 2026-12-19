@@ -57,6 +57,8 @@ test('commands go out as the typed messages of the protocol', () => {
   client.transport(true);
   client.setLatch(true);
   client.setTempoOverride(90);
+  client.pitchBend(-0.5);
+  client.modWheel(0.75);
   assert.deepEqual(port.sent.map((s) => s.message), [
     { type: 'noteOn', note: 60, velocity: 100 },
     { type: 'noteOff', note: 60 },
@@ -66,6 +68,8 @@ test('commands go out as the typed messages of the protocol', () => {
     { type: 'transport', play: true },
     { type: 'latch', on: true },
     { type: 'tempoOverride', bpm: 90 },
+    { type: 'pitchBend', value: -0.5 },
+    { type: 'modWheel', value: 0.75 },
   ]);
 });
 

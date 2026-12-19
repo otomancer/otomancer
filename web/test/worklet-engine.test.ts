@@ -161,6 +161,28 @@ test('allNotesOff releases every voice', () => {
   assert.equal(run(engine, 4).peak, 0);
 });
 
+class RecordingCore extends Core {
+  calls: unknown[][] = [];
+  override pitchBend(value: number): void {
+    this.calls.push(['bend', value]);
+    super.pitchBend(value);
+  }
+  override modWheel(value: number): void {
+    this.calls.push(['mod', value]);
+    super.modWheel(value);
+  }
+}
+
+test('pitch bend and mod wheel messages reach the core', () => {
+  const port = new FakePort();
+  let core: RecordingCore | undefined;
+  const engine = new WorkletEngine(module, SR, port, () => {}, (m, sr) => (core = new RecordingCore(m, sr)));
+  port.deliver({ type: 'pitchBend', value: -1 });
+  port.deliver({ type: 'modWheel', value: 0.5 });
+  run(engine, 1);
+  assert.deepEqual(core!.calls, [['bend', -1], ['mod', 0.5]]);
+});
+
 class TrappingCore extends Core {
   override process(): void {
     throw new WebAssembly.RuntimeError('unreachable');

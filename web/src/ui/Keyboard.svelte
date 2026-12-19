@@ -20,6 +20,9 @@
     refusedByKeys,
     onpanic,
     octaves = 2,
+    midiAvailable = false,
+    midiEnabled = false,
+    onenablemidi = () => {},
   }: {
     host: EngineHost;
     status: EngineStatus;
@@ -32,6 +35,10 @@
     onpanic: () => void;
     /** 2 in Generate mode, 3 in Perform mode (docs/input.md, On-screen keyboard). */
     octaves?: number;
+    /** WebMIDI exists; the Enable MIDI button shows until MIDI is on. */
+    midiAvailable?: boolean;
+    midiEnabled?: boolean;
+    onenablemidi?: () => void;
   } = $props();
   const playable = $derived(status === 'ready');
   let refused = $state(false);
@@ -131,6 +138,9 @@
     {t(m.kbd_labels)}
   </label>
   <span class="spacer"></span>
+  {#if midiAvailable && !midiEnabled}
+    <button type="button" data-testid="midi-enable" title={t(m.midi_enable_title)} onclick={onenablemidi}>{t(m.midi_enable)}</button>
+  {/if}
   <button type="button" data-testid="panic" title={t(m.kbd_panic_title)} onclick={onpanic}>{t(m.kbd_panic)}</button>
   <button type="button" data-testid="keymap-open" title={t(m.kbd_keymap_title)} aria-label={t(m.kbd_keymap_title)} onclick={() => (keyMapOpen = true)}>{t(m.kbd_keymap)}</button>
 </div>

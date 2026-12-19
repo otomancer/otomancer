@@ -48,4 +48,8 @@ export interface EngineHost {
   setLatch(on: boolean): void;
   /** The user's tempo override (tempo lock); 0 clears it. */
   setTempoOverride(bpm: number): void;
+  /** Pitch bend, -1..+1 (MIDI); the range in semitones is the Patch's `voice.bendRange`. */
+  pitchBend(value: number): void;
+  /** Mod wheel (MIDI CC 1), 0..1. */
+  modWheel(value: number): void;
 }

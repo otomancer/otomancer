@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { EngineHost, EngineSnapshot } from '../engine/engineHost.ts';
   import { isTextField } from '../state/undoShortcuts.ts';
+  import { escapeLayer } from '../state/escLayers.ts';
   import type { PatchStore } from '../state/patchStore.ts';
   import * as m from '../paraglide/messages.js';
   import { t } from '../i18n/i18n.svelte.ts';
@@ -25,6 +26,9 @@
     layout,
     refusedByKeys,
     onpanic,
+    midi,
+    onlearn,
+    onenablemidi,
   }: {
     host: EngineHost;
     store: PatchStore;
@@ -36,6 +40,10 @@
     layout: LayoutMapLike | null;
     refusedByKeys: boolean;
     onpanic: () => void;
+    /** MIDI state for the Macros and the keyboard's Enable button; null where WebMIDI is unavailable. */
+    midi: { readonly bindings: readonly (number | null)[]; readonly learning: number | null; readonly ghosts: readonly (number | null)[]; readonly enabled: boolean } | null;
+    onlearn: (index: number | null) => void;
+    onenablemidi: () => void;
   } = $props();
 
   // Arming a Macro (🎯): until Done or Esc, moving a float parameter sets that Macro's offset (docs/ui.md).
@@ -52,8 +60,11 @@
     notice = reason === 'full' ? t(m.macro_refused_full, { name: macroName, max: MACRO_MAX_TARGETS }) : t(m.macro_refused_not_float, { param });
   }
   function onKey(e: KeyboardEvent) {
-    // Esc in a text field leaves the field (docs/ui.md); only otherwise does it disarm.
-    if (armed !== null && e.key === 'Escape' && !isTextField(e.target as HTMLElement | null)) arm(null);
+    if (e.key !== 'Escape') return;
+    // Esc closes in layers (docs/input.md): a text field first (the controller blurs it), then armed MIDI learn, then the armed Macro.
+    const layer = escapeLayer({ textField: isTextField(e.target as HTMLElement | null), learning: midi?.learning != null, macroArmed: armed !== null });
+    if (layer === 'learn') onlearn(null);
+    else if (layer === 'macro') arm(null);
   }
 </script>
 
@@ -75,13 +86,13 @@
       <button type="button" role="tab" data-testid="tab-edit" aria-selected={tab === 'edit'} onclick={() => (tab = 'edit')}>{t(m.edit_tab)}</button>
       <button type="button" role="tab" data-testid="tab-pattern" aria-selected={tab === 'pattern'} onclick={() => (tab = 'pattern')}>{t(m.pattern_tab)}</button>
     </div>
-    <MacroPanel {store} patch={patchState.patch} {armed} {notice} onarm={arm} />
+    <MacroPanel {store} patch={patchState.patch} {armed} {notice} onarm={arm} {midi} {onlearn} />
     {#if tab === 'edit'}
       <EditTable {store} patch={patchState.patch} {snapshot} {armed} onrefuse={refused} />
     {:else}
       <PatternTab {host} {store} patch={patchState.patch} tempo={patchState.tempo} tempoLock={patchState.tempoLock} latch={patchState.latch} {snapshot} />
     {/if}
-    <Keyboard {host} status={snapshot.status} {hold} {input} {inputState} {layout} {refusedByKeys} {onpanic} />
+    <Keyboard {host} status={snapshot.status} {hold} {input} {inputState} {layout} {refusedByKeys} {onpanic} midiAvailable={midi !== null} midiEnabled={midi?.enabled ?? false} {onenablemidi} />
   </section>
 </div>
 

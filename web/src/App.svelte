@@ -17,6 +17,14 @@
   import { loadLayoutMap } from './state/keyLabels.ts';
   import type { LayoutMapLike } from './state/keyLabels.ts';
   import { isTextField } from './state/undoShortcuts.ts';
+  import { createMidiConnection } from './state/midiAccess.ts';
+  import { browserMidiEnvironment } from './state/midiBrowser.ts';
+  import { createMidiInput } from './state/midiInput.ts';
+  import type { MidiNotice } from './state/midiInput.ts';
+  import { defaultBindings } from './state/midiBindings.ts';
+  import { createToasts } from './state/toasts.ts';
+  import MidiSettings from './ui/MidiSettings.svelte';
+  import Toasts from './ui/Toasts.svelte';
   import EngineBanner from './ui/EngineBanner.svelte';
   import GenerateMode from './ui/GenerateMode.svelte';
   import TopBar from './ui/TopBar.svelte';
@@ -77,6 +85,51 @@
     if (snapshot.status === 'ready') refusedByKeys = false;
   });
 
+  // MIDI (docs/input.md): the connection brings raw messages in, `midi` interprets them and owns learn and pickup.
+  const toasts = createToasts();
+  let toastList = $state(toasts.list);
+  const macroName = (i: number) => store.state.patch.macros[i]!.name || t(m.macro_default_name, { n: i + 1 });
+  const noticeText = (n: MidiNotice) =>
+    n.kind === 'moved' ? t(m.midi_moved, { cc: n.cc, from: macroName(n.from), to: macroName(n.to) }) : t(m.midi_reserved, { cc: n.cc });
+  const midi = createMidiInput({
+    hold,
+    engine: { pitchBend: (v) => host.pitchBend(v), modWheel: (v) => host.modWheel(v) },
+    macros: { get: (i) => store.state.patch.macros[i]!.value, set: (i, v) => store.setMacroPosition(i, v) },
+    bindings: saved?.midiBindings ?? defaultBindings(),
+    onBindingsChange: (midiBindings) => settingsStorage !== null && updateSettings(settingsStorage, { midiBindings }),
+    notify: (n) => toasts.show(noticeText(n)),
+  });
+  const connection = createMidiConnection({
+    env: browserMidiEnvironment(),
+    preferred: saved?.midiDevice ?? null,
+    onMessage: (id, data) => midi.handle(id, data),
+    onConnected: (d) => toasts.show(t(m.midi_connected, { name: d.name })),
+    onDisconnected: (d) => {
+      midi.deviceDisconnected(d.id);
+      toasts.show(t(m.midi_disconnected, { name: d.name }));
+    },
+  });
+  let midiState = $state(midi.state);
+  let connState = $state(connection.state);
+  let midiPanelOpen = $state(false);
+  const midiView = $derived(
+    connState.available
+      ? {
+          bindings: midiState.bindings,
+          learning: midiState.learning,
+          enabled: connState.status === 'on',
+          // Reading `midiState` re-runs this on every message, so the ghost follows the controller.
+          ghosts: midiState.bindings.map((_, i) => midi.ghost(i, patchState.patch.macros[i]!.value)),
+        }
+      : null,
+  );
+  function preferDevice(id: string | null) {
+    const before = connection.state.devices;
+    connection.setPreferred(id);
+    for (const d of before) if (!connection.state.devices.some((x) => x.id === d.id)) midi.deviceDisconnected(d.id);
+    if (settingsStorage !== null) updateSettings(settingsStorage, { midiDevice: id ?? undefined });
+  }
+
   /** An element as the controller sees it; `tabFocused` is a control reached with Tab. */
   function targetOf(el: EventTarget | null): TargetLike | null {
     if (!(el instanceof HTMLElement)) return null;
@@ -104,6 +157,10 @@
     // Every new engine (first start or restart) is loaded from the app's current Patch, edits made meanwhile included.
     const unbindEngine = bindEngineToStore(host, store);
     const unsubscribeInput = input.subscribe((s) => (inputState = s));
+    const unsubscribeMidi = midi.subscribe((s) => (midiState = s));
+    const unsubscribeConnection = connection.subscribe((s) => (connState = s));
+    const unsubscribeToasts = toasts.subscribe((l) => (toastList = l));
+    void connection.reconnectIfGranted();
     void loadLayoutMap(navigator as Navigator & { keyboard?: { getLayoutMap(): Promise<LayoutMapLike> } }).then((map) => (layout = map));
     const onKey = (e: KeyboardEvent) =>
       controller.keyDown({
@@ -153,6 +210,9 @@
       unbindEngine();
       unsubscribeStore();
       unsubscribeInput();
+      unsubscribeMidi();
+      unsubscribeConnection();
+      unsubscribeToasts();
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('focusin', onFocusIn);
@@ -175,7 +235,27 @@
   );
 </script>
 
-<TopBar {store} state={patchState} {snapshot} {keysTo} />
+<TopBar
+  {store}
+  state={patchState}
+  {snapshot}
+  {keysTo}
+  midi={connState.available ? { devices: connState.devices.map((d) => d.name), activity: midiState.activity } : null}
+  onmidi={() => (midiPanelOpen = !midiPanelOpen)}
+/>
+{#if midiPanelOpen && connState.available}
+  <MidiSettings
+    connection={connState}
+    input={midiState}
+    macroNames={midiState.bindings.map((_, i) => patchState.patch.macros[i]!.name || t(m.macro_default_name, { n: i + 1 }))}
+    onenable={() => void connection.enable()}
+    onprefer={preferDevice}
+    onclear={(i) => midi.clearBinding(i)}
+    onreset={() => midi.resetBindings()}
+    onclose={() => (midiPanelOpen = false)}
+  />
+{/if}
+<Toasts toasts={toastList} ondismiss={(id) => toasts.dismiss(id)} />
 <main>
   <EngineBanner {host} {snapshot} />
   <p
@@ -188,7 +268,12 @@
     {statusText}
   </p>
   <p class="hint" data-testid="keyboard-hint">{t(m.keyboard_hint)}</p>
-  <GenerateMode {host} {store} state={patchState} {snapshot} {hold} {input} {inputState} {layout} {refusedByKeys} onpanic={() => controller.panic()} />
+  <GenerateMode {host} {store} state={patchState} {snapshot} {hold} {input} {inputState} {layout} {refusedByKeys}
+    onpanic={() => controller.panic()}
+    midi={midiView}
+    onlearn={(i) => (i === null ? midi.cancelLearn() : midi.startLearn(i))}
+    onenablemidi={() => void connection.enable()}
+  />
 </main>
 
 <style>

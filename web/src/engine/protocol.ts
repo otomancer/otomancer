@@ -13,6 +13,10 @@ export type InboundMessage =
   | { readonly type: 'noteOn'; readonly note: number; readonly velocity: number }
   | { readonly type: 'noteOff'; readonly note: number }
   | { readonly type: 'allNotesOff' }
+  /** Pitch bend, -1..+1; the range is the Patch's `voice.bendRange`. */
+  | { readonly type: 'pitchBend'; readonly value: number }
+  /** Mod wheel (CC 1), 0..1. */
+  | { readonly type: 'modWheel'; readonly value: number }
   /** Pattern Play (true) or Stop (false). The Pattern never starts any other way than a gesture. */
   | { readonly type: 'transport'; readonly play: boolean }
   /** Latch, a runtime performance control: released keys stay held. */
@@ -87,6 +91,10 @@ export function parseInbound(data: unknown): InboundMessage | null {
       return typeof data.note === 'number' ? { type: 'noteOff', note: data.note } : null;
     case 'allNotesOff':
       return { type: 'allNotesOff' };
+    case 'pitchBend':
+      return typeof data.value === 'number' ? { type: 'pitchBend', value: data.value } : null;
+    case 'modWheel':
+      return typeof data.value === 'number' ? { type: 'modWheel', value: data.value } : null;
     case 'transport':
       return typeof data.play === 'boolean' ? { type: 'transport', play: data.play } : null;
     case 'latch':

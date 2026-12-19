@@ -13,6 +13,8 @@
     armed,
     notice,
     onarm,
+    midi = null,
+    onlearn = () => {},
   }: {
     store: PatchStore;
     patch: PatchJson;
@@ -21,6 +23,10 @@
     /** The last refusal, shown while armed. */
     notice: string;
     onarm: (index: number | null) => void;
+    /** MIDI learn: null where WebMIDI is unavailable (no Learn buttons, no CC labels). */
+    midi?: { readonly bindings: readonly (number | null)[]; readonly learning: number | null; readonly ghosts: readonly (number | null)[] } | null;
+    /** Arms MIDI learn for a Macro, or cancels it (null). */
+    onlearn?: (index: number | null) => void;
   } = $props();
 
   let editing = $state<number | null>(null);
@@ -34,16 +40,21 @@
     {#each patch.macros as macro, i (i)}
       <div class="knob" data-testid="macro-{i}" style:--colour={MACRO_COLOURS[i]} class:armed={armed === i}>
         <span class="name" data-testid="macro-name-{i}">{label(i)}</span>
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.001"
-          aria-label={t(m.macro_knob_label, { name: label(i) })}
-          data-testid="macro-knob-{i}"
-          value={macro.value}
-          oninput={(e) => store.setMacroPosition(i, e.currentTarget.valueAsNumber)}
-        />
+        <div class="slider">
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.001"
+            aria-label={t(m.macro_knob_label, { name: label(i) })}
+            data-testid="macro-knob-{i}"
+            value={macro.value}
+            oninput={(e) => store.setMacroPosition(i, e.currentTarget.valueAsNumber)}
+          />
+          {#if midi?.ghosts[i] != null}
+            <span class="ghost" data-testid="macro-ghost-{i}" title={t(m.midi_ghost_label)} style:--at={midi.ghosts[i]}></span>
+          {/if}
+        </div>
         <span class="buttons">
           <button
             type="button"
@@ -61,6 +72,22 @@
             onclick={() => onarm(armed === i ? null : i)}>🎯</button
           >
         </span>
+        {#if midi}
+          <span class="midi">
+            <button
+              type="button"
+              class="learn"
+              class:pulse={midi.learning === i}
+              data-testid="macro-learn-{i}"
+              aria-pressed={midi.learning === i}
+              aria-label={t(m.midi_learn_label, { name: label(i) })}
+              onclick={() => onlearn(midi.learning === i ? null : i)}>{midi.learning === i ? t(m.midi_learn_armed) : t(m.midi_learn)}</button
+            >
+            {#if midi.bindings[i] != null}
+              <span class="cc" data-testid="macro-cc-{i}">{t(m.midi_cc, { cc: midi.bindings[i] })}</span>
+            {/if}
+          </span>
+        {/if}
       </div>
     {/each}
   </div>
@@ -143,6 +170,40 @@
   .name {
     font-size: 0.85rem;
     overflow-wrap: anywhere;
+  }
+  .slider {
+    position: relative;
+  }
+  .slider input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .ghost {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(0.5rem + (100% - 1rem) * var(--at));
+    width: 0;
+    border-left: 2px dashed #e6b54f;
+    pointer-events: none;
+  }
+  .midi {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    font-size: 0.8rem;
+  }
+  .cc {
+    color: #9aa1b2;
+  }
+  .pulse {
+    animation: pulse 1s ease-in-out infinite;
+    border-color: var(--colour);
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.45;
+    }
   }
   .buttons {
     display: flex;

@@ -7,16 +7,42 @@
 
   let {
     store,
-    state,
+    state: patchState,
     snapshot,
     keysTo,
-  }: { store: PatchStore; state: PatchStore['state']; snapshot: EngineSnapshot; keysTo: 'notes' | 'typing' } = $props();
+    midi = null,
+    onmidi = () => {},
+  }: {
+    store: PatchStore;
+    state: PatchStore['state'];
+    snapshot: EngineSnapshot;
+    keysTo: 'notes' | 'typing';
+    /** The MIDI indicator; null where WebMIDI is unavailable. `activity` changes with every incoming message. */
+    midi?: { readonly devices: readonly string[]; readonly activity: number } | null;
+    onmidi?: () => void;
+  } = $props();
+
+  // The LED lights for a moment on every message.
+  let led = $state(false);
+  let lastActivity = 0;
+  let ledTimer: ReturnType<typeof setTimeout> | undefined;
+  $effect(() => {
+    const activity = midi?.activity ?? 0;
+    if (activity === lastActivity) return;
+    lastActivity = activity;
+    led = true;
+    clearTimeout(ledTimer);
+    ledTimer = setTimeout(() => (led = false), 80);
+  });
+  const midiLabel = $derived(
+    midi === null || midi.devices.length === 0 ? t(m.midi_indicator_none) : midi.devices.length === 1 ? midi.devices[0]! : t(m.midi_indicator_count, { count: midi.devices.length }),
+  );
 </script>
 
 <header class="topbar">
   <h1>LLM Synth</h1>
-  <span class="patch" data-testid="patch-name" title={t(m.topbar_patch_name)}>{state.patch.name}</span>
-  {#if state.edited}
+  <span class="patch" data-testid="patch-name" title={t(m.topbar_patch_name)}>{patchState.patch.name}</span>
+  {#if patchState.edited}
     <span class="edited" data-testid="edited-marker">● {t(m.topbar_edited)}</span>
   {/if}
   {#if snapshot.pattern.running}
@@ -24,8 +50,13 @@
   {/if}
   <span class="spacer"></span>
   <span class="keys" data-testid="keys-indicator" data-keys={keysTo} title={t(m.keys_indicator_label)}>{keysTo === 'notes' ? t(m.keys_to_notes) : t(m.keys_to_typing)}</span>
-  <button type="button" data-testid="undo" disabled={!state.canUndo} onclick={() => store.undo()}>{t(m.topbar_undo)}</button>
-  <button type="button" data-testid="redo" disabled={!state.canRedo} onclick={() => store.redo()}>{t(m.topbar_redo)}</button>
+  {#if midi}
+    <button type="button" class="midi" data-testid="midi-indicator" title={t(m.midi_indicator_title)} onclick={onmidi}>
+      <span class="led" class:on={led} data-testid="midi-led" aria-hidden="true"></span>{midiLabel}
+    </button>
+  {/if}
+  <button type="button" data-testid="undo" disabled={!patchState.canUndo} onclick={() => store.undo()}>{t(m.topbar_undo)}</button>
+  <button type="button" data-testid="redo" disabled={!patchState.canRedo} onclick={() => store.redo()}>{t(m.topbar_redo)}</button>
   <LanguageSelect />
 </header>
 
@@ -72,6 +103,21 @@
     border: 1px solid #2b2f3b;
     border-radius: 4px;
     padding: 0.25rem 0.7rem;
+  }
+  .midi {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    font-size: 0.85rem;
+  }
+  .led {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: #2b2f3b;
+  }
+  .led.on {
+    background: #7fd1ae;
   }
   button:disabled {
     opacity: 0.4;

@@ -56,6 +56,12 @@ export class EngineClient {
   setTempoOverride(bpm: number): void {
     this.#send({ type: 'tempoOverride', bpm });
   }
+  pitchBend(value: number): void {
+    this.#send({ type: 'pitchBend', value });
+  }
+  modWheel(value: number): void {
+    this.#send({ type: 'modWheel', value });
+  }
 
   #send(message: InboundMessage): void {
     this.#port.postMessage(message, transferListOf(message));

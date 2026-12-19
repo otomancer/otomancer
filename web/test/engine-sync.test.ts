@@ -40,6 +40,8 @@ class FakeHost implements EngineHost {
   transport(_play: boolean) {}
   setLatch(_on: boolean) {}
   setTempoOverride(_bpm: number) {}
+  pitchBend(_value: number) {}
+  modWheel(_value: number) {}
 }
 
 test('the engine gets the current Patch when it becomes ready, edits made while it loaded included', () => {
