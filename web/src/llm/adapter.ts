@@ -21,6 +21,12 @@ export interface LlmRequest {
   /** The LLM-facing JSON Schema for the adapter's shape. */
   readonly schema: Readonly<Record<string, unknown>>;
   readonly schemaName: string;
+  /**
+   * The provider rejected the schema for this model ([Schema-rejection fallback](../../../docs/generation-contract.md#schema-rejection-fallback)):
+   * the adapter asks for plain JSON and leaves `schema` out of the provider's structured-output field. The schema rides in
+   * `system` instead, and `validation` runs afterwards.
+   */
+  readonly unconstrained: boolean;
   readonly maxOutputTokens: number;
   /** Identifies the shared prefix, so the provider can route repeat calls to the same cache. */
   readonly cacheKey: string;

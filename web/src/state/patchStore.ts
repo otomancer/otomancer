@@ -40,6 +40,11 @@ export interface PatchState {
 export interface LoadOptions {
   /** Leaving Morph: the Patch is what was heard, not a saved sound, so the "edited" baseline stays where it was. */
   readonly keepBaseline?: boolean;
+  /**
+   * Auditioning a Generation's other Variation: when the last undo step is the previous load (nothing edited since), that
+   * step's result is replaced instead of a step being added. Otherwise it is a normal load.
+   */
+  readonly replaceLast?: boolean;
 }
 
 interface Step {
@@ -126,6 +131,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
   let past: Step[] = [];
   let future: Step[] = [];
   let edited = false;
+  let lastLoad: Step | null = null;
   const listeners = new Set<(state: PatchState) => void>();
 
   let lockedTempo: number | null = options.tempoLock ? options.initial.tempo : null;
@@ -214,7 +220,13 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
       store.endGesture();
       const before = patch;
       const baseline = loadOptions?.keepBaseline ? loaded : next;
-      push({ before, after: next, replacesMacros: true, baselineBefore: loaded, baselineAfter: baseline });
+      const last = past.at(-1);
+      if (loadOptions?.replaceLast && last !== undefined && last === lastLoad && future.length === 0 && samePatch(patch, last.after)) {
+        lastLoad = past[past.length - 1] = { ...last, after: next, baselineAfter: baseline };
+      } else {
+        lastLoad = { before, after: next, replacesMacros: true, baselineBefore: loaded, baselineAfter: baseline };
+        push(lastLoad);
+      }
       patch = next;
       loaded = baseline;
       sendWhole();

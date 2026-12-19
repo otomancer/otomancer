@@ -15,7 +15,7 @@
     running: boolean;
     /** Why Generation is unavailable, or null. */
     off: 'nokey' | 'morph' | 'unsupported' | null;
-    ongenerate: (prompt: string) => void;
+    ongenerate: (prompt: string, count: number) => void;
     oncancel: () => void;
     onaddkey: () => void;
     /** The active provider's name, for the "not available yet" note. */
@@ -23,11 +23,12 @@
   } = $props();
 
   let text = $state('');
+  let count = $state(1);
   const canSend = $derived(off === null && !running && text.trim() !== '');
 
   function send() {
     if (!canSend) return;
-    ongenerate(text);
+    ongenerate(text, count);
     text = '';
   }
   function onkeydown(e: KeyboardEvent) {
@@ -62,6 +63,11 @@
     <p class="note" data-testid="composer-morph">{t(m.composer_morph)}</p>
   {/if}
   <div class="actions">
+    <label class="count">{t(m.composer_variations)}
+      <select data-testid="variations-count" bind:value={count} disabled={running}>
+        {#each [1, 2, 3, 4] as n (n)}<option value={n}>{n}</option>{/each}
+      </select>
+    </label>
     {#if running}
       <button type="button" data-testid="cancel-generation" onclick={oncancel}>{t(m.composer_cancel)}</button>
     {/if}
@@ -93,6 +99,19 @@
     margin: 0;
     font-size: 0.85rem;
     color: #e6b54f;
+  }
+  .count {
+    margin-right: auto;
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  select {
+    background: #1d2029;
+    color: inherit;
+    border: 1px solid #2b2f3b;
+    border-radius: 4px;
+    padding: 0.2rem 0.3rem;
   }
   .actions {
     display: flex;

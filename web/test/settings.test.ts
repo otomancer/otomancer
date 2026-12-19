@@ -104,3 +104,13 @@ test('an unknown provider or a malformed model map is ignored on read; any model
   assert.equal(loaded.provider, undefined);
   assert.deepEqual(loaded.models, { openai: 'my-new-model' });
 });
+
+test('models remembered as rejecting the schema are stored, de-duplicated, and survive other writes', () => {
+  const storage = memoryStorage({});
+  assert.deepEqual(loadSettings(storage).unconstrainedModels, undefined);
+  updateSettings(storage, { unconstrainedModels: ['openai/gpt-x'] });
+  updateSettings(storage, { provider: 'openai' });
+  assert.deepEqual(loadSettings(storage).unconstrainedModels, ['openai/gpt-x']);
+  const messy = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ version: 1, unconstrainedModels: ['a/b', 'a/b', 3, ''] }) });
+  assert.deepEqual(loadSettings(messy).unconstrainedModels, ['a/b']);
+});

@@ -839,3 +839,47 @@ test('a Generation: the Prompt streams into a card, the sound loads as one undo 
   expect(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)).toEqual([]);
   expect(problems).toEqual([]);
 });
+
+test('Variations: three cards in direction order, one failed with its class (auth: no Retry, a link to Settings), a click auditions another card with no extra undo step', async ({ page }) => {
+  const answer = readFileSync(fileURLToPath(new URL('../test/fixtures/glass-rain.arrays.json', import.meta.url)), 'utf8');
+  const sseFor = (name: string) => {
+    const text = answer.replace('"Glass Rain"', JSON.stringify(name));
+    const events = [
+      ...(text.match(/[\s\S]{1,300}/g) ?? []).map((delta) => ({ type: 'response.output_text.delta', delta })),
+      { type: 'response.completed', response: { status: 'completed', usage: { input_tokens: 10, output_tokens: 10, input_tokens_details: { cached_tokens: 0 } } } },
+    ];
+    return events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
+  };
+  await page.addInitScript(() => localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { openai: 'sk-e2e-VARIATIONS-1' } })));
+  await page.route('https://api.openai.com/**', async (route) => {
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    const body = route.request().postData() ?? '';
+    const sse = { 'content-type': 'text/event-stream' };
+    if (body.includes('Interpret the Prompt clearly differently from the literal reading along one axis: the sound source')) {
+      return route.fulfill({ status: 401, headers: cors, body: '{}' });
+    }
+    if (body.includes('along one axis: movement')) return route.fulfill({ status: 200, headers: { ...cors, ...sse }, body: sseFor('Movement Three') });
+    return route.fulfill({ status: 200, headers: { ...cors, ...sse }, body: sseFor('Faithful One') });
+  });
+
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('variations-count').selectOption('3');
+  await page.getByTestId('prompt-composer').fill('glassy rain');
+  await page.getByTestId('generate').click();
+
+  await expect(page.getByTestId('variation-failed')).toHaveAttribute('data-failure', 'auth');
+  const cards = page.locator('[data-testid="variation-card"]');
+  await expect(cards).toHaveCount(2);
+  await expect(page.locator('[data-testid="card-name"]')).toHaveText(['Faithful One', 'Movement Three']);
+  await expect(page.getByTestId('turn')).toHaveAttribute('data-status', 'done');
+  await expect(page.getByTestId('patch-name')).not.toHaveText('Init');
+
+  // Auditioning another card makes it current; one undo goes back past the whole Generation.
+  await cards.nth(1).click();
+  await expect(page.getByTestId('patch-name')).toHaveText('Movement Three');
+  await page.getByTestId('undo').click();
+  await expect(page.getByTestId('patch-name')).toHaveText('Init');
+  await expect(page.getByTestId('undo')).toBeDisabled();
+});

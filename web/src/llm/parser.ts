@@ -17,6 +17,8 @@ export interface ProgressParser {
   readonly progress: Progress;
   /** Everything received. */
   readonly text: string;
+  /** The longest run of consecutive whitespace characters outside a JSON string so far (the runaway signal). */
+  readonly longestWhitespaceRun: number;
 }
 
 /** The stage each top-level key starts. `tempo` belongs to the Macros stage; `name` leads into the Explanation. */
@@ -41,6 +43,8 @@ export function createProgressParser(): ProgressParser {
   let topKey = '';
   /** A number or literal (true, false, null) is being read; it closes at the next delimiter. */
   let bare = false;
+  let whitespaceRun = 0;
+  let longestWhitespaceRun = 0;
 
   const closeScalar = () => {
     if (topKey === 'engine') progress = { ...progress, engineValues: progress.engineValues + 1 };
@@ -53,6 +57,8 @@ export function createProgressParser(): ProgressParser {
 
   function scan(chunk: string) {
     for (const ch of chunk) {
+      if (inString || ch === '"' || !(ch === ' ' || ch === '\n' || ch === '\r' || ch === '\t')) whitespaceRun = 0;
+      else longestWhitespaceRun = Math.max(longestWhitespaceRun, ++whitespaceRun);
       if (inString) {
         if (escaped) escaped = false;
         else if (ch === '\\') escaped = true;
@@ -121,6 +127,9 @@ export function createProgressParser(): ProgressParser {
     },
     get text() {
       return text;
+    },
+    get longestWhitespaceRun() {
+      return longestWhitespaceRun;
     },
   };
 }

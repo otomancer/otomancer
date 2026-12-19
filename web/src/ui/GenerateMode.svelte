@@ -47,6 +47,8 @@
     generationOff,
     providerName,
     ongenerate,
+    onselectvariation,
+    onretryvariation,
     oncancelgeneration,
     onsettings,
   }: {
@@ -78,7 +80,9 @@
     generationOff: 'nokey' | 'morph' | 'unsupported' | null;
     /** The active provider's name. */
     providerName: string;
-    ongenerate: (prompt: string) => void;
+    ongenerate: (prompt: string, count: number) => void;
+    onselectvariation: (turnId: string, index: number) => void;
+    onretryvariation: (turnId: string, index?: number) => void;
     oncancelgeneration: () => void;
     /** Opens Settings › Providers. */
     onsettings: () => void;
@@ -121,7 +125,7 @@
       <p class="placeholder">{t(m.thread_placeholder)}</p>
     {/if}
     {#each thread.turns as turn (turn.id)}
-      <ThreadTurn {turn} {onsettings} />
+      <ThreadTurn {turn} {onsettings} onselect={(i) => onselectvariation(turn.id, i)} onretry={(i) => onretryvariation(turn.id, i)} />
     {/each}
     <Composer provider={providerName} running={thread.running} off={generationOff} {ongenerate} oncancel={oncancelgeneration} onaddkey={onsettings} />
   </section>

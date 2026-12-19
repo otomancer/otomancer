@@ -1,13 +1,14 @@
 <script lang="ts">
   import * as m from '../paraglide/messages.js';
   import { t, fmt } from '../i18n/i18n.svelte.ts';
-  import type { Turn } from '../state/generation.ts';
+  import type { Turn, VariationView } from '../state/generation.ts';
   import type { FailureClass } from '../llm/variation.ts';
   import type { Correction } from '../validation/validate.ts';
 
   // One turn of the thread (docs/ui.md, Generate mode): the Prompt, then the Variation card while it streams and once it
-  // is done, with the Explanation and the validation report.
-  let { turn, onsettings }: { turn: Turn; onsettings: () => void } = $props();
+  // is done, with the Explanation and the validation report. 1-4 cards in direction order; a failed card shows its class
+  // and Retry; clicking a finished card makes it the current Patch.
+  let { turn, onsettings, onselect, onretry }: { turn: Turn; onsettings: () => void; onselect: (index: number) => void; onretry: (index?: number) => void } = $props();
 
   const ENGINE_VALUES = 83;
   const STAGES = [
@@ -28,7 +29,16 @@
   };
   const MODES: Record<string, () => string> = { off: m.pattern_mode_off, arp: m.pattern_mode_arp, sequence: m.pattern_mode_sequence, drone: m.pattern_mode_drone };
   const modeLabel = (mode: string): string => (MODES[mode] ? t(MODES[mode]!) : mode);
-  const v = $derived(turn.variation);
+  const DIRECTION_LABELS: Record<string, () => string> = {
+    faithful: m.direction_faithful,
+    timbre: m.direction_timbre,
+    movement: m.direction_movement,
+    space: m.direction_space,
+    register: m.direction_register,
+  };
+  const directionLabel = (id: string): string => (DIRECTION_LABELS[id] ? t(DIRECTION_LABELS[id]!) : id);
+  /** The card whose Explanation and report are shown: the current one, else the first finished one. */
+  const shown = $derived<VariationView | undefined>(turn.variations[turn.selected ?? -1] ?? turn.variations.find((v) => v.status === 'ok'));
   const correction = (c: Correction): string => {
     const shown = (x: unknown) => (typeof x === 'number' ? fmt.number(x) : typeof x === 'string' ? x : JSON.stringify(x));
     if (c.kind === 'clamped') return t(m.report_clamped, { path: c.path, from: shown(c.from), to: shown(c.to) });
@@ -39,49 +49,67 @@
 
 <article class="turn" data-testid="turn" data-status={turn.status}>
   <p class="you"><span class="tag">{t(m.turn_new_sound)}</span> <span data-testid="turn-text">{turn.text}</span></p>
-  {#if turn.status === 'running'}
-    <section class="card running" data-testid="variation-card" aria-live="polite">
-      {#if v.progress.stage === 'engine'}
-        <progress max={ENGINE_VALUES} value={v.progress.engineValues}></progress>
-        <p class="stage" data-testid="progress-label">{t(m.progress_engine, { n: v.progress.engineValues, total: ENGINE_VALUES })}</p>
-      {:else}
-        <progress max={ENGINE_VALUES} value={ENGINE_VALUES}></progress>
-        <p class="stage" data-testid="progress-label">
-          {#each STAGES as [id, label], i (id)}
-            {#if i > 0}<span aria-hidden="true"> → </span>{/if}<span class:current={id === v.progress.stage} aria-current={id === v.progress.stage ? 'step' : undefined}>{t(label)}</span>
-          {/each}
-        </p>
+  <div class="cards" data-testid="variation-cards">
+    {#each turn.variations as v, i (i)}
+      {#if v.status === 'running'}
+        <section class="card running" data-testid="variation-card" data-index={i} data-status="running" aria-live="polite">
+          <p class="direction">{directionLabel(v.direction)}</p>
+          {#if v.progress.stage === 'engine'}
+            <progress max={ENGINE_VALUES} value={v.progress.engineValues}></progress>
+            <p class="stage" data-testid="progress-label">{t(m.progress_engine, { n: v.progress.engineValues, total: ENGINE_VALUES })}</p>
+          {:else}
+            <progress max={ENGINE_VALUES} value={ENGINE_VALUES}></progress>
+            <p class="stage" data-testid="progress-label">
+              {#each STAGES as [id, label], j (id)}
+                {#if j > 0}<span aria-hidden="true"> → </span>{/if}<span class:current={id === v.progress.stage} aria-current={id === v.progress.stage ? 'step' : undefined}>{t(label)}</span>
+              {/each}
+            </p>
+          {/if}
+          {#if i === 0}<p class="muted">{t(m.turn_running)}</p>{/if}
+        </section>
+      {:else if v.status === 'cancelled'}
+        <p class="muted" data-testid="turn-cancelled" data-index={i}>{t(m.turn_cancelled)}</p>
+      {:else if v.status === 'failed' && v.failure !== null}
+        <div class="error" role="alert" data-testid="variation-failed" data-index={i} data-failure={v.failure}>
+          <p class="direction">{directionLabel(v.direction)}</p>
+          <p>{t(m.variation_failed, { reason: t(FAILURES[v.failure]) })}{#if v.retries > 0} {t(m.variation_retried)}{/if}</p>
+          {#if v.failure === 'auth'}
+            <button type="button" onclick={onsettings}>{t(m.failure_open_settings)}</button>
+          {:else}
+            <button type="button" data-testid="variation-retry" disabled={turn.status === 'running'} onclick={() => onretry(i)}>{t(m.variation_retry)}</button>
+          {/if}
+        </div>
+      {:else if v.card}
+        <button type="button" class="card pick" class:current={v.loaded} aria-pressed={v.loaded} data-testid="variation-card" data-index={i} data-status="ok" data-entry={v.entryId} onclick={() => onselect(i)}>
+          <span class="direction">{directionLabel(v.direction)}{#if v.loaded} · {t(m.card_current)}{/if}</span>
+          <h3 data-testid="card-name">{v.card.name}</h3>
+          <dl>
+            <dt>{t(m.card_macros)}</dt>
+            <dd data-testid="card-macros">{v.card.macroNames.join(' · ')}</dd>
+            <dt>{t(m.card_osc_a)}</dt>
+            <dd data-testid="card-osc-a">{v.card.oscATable}</dd>
+            <dt>{t(m.card_pattern)}</dt>
+            <dd data-testid="card-pattern">{modeLabel(v.card.patternMode)} · {t(m.card_tempo, { bpm: fmt.number(v.card.tempo) })}</dd>
+          </dl>
+          {#if v.unconstrained}<span class="unconstrained" data-testid="card-unconstrained">{t(m.card_unconstrained)}</span>{/if}
+        </button>
       {/if}
-      <p class="muted">{t(m.turn_running)}</p>
-    </section>
-  {:else if turn.status === 'cancelled'}
-    <p class="muted" data-testid="turn-cancelled">{t(m.turn_cancelled)}</p>
-  {:else if turn.status === 'failed' && v.failure !== null}
-    <div class="error" role="alert" data-testid="turn-failed" data-failure={v.failure}>
-      <p>{t(m.turn_failed)} {t(FAILURES[v.failure])}</p>
-      {#if v.failure === 'auth'}
-        <button type="button" onclick={onsettings}>{t(m.failure_open_settings)}</button>
-      {/if}
+    {/each}
+  </div>
+  {#if turn.status === 'failed'}
+    <div class="error" role="alert" data-testid="turn-failed">
+      <p>{t(m.turn_failed)}</p>
+      <button type="button" data-testid="turn-retry" onclick={() => onretry()}>{t(m.turn_retry)}</button>
     </div>
-  {:else if v.card}
-    <section class="card" data-testid="variation-card" data-entry={v.entryId}>
-      <h3 data-testid="card-name">{v.card.name}</h3>
-      <dl>
-        <dt>{t(m.card_macros)}</dt>
-        <dd data-testid="card-macros">{v.card.macroNames.join(' · ')}</dd>
-        <dt>{t(m.card_osc_a)}</dt>
-        <dd data-testid="card-osc-a">{v.card.oscATable}</dd>
-        <dt>{t(m.card_pattern)}</dt>
-        <dd data-testid="card-pattern">{modeLabel(v.card.patternMode)} · {t(m.card_tempo, { bpm: fmt.number(v.card.tempo) })}</dd>
-      </dl>
-      {#if !v.loaded}<p class="muted">{t(m.turn_kept_only)}</p>{/if}
-    </section>
-    <p class="explanation" data-testid="explanation">{v.explanation}</p>
-    {#if v.report.length > 0}
+  {/if}
+  {#if shown && shown.card}
+    {#if !shown.loaded}<p class="muted">{t(m.turn_kept_only)}</p>{/if}
+    <p class="explanation" data-testid="explanation">{shown.explanation}</p>
+    {#if shown.report.length > 0}
       <details class="report" data-testid="validation-report">
-        <summary>{t(m.report_corrected, { count: v.report.length })}</summary>
+        <summary>{t(m.report_corrected, { count: shown.report.length })}</summary>
         <ul>
-          {#each v.report as c, i (i)}<li>{correction(c)}</li>{/each}
+          {#each shown.report as c, i (i)}<li>{correction(c)}</li>{/each}
         </ul>
       </details>
     {/if}
@@ -104,6 +132,32 @@
     border: 1px solid #2b4a3d;
     border-radius: 3px;
     padding: 0 0.3rem;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0.5rem;
+  }
+  .pick {
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .pick.current {
+    border-color: #7fd1ae;
+  }
+  .direction {
+    display: block;
+    margin: 0 0 0.2rem;
+    font-size: 0.75rem;
+    color: #9aa1b2;
+  }
+  .unconstrained {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    color: #e6b54f;
   }
   .card {
     border: 1px solid #2b2f3b;

@@ -1,6 +1,6 @@
 // One Variation: stream the answer, count progress, and only when the stream is complete map it to the Patch JSON and
-// validate it on the LLM path. Nothing partial is ever applied. Retries, fan-out, timeouts and the runaway abort
-// belong to ticket 21; this is the single-call path they will wrap.
+// validate it on the LLM path. Nothing partial is ever applied. The call's own limits live here (the runaway abort and
+// the two time limits); retries, fan-out and the schema fallback wrap it in `call.ts` and `state/generation.ts`.
 import { definition, llmToPatch } from '@llm-synth/schema';
 import type { PatchJson } from '@llm-synth/schema';
 import { LlmError, NO_USAGE } from './adapter.ts';
@@ -13,17 +13,29 @@ import type { Correction } from '../validation/validate.ts';
 /** Why a Variation failed: the adapter's typed errors plus what the answer itself can be wrong about. */
 export type FailureClass = LlmErrorKind | 'invalid_json' | 'max_tokens' | 'refusal' | 'runaway';
 
+/** [Generation contract v1, Failure handling](../../../docs/generation-contract.md#failure-handling). */
+export interface Limits {
+  /** No first token within this time fails the call as `timeout`. */
+  readonly firstTokenMs: number;
+  /** The whole call, from start to the final event. */
+  readonly totalMs: number;
+}
+export const LIMITS: Limits = { firstTokenMs: 15_000, totalMs: 60_000 };
+/** More than this many consecutive whitespace characters outside a JSON string abort the call as a runaway. */
+export const RUNAWAY_WHITESPACE = 64;
+
 export interface VariationInput {
   readonly adapter: Adapter;
   readonly request: LlmRequest;
   readonly signal: AbortSignal;
   readonly onProgress?: (progress: Progress) => void;
   readonly now?: () => number;
+  readonly limits?: Limits;
 }
 
 export type VariationResult =
   | { readonly ok: true; readonly patch: PatchJson; readonly explanation: string; readonly report: readonly Correction[]; readonly usage: Usage; readonly latencyMs: number }
-  | { readonly ok: false; readonly failure: FailureClass; readonly message?: string; readonly usage: Usage; readonly latencyMs: number };
+  | { readonly ok: false; readonly failure: FailureClass; readonly message?: string; readonly retryAfterMs?: number; readonly usage: Usage; readonly latencyMs: number };
 
 /** An abort (Cancel) is thrown through, not reported as a failure. */
 export async function runVariation(input: VariationInput): Promise<VariationResult> {
@@ -33,22 +45,48 @@ export async function runVariation(input: VariationInput): Promise<VariationResu
   const parser = createProgressParser();
   let usage = NO_USAGE;
   let stop: 'end' | 'max_tokens' | 'refusal' | null = null;
-  const failed = (failure: FailureClass, message?: string): VariationResult => ({ ok: false, failure, ...(message !== undefined ? { message } : {}), usage, latencyMs: now() - started });
+  const limits = input.limits ?? LIMITS;
+  // The call runs on its own signal, so a limit can abort it without looking like a Cancel.
+  const own = new AbortController();
+  let limit: 'timeout' | 'runaway' | null = null;
+  const stop_ = (why: 'timeout' | 'runaway') => {
+    limit ??= why;
+    own.abort();
+  };
+  const onCancel = () => own.abort(signal.reason);
+  if (signal.aborted) onCancel();
+  else signal.addEventListener('abort', onCancel, { once: true });
+  let firstToken: ReturnType<typeof setTimeout> | undefined = setTimeout(() => stop_('timeout'), limits.firstTokenMs);
+  const total = setTimeout(() => stop_('timeout'), limits.totalMs);
+  const failed = (failure: FailureClass, message?: string, retryAfterMs?: number): VariationResult => ({ ok: false, failure, ...(message !== undefined ? { message } : {}), ...(retryAfterMs !== undefined ? { retryAfterMs } : {}), usage, latencyMs: now() - started });
 
   try {
-    for await (const event of adapter.generate(request, signal)) {
+    for await (const event of adapter.generate(request, own.signal)) {
       if (event.type === 'text') {
+        clearTimeout(firstToken);
+        firstToken = undefined;
         const progress = parser.push(event.text);
         input.onProgress?.(progress);
+        if (parser.longestWhitespaceRun > RUNAWAY_WHITESPACE) {
+          stop_('runaway');
+          break;
+        }
       }
       else {
         usage = event.usage;
         stop = event.stopReason;
       }
     }
+    if (limit !== null) return failed(limit);
   } catch (e) {
-    if (e instanceof LlmError) return failed(e.kind, e.message);
+    if (signal.aborted) throw e;
+    if (limit !== null) return failed(limit);
+    if (e instanceof LlmError) return failed(e.kind, e.message, e.retryAfterMs);
     throw e;
+  } finally {
+    clearTimeout(firstToken);
+    clearTimeout(total);
+    signal.removeEventListener('abort', onCancel);
   }
   if (stop === 'refusal') return failed('refusal');
   if (stop === 'max_tokens') return failed('max_tokens');

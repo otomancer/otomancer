@@ -433,3 +433,29 @@ test('leaving Morph loads what was heard as one undo step that does not move the
   assert.equal(store.state.patch.name, 'Init');
   assert.equal(store.state.edited, false);
 });
+
+test('loading with `replaceLast` swaps the Patch of the last load step: auditioning adds no undo step', () => {
+  const { store } = setup();
+  const init = store.state.patch;
+  const a = { ...init, name: 'A' };
+  const b = { ...init, name: 'B' };
+  store.loadPatch(a);
+  store.loadPatch(b, { replaceLast: true });
+  assert.equal(store.state.patch.name, 'B');
+  store.undo();
+  assert.equal(store.state.patch.name, init.name, 'one undo goes back past the whole Generation');
+  assert.equal(store.state.canUndo, false);
+  store.redo();
+  assert.equal(store.state.patch.name, 'B', 'redo re-applies the Variation last heard');
+});
+
+test('`replaceLast` pushes a normal step when the last load was edited afterwards', () => {
+  const { store } = setup();
+  store.loadPatch({ ...store.state.patch, name: 'A' });
+  store.setParam('filter.cutoff', 800);
+  store.endGesture();
+  store.loadPatch({ ...store.state.patch, name: 'B' }, { replaceLast: true });
+  store.undo();
+  assert.equal(store.state.patch.name, 'A');
+  assert.equal(cutoff(store), 800);
+});

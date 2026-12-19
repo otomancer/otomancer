@@ -93,3 +93,44 @@ test('the adapter receives the composed request as it is', async () => {
   await runVariation({ adapter, request, signal: signal() });
   assert.equal(adapter.requests[0], request);
 });
+
+test('runaway: more than 64 whitespace characters outside a string abort the call, whatever the chunking', async () => {
+  const spaces = ' '.repeat(65);
+  for (const size of [1, 7, 65]) {
+    const adapter = createMockAdapter([[...streamScript('{"engine":' + spaces + 'x', { size }).slice(0, -1), { wait: 5000 }, { done: 'end' }]]);
+    const started = Date.now();
+    const r = await runVariation({ adapter, request, signal: signal() });
+    assert.equal(r.ok, false);
+    assert.equal((r as { failure: string }).failure, 'runaway');
+    assert.ok(Date.now() - started < 1000, 'the call is aborted, not waited out');
+  }
+  // 64 is fine, and whitespace inside a string does not count
+  const ok = JSON.parse(GLASS_RAIN);
+  ok.explanation = ' '.repeat(200) + 'quiet';
+  assert.ok((await runVariation({ adapter: createMockAdapter([streamScript(JSON.stringify(ok).replace('"engine":', '"engine":' + ' '.repeat(64)))]), request, signal: signal() })).ok);
+});
+
+test('timeouts: no first token in time, and the total time, each fail as `timeout`', async () => {
+  const limits = { firstTokenMs: 40, totalMs: 120 };
+  const slowStart = createMockAdapter([[{ wait: 5000 }, { text: '{' }, { done: 'end' }]]);
+  const a = await runVariation({ adapter: slowStart, request, signal: signal(), limits });
+  assert.equal((a as { failure: string }).failure, 'timeout');
+  const slowTotal = createMockAdapter([[{ text: '{' }, { wait: 60 }, { text: '"engine":' }, { wait: 60 }, { text: '{' }, { wait: 60 }, { done: 'end' }]]);
+  const b = await runVariation({ adapter: slowTotal, request, signal: signal(), limits });
+  assert.equal((b as { failure: string }).failure, 'timeout');
+  // a user abort still wins over the limits
+  const c = new AbortController();
+  const run = runVariation({ adapter: createMockAdapter([[{ wait: 5000 }]]), request, signal: c.signal, limits: { firstTokenMs: 1000, totalMs: 2000 } });
+  setTimeout(() => c.abort(), 10);
+  await assert.rejects(run, { name: 'AbortError' });
+});
+
+test('the request can ask for unconstrained output and the schema then rides in the prompt', async () => {
+  const constrained = composeRequest({ shape: 'arrays', model: 'm', prompt: 'p', direction: DIRECTIONS[0]! });
+  const free = composeRequest({ shape: 'arrays', model: 'm', prompt: 'p', direction: DIRECTIONS[0]!, unconstrained: true });
+  assert.equal(constrained.unconstrained, false);
+  assert.equal(free.unconstrained, true);
+  assert.ok(!constrained.system.includes('JSON Schema'));
+  assert.ok(free.system.startsWith(constrained.system));
+  assert.ok(free.system.includes('"additionalProperties"'));
+});

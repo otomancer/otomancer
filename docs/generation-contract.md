@@ -101,6 +101,8 @@ Failure classes:
 - **Retried once automatically**: invalid JSON, runaway, `max_tokens` reached, refusal (`stop_reason: refusal` or the provider's equivalent), timeout, network error, rate limit (after the provider's retry-after).
 - **Not retried**: an auth error, which says "key rejected" and links to Settings; a rejected schema, which triggers the [fallback](#schema-rejection-fallback).
 
+The rate-limit wait is the provider's retry-after, 1 s when it gives none, capped at 30 s. A failed card is run again alone with **Retry**, which is not counted as an automatic retry. `retries` in the record is the automatic retries used (0 or 1).
+
 After the automatic retry, a failed Variation's card shows its failure class and **Retry**. A Generation with some failed Variations still shows and applies the successful ones. If every Variation fails, nothing changes: the current Patch stays, and the turn shows Retry.
 
 ## Streaming and progress
@@ -159,6 +161,8 @@ If a provider rejects the schema for a model ("too complex", `400 INVALID_ARGUME
 1. The adapter switches that model to **unconstrained JSON mode**: the schema goes into the prompt, and validation runs afterwards. The invalid-output retry still applies.
 2. The app remembers the switch for that model in the settings store.
 3. The card's report says "unconstrained output".
+
+In the code: `LlmRequest.unconstrained` asks the adapter for plain JSON (OpenAI: `text.format: json_object`) and puts the schema in the system prompt. The switch is made once per call and is not the automatic retry. A rejection in that mode too is final. The remembered models are `unconstrainedModels` (`provider/model`) in the settings. The debug flag is the URL query `?unconstrained`, which forces the mode for every call.
 
 *Structured-output spike on Anthropic and Gemini* confirms whether this path is needed for those providers.
 

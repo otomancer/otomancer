@@ -28,7 +28,7 @@ v1 is tested in two halves:
   - the Generation records, in the app's format ([Generation contract, Generation record](generation-contract.md#generation-record));
   - the renders, which are gitignored;
   - a Markdown report with every metric, which is committed.
-- A flag forces a provider's **unconstrained JSON mode**, so the [schema-rejection fallback](generation-contract.md#schema-rejection-fallback) is tested even if no provider rejects the schema.
+- The flag (`?unconstrained` in the URL, or `unconstrained` on the resolved provider in tests) forces a provider's **unconstrained JSON mode**, so the [schema-rejection fallback](generation-contract.md#schema-rejection-fallback) is tested even if no provider rejects the schema.
 
 ### Automatic metrics
 

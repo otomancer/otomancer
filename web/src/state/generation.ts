@@ -4,15 +4,19 @@
 // is archived beside it. A failed or cancelled call changes nothing. The thread is in memory: it is the turns of this
 // session, not a store.
 //
-// One Variation, the faithful direction, `new` only. Fan-out, retries, timeouts, the runaway abort and the schema
-// fallback are ticket 21; Refinement and Generation during Morph are ticket 22.
+// 1-4 Variations run in parallel, one call each, with distinct directions; cards keep direction order. The first to
+// complete is loaded (one undo step) unless the user has already picked a card; clicking a card auditions it and adds
+// no undo step. Every `ok` Variation is a Library entry. A failed card shows its class and can be retried on its own.
+// `new` only: Refinement and Generation during Morph are ticket 22.
 import { definition } from '@llm-synth/schema';
 import type { Adapter } from '../llm/adapter.ts';
-import { CONTRACT_VERSION, DIRECTIONS, composeRequest } from '../llm/compose.ts';
+import type { PatchJson } from '@llm-synth/schema';
+import { CONTRACT_VERSION, DIRECTIONS, MAX_VARIATIONS, composeRequest } from '../llm/compose.ts';
 import type { Progress } from '../llm/parser.ts';
 import type { GenerationRecord, VariationRecord } from '../llm/record.ts';
-import { runVariation } from '../llm/variation.ts';
-import type { FailureClass, VariationResult } from '../llm/variation.ts';
+import { runCall } from '../llm/call.ts';
+import type { CallResult } from '../llm/call.ts';
+import type { FailureClass } from '../llm/variation.ts';
 import type { Correction } from '../validation/validate.ts';
 import type { RailItem } from '../library/entry.ts';
 import type { Library } from '../library/library.ts';
@@ -27,8 +31,11 @@ export interface Card {
   readonly tempo: number;
 }
 
+export type CardStatus = 'running' | 'ok' | 'failed' | 'cancelled';
+
 export interface VariationView {
   readonly direction: string;
+  readonly status: CardStatus;
   readonly progress: Progress;
   readonly card: Card | null;
   readonly explanation: string;
@@ -37,18 +44,26 @@ export interface VariationView {
   readonly message: string | null;
   /** The Library entry made for it, when it succeeded. */
   readonly entryId: string | null;
-  /** The Patch was made the current Patch (it is not while Morph is engaged). */
+  /** It is the current Patch (it is not while Morph is engaged, and only one card of a turn is). */
   readonly loaded: boolean;
+  /** Automatic retries used. */
+  readonly retries: number;
+  /** The call ran in unconstrained JSON mode (the schema was rejected, or the debug flag forced it). */
+  readonly unconstrained: boolean;
 }
 
 export interface Turn {
   readonly id: string;
   readonly kind: 'new';
   readonly text: string;
+  /** `done`: at least one Variation is usable. `failed`: every Variation failed. */
   readonly status: 'running' | 'done' | 'failed' | 'cancelled';
   readonly provider: string;
   readonly model: string;
-  readonly variation: VariationView;
+  /** In direction order, whatever the arrival order. */
+  readonly variations: readonly VariationView[];
+  /** The card that is the current Patch, or null. */
+  readonly selected: number | null;
 }
 
 export interface GeneratorState {
@@ -61,6 +76,8 @@ export interface Resolved {
   readonly adapter: Adapter;
   readonly provider: string;
   readonly model: string;
+  /** Start in unconstrained JSON mode: the model is remembered as rejecting the schema, or the debug flag is on. */
+  readonly unconstrained?: boolean;
 }
 
 export interface GeneratorDeps {
@@ -70,22 +87,65 @@ export interface GeneratorDeps {
   readonly resolve: () => Resolved | null;
   /** A Variation was loaded as the current Patch. */
   readonly onLoaded?: (entry: RailItem) => void;
+  /** A provider rejected the schema for this model and the call switched to unconstrained mode: remember it. */
+  readonly onSchemaRejected?: (provider: string, model: string) => void;
   readonly now?: () => number;
   readonly uuid?: () => string;
+  /** Test seam for the retry wait. */
+  readonly sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
+  /** Test seam for the call limits. */
+  readonly limits?: { readonly firstTokenMs: number; readonly totalMs: number };
 }
 
 export interface Generator {
   readonly state: GeneratorState;
   subscribe(listener: (state: GeneratorState) => void): () => void;
-  generate(prompt: string): Promise<void>;
-  /** Aborts the call in flight. */
+  /** Starts a Generation of `count` (1-4) Variations. */
+  generate(prompt: string, count?: number): Promise<void>;
+  /** Makes a finished Variation the current Patch (auditions it): no undo step is added. Refused while Morph is engaged. */
+  select(turnId: string, index: number): void;
+  /** Runs a failed Variation again (`index`), or every failed one of the turn. */
+  retry(turnId: string, index?: number): Promise<void>;
+  /** Aborts every call in flight. */
   cancel(): void;
 }
+
+/** What the generator keeps per turn beyond the view: the Patches, entries and the record being built. */
+interface TurnData {
+  text: string;
+  provider: string;
+  model: string;
+  effort: string;
+  createdAt: number;
+  patches: (PatchJson | undefined)[];
+  entries: (RailItem | undefined)[];
+  records: (VariationRecord | undefined)[];
+  /** A card has been loaded or picked: later arrivals do not take over. */
+  chosen: boolean;
+  /** At least one load of this turn is on the undo stack. */
+  loadedOnce: boolean;
+}
+
+const emptyCard = (direction: string): VariationView => ({
+  direction,
+  status: 'running',
+  progress: { stage: 'engine', engineValues: 0 },
+  card: null,
+  explanation: '',
+  report: [],
+  failure: null,
+  message: null,
+  entryId: null,
+  loaded: false,
+  retries: 0,
+  unconstrained: false,
+});
 
 export function createGenerator(deps: GeneratorDeps): Generator {
   const now = deps.now ?? (() => Date.now());
   const uuid = deps.uuid ?? (() => globalThis.crypto.randomUUID());
   const listeners = new Set<(s: GeneratorState) => void>();
+  const data = new Map<string, TurnData>();
   let turns: readonly Turn[] = [];
   let running = false;
   let controller: AbortController | null = null;
@@ -99,102 +159,152 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     turns = turns.map((t) => (t.id === id ? change(t) : t));
     publish();
   };
+  const patchCard = (id: string, index: number, change: (v: VariationView) => VariationView) =>
+    patchTurn(id, (t) => ({ ...t, variations: t.variations.map((v, i) => (i === index ? change(v) : v)) }));
 
-  async function generate(prompt: string): Promise<void> {
+  async function generate(prompt: string, count = 1): Promise<void> {
     const text = prompt.trim();
     if (running || text === '') return;
     const resolved = deps.resolve();
     if (resolved === null) return;
-    const { adapter, provider, model } = resolved;
-
+    const n = Math.min(MAX_VARIATIONS, Math.max(1, Math.floor(count)));
     const id = uuid();
-    const direction = DIRECTIONS[0]!;
-    const request = composeRequest({ shape: adapter.shape, model, prompt: text, direction });
-    controller = new AbortController();
+    data.set(id, {
+      text,
+      provider: resolved.provider,
+      model: resolved.model,
+      effort: 'low',
+      createdAt: now(),
+      patches: [],
+      entries: [],
+      records: [],
+      chosen: false,
+      loadedOnce: false,
+    });
+    turns = [
+      ...turns,
+      { id, kind: 'new', text, status: 'running', provider: resolved.provider, model: resolved.model, variations: DIRECTIONS.slice(0, n).map((d) => emptyCard(d.id)), selected: null },
+    ];
+    await runBatch(id, resolved, Array.from({ length: n }, (_, i) => i));
+  }
+
+  /** Runs the given cards in parallel on one controller, then settles the turn and archives its record. */
+  async function runBatch(id: string, resolved: Resolved, indices: readonly number[]): Promise<void> {
+    const d = data.get(id)!;
+    d.provider = resolved.provider;
+    d.model = resolved.model;
+    const own = new AbortController();
+    controller = own;
     running = true;
-    const empty: VariationView = { direction: direction.id, progress: { stage: 'engine', engineValues: 0 }, card: null, explanation: '', report: [], failure: null, message: null, entryId: null, loaded: false };
-    turns = [...turns, { id, kind: 'new', text, status: 'running', provider, model, variation: empty }];
-    publish();
-
-    let result: VariationResult;
+    for (const i of indices) turns = turns.map((t) => (t.id === id ? { ...t, variations: t.variations.map((v, j) => (j === i ? emptyCard(v.direction) : v)) } : t));
+    patchTurn(id, (t) => ({ ...t, status: 'running', provider: resolved.provider, model: resolved.model }));
     try {
-      result = await runVariation({
-        adapter,
-        request,
-        signal: controller.signal,
-        onProgress: (progress) => patchTurn(id, (t) => ({ ...t, variation: { ...t.variation, progress } })),
-      });
-    } catch (e) {
-      // Cancel: the turn stays in the thread as cancelled, and nothing is recorded or changed.
-      if ((e as Error).name !== 'AbortError') throw e;
-      running = false;
-      controller = null;
-      patchTurn(id, (t) => ({ ...t, status: 'cancelled' }));
-      return;
-    }
-
-    try {
-      await finish(id, { text, provider, model, direction: direction.id, effort: request.effort }, result);
+      await Promise.all(indices.map((i) => runCard(id, i, resolved, own.signal)));
     } finally {
       running = false;
       controller = null;
-      publish();
+    }
+    const cards = turns.find((t) => t.id === id)!.variations;
+    const status = cards.some((v) => v.status === 'ok') ? 'done' : cards.some((v) => v.status === 'failed') ? 'failed' : 'cancelled';
+    patchTurn(id, (t) => ({ ...t, status }));
+    // Cancelled calls leave no trace: a Generation with nothing settled is not archived.
+    if (d.records.some((r) => r !== undefined)) await archive(id);
+  }
+
+  async function runCard(id: string, index: number, resolved: Resolved, signal: AbortSignal): Promise<void> {
+    const d = data.get(id)!;
+    const direction = DIRECTIONS[index]!;
+    let result: CallResult;
+    try {
+      result = await runCall({
+        adapter: resolved.adapter,
+        makeRequest: (unconstrained) => composeRequest({ shape: resolved.adapter.shape, model: resolved.model, prompt: d.text, direction, unconstrained }),
+        signal,
+        unconstrained: resolved.unconstrained === true,
+        onProgress: (progress) => patchCard(id, index, (v) => ({ ...v, progress })),
+        onFallback: () => {
+          deps.onSchemaRejected?.(resolved.provider, resolved.model);
+          patchCard(id, index, (v) => ({ ...v, unconstrained: true }));
+        },
+        ...(deps.sleep ? { sleep: deps.sleep } : {}),
+        ...(deps.limits ? { limits: deps.limits } : {}),
+      });
+    } catch (e) {
+      // Cancel: the card stays as cancelled, and nothing is recorded or changed for it.
+      if ((e as Error).name !== 'AbortError') throw e;
+      patchCard(id, index, (v) => ({ ...v, status: 'cancelled' }));
+      return;
+    }
+    if (result.ok) await applyOk(id, index, result);
+    else {
+      d.records[index] = { direction: direction.id, outcome: { kind: 'failed', failure: result.failure }, validationReport: [], usage: result.usage, latencyMs: result.latencyMs, retries: result.retries, costEstimate: null, ...(result.unconstrained ? { unconstrained: true } : {}) };
+      patchCard(id, index, (v) => ({ ...v, status: 'failed', failure: result.failure, message: result.message ?? null, retries: result.retries, unconstrained: result.unconstrained }));
     }
   }
 
-  /** Applies a finished Variation: the entry and the current Patch on success, then the archive record. */
-  async function finish(id: string, ask: { text: string; provider: string; model: string; direction: string; effort: string }, result: VariationResult): Promise<void> {
-    const { text, provider, model, direction, effort } = ask;
-    let variation: VariationRecord;
-    if (result.ok) {
-      const entry = await deps.library.addEntry({
-        origin: 'variation',
-        patch: result.patch,
-        provenance: { prompt: text, explanation: result.explanation, provider, model, links: { generation: id, variation: 0 } },
-      });
-      // Morph engaged meanwhile: the Variation is kept in the Library, and the sound under the player's hands stays.
-      const loaded = !deps.store.state.morphLocked;
-      if (loaded) {
-        deps.store.loadPatch(result.patch);
-        deps.onLoaded?.(entry);
-      }
-      variation = {
-        direction,
-        outcome: { kind: 'ok', entryId: entry.id },
-        explanation: result.explanation,
-        validationReport: result.report,
-        usage: result.usage,
-        latencyMs: result.latencyMs,
-        retries: 0,
-        costEstimate: null,
-      };
-      patchTurn(id, (t) => ({
-        ...t,
-        status: 'done',
-        variation: {
-          ...t.variation,
-          card: { name: result.patch.name, macroNames: result.patch.macros.map((m) => m.name), oscATable: result.patch.engine.oscA.table, patternMode: result.patch.pattern.mode, tempo: result.patch.tempo },
-          explanation: result.explanation,
-          report: result.report,
-          entryId: entry.id,
-          loaded,
-        },
-      }));
-    } else {
-      variation = { direction, outcome: { kind: 'failed', failure: result.failure }, validationReport: [], usage: result.usage, latencyMs: result.latencyMs, retries: 0, costEstimate: null };
-      patchTurn(id, (t) => ({ ...t, status: 'failed', variation: { ...t.variation, failure: result.failure, message: result.message ?? null } }));
-    }
+  /** A completed Variation: its Library entry, and the current Patch when it is the first and nothing was picked. */
+  async function applyOk(id: string, index: number, result: Extract<CallResult, { ok: true }>): Promise<void> {
+    const d = data.get(id)!;
+    const entry = await deps.library.addEntry({
+      origin: 'variation',
+      patch: result.patch,
+      provenance: { prompt: d.text, explanation: result.explanation, provider: d.provider, model: d.model, links: { generation: id, variation: index } },
+    });
+    d.patches[index] = result.patch;
+    d.entries[index] = entry;
+    d.records[index] = {
+      direction: DIRECTIONS[index]!.id,
+      outcome: { kind: 'ok', entryId: entry.id },
+      explanation: result.explanation,
+      validationReport: result.report,
+      usage: result.usage,
+      latencyMs: result.latencyMs,
+      retries: result.retries,
+      costEstimate: null,
+      ...(result.unconstrained ? { unconstrained: true } : {}),
+    };
+    patchCard(id, index, (v) => ({
+      ...v,
+      status: 'ok',
+      failure: null,
+      message: null,
+      card: { name: result.patch.name, macroNames: result.patch.macros.map((m) => m.name), oscATable: result.patch.engine.oscA.table, patternMode: result.patch.pattern.mode, tempo: result.patch.tempo },
+      explanation: result.explanation,
+      report: result.report,
+      entryId: entry.id,
+      retries: result.retries,
+      unconstrained: result.unconstrained,
+    }));
+    // Morph engaged meanwhile: the Variation is kept in the Library, and the sound under the player's hands stays.
+    if (!d.chosen && !deps.store.state.morphLocked) apply(id, index);
+  }
+
+  /** Makes card `index` the current Patch: the first load of a turn is the undo step, the rest replace its result. */
+  function apply(id: string, index: number): void {
+    const d = data.get(id)!;
+    const patch = d.patches[index];
+    const entry = d.entries[index];
+    if (!patch || !entry) return;
+    deps.store.loadPatch(patch, { replaceLast: d.loadedOnce });
+    d.loadedOnce = true;
+    d.chosen = true;
+    deps.onLoaded?.(entry);
+    patchTurn(id, (t) => ({ ...t, selected: index, variations: t.variations.map((v, i) => ({ ...v, loaded: i === index })) }));
+  }
+
+  async function archive(id: string): Promise<void> {
+    const d = data.get(id)!;
     const record: GenerationRecord = {
       id,
-      createdAt: now(),
+      createdAt: d.createdAt,
       kind: 'new',
-      text,
-      provider,
-      model,
-      effort,
+      text: d.text,
+      provider: d.provider,
+      model: d.model,
+      effort: d.effort,
       schemaVersion: definition.schemaVersion,
       contractVersion: CONTRACT_VERSION,
-      variations: [variation],
+      variations: d.records.filter((r): r is VariationRecord => r !== undefined),
     };
     await deps.library.addGeneration(record);
   }
@@ -208,6 +318,22 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       return () => listeners.delete(listener);
     },
     generate,
+    select(turnId, index) {
+      if (!data.has(turnId) || deps.store.state.morphLocked) return;
+      const turn = turns.find((t) => t.id === turnId);
+      if (!turn || turn.variations[index]?.status !== 'ok') return;
+      apply(turnId, index);
+    },
+    async retry(turnId, index) {
+      if (running) return;
+      const turn = turns.find((t) => t.id === turnId);
+      if (!turn) return;
+      const indices = index !== undefined ? (turn.variations[index]?.status === 'failed' ? [index] : []) : turn.variations.flatMap((v, i) => (v.status === 'failed' ? [i] : []));
+      if (indices.length === 0) return;
+      const resolved = deps.resolve();
+      if (resolved === null) return;
+      await runBatch(turnId, resolved, indices);
+    },
     cancel: () => controller?.abort(),
   };
 }

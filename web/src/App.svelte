@@ -162,6 +162,8 @@
   // Generation (docs/generation-contract.md): the calls run here, on the main thread, with async `fetch`; audio keeps playing.
   const streamFetch: StreamFetch = (url, init) => fetch(url, init);
   // svelte-ignore state_referenced_locally: the store and the library never change for the life of the app
+  let unconstrainedModels: readonly string[] = saved?.unconstrainedModels ?? [];
+  const forceUnconstrained = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('unconstrained');
   const generator = createGenerator({
     library,
     store,
@@ -169,7 +171,16 @@
       const key = keyStore.get(activeProvider);
       if (key === null) return null;
       const adapter = createAdapter(activeProvider, { apiKey: key }, streamFetch);
-      return adapter ? { adapter, provider: activeProvider, model: chosenModels[activeProvider] ?? DEFAULT_MODEL[activeProvider] } : null;
+      const model = chosenModels[activeProvider] ?? DEFAULT_MODEL[activeProvider];
+      // Unconstrained JSON mode: a model remembered as rejecting the schema, or the debug flag `?unconstrained`.
+      const unconstrained = forceUnconstrained || unconstrainedModels.includes(`${activeProvider}/${model}`);
+      return adapter ? { adapter, provider: activeProvider, model, unconstrained } : null;
+    },
+    onSchemaRejected: (provider, model) => {
+      const key = `${provider}/${model}`;
+      if (unconstrainedModels.includes(key)) return;
+      unconstrainedModels = [...unconstrainedModels, key];
+      if (settingsStorage !== null) updateSettings(settingsStorage, { unconstrainedModels });
     },
     onLoaded: (entry) => (currentId = entry.id),
   });
@@ -614,7 +625,9 @@
     thread={generatorState}
     generationOff={morphState.engaged ? 'morph' : !keyState.entries[activeProvider] ? 'nokey' : !hasAdapter(activeProvider) ? 'unsupported' : null}
     providerName={PROVIDER_NAMES[activeProvider]}
-    ongenerate={(prompt) => void generator.generate(prompt)}
+    ongenerate={(prompt, count) => void generator.generate(prompt, count)}
+    onselectvariation={(turnId, index) => generator.select(turnId, index)}
+    onretryvariation={(turnId, index) => void generator.retry(turnId, index)}
     oncancelgeneration={() => generator.cancel()}
     onsettings={() => openSettings('providers')}
   >

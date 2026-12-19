@@ -25,6 +25,7 @@ export const DIRECTIONS: readonly Direction[] = [
 ];
 
 export const MAX_OUTPUT_TOKENS = 4000;
+export const MAX_VARIATIONS = 4;
 const SCHEMA_NAME = 'synth_patch';
 
 export function systemPrompt(): string {
@@ -85,23 +86,33 @@ export interface ComposeInput {
   readonly prompt: string;
   readonly direction: Direction;
   readonly effort?: LlmRequest['effort'];
+  /** Schema-rejection fallback: the schema goes into the prompt instead of the provider's structured-output field. */
+  readonly unconstrained?: boolean;
 }
 
 export interface ComposedRequest extends LlmRequest {
   readonly contractVersion: string;
 }
 
+/** Appended to the system prompt in the fallback. The prefix stays stable within that mode, so it still caches. */
+function unconstrainedSuffix(schema: unknown): string {
+  return `\n\nAnswer with one JSON object and nothing else, conforming exactly to this JSON Schema:\n${JSON.stringify(schema)}`;
+}
+
 export function composeRequest(input: ComposeInput): ComposedRequest {
+  const schema = llmJsonSchema(definition, input.shape);
+  const unconstrained = input.unconstrained === true;
   return {
     model: input.model,
     effort: input.effort ?? 'low',
-    system: systemPrompt(),
+    system: unconstrained ? systemPrompt() + unconstrainedSuffix(schema) : systemPrompt(),
     examples: fewShotPairs(input.shape, (p) => userMessage(p, faithful)),
     user: userMessage(input.prompt, input.direction),
-    schema: llmJsonSchema(definition, input.shape),
+    schema,
     schemaName: SCHEMA_NAME,
+    unconstrained,
     maxOutputTokens: MAX_OUTPUT_TOKENS,
-    cacheKey: `llm-synth-${CONTRACT_VERSION}-${input.shape}`,
+    cacheKey: `llm-synth-${CONTRACT_VERSION}-${input.shape}${unconstrained ? '-free' : ''}`,
     contractVersion: CONTRACT_VERSION,
   };
 }

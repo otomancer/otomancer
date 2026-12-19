@@ -29,7 +29,7 @@ function bodyOf(request: LlmRequest): string {
       ]),
       { role: 'user', content: request.user },
     ],
-    text: { format: { type: 'json_schema', name: request.schemaName, strict: true, schema: request.schema } },
+    text: { format: request.unconstrained ? { type: 'json_object' } : { type: 'json_schema', name: request.schemaName, strict: true, schema: request.schema } },
     reasoning: { effort: request.effort },
     max_output_tokens: request.maxOutputTokens,
     prompt_cache_key: request.cacheKey,

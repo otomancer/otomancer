@@ -36,6 +36,8 @@ export interface Settings {
   readonly provider?: Provider;
   /** The model chosen per provider; any id is accepted. Absent means the provider's default. */
   readonly models?: Partial<Record<Provider, string>>;
+  /** `provider/model` pairs whose provider rejected the schema: they run in unconstrained JSON mode (docs/generation-contract.md, Schema-rejection fallback). */
+  readonly unconstrainedModels?: readonly string[];
 }
 
 type Stored = Record<string, unknown>;
@@ -66,6 +68,7 @@ export function loadSettings(storage: KeyValueStorage): Settings {
   const midiDevice = stored?.midiDevice;
   const provider = stored?.provider;
   const models = readModels(stored?.models);
+  const unconstrainedModels = Array.isArray(stored?.unconstrainedModels) ? [...new Set((stored.unconstrainedModels as unknown[]).filter((x): x is string => typeof x === 'string' && x !== ''))] : [];
   return {
     version: SETTINGS_VERSION,
     ...(typeof language === 'string' ? { language } : {}),
@@ -77,6 +80,7 @@ export function loadSettings(storage: KeyValueStorage): Settings {
     ...(typeof midiDevice === 'string' && midiDevice !== '' ? { midiDevice } : {}),
     ...(isProvider(provider) ? { provider } : {}),
     ...(models !== null ? { models } : {}),
+    ...(unconstrainedModels.length > 0 ? { unconstrainedModels } : {}),
   };
 }
 

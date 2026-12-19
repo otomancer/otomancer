@@ -17,6 +17,8 @@ export interface VariationRecord {
   readonly usage: Usage;
   readonly latencyMs: number;
   readonly retries: number;
+  /** The call ran in unconstrained JSON mode ([Schema-rejection fallback](../../../docs/generation-contract.md#schema-rejection-fallback)). */
+  readonly unconstrained?: boolean;
   /** `null`: no price table is known for the model, so none is guessed. */
   readonly costEstimate: number | null;
 }

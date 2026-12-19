@@ -14,6 +14,7 @@ const request: LlmRequest = {
   user: 'Prompt: a pad',
   schema: { type: 'object', properties: {} },
   schemaName: 'synth_patch',
+  unconstrained: false,
   maxOutputTokens: 4000,
   cacheKey: 'contract-x',
 };
@@ -82,6 +83,14 @@ test('request: Responses API, strict structured output, effort low, the stable p
     { role: 'assistant', content: 'EX-ASSISTANT' },
     { role: 'user', content: 'Prompt: a pad' },
   ]);
+});
+
+test('unconstrained mode asks for plain JSON and sends no schema field', async () => {
+  const { fetchFn, calls } = respond(200, sse(completed()));
+  await collect(createOpenAiAdapter({ baseUrl: 'https://api.openai.com/v1' }, fetchFn).generate({ ...request, unconstrained: true }, signal()));
+  const body = JSON.parse(calls[0]!.body);
+  assert.deepEqual(body.text.format, { type: 'json_object' });
+  assert.equal(calls[0]!.body.includes('synth_patch'), false);
 });
 
 test('the adapter declares the arrays shape', () => {

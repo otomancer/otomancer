@@ -35,6 +35,7 @@ async function setup(scripts: Parameters<typeof createMockAdapter>[0], overrides
     store,
     resolve: () => ({ adapter, provider: 'openai', model: DEFAULT_MODEL.openai }),
     onLoaded: (entry) => loaded.push(entry.id),
+    sleep: async () => {},
     now: () => 9000,
     uuid: () => `gen-${++n}`,
     ...overrides,
@@ -100,15 +101,15 @@ test('the thread turn carries progress while running, then the card, the Explana
   assert.equal(first.status, 'running');
   assert.equal(first.text, 'glassy rain');
   assert.equal(first.kind, 'new');
-  const counts = states.map((s) => s.turns.at(-1)!.variation.progress.engineValues);
+  const counts = states.map((s) => s.turns.at(-1)!.variations[0]!.progress.engineValues);
   assert.ok(counts.some((c) => c > 0 && c < 83));
   assert.equal(counts.at(-1), 83);
   const done = states.at(-1)!.turns.at(-1)!;
   assert.equal(done.status, 'done');
-  assert.deepEqual(done.variation.card, { name: 'Glass Rain', macroNames: ['Shimmer', 'Drizzle', 'Thaw', 'Hush'], oscATable: 'glass', patternMode: 'off', tempo: 120 });
-  assert.match(done.variation.explanation, /glassy tables/);
-  assert.deepEqual(done.variation.report, []);
-  assert.equal(done.variation.failure, null);
+  assert.deepEqual(done.variations[0]!.card, { name: 'Glass Rain', macroNames: ['Shimmer', 'Drizzle', 'Thaw', 'Hush'], oscATable: 'glass', patternMode: 'off', tempo: 120 });
+  assert.match(done.variations[0]!.explanation, /glassy tables/);
+  assert.deepEqual(done.variations[0]!.report, []);
+  assert.equal(done.variations[0]!.failure, null);
 });
 
 test('a failed Variation changes nothing: no entry, the current Patch stays, and the record says why', async () => {
@@ -120,7 +121,7 @@ test('a failed Variation changes nothing: no entry, the current Patch stays, and
   assert.deepEqual(loaded, []);
   const turn = states.at(-1)!.turns.at(-1)!;
   assert.equal(turn.status, 'failed');
-  assert.equal(turn.variation.failure, 'invalid_json');
+  assert.equal(turn.variations[0]!.failure, 'invalid_json');
   const [record] = await records();
   assert.deepEqual(record!.variations[0]!.outcome, { kind: 'failed', failure: 'invalid_json' });
 });
@@ -154,7 +155,7 @@ test('a Generation while the store is locked for Morph keeps the entry in the Li
   assert.ok(library.state.items.some((i) => i.origin === 'variation'));
   assert.equal(store.state.patch.name, 'Init');
   assert.deepEqual(loaded, []);
-  assert.equal(states.at(-1)!.turns.at(-1)!.variation.loaded, false);
+  assert.equal(states.at(-1)!.turns.at(-1)!.variations[0]!.loaded, false);
 });
 
 test('a second Generation is refused while one runs', async () => {
@@ -163,4 +164,183 @@ test('a second Generation is refused while one runs', async () => {
   await generator.generate('b');
   await first;
   assert.equal(adapter.requests.length, 1);
+});
+
+const variant = (name: string) => GLASS_RAIN.replace('"Glass Rain"', JSON.stringify(name));
+
+test('n Variations run in parallel with distinct directions: faithful first, then the fixed axes, sharing one prefix', async () => {
+  const { generator, adapter, library, records } = await setup([streamScript(GLASS_RAIN)]);
+  await generator.generate('glassy rain', 3);
+  assert.equal(adapter.requests.length, 3);
+  const users = adapter.requests.map((r) => r.user);
+  assert.match(users[0]!, /most literal/);
+  assert.equal(new Set(users).size, 3);
+  assert.ok(users.every((u) => u.startsWith('Prompt: glassy rain\nDirection: ')));
+  assert.equal(new Set(adapter.requests.map((r) => r.system + r.cacheKey + JSON.stringify(r.examples))).size, 1);
+  assert.equal(library.state.items.filter((i) => i.origin === 'variation').length, 3, 'every ok Variation becomes a Library entry');
+  const [record] = await records();
+  assert.deepEqual(record!.variations.map((v) => v.direction), ['faithful', 'timbre', 'movement']);
+  assert.deepEqual(generator.state.turns[0]!.variations.map((v) => v.direction), ['faithful', 'timbre', 'movement']);
+  // the count is clamped to 1-4
+  await generator.generate('again', 9);
+  assert.equal(generator.state.turns[1]!.variations.length, 4);
+  await generator.generate('again', 0);
+  assert.equal(generator.state.turns[2]!.variations.length, 1);
+});
+
+test('cards keep direction order whatever the arrival; the first to complete loads and the rest do not take over', async () => {
+  const { generator, store, loaded, library } = await setup([
+    [{ wait: 60 }, ...streamScript(variant('First dir')) ],
+    streamScript(variant('Second dir')),
+    [{ wait: 30 }, ...streamScript(variant('Third dir'))],
+  ]);
+  await generator.generate('x', 3);
+  const turn = generator.state.turns[0]!;
+  assert.deepEqual(turn.variations.map((v) => v.card!.name), ['First dir', 'Second dir', 'Third dir']);
+  assert.equal(store.state.patch.name, 'Second dir', 'the first to complete is loaded');
+  assert.equal(turn.selected, 1);
+  assert.deepEqual(turn.variations.map((v) => v.loaded), [false, true, false]);
+  assert.equal(loaded.length, 1);
+  assert.equal(library.state.items.filter((i) => i.origin === 'variation').length, 3);
+});
+
+test('clicking a card auditions it: it becomes current, with no extra undo step; one undo undoes the whole Generation', async () => {
+  const { generator, store, loaded, library } = await setup([streamScript(variant('One')), streamScript(variant('Two'))]);
+  await generator.generate('x', 2);
+  const id = generator.state.turns[0]!.id;
+  assert.equal(store.state.patch.name, 'One');
+  generator.select(id, 1);
+  assert.equal(store.state.patch.name, 'Two');
+  assert.equal(generator.state.turns[0]!.selected, 1);
+  assert.equal(loaded.length, 2);
+  assert.equal(loaded[1], library.state.items.find((i) => i.name === 'Two')!.id);
+  generator.select(id, 0);
+  assert.equal(store.state.patch.name, 'One');
+  store.undo();
+  assert.equal(store.state.patch.name, 'Init');
+  assert.equal(store.state.canUndo, false);
+});
+
+test('an arrival after the user picked another card does not take over', async () => {
+  const { generator, store } = await setup([streamScript(variant('Fast')), [{ wait: 80 }, ...streamScript(variant('Slow'))]]);
+  const run = generator.generate('x', 2);
+  await new Promise((r) => setTimeout(r, 30));
+  const id = generator.state.turns[0]!.id;
+  assert.equal(store.state.patch.name, 'Fast');
+  generator.select(id, 0);
+  await run;
+  assert.equal(store.state.patch.name, 'Fast');
+  assert.equal(generator.state.turns[0]!.variations[1]!.status, 'ok');
+});
+
+test('select is refused for a failed card and while Morph is engaged', async () => {
+  const { generator, store } = await setup([streamScript(variant('Good')), [{ error: 'auth' }]]);
+  await generator.generate('x', 2);
+  const id = generator.state.turns[0]!.id;
+  generator.select(id, 1);
+  assert.equal(store.state.patch.name, 'Good');
+  store.setMorphLocked(true);
+  generator.select(id, 0);
+  assert.equal(generator.state.turns[0]!.selected, 0);
+});
+
+test('partial success still applies: the failed card shows its class, the others load, the record has both', async () => {
+  const { generator, store, records, adapter } = await setup([streamScript(variant('Good')), [{ error: 'auth' }]]);
+  await generator.generate('x', 2);
+  const turn = generator.state.turns[0]!;
+  assert.equal(turn.status, 'done');
+  assert.equal(store.state.patch.name, 'Good');
+  assert.equal(turn.variations[1]!.status, 'failed');
+  assert.equal(turn.variations[1]!.failure, 'auth');
+  assert.equal(adapter.requests.length, 2, 'auth is not retried');
+  const [record] = await records();
+  assert.deepEqual(record!.variations.map((v) => v.outcome.kind), ['ok', 'failed']);
+  assert.equal(record!.variations[1]!.retries, 0);
+});
+
+test('every Variation failing changes nothing, marks the turn failed, and Retry runs them again and applies the success', async () => {
+  const bad = [{ text: '{' }, { done: 'end' as const }];
+  const { generator, store, adapter, records, library } = await setup([bad, bad, bad, bad, streamScript(variant('Back')), streamScript(variant('Again'))]);
+  await generator.generate('x', 2);
+  let turn = generator.state.turns[0]!;
+  assert.equal(turn.status, 'failed');
+  assert.equal(store.state.patch.name, 'Init');
+  assert.equal(store.state.canUndo, false);
+  assert.equal(library.state.items.some((i) => i.origin === 'variation'), false);
+  assert.deepEqual(turn.variations.map((v) => [v.failure, v.retries]), [['invalid_json', 1], ['invalid_json', 1]]);
+  assert.equal(adapter.requests.length, 4, 'one automatic retry each');
+  assert.equal((await records())[0]!.variations[0]!.retries, 1);
+
+  await generator.retry(turn.id);
+  turn = generator.state.turns[0]!;
+  assert.equal(turn.status, 'done');
+  assert.equal(store.state.patch.name, 'Back');
+  assert.equal(store.state.canUndo, true);
+  const record = (await records()).find((r) => r.id === turn.id)!;
+  assert.deepEqual(record.variations.map((v) => v.outcome.kind), ['ok', 'ok']);
+  assert.equal((await records()).length, 1, 'the record is updated, not duplicated');
+});
+
+test('Retry on one card leaves the others alone and does not take over a chosen card', async () => {
+  const { generator, store, adapter } = await setup([streamScript(variant('Good')), [{ error: 'auth' }], streamScript(variant('Fixed'))]);
+  await generator.generate('x', 2);
+  const id = generator.state.turns[0]!.id;
+  await generator.retry(id, 0); // not failed: nothing to do
+  assert.equal(adapter.requests.length, 2);
+  await generator.retry(id, 1);
+  assert.equal(adapter.requests.length, 3);
+  const turn = generator.state.turns[0]!;
+  assert.deepEqual(turn.variations.map((v) => v.status), ['ok', 'ok']);
+  assert.equal(store.state.patch.name, 'Good');
+  assert.equal(turn.selected, 0);
+});
+
+test('a schema rejection is remembered for the model, reported on the card and in the record', async () => {
+  const remembered: string[][] = [];
+  const { generator, adapter, records } = await setup([[{ error: 'schema_rejected' }], streamScript(GLASS_RAIN)], { onSchemaRejected: (p, m) => void remembered.push([p, m]) });
+  await generator.generate('x');
+  assert.deepEqual(remembered, [['openai', DEFAULT_MODEL.openai]]);
+  assert.deepEqual(adapter.requests.map((r) => r.unconstrained), [false, true]);
+  const v = generator.state.turns[0]!.variations[0]!;
+  assert.equal(v.status, 'ok');
+  assert.equal(v.unconstrained, true);
+  assert.equal(v.retries, 0);
+  assert.equal((await records())[0]!.variations[0]!.unconstrained, true);
+});
+
+test('a model already known to reject the schema (or the debug flag) starts unconstrained', async () => {
+  const idb = await setup([streamScript(GLASS_RAIN)], {});
+  const adapter = idb.adapter;
+  const flagged = await setup([streamScript(GLASS_RAIN)], { resolve: () => ({ adapter, provider: 'openai', model: 'm', unconstrained: true }) });
+  await flagged.generator.generate('x');
+  assert.deepEqual(adapter.requests.map((r) => r.unconstrained), [true]);
+});
+
+test('Cancel aborts every call; completed Variations stay, the rest are cancelled, and a Generation with nothing settled is not archived', async () => {
+  const { generator, records, library } = await setup([streamScript(variant('Done')), [{ text: '{' }, { wait: 5000 }], [{ wait: 5000 }]]);
+  const run = generator.generate('x', 3);
+  await new Promise((r) => setTimeout(r, 50));
+  generator.cancel();
+  await run;
+  const turn = generator.state.turns[0]!;
+  assert.deepEqual(turn.variations.map((v) => v.status), ['ok', 'cancelled', 'cancelled']);
+  assert.equal(turn.status, 'done');
+  assert.equal(generator.state.running, false);
+  assert.equal(library.state.items.filter((i) => i.origin === 'variation').length, 1);
+  assert.deepEqual((await records())[0]!.variations.map((v) => v.outcome.kind), ['ok']);
+});
+
+test('one failure class per card: timeout and runaway are reported, retried once, and do not sink the others', async () => {
+  const { generator, adapter } = await setup([
+    streamScript(variant('Good')),
+    [{ text: '{"a":' + ' '.repeat(70) }, { wait: 5000 }],
+    [{ wait: 5000 }],
+    [{ text: '{"a":' + ' '.repeat(70) }, { wait: 5000 }], // the runaway card's retry is the next call to start
+    [{ wait: 5000 }],
+  ], { limits: { firstTokenMs: 40, totalMs: 500 } });
+  await generator.generate('x', 3);
+  const v = generator.state.turns[0]!.variations;
+  assert.deepEqual(v.map((c) => c.failure), [null, 'runaway', 'timeout']);
+  assert.deepEqual(v.map((c) => c.retries), [0, 1, 1]);
+  assert.equal(adapter.requests.length, 5);
 });
