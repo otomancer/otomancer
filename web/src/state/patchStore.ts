@@ -6,6 +6,8 @@ import type { Definition, PatchJson } from '@llm-synth/schema';
 import { patchToBlob } from '../validation/validate.ts';
 import { assignOffset, removeTarget, renameMacro, setTargetAmount } from './macros.ts';
 import type { MacroRefusal } from './macros.ts';
+import { addChordInterval, removeChordInterval, setChordInterval, setPatternField, setStepCount, setStepValue, setTempo } from './pattern.ts';
+import type { Lane, PatternField } from './pattern.ts';
 import { normalizeValue, paramValue, toEngineValue, withParam } from './params.ts';
 import type { ParamValue } from './params.ts';
 
@@ -14,6 +16,9 @@ export interface PatchSink {
   setParam(id: number, value: number): void;
   setMacro(index: number, value: number): void;
   loadPatch(slot: 0, patch: ArrayBuffer): void;
+  /** The tempo lock's tempo; 0 clears it. */
+  setTempoOverride(bpm: number): void;
+  setLatch(on: boolean): void;
 }
 
 export interface PatchState {
@@ -22,6 +27,12 @@ export interface PatchState {
   readonly edited: boolean;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
+  /** The tempo in force: the locked tempo, else the Patch's. */
+  readonly tempo: number;
+  /** Tempo lock (an app setting): a Patch load keeps the current tempo. */
+  readonly tempoLock: boolean;
+  /** Latch, a runtime performance control: never stored, never undone. */
+  readonly latch: boolean;
 }
 
 interface Step {
@@ -38,6 +49,10 @@ export interface PatchStoreOptions {
   readonly host: PatchSink;
   readonly definition: Definition;
   readonly initial: PatchJson;
+  /** Tempo lock at start (the saved app setting). */
+  readonly tempoLock?: boolean;
+  /** Called when the lock is switched, so the app can save the setting. */
+  readonly onTempoLockChange?: (on: boolean) => void;
   /** Steps kept; the oldest are dropped. Default 200. */
   readonly maxHistory?: number;
 }
@@ -64,6 +79,18 @@ export interface PatchStore {
   removeMacroTarget(index: number, id: string): void;
   /** Renames a Macro (cut to 24 characters; empty shows "Macro n"); part of the gesture in progress. */
   renameMacro(index: number, name: string): void;
+  /** Sets the Tempo (40..240 BPM). While the tempo lock is on it moves the lock instead of the Patch. */
+  setTempo(bpm: number): void;
+  setTempoLock(on: boolean): void;
+  /** Latch on/off: runtime state, sent to the engine. */
+  setLatch(on: boolean): void;
+  /** Pattern edits: each is part of the gesture in progress and reaches the engine as the whole Patch. */
+  setPatternField(field: PatternField, value: unknown): void;
+  setChordInterval(index: number, value: number): void;
+  addChordInterval(): void;
+  removeChordInterval(index: number): void;
+  setStepCount(count: number): void;
+  setStepValue(step: number, lane: Lane, value: number): void;
   undo(): void;
   redo(): void;
 }
@@ -87,7 +114,18 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
   let edited = false;
   const listeners = new Set<(state: PatchState) => void>();
 
-  const snapshot = (): PatchState => ({ patch, edited, canUndo: past.length > 0, canRedo: future.length > 0 });
+  let lockedTempo: number | null = options.tempoLock ? options.initial.tempo : null;
+  let latch = false;
+
+  const snapshot = (): PatchState => ({
+    patch,
+    edited,
+    canUndo: past.length > 0,
+    canRedo: future.length > 0,
+    tempo: lockedTempo ?? patch.tempo,
+    tempoLock: lockedTempo !== null,
+    latch,
+  });
   let state = snapshot();
   const publish = () => {
     edited = !samePatch(patch, loaded);
@@ -116,6 +154,9 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
     if (tellEngine) sendWhole();
     publish();
   };
+
+  /** Replaces the Patch with a Tempo or Pattern edit: part of the gesture, and the engine gets the whole Patch. */
+  const editPattern = (next: PatchJson) => editMacros(next, true);
 
   const store: PatchStore = {
     get state() {
@@ -180,6 +221,36 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
     renameMacro(index, name) {
       editMacros(renameMacro(patch, index, name), false);
     },
+    setTempo(bpm) {
+      if (lockedTempo !== null) {
+        const next = setTempo({ ...patch, tempo: lockedTempo }, bpm).tempo;
+        if (next === lockedTempo) return;
+        lockedTempo = next;
+        host.setTempoOverride(next);
+        publish();
+        return;
+      }
+      editPattern(setTempo(patch, bpm));
+    },
+    setTempoLock(on) {
+      if (on === (lockedTempo !== null)) return;
+      lockedTempo = on ? patch.tempo : null;
+      host.setTempoOverride(lockedTempo ?? 0);
+      options.onTempoLockChange?.(on);
+      publish();
+    },
+    setLatch(on) {
+      if (on === latch) return;
+      latch = on;
+      host.setLatch(on);
+      publish();
+    },
+    setPatternField: (field, value) => editPattern(setPatternField(patch, field, value)),
+    setChordInterval: (index, value) => editPattern(setChordInterval(patch, index, value)),
+    addChordInterval: () => editPattern(addChordInterval(patch)),
+    removeChordInterval: (index) => editPattern(removeChordInterval(patch, index)),
+    setStepCount: (count) => editPattern(setStepCount(patch, count)),
+    setStepValue: (step, lane, value) => editPattern(setStepValue(patch, step, lane, value)),
     undo() {
       store.endGesture();
       const step = past.pop();

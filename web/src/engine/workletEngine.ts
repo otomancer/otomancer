@@ -18,6 +18,7 @@ export class WorkletEngine {
   #peak = 0;
   #lastPeak = 0;
   #lastVoices = 0;
+  #lastPattern = '';
   #lastEffective: number[] | null = null;
   readonly #effective: number[] = [];
 
@@ -112,6 +113,15 @@ export class WorkletEngine {
         case 'allNotesOff':
           core.allNotesOff();
           break;
+        case 'transport':
+          core.transport(m.play);
+          break;
+        case 'latch':
+          core.setLatch(m.on);
+          break;
+        case 'tempoOverride':
+          core.setTempoOverride(m.bpm);
+          break;
       }
     }
   }
@@ -124,11 +134,14 @@ export class WorkletEngine {
     const effective = core.effectiveParams(this.#effective);
     const last = this.#lastEffective;
     const effectiveChanged = last === null || effective.some((v, i) => v !== last[i]);
-    if (peak === this.#lastPeak && voices === this.#lastVoices && !effectiveChanged) return;
+    const pattern = core.patternState;
+    const patternKey = `${pattern.running}|${pattern.playing}|${pattern.step}`;
+    if (peak === this.#lastPeak && voices === this.#lastVoices && !effectiveChanged && patternKey === this.#lastPattern) return;
     this.#lastPeak = peak;
     this.#lastVoices = voices;
+    this.#lastPattern = patternKey;
     this.#lastEffective = [...effective];
-    this.#post({ type: 'status', activeVoices: voices, peak, effective: [...effective] });
+    this.#post({ type: 'status', activeVoices: voices, peak, effective: [...effective], pattern });
   }
 
   #post(message: OutboundMessage): void {

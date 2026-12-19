@@ -87,7 +87,7 @@ export interface ResolvedScript {
 
 interface ResolvedEvent {
   frame: number;
-  on: boolean;
+  kind: 'on' | 'off' | 'play' | 'stop';
   note: number;
   velocity: number;
 }
@@ -105,8 +105,8 @@ export function parseResolvedScript(text: string): ResolvedScript {
     if (t[0] === '') continue;
     if (t[0] === 'block') block = Number(t[1]);
     else if (t[0] === 'until' && t[1]?.startsWith('@')) frames = Number(t[1].slice(1));
-    else if (t[0]?.startsWith('@') && (t[1] === 'on' || t[1] === 'off')) {
-      events.push({ frame: Number(t[0].slice(1)), on: t[1] === 'on', note: Number(t[2]), velocity: Number(t[3] ?? 0) });
+    else if (t[0]?.startsWith('@') && (t[1] === 'on' || t[1] === 'off' || t[1] === 'play' || t[1] === 'stop')) {
+      events.push({ frame: Number(t[0].slice(1)), kind: t[1], note: Number(t[2] ?? 0), velocity: Number(t[3] ?? 0) });
     } else throw new Error(`not a resolved script line: ${raw}`);
   }
   if (frames < 0) throw new Error('the resolved script has no "until @frames" line');
@@ -117,11 +117,12 @@ export function parseResolvedScript(text: string): ResolvedScript {
 let wasmModule: WebAssembly.Module | undefined;
 
 /** Renders a resolved script with the WASM core, with the native tool's block splitting (the script's block size, split at events). */
-export function renderWasm(patch: unknown, scriptText: string, sampleRate: number): Stereo {
+export function renderWasm(patch: unknown, scriptText: string, sampleRate: number, seed = 0): Stereo {
   wasmModule ??= new WebAssembly.Module(readFileSync(wasmPath));
   const { events, frames, block } = parseResolvedScript(scriptText);
   const core = new Core(wasmModule, sampleRate);
   if (core.loadPatch(0, encodePatchJson(definition, patch)) !== 0) throw new Error('the WASM core rejected the Patch');
+  core.seed(seed);
   core.allNotesOff();
   const left = new Float32Array(frames);
   const right = new Float32Array(frames);
@@ -129,8 +130,9 @@ export function renderWasm(patch: unknown, scriptText: string, sampleRate: numbe
   for (let frame = 0; frame < frames; ) {
     while (next < events.length && events[next]!.frame <= frame) {
       const e = events[next++]!;
-      if (e.on) core.noteOn(e.note, e.velocity);
-      else core.noteOff(e.note);
+      if (e.kind === 'on') core.noteOn(e.note, e.velocity);
+      else if (e.kind === 'off') core.noteOff(e.note);
+      else core.transport(e.kind === 'play');
     }
     let n = Math.min(block, frames - frame);
     if (next < events.length) n = Math.min(n, events[next]!.frame - frame);

@@ -12,7 +12,21 @@ export type InboundMessage =
   | { readonly type: 'macroPosition'; readonly index: number; readonly value: number }
   | { readonly type: 'noteOn'; readonly note: number; readonly velocity: number }
   | { readonly type: 'noteOff'; readonly note: number }
-  | { readonly type: 'allNotesOff' };
+  | { readonly type: 'allNotesOff' }
+  /** Pattern Play (true) or Stop (false). The Pattern never starts any other way than a gesture. */
+  | { readonly type: 'transport'; readonly play: boolean }
+  /** Latch, a runtime performance control: released keys stay held. */
+  | { readonly type: 'latch'; readonly on: boolean }
+  /** The user's tempo (the app's tempo lock); 0 clears it and the Patch's tempo applies. */
+  | { readonly type: 'tempoOverride'; readonly bpm: number };
+
+/** The core's read-only Pattern state: the step clock (or a drone) runs, Play was pressed, the step that played last (-1: none). */
+export interface PatternStatus {
+  readonly running: boolean;
+  readonly playing: boolean;
+  readonly step: number;
+}
+export const noPattern: PatternStatus = { running: false, playing: false, step: -1 };
 
 export type OutboundMessage =
   | { readonly type: 'ready' }
@@ -20,7 +34,13 @@ export type OutboundMessage =
    * Sent at about 30 Hz, only when something changed. `peak` is the largest output sample since the last status.
    * `effective` holds every Engine parameter's effective (pre-modulation) value in real units, indexed by numeric id.
    */
-  | { readonly type: 'status'; readonly activeVoices: number; readonly peak: number; readonly effective: readonly number[] }
+  | {
+      readonly type: 'status';
+      readonly activeVoices: number;
+      readonly peak: number;
+      readonly effective: readonly number[];
+      readonly pattern: PatternStatus;
+    }
   | { readonly type: 'error'; readonly message: string }
   /** The core trapped. The engine is dead until the app recreates the node. */
   | { readonly type: 'stopped'; readonly message: string };
@@ -67,10 +87,19 @@ export function parseInbound(data: unknown): InboundMessage | null {
       return typeof data.note === 'number' ? { type: 'noteOff', note: data.note } : null;
     case 'allNotesOff':
       return { type: 'allNotesOff' };
+    case 'transport':
+      return typeof data.play === 'boolean' ? { type: 'transport', play: data.play } : null;
+    case 'latch':
+      return typeof data.on === 'boolean' ? { type: 'latch', on: data.on } : null;
+    case 'tempoOverride':
+      return typeof data.bpm === 'number' ? { type: 'tempoOverride', bpm: data.bpm } : null;
     default:
       return null;
   }
 }
+
+const isPatternStatus = (v: unknown): v is PatternStatus =>
+  isObject(v) && typeof v.running === 'boolean' && typeof v.playing === 'boolean' && typeof v.step === 'number';
 
 export function parseOutbound(data: unknown): OutboundMessage | null {
   if (!isObject(data)) return null;
@@ -81,8 +110,9 @@ export function parseOutbound(data: unknown): OutboundMessage | null {
       return typeof data.activeVoices === 'number' &&
         typeof data.peak === 'number' &&
         Array.isArray(data.effective) &&
-        data.effective.every((v) => typeof v === 'number')
-        ? { type: 'status', activeVoices: data.activeVoices, peak: data.peak, effective: data.effective as number[] }
+        data.effective.every((v) => typeof v === 'number') &&
+        isPatternStatus(data.pattern)
+        ? { type: 'status', activeVoices: data.activeVoices, peak: data.peak, effective: data.effective as number[], pattern: data.pattern }
         : null;
     case 'error':
       return typeof data.message === 'string' ? { type: 'error', message: data.message } : null;

@@ -3,8 +3,11 @@
   import { definition } from '@llm-synth/schema';
   import { loadInit } from './factory/factory.ts';
   import type { EngineHost, EngineSnapshot } from './engine/engineHost.ts';
+  import { noPattern } from './engine/protocol.ts';
   import * as m from './paraglide/messages.js';
   import { t } from './i18n/i18n.svelte.ts';
+  import { browserEnvironment } from './i18n/browser.ts';
+  import { loadSettings, updateSettings } from './settings/settings.ts';
   import { bindEngineToStore } from './state/engineSync.ts';
   import { createPatchStore } from './state/patchStore.ts';
   import { isTextField, undoRedoShortcut } from './state/undoShortcuts.ts';
@@ -15,11 +18,19 @@
   // The UI reaches the engine only through EngineHost.
   let { host }: { host: EngineHost } = $props();
 
-  let snapshot = $state<EngineSnapshot>({ status: 'idle', activeVoices: 0, peak: 0, effective: [] });
+  let snapshot = $state<EngineSnapshot>({ status: 'idle', activeVoices: 0, peak: 0, effective: [], pattern: noPattern });
+
+  const settingsStorage = browserEnvironment().storage;
 
   // The app owns the current Patch; Init (a factory Patch, through validation) is where it starts.
   // svelte-ignore state_referenced_locally: the host never changes for the life of the app
-  const store = createPatchStore({ host, definition, initial: loadInit().patch });
+  const store = createPatchStore({
+    host,
+    definition,
+    initial: loadInit().patch,
+    tempoLock: settingsStorage !== null && loadSettings(settingsStorage).tempoLock === true,
+    onTempoLockChange: (tempoLock) => settingsStorage !== null && updateSettings(settingsStorage, { tempoLock }),
+  });
   let patchState = $state(store.state);
 
   onMount(() => {
@@ -61,7 +72,7 @@
   );
 </script>
 
-<TopBar {store} state={patchState} />
+<TopBar {store} state={patchState} {snapshot} />
 <main>
   <EngineBanner {host} {snapshot} />
   <p

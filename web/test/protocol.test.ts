@@ -25,17 +25,28 @@ test('malformed inbound data is rejected, not guessed at', () => {
   assert.equal(parseInbound({ type: 'launchMissiles' }), null);
 });
 
+test('Pattern transport, Latch and tempo override messages are validated', () => {
+  assert.deepEqual(parseInbound({ type: 'transport', play: true }), { type: 'transport', play: true });
+  assert.equal(parseInbound({ type: 'transport', play: 1 }), null);
+  assert.deepEqual(parseInbound({ type: 'latch', on: false }), { type: 'latch', on: false });
+  assert.equal(parseInbound({ type: 'latch' }), null);
+  assert.deepEqual(parseInbound({ type: 'tempoOverride', bpm: 0 }), { type: 'tempoOverride', bpm: 0 });
+  assert.equal(parseInbound({ type: 'tempoOverride', bpm: '90' }), null);
+});
+
 test('outbound messages are validated too', () => {
   assert.deepEqual(parseOutbound({ type: 'ready' }), { type: 'ready' });
-  assert.deepEqual(parseOutbound({ type: 'status', activeVoices: 2, peak: 0.5, effective: [1, 2.5] }), {
+  assert.deepEqual(parseOutbound({ type: 'status', activeVoices: 2, peak: 0.5, effective: [1, 2.5], pattern: { running: false, playing: false, step: -1 } }), {
     type: 'status',
     activeVoices: 2,
     peak: 0.5,
     effective: [1, 2.5],
+    pattern: { running: false, playing: false, step: -1 },
   });
-  assert.equal(parseOutbound({ type: 'status', activeVoices: '2', peak: 0, effective: [] }), null);
+  assert.equal(parseOutbound({ type: 'status', activeVoices: '2', peak: 0, effective: [], pattern: { running: false, playing: false, step: -1 } }), null);
   assert.equal(parseOutbound({ type: 'status', activeVoices: 2, peak: 0 }), null);
-  assert.equal(parseOutbound({ type: 'status', activeVoices: 2, peak: 0, effective: [1, 'x'] }), null);
+  assert.equal(parseOutbound({ type: 'status', activeVoices: 2, peak: 0, effective: [] }), null, 'the Pattern state is part of a status');
+  assert.equal(parseOutbound({ type: 'status', activeVoices: 2, peak: 0, effective: [1, 'x'], pattern: { running: false, playing: false, step: -1 } }), null);
   assert.deepEqual(parseOutbound({ type: 'error', message: 'boom' }), { type: 'error', message: 'boom' });
   assert.equal(parseOutbound(undefined), null);
 });

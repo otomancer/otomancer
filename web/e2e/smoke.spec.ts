@@ -303,3 +303,46 @@ test('arming a Macro and moving a parameter assigns a target; turning the knob s
   await expect(page.getByTestId('macro-target')).toHaveCount(0);
   await expect(page.getByTestId('dot-fx.reverb.mix-0')).toHaveCount(0);
 });
+
+test('the Pattern tab: nothing plays until Play, the top bar shows the Pattern while it runs, and Stop ends it', async ({ page }) => {
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('tab-pattern').click();
+  await expect(page.getByTestId('pattern-play')).toBeDisabled(); // Init has no Pattern: mode off
+
+  await page.getByTestId('pattern-mode').selectOption('arp');
+  await page.getByTestId('pattern-chord-add').click();
+  await page.getByTestId('pattern-steps-plus').click();
+  await expect(page.getByTestId('pattern-steps-count')).toHaveText('2 of 16 steps');
+  await expect(page.getByTestId('pattern-indicator')).toHaveCount(0);
+  await expect(page.getByTestId('edited-marker')).toBeVisible();
+
+  // The lane editor: a keyboard step on a bar moves the value.
+  const bar = page.getByTestId('step-1').getByRole('slider');
+  await bar.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(bar).toHaveAttribute('data-value', '99');
+
+  await page.getByTestId('pattern-play').click();
+  await expect(page.getByTestId('pattern-indicator')).toBeVisible({ timeout: 10_000 });
+  await expect.poll(() => numberAttr(page, 'data-peak'), { timeout: 10_000 }).toBeGreaterThan(0);
+
+  await page.getByTestId('pattern-play').click(); // Stop
+  await expect(page.getByTestId('pattern-indicator')).toHaveCount(0, { timeout: 10_000 });
+  await expect.poll(() => numberAttr(page, 'data-peak'), { timeout: 10_000 }).toBe(0);
+});
+
+test('the tempo lock holds the tempo and is remembered across a reload', async ({ page }) => {
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('tab-pattern').click();
+  await page.getByTestId('pattern-tempo').fill('90');
+  await expect(page.getByTestId('pattern-tempo-value')).toHaveText('90 BPM');
+  await page.getByTestId('pattern-tempo-lock').check();
+  await page.getByTestId('pattern-tempo').fill('100');
+  await expect(page.getByTestId('pattern-tempo-value')).toHaveText('100 BPM');
+  await page.reload();
+  await engineReady(page);
+  await page.getByTestId('tab-pattern').click();
+  await expect(page.getByTestId('pattern-tempo-lock')).toBeChecked(); // the setting is saved
+});

@@ -1,12 +1,13 @@
 import type { EngineSnapshot } from './engineHost.ts';
 import { parseOutbound, transferListOf } from './protocol.ts';
+import { noPattern } from './protocol.ts';
 import type { InboundMessage, MessagePortLike, PatchSlot } from './protocol.ts';
 
 /** The main-thread end of the protocol: sends typed messages, folds the worklet's replies into a snapshot. */
 export class EngineClient {
   readonly #port: MessagePortLike;
   readonly #listeners = new Set<(snapshot: EngineSnapshot) => void>();
-  #snapshot: EngineSnapshot = { status: 'loading', activeVoices: 0, peak: 0, effective: [] };
+  #snapshot: EngineSnapshot = { status: 'loading', activeVoices: 0, peak: 0, effective: [], pattern: noPattern };
 
   constructor(port: MessagePortLike) {
     this.#port = port;
@@ -46,6 +47,16 @@ export class EngineClient {
     this.#send({ type: 'allNotesOff' });
   }
 
+  transport(play: boolean): void {
+    this.#send({ type: 'transport', play });
+  }
+  setLatch(on: boolean): void {
+    this.#send({ type: 'latch', on });
+  }
+  setTempoOverride(bpm: number): void {
+    this.#send({ type: 'tempoOverride', bpm });
+  }
+
   #send(message: InboundMessage): void {
     this.#port.postMessage(message, transferListOf(message));
   }
@@ -58,7 +69,7 @@ export class EngineClient {
         this.#update({ ...this.#snapshot, status: 'ready' });
         break;
       case 'status':
-        this.#update({ ...this.#snapshot, activeVoices: message.activeVoices, peak: message.peak, effective: message.effective });
+        this.#update({ ...this.#snapshot, activeVoices: message.activeVoices, peak: message.peak, effective: message.effective, pattern: message.pattern });
         break;
       case 'stopped':
         this.fail(message.message);

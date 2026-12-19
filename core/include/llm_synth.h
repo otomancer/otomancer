@@ -48,6 +48,39 @@ void llm_mod_wheel(float value);
 // A Macro moves each of its targets by amount/100 * position in the parameter's normalized space (effective value below).
 void llm_set_macro(int index, float value);
 
+// Tempo and clock. The tempo in force is, in priority order: an external clock's, the tempo override, the Patch's
+// `tempo`. Synced LFOs, the synced delay and the Pattern all follow it. An override of 0 (or below 1) clears it.
+void llm_set_tempo_override(float bpm);
+// The host's clock (plugin host, later MIDI clock): tempo, beat position (quarter notes) and whether its transport
+// runs. Calling it switches the core to the external clock; a rising `running` plays the Pattern, a falling one stops it.
+// With an external clock a Pattern starts on the division grid of the beat position.
+void llm_set_clock(float tempoBpm, double beatPosition, int running);
+// Back to the internal clock (the only one the web build uses).
+void llm_use_internal_clock(void);
+
+// Pattern transport (docs/patch-schema.md, Pattern). Play runs the step clock on the stored chord (or a drone);
+// it does nothing while pattern.mode is off. Stop releases the notes, never cuts them. Loading a Patch never starts a Pattern.
+void llm_transport(int play);
+// Latch: a runtime performance control, not stored in the Patch. Released keys stay held until a new key is pressed
+// after all keys were released, which starts a fresh set. Turning it off releases the latched notes.
+void llm_set_latch(int on);
+// Seeds the generator behind `probability` and the `random` order. The seed applies at each start of the Pattern;
+// without a call, every start draws a different seed.
+void llm_seed(unsigned int seed);
+// Read-only transport state: the step clock or a drone is running, Play was pressed, the step that played last (-1: none).
+int llm_pattern_running(void);
+int llm_transport_playing(void);
+int llm_pattern_step(void);
+
+// Test-only event trace of the notes the Pattern makes (not exported to WASM): enabling clears it, and it holds up to
+// 4096 events. An event is (sample since llm_init, note, velocity, gate), gate 1 at a note-on and 0 at its note-off.
+void llm_trace_enable(int on);
+int llm_trace_count(void);
+unsigned int llm_trace_sample(int index);
+int llm_trace_note(int index);
+int llm_trace_velocity(int index);
+int llm_trace_gate(int index);
+
 // Renders `frames` frames of stereo float32 audio into the caller's buffers. `frames` is clamped to
 // [0, llm_max_block_frames()]: a larger request renders only the maximum, and the caller must call again for the rest.
 // If either pointer is null, nothing happens.

@@ -26,6 +26,19 @@ static void testParsesNotesInSecondsAndFrames() {
   CHECK(s.untilFrame == 144000);
 }
 
+static void testTransportEventsAndTheStandardSignalOfAPattern() {
+  Script s;
+  std::string err;
+  CHECK(parseEventScript("0 play\n@96000 stop\nuntil 3\n", 48000.0, &s, &err));
+  CHECK(s.events.size() == 2 && s.events[0].kind == Event::Play && s.events[1].kind == Event::Stop && s.events[1].frame == 96000);
+  Script again;
+  CHECK(parseEventScript(formatEventScript(s), 48000.0, &again, &err));
+  CHECK(again.events.size() == 2 && again.events[0].kind == Event::Play && again.events[1].kind == Event::Stop);
+  CHECK(!parseEventScript("0 play 60\n", 48000.0, &s, &err));
+  const Script signal = standardSignal(true, 120.0, 48000.0);
+  CHECK(signal.events.size() == 1 && signal.events[0].kind == Event::Play && signal.events[0].frame == 0);
+}
+
 static void testEventsAreOrderedByTime() {
   Script s;
   std::string err;
@@ -56,7 +69,7 @@ static void testStandardSignalWithoutPatternIsTheChord() {
 
 static void testStandardSignalWithPatternRunsFourBarsAtTheTempo() {
   const Script s = standardSignal(true, 120.0, 48000.0);
-  CHECK(s.events.empty());                 // no keys held: the Pattern plays its stored chord
+  CHECK(s.events.size() == 1 && s.events[0].kind == Event::Play);  // no keys held: Play, and the Pattern plays its stored chord
   CHECK(s.untilFrame == 8 * 48000);        // 4 bars of 4 beats at 120 BPM = 8 s
   CHECK(standardSignal(true, 60.0, 48000.0).untilFrame == 16 * 48000);
 }
@@ -79,6 +92,7 @@ static void testScriptRoundTripsThroughItsText() {
 
 int main() {
   testParsesNotesInSecondsAndFrames();
+  testTransportEventsAndTheStandardSignalOfAPattern();
   testEventsAreOrderedByTime();
   testRejectsBadLinesWithTheLineNumber();
   testStandardSignalWithoutPatternIsTheChord();

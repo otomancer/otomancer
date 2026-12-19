@@ -194,3 +194,55 @@ test('a Macro position message moves the effective value of its targets, smoothl
   assert.ok(Math.abs(effective()[num('fx.reverb.mix')]! - 50) < 1e-3);
   assert.equal(effective()[num('filter.cutoff')], 12000);
 });
+
+/** An arp on the stored chord C3-E3-G3 at 120 BPM, 1/16, as a Patch blob. */
+function arpPatch() {
+  const patch = loadInit().patch;
+  patch.pattern = { ...patch.pattern, mode: 'arp', root: 48, chord: [0, 4, 7], division: '1/16', steps: Array.from({ length: 16 }, () => ({ offset: 0, velocity: 100, gate: 50, probability: 100 })) };
+  return encodePatchJson(definition, patch);
+}
+
+test('loading a Pattern Patch does not start it; Play does, and the status reports the transport and the step', () => {
+  const { port, engine } = newEngine();
+  port.deliver({ type: 'loadPatch', slot: 0, patch: arpPatch() });
+  assert.equal(run(engine, seconds(0.5)).peak, 0, 'nothing plays on load');
+  assert.deepEqual(port.sentOfType('status').at(-1)!.pattern, { running: false, playing: false, step: -1 });
+
+  port.deliver({ type: 'transport', play: true });
+  assert.ok(run(engine, seconds(0.5)).peak > 0.01);
+  const playing = port.sentOfType('status').at(-1)!.pattern as { running: boolean; playing: boolean; step: number };
+  assert.equal(playing.running, true);
+  assert.equal(playing.playing, true);
+
+  port.deliver({ type: 'transport', play: false });
+  run(engine, seconds(2)); // the release tails out
+  assert.deepEqual(port.sentOfType('status').at(-1)!.pattern, { running: false, playing: false, step: -1 });
+  assert.equal(run(engine, seconds(0.2)).peak, 0, 'Stop ends the notes');
+});
+
+test('the tempo override changes the speed of the Pattern; 0 clears it', () => {
+  const stepAfterOneSecond = (override: number) => {
+    const { port, engine } = newEngine();
+    port.deliver({ type: 'loadPatch', slot: 0, patch: arpPatch() });
+    if (override) port.deliver({ type: 'tempoOverride', bpm: override });
+    port.deliver({ type: 'transport', play: true });
+    run(engine, seconds(0.9)); // 16 steps; a 1/16 step is 125 ms at 120 BPM
+    return (port.sentOfType('status').at(-1)!.pattern as { step: number }).step;
+  };
+  const normal = stepAfterOneSecond(0);
+  assert.ok(normal >= 5 && normal <= 8, `step ${normal} at 120 BPM`);
+  const fast = stepAfterOneSecond(240);
+  assert.ok(fast >= 12 && fast <= 15, `step ${fast} at 240 BPM`);
+  assert.equal(stepAfterOneSecond(0), normal);
+});
+
+test('Latch holds a released key in the core', () => {
+  const { port, engine } = newEngine();
+  port.deliver({ type: 'latch', on: true });
+  port.deliver({ type: 'noteOn', note: 60, velocity: 100 });
+  port.deliver({ type: 'noteOff', note: 60 });
+  assert.ok(run(engine, seconds(1)).peak > 0.01, 'still sounding');
+  port.deliver({ type: 'latch', on: false });
+  run(engine, seconds(2));
+  assert.equal(run(engine, seconds(0.1)).peak, 0);
+});

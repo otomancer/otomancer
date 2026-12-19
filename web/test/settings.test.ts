@@ -61,3 +61,11 @@ test('settings with no version are taken as version 1', () => {
   updateSettings(storage, {});
   assert.equal(JSON.parse(storage.data[SETTINGS_KEY]!).version, 1);
 });
+
+test('the tempo lock is a boolean setting, off by default', () => {
+  const storage = memoryStorage();
+  assert.equal(loadSettings(storage).tempoLock, undefined);
+  updateSettings(storage, { tempoLock: true });
+  assert.equal(loadSettings(storage).tempoLock, true);
+  assert.equal(loadSettings(memoryStorage({ [SETTINGS_KEY]: '{"version":1,"tempoLock":"yes"}' })).tempoLock, undefined);
+});

@@ -21,12 +21,11 @@ inline constexpr double kTailMaxSeconds = 6.0;     // or at this length after th
 inline constexpr double kMaxSignalSeconds = 600.0;
 
 // Renders `script` with the Patch blob (the generated flat layout) at `sampleRate`, then the tail. `seed` is the
-// seed of the run; the core has no random source yet (Drift, Pattern probability and noise arrive in later
-// tickets), so it does not change the output today. The core is a single static instance: not thread-safe.
+// seed of the run: it seeds the Pattern's probability and random order (Drift and noise have their own fixed seeds). The core is a single static instance: not thread-safe.
 inline bool renderPatch(const void* blob, size_t blobSize, const Script& script, double sampleRate, uint32_t seed,
                         Audio* out, std::string* error) {
-  (void)seed;
   llm_init(static_cast<float>(sampleRate));
+  llm_seed(seed);
   if (static_cast<int>(blobSize) != llm_patch_size()) {
     *error = "Patch blob is " + std::to_string(blobSize) + " bytes, the core expects " + std::to_string(llm_patch_size());
     return false;
@@ -59,7 +58,8 @@ inline bool renderPatch(const void* blob, size_t blobSize, const Script& script,
     while (next < script.events.size() && script.events[next].frame <= frame) {
       const Event& e = script.events[next++];
       if (e.kind == Event::On) llm_note_on(e.note, e.velocity);
-      else llm_note_off(e.note);
+      else if (e.kind == Event::Off) llm_note_off(e.note);
+      else llm_transport(e.kind == Event::Play ? 1 : 0);
     }
     uint64_t n = std::min<uint64_t>(static_cast<uint64_t>(script.blockFrames), end - frame);
     if (next < script.events.size()) n = std::min<uint64_t>(n, script.events[next].frame - frame);

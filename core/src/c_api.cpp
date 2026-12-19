@@ -1,6 +1,8 @@
 // The C ABI (include/llm_synth.h) over a single static Engine: no heap anywhere.
 #include "llm_synth.h"
 
+#include <cmath>
+
 #include "config.h"
 #include "engine.h"
 #include "sanitize.h"
@@ -21,6 +23,24 @@ void llm_set_param(int id, float value) { g_engine.setParam(id, value); }
 int llm_param_count(void) { return llmsynth::schema::kParamCount; }
 void llm_set_macro(int index, float value) { g_engine.setMacro(index, value); }
 float llm_effective_param(int id) { return g_engine.effectiveParam(id); }
+void llm_set_tempo_override(float bpm) { g_engine.setTempoOverride(bpm); }
+void llm_set_clock(float tempoBpm, double beatPosition, int running) {
+  g_engine.setClock(tempoBpm, static_cast<float>(std::fmod(beatPosition, static_cast<double>(llmsynth::PatternPlayer::kBeatWrap))), running != 0);
+}
+void llm_use_internal_clock(void) { g_engine.useInternalClock(); }
+void llm_transport(int play) { g_engine.transport(play != 0); }
+void llm_set_latch(int on) { g_engine.setLatch(on != 0); }
+void llm_seed(unsigned int seed) { g_engine.seed(seed); }
+int llm_pattern_running(void) { return g_engine.pattern().running() ? 1 : 0; }
+int llm_transport_playing(void) { return g_engine.pattern().playing() ? 1 : 0; }
+int llm_pattern_step(void) { return g_engine.pattern().step(); }
+void llm_trace_enable(int on) { g_engine.pattern().traceEnable(on != 0); }
+int llm_trace_count(void) { return g_engine.pattern().traceCount(); }
+static const llmsynth::TraceEvent* traceAt(int i) { return i >= 0 && i < g_engine.pattern().traceCount() ? &g_engine.pattern().trace()[i] : nullptr; }
+unsigned int llm_trace_sample(int i) { const auto* e = traceAt(i); return e ? e->sample : 0U; }
+int llm_trace_note(int i) { const auto* e = traceAt(i); return e ? e->note : 0; }
+int llm_trace_velocity(int i) { const auto* e = traceAt(i); return e ? e->velocity : 0; }
+int llm_trace_gate(int i) { const auto* e = traceAt(i); return e ? e->gate : 0; }
 void llm_note_on(int note, int velocity) { g_engine.noteOn(note, velocity); }
 void llm_note_off(int note) { g_engine.noteOff(note); }
 void llm_all_notes_off(void) { g_engine.allNotesOff(); }

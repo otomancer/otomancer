@@ -11,6 +11,15 @@ interface CoreExports {
   llm_load_patch(slot: number): number;
   llm_set_param(id: number, value: number): void;
   llm_set_macro(index: number, value: number): void;
+  llm_set_tempo_override(bpm: number): void;
+  llm_set_clock(tempoBpm: number, beatPosition: number, running: number): void;
+  llm_use_internal_clock(): void;
+  llm_transport(play: number): void;
+  llm_set_latch(on: number): void;
+  llm_seed(seed: number): void;
+  llm_pattern_running(): number;
+  llm_transport_playing(): number;
+  llm_pattern_step(): number;
   llm_param_count(): number;
   llm_effective_param(id: number): number;
   llm_note_on(note: number, velocity: number): void;
@@ -61,6 +70,25 @@ export class Core {
   /** A Macro position, 0..1: the core smooths towards it. */
   setMacro(index: number, value: number): void {
     this.#x.llm_set_macro(index, value);
+  }
+  /** The user's tempo (tempo lock); 0 clears it and the Patch's tempo applies. */
+  setTempoOverride(bpm: number): void {
+    this.#x.llm_set_tempo_override(bpm);
+  }
+  /** Pattern Play/Stop. */
+  transport(play: boolean): void {
+    this.#x.llm_transport(play ? 1 : 0);
+  }
+  setLatch(on: boolean): void {
+    this.#x.llm_set_latch(on ? 1 : 0);
+  }
+  /** Seeds the Pattern's random choices (tests and the render tool). */
+  seed(seed: number): void {
+    this.#x.llm_seed(seed >>> 0);
+  }
+  /** Read-only Pattern state: the step clock or a drone runs, Play was pressed, the step that played last (-1: none). */
+  get patternState(): { running: boolean; playing: boolean; step: number } {
+    return { running: this.#x.llm_pattern_running() !== 0, playing: this.#x.llm_transport_playing() !== 0, step: this.#x.llm_pattern_step() };
   }
   noteOn(note: number, velocity: number): void {
     this.#x.llm_note_on(note, velocity);

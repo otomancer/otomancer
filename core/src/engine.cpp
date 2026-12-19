@@ -218,8 +218,16 @@ void Engine::init(float sampleRate) {
   // Variance of white noise (0.577 RMS) through two identical one-pole low-passes: k (1 + a^2) / (2 - k)^3, a = 1 - k.
   const float a = 1.0f - driftCoef_;
   driftScale_ = 0.5f / (0.57735027f * std::sqrt(driftCoef_ * (1.0f + a * a) / ((2.0f - driftCoef_) * (2.0f - driftCoef_) * (2.0f - driftCoef_))));
+  player_.init(this);
   schema::setDefaults(patch_);
+  tempoOverride_ = 0.0f;
+  externalClock_ = false;
+  externalRunning_ = false;
+  clockTempo_ = patch_.tempo;
+  beat_ = 0.0f;
+  sampleCount_ = 0;
   snapMacros();
+  player_.setPattern(patch_.pattern);
   std::memset(staging_, 0, sizeof(staging_));
   for (Voice& v : voices_) v = Voice{};
   nextOrder_ = 1;
@@ -246,6 +254,7 @@ int Engine::loadPatch(int slot) {
   if (s == 0) {  // slot B is validated but only used once Morph exists
     patch_ = blob;
     snapMacros();
+    player_.setPattern(patch_.pattern);
   }
   return 0;
 }
@@ -307,6 +316,7 @@ void Engine::refreshEffective() {
     const float x = clamp01(schema::realToNormalized(p, loadParam(patch_, p)) + offset[id]);
     storeParam(eff_, p, schema::normalizedToReal(p, x));
   }
+  eff_.tempo = tempo();
 }
 
 int Engine::activeVoices() const {
@@ -530,6 +540,12 @@ void Engine::stepGlobalModulation() {
 }
 
 void Engine::noteOn(int note, int velocity) {
+  player_.keyOn(clampInt(note, 0, 127), clampInt(velocity, 1, 127));
+}
+
+void Engine::noteOff(int note) { player_.keyOff(clampInt(note, 0, 127)); }
+
+void Engine::voiceNoteOn(int note, int velocity) {
   const int n = clampInt(note, 0, 127);
   const int vel = clampInt(velocity, 1, 127);
   const float v01 = static_cast<float>(vel) / 127.0f;
@@ -577,7 +593,7 @@ void Engine::noteOn(int note, int velocity) {
   v.order = nextOrder_++;  // a voice already fading is the youngest claim on its slot
 }
 
-void Engine::noteOff(int note) {
+void Engine::voiceNoteOff(int note) {
   const int n = clampInt(note, 0, 127);
   const int mode = eff_.engine.voice_mode;
   if (mode != 0) {
@@ -610,6 +626,7 @@ void Engine::noteOff(int note) {
 }
 
 void Engine::allNotesOff() {
+  player_.allNotesOff();
   heldCount_ = 0;
   for (Voice& v : voices_) {
     if (v.stealing) {
@@ -725,6 +742,53 @@ FxParams Engine::fxParams() const {
   return f;
 }
 
+float Engine::tempo() const {
+  const float bpm = externalClock_ ? externalTempo_ : (tempoOverride_ >= 1.0f ? tempoOverride_ : patch_.tempo);
+  return clampFloat(bpm, 1.0f, 999.0f, 120.0f);
+}
+
+void Engine::setTempoOverride(float bpm) {
+  tempoOverride_ = (bpm != bpm || bpm < 1.0f) ? 0.0f : clampFloat(bpm, 1.0f, 999.0f, 0.0f);
+  refreshEffective();
+}
+
+void Engine::setClock(float tempoBpm, float beat, bool running) {
+  externalClock_ = true;
+  externalTempo_ = clampFloat(tempoBpm, 1.0f, 999.0f, 120.0f);
+  beat_ = std::fmod(clampFloat(beat, 0.0f, 1e9f, 0.0f), PatternPlayer::kBeatWrap);
+  refreshEffective();
+  player_.setBeat(beat_, true);
+  if (running && !externalRunning_) player_.play();
+  if (!running && externalRunning_) player_.stop();
+  externalRunning_ = running;
+}
+
+void Engine::useInternalClock() {
+  externalClock_ = false;
+  externalRunning_ = false;
+  refreshEffective();
+}
+
+void Engine::transport(bool play) {
+  player_.setBeat(beat_, externalClock_);
+  if (play)
+    player_.play();
+  else
+    player_.stop();
+}
+
+// The Pattern follows a beat clock. Its tempo is read again only when a step starts (or while no Pattern runs), so a
+// tempo change takes effect from the next step; a host's clock is followed as it comes.
+void Engine::patternTick() {
+  player_.setBeat(beat_, externalClock_);
+  const bool stepped = player_.advance(sampleCount_);
+  if (externalClock_ || stepped || !player_.running()) clockTempo_ = tempo();
+  const float beats = clockTempo_ / 60.0f * static_cast<float>(kControlInterval) / sampleRate_;
+  player_.elapse(beats);
+  beat_ += beats;
+  if (beat_ >= PatternPlayer::kBeatWrap) beat_ -= PatternPlayer::kBeatWrap;
+}
+
 void Engine::process(float* left, float* right, int frames) {
   if (frames < 0) frames = 0;
   for (int i = 0; i < frames; ++i) {
@@ -734,6 +798,7 @@ void Engine::process(float* left, float* right, int frames) {
   int done = 0;
   while (done < frames) {
     if (samplesToControl_ == 0) {
+      patternTick();
       stepMacros();
       stepGlobalModulation();
       for (Voice& v : voices_)
@@ -744,6 +809,7 @@ void Engine::process(float* left, float* right, int frames) {
     for (Voice& v : voices_) renderVoice(v, n, left + done, right + done);
     fx_.process(fxParams(), left + done, right + done, n);
     done += n;
+    sampleCount_ += static_cast<uint32_t>(n);
     samplesToControl_ -= n;
   }
 }

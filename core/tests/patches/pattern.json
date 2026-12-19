@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "name": "Pattern: random arp with probability and swing",
+  "tempo": 132,
+  "engine": {
+    "voice": { "level": -6.1 },
+    "oscA": { "table": "saw-sync", "position": 70, "level": 80 },
+    "filter": { "cutoff": 3000, "resonance": 20 },
+    "ampEnv": { "attack": 3, "decay": 200, "sustain": 40, "release": 200 }
+  },
+  "pattern": {
+    "mode": "arp",
+    "root": 45,
+    "chord": [0, 3, 7, 10],
+    "order": "random",
+    "octaves": 2,
+    "division": "1/16",
+    "swing": 35,
+    "steps": [
+      { "offset": 0, "velocity": 100, "gate": 60, "probability": 100 },
+      { "offset": 0, "velocity": 70, "gate": 120, "probability": 70 },
+      { "offset": 12, "velocity": 85, "gate": 40, "probability": 100 },
+      { "offset": 0, "velocity": 0, "gate": 50, "probability": 100 }
+    ]
+  }
+}

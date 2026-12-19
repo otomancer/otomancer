@@ -1,6 +1,6 @@
 import { EngineClient } from './engineClient.ts';
 import type { EngineHost, EngineSnapshot } from './engineHost.ts';
-import { processorName } from './protocol.ts';
+import { noPattern, processorName } from './protocol.ts';
 import type { EngineProcessorOptions, PatchSlot } from './protocol.ts';
 
 export interface WebEngineHostOptions {
@@ -46,7 +46,7 @@ export const browserAudio: AudioPlatform = {
 export class WebEngineHost implements EngineHost {
   readonly #options: WebEngineHostOptions;
   readonly #listeners = new Set<(snapshot: EngineSnapshot) => void>();
-  #snapshot: EngineSnapshot = { status: 'idle', activeVoices: 0, peak: 0, effective: [] };
+  #snapshot: EngineSnapshot = { status: 'idle', activeVoices: 0, peak: 0, effective: [], pattern: noPattern };
   #starting: Promise<void> | null = null;
   #context: AudioContext | null = null;
   #client: EngineClient | null = null;
@@ -107,7 +107,7 @@ export class WebEngineHost implements EngineHost {
       // already disconnected
     }
     void context?.close().catch(() => {});
-    this.#set({ status: 'idle', activeVoices: 0, peak: 0, effective: [] });
+    this.#set({ status: 'idle', activeVoices: 0, peak: 0, effective: [], pattern: noPattern });
     return this.start();
   }
 
@@ -140,6 +140,15 @@ export class WebEngineHost implements EngineHost {
   allNotesOff(): void {
     this.#send((c) => c.allNotesOff());
   }
+  transport(play: boolean): void {
+    this.#send((c) => c.transport(play));
+  }
+  setLatch(on: boolean): void {
+    this.#send((c) => c.setLatch(on));
+  }
+  setTempoOverride(bpm: number): void {
+    this.#send((c) => c.setTempoOverride(bpm));
+  }
 
   #send(command: (client: EngineClient) => void): void {
     if (this.#client) command(this.#client);
@@ -147,7 +156,7 @@ export class WebEngineHost implements EngineHost {
   }
 
   async #start(): Promise<void> {
-    this.#set({ status: 'loading', activeVoices: 0, peak: 0, effective: [] });
+    this.#set({ status: 'loading', activeVoices: 0, peak: 0, effective: [], pattern: noPattern });
     try {
       const module = await this.#audio.loadModule(this.#options.wasmUrl);
 

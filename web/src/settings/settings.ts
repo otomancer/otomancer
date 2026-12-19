@@ -1,6 +1,6 @@
 // App settings (docs/architecture.md, Settings): one versioned JSON object in `localStorage`, under its own key,
 // separate from the Library and the API keys, and never part of Patch export. Later tickets add their fields here
-// (MIDI learn, tempo lock, provider, ...); keys this version does not know are kept when it writes.
+// (MIDI learn, provider, ...); keys this version does not know are kept when it writes.
 
 export interface KeyValueStorage {
   getItem(key: string): string | null;
@@ -14,6 +14,8 @@ export interface Settings {
   readonly version: typeof SETTINGS_VERSION;
   /** The UI language tag chosen in Settings; absent means "detect". */
   readonly language?: string;
+  /** Keep the current tempo when another Patch is loaded (docs/patch-schema.md, Tempo). Absent means off. */
+  readonly tempoLock?: boolean;
 }
 
 type Stored = Record<string, unknown>;
@@ -36,7 +38,12 @@ function readStored(storage: KeyValueStorage): Stored | null {
 export function loadSettings(storage: KeyValueStorage): Settings {
   const stored = readStored(storage);
   const language = stored?.language;
-  return { version: SETTINGS_VERSION, ...(typeof language === 'string' ? { language } : {}) };
+  const tempoLock = stored?.tempoLock;
+  return {
+    version: SETTINGS_VERSION,
+    ...(typeof language === 'string' ? { language } : {}),
+    ...(typeof tempoLock === 'boolean' ? { tempoLock } : {}),
+  };
 }
 
 /** Merges `changes` into the stored object. Settings written by a newer version are left alone. */

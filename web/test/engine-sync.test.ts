@@ -5,12 +5,13 @@ import { bindEngineToStore } from '../src/state/engineSync.ts';
 import { createPatchStore } from '../src/state/patchStore.ts';
 import { paramValue } from '../src/state/params.ts';
 import { loadInit } from '../src/factory/factory.ts';
+import { noPattern } from '../src/engine/protocol.ts';
 import type { EngineHost, EngineSnapshot, EngineStatus } from '../src/engine/engineHost.ts';
 import { encodePatchJson } from '@llm-synth/schema';
 
 /** An EngineHost that records what the app sent and whose status a test drives. A restart goes failed -> loading. */
 class FakeHost implements EngineHost {
-  snapshot: EngineSnapshot = { status: 'idle', activeVoices: 0, peak: 0, effective: [] };
+  snapshot: EngineSnapshot = { status: 'idle', activeVoices: 0, peak: 0, effective: [], pattern: noPattern };
   readonly loads: ArrayBuffer[] = [];
   restarts = 0;
   readonly #listeners = new Set<(s: EngineSnapshot) => void>();
@@ -36,6 +37,9 @@ class FakeHost implements EngineHost {
   noteOn() {}
   noteOff() {}
   allNotesOff() {}
+  transport(_play: boolean) {}
+  setLatch(_on: boolean) {}
+  setTempoOverride(_bpm: number) {}
 }
 
 test('the engine gets the current Patch when it becomes ready, edits made while it loaded included', () => {
@@ -82,4 +86,22 @@ test('an engine that is already ready when the app binds gets the Patch at once;
   host.set('failed');
   host.set('ready');
   assert.equal(host.loads.length, 1);
+});
+
+test('a new engine gets the tempo lock and Latch back, which a restart would otherwise drop', () => {
+  const host = new FakeHost();
+  const calls: unknown[][] = [];
+  host.setTempoOverride = (bpm: number) => void calls.push(['tempo', bpm]);
+  host.setLatch = (on: boolean) => void calls.push(['latch', on]);
+  const store = createPatchStore({ host, definition, initial: loadInit().patch });
+  store.setTempoLock(true);
+  store.setLatch(true);
+  calls.length = 0;
+  bindEngineToStore(host, store);
+  host.set('ready');
+  assert.deepEqual(calls, [['tempo', 120], ['latch', true]]);
+  host.set('failed');
+  host.set('loading');
+  host.set('ready');
+  assert.equal(calls.length, 4);
 });

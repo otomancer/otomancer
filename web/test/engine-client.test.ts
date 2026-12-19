@@ -24,10 +24,12 @@ test('status messages update voices, peak and the effective values', () => {
   const { port, client } = newClient();
   port.deliver({ type: 'ready' });
   assert.deepEqual(client.snapshot.effective, []);
-  port.deliver({ type: 'status', activeVoices: 3, peak: 0.42, effective: [1, 2] });
+  port.deliver({ type: 'status', activeVoices: 3, peak: 0.42, effective: [1, 2], pattern: { running: false, playing: false, step: -1 } });
   assert.equal(client.snapshot.activeVoices, 3);
   assert.equal(client.snapshot.peak, 0.42);
   assert.deepEqual(client.snapshot.effective, [1, 2]);
+  port.deliver({ type: 'status', activeVoices: 3, peak: 0.42, effective: [1, 2], pattern: { running: true, playing: true, step: 4 } });
+  assert.deepEqual(client.snapshot.pattern, { running: true, playing: true, step: 4 });
 });
 
 test('an engine error is reported and marks the engine failed', () => {
@@ -52,12 +54,18 @@ test('commands go out as the typed messages of the protocol', () => {
   client.setParam(2, -3);
   client.setMacro(1, 0.5);
   client.allNotesOff();
+  client.transport(true);
+  client.setLatch(true);
+  client.setTempoOverride(90);
   assert.deepEqual(port.sent.map((s) => s.message), [
     { type: 'noteOn', note: 60, velocity: 100 },
     { type: 'noteOff', note: 60 },
     { type: 'setParam', id: 2, value: -3 },
     { type: 'macroPosition', index: 1, value: 0.5 },
     { type: 'allNotesOff' },
+    { type: 'transport', play: true },
+    { type: 'latch', on: true },
+    { type: 'tempoOverride', bpm: 90 },
   ]);
 });
 
@@ -90,7 +98,7 @@ test('unsubscribe stops notifications', () => {
   const off = client.subscribe((s) => seen.push(s.status));
   port.deliver({ type: 'ready' });
   off();
-  port.deliver({ type: 'status', activeVoices: 1, peak: 1, effective: [] });
+  port.deliver({ type: 'status', activeVoices: 1, peak: 1, effective: [], pattern: { running: false, playing: false, step: -1 } });
   assert.deepEqual(seen, ['ready']);
 });
 

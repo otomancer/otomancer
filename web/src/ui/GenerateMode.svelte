@@ -8,6 +8,7 @@
   import type { MacroRefusal } from '../state/macros.ts';
   import EditTable from './EditTable.svelte';
   import MacroPanel from './MacroPanel.svelte';
+  import PatternTab from './PatternTab.svelte';
   import Keyboard from './Keyboard.svelte';
 
   let {
@@ -18,6 +19,7 @@
   }: { host: EngineHost; store: PatchStore; state: PatchStore['state']; snapshot: EngineSnapshot } = $props();
 
   // Arming a Macro (🎯): until Done or Esc, moving a float parameter sets that Macro's offset (docs/ui.md).
+  let tab = $state<'edit' | 'pattern'>('edit');
   let armed = $state<number | null>(null);
   let notice = $state('');
   const arm = (index: number | null) => {
@@ -50,10 +52,15 @@
   <section class="design" data-testid="design-panel">
     <h2>{t(m.design_title)}</h2>
     <div class="tabs" role="tablist">
-      <button type="button" role="tab" aria-selected="true">{t(m.edit_tab)}</button>
+      <button type="button" role="tab" data-testid="tab-edit" aria-selected={tab === 'edit'} onclick={() => (tab = 'edit')}>{t(m.edit_tab)}</button>
+      <button type="button" role="tab" data-testid="tab-pattern" aria-selected={tab === 'pattern'} onclick={() => (tab = 'pattern')}>{t(m.pattern_tab)}</button>
     </div>
     <MacroPanel {store} patch={patchState.patch} {armed} {notice} onarm={arm} />
-    <EditTable {store} patch={patchState.patch} {snapshot} {armed} onrefuse={refused} />
+    {#if tab === 'edit'}
+      <EditTable {store} patch={patchState.patch} {snapshot} {armed} onrefuse={refused} />
+    {:else}
+      <PatternTab {host} {store} patch={patchState.patch} tempo={patchState.tempo} tempoLock={patchState.tempoLock} latch={patchState.latch} {snapshot} />
+    {/if}
     <Keyboard {host} status={snapshot.status} />
   </section>
 </div>
@@ -85,7 +92,10 @@
     background: transparent;
     color: inherit;
     border: 0;
-    border-bottom: 2px solid #7fd1ae;
+    border-bottom: 2px solid transparent;
     padding: 0.25rem 0.5rem;
+  }
+  .tabs button[aria-selected='true'] {
+    border-bottom-color: #7fd1ae;
   }
 </style>

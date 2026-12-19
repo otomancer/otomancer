@@ -16,6 +16,8 @@ function fakeHost() {
     setParam: (id: number, value: number) => void calls.push(['setParam', id, value]),
     setMacro: (index: number, value: number) => void calls.push(['setMacro', index, value]),
     loadPatch: (slot: number, blob: ArrayBuffer) => void calls.push(['loadPatch', slot, blob.byteLength]),
+    setTempoOverride: (bpm: number) => void calls.push(['setTempoOverride', bpm]),
+    setLatch: (on: boolean) => void calls.push(['setLatch', on]),
   };
 }
 function setup() {
@@ -288,4 +290,83 @@ test('a Macro position is clamped to 0..1 and a non-number is ignored', () => {
   assert.deepEqual(host.calls, [['setMacro', 0, 1]]);
   assert.equal(store.state.patch.macros[0].value, 1);
   assert.equal(store.state.patch.macros[1].value, 0);
+});
+
+test('a Pattern edit reaches the engine as a whole Patch, is part of the gesture, and undoes', () => {
+  const { store, host } = setup();
+  store.setPatternField('mode', 'arp');
+  store.setPatternField('order', 'down');
+  store.endGesture();
+  assert.equal(store.state.patch.pattern.mode, 'arp');
+  assert.deepEqual(host.calls.map((c) => c[0]), ['loadPatch', 'loadPatch']);
+  assert.equal(store.state.edited, true);
+  store.undo();
+  assert.equal(store.state.patch.pattern.mode, 'off');
+  assert.equal(store.state.patch.pattern.order, 'up');
+  assert.equal(store.state.edited, false);
+  store.redo();
+  assert.equal(store.state.patch.pattern.order, 'down');
+});
+
+test('chord, step count and lane edits follow the Pattern rules', () => {
+  const { store } = setup();
+  store.addChordInterval();
+  store.endGesture();
+  assert.equal(store.state.patch.pattern.chord.length, 2);
+  store.setChordInterval(1, 0); // a duplicate of the first interval
+  assert.equal(store.state.patch.pattern.chord.length, 2);
+  assert.notEqual(store.state.patch.pattern.chord[1], 0);
+  store.removeChordInterval(1);
+  assert.deepEqual(store.state.patch.pattern.chord, [0]);
+  store.setStepCount(4);
+  store.setStepValue(2, 'probability', 40);
+  store.endGesture();
+  assert.equal(store.state.patch.pattern.steps.length, 4);
+  assert.equal(store.state.patch.pattern.steps[2].probability, 40);
+  store.undo();
+  assert.equal(store.state.patch.pattern.steps.length, 1, 'both were one gesture');
+});
+
+test('Tempo is a Patch field, edited and undone like any other', () => {
+  const { store, host } = setup();
+  assert.equal(store.state.tempo, 120);
+  store.setTempo(90);
+  store.endGesture();
+  assert.equal(store.state.patch.tempo, 90);
+  assert.equal(store.state.tempo, 90);
+  assert.deepEqual(host.calls.at(-1)!.slice(0, 2), ['loadPatch', 0]);
+  store.undo();
+  assert.equal(store.state.tempo, 120);
+});
+
+test('tempo lock keeps the tempo across Patch loads and clears with the lock', () => {
+  const { store, host } = setup();
+  store.setTempo(90);
+  store.endGesture();
+  store.setTempoLock(true);
+  assert.equal(store.state.tempoLock, true);
+  assert.deepEqual(host.calls.at(-1), ['setTempoOverride', 90]);
+
+  const other = { ...store.state.patch, name: 'Other', tempo: 150 };
+  store.loadPatch(other);
+  assert.equal(store.state.patch.tempo, 150, 'the loaded Patch keeps its own tempo field');
+  assert.equal(store.state.tempo, 90, 'but the locked tempo is the one in force');
+
+  store.setTempo(100); // while locked it moves the lock, not the Patch
+  assert.equal(store.state.tempo, 100);
+  assert.equal(store.state.patch.tempo, 150);
+  assert.deepEqual(host.calls.at(-1), ['setTempoOverride', 100]);
+
+  store.setTempoLock(false);
+  assert.deepEqual(host.calls.at(-1), ['setTempoOverride', 0]);
+  assert.equal(store.state.tempo, 150);
+});
+
+test('Latch is runtime state: sent to the engine, never an undo step or an edit', () => {
+  const { store, host } = setup();
+  store.setLatch(true);
+  assert.equal(store.state.latch, true);
+  assert.deepEqual(host.calls.at(-1), ['setLatch', true]);
+  assert.equal(store.state.canUndo, false);
+  assert.equal(store.state.edited, false);
 });

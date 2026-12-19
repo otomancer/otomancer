@@ -23,14 +23,19 @@ test('a residual against silence or between renders of different length is an er
 test('the resolved script is read back with exact frames', () => {
   const s = parseResolvedScript('@0 on 48 100\n@96000 off 48\nblock 128\nuntil @114688\n');
   assert.deepEqual(s.events, [
-    { frame: 0, on: true, note: 48, velocity: 100 },
-    { frame: 96000, on: false, note: 48, velocity: 0 },
+    { frame: 0, kind: 'on', note: 48, velocity: 100 },
+    { frame: 96000, kind: 'off', note: 48, velocity: 0 },
   ]);
   assert.equal(s.frames, 114688);
   assert.equal(s.block, 128);  // the render block size comes from the native tool, not from a constant here
   assert.throws(() => parseResolvedScript('@0 on 48 100\nblock 128\n'), /until/);
   assert.throws(() => parseResolvedScript('@0 on 48 100\nuntil @10\n'), /block/);
   assert.throws(() => parseResolvedScript('hello\n'), /not a resolved script line/);
+});
+
+test('Pattern transport lines are read back too', () => {
+  const s = parseResolvedScript('@0 play\n@48000 stop\nblock 128\nuntil @96000\n');
+  assert.deepEqual(s.events.map((e) => [e.frame, e.kind]), [[0, 'play'], [48000, 'stop']]);
 });
 
 test('a short localized divergence is caught by the worst-window residual even when the aggregate is tiny', () => {

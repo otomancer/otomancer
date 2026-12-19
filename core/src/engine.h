@@ -5,6 +5,7 @@
 #include "config.h"
 #include "effects.h"
 #include "modulation.h"
+#include "pattern.h"
 #include "patch_schema.h"
 
 namespace llmsynth {
@@ -91,7 +92,7 @@ struct Voice {
   bool pendingMono = false;
 };
 
-class Engine {
+class Engine : private NoteSink {
  public:
   void init(float sampleRate);
   int loadPatch(int slot);       // from the staging buffer of the slot
@@ -101,6 +102,17 @@ class Engine {
   void noteOn(int note, int velocity);
   void noteOff(int note);
   void allNotesOff();
+  // Tempo and clock (docs/patch-schema.md, Tempo): the tempo in force is the external clock's, else the override, else the Patch's.
+  void setTempoOverride(float bpm);
+  void setClock(float tempoBpm, float beat, bool running);
+  void useInternalClock();
+  float tempo() const;
+  // The Pattern: transport, Latch and the test-only event trace.
+  void transport(bool play);
+  void setLatch(bool on) { player_.setLatch(on); }
+  void seed(uint32_t s) { player_.seed(s); }
+  PatternPlayer& pattern() { return player_; }
+  const PatternPlayer& pattern() const { return player_; }
   void pitchBend(float value);  // -1..+1
   void modWheel(float value);   // 0..1, the `mod-wheel` source
   void process(float* left, float* right, int frames);
@@ -108,6 +120,11 @@ class Engine {
   void* patchBuffer(int slot);
 
  private:
+  void startNote(int note, int velocity) override { voiceNoteOn(note, velocity); }
+  void stopNote(int note) override { voiceNoteOff(note); }
+  void voiceNoteOn(int note, int velocity);
+  void voiceNoteOff(int note);
+  void patternTick();  // control-rate step of the Pattern clock
   void updateVoice(Voice& v, bool snap);  // control-rate update of one voice from the current Patch
   void startVoice(Voice& v, int note, float velocity, float glideFrom, bool mono);
   void glideTo(Voice& v, float note, float glideFrom);
@@ -140,6 +157,14 @@ class Engine {
   float heldVelocity_[kMaxHeld];
   int heldCount_ = 0;
   int samplesToControl_ = 0;
+  uint32_t sampleCount_ = 0;  // samples rendered since init, the time base of the event trace
+  PatternPlayer player_;
+  float tempoOverride_ = 0.0f;   // 0: none
+  bool externalClock_ = false;
+  float externalTempo_ = 120.0f;
+  bool externalRunning_ = false;
+  float clockTempo_ = 120.0f;    // the tempo the beat clock runs at: kept for the length of a step, so a change applies from the next one
+  float beat_ = 0.0f;            // beat position, wrapped at PatternPlayer::kBeatWrap
   schema::PatchBlob patch_;                  // the sounding Patch (slot A): base values, as the user set them
   schema::PatchBlob eff_;                    // patch_ with the Macro offsets applied: what the voices and effects read
   static constexpr int kMacroSmoothTicks = 30;  // 30 control intervals: about 20 ms at 48 kHz

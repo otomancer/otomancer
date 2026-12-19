@@ -1,4 +1,4 @@
-import type { PatchSlot } from './protocol.ts';
+import type { PatchSlot, PatternStatus } from './protocol.ts';
 
 /** `idle`: not started. `loading`: the worklet is being set up. `ready`: the core answered. `failed`: it did not. */
 export type EngineStatus = 'idle' | 'loading' | 'ready' | 'failed';
@@ -10,6 +10,8 @@ export interface EngineSnapshot {
   readonly peak: number;
   /** Effective (pre-modulation) value of every Engine parameter, by numeric id, from the core's status messages. Empty until the first one. */
   readonly effective: readonly number[];
+  /** The Pattern's state in the core: running, Play pressed, current step. */
+  readonly pattern: PatternStatus;
   readonly error?: string;
 }
 
@@ -40,4 +42,10 @@ export interface EngineHost {
   noteOn(note: number, velocity: number): void;
   noteOff(note: number): void;
   allNotesOff(): void;
+  /** Pattern Play (true) / Stop (false). Stop releases the notes. */
+  transport(play: boolean): void;
+  /** Latch on or off (runtime state, not in the Patch). */
+  setLatch(on: boolean): void;
+  /** The user's tempo override (tempo lock); 0 clears it. */
+  setTempoOverride(bpm: number): void;
 }
