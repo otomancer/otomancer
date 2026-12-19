@@ -106,7 +106,7 @@
     onConnected: (d) => toasts.show(t(m.midi_connected, { name: d.name })),
     onDisconnected: (d) => {
       midi.deviceDisconnected(d.id);
-      toasts.show(t(m.midi_disconnected, { name: d.name }));
+      if (connection.state.preferred === null || connection.state.preferred === d.id) toasts.show(t(m.midi_disconnected, { name: d.name }));
     },
   });
   let midiState = $state(midi.state);

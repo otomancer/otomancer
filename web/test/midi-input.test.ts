@@ -156,3 +156,25 @@ test('every incoming message counts as activity, ignored ones too', () => {
   midi.handle('d', [0xf8]);
   assert.equal(midi.state.activity, before + 1);
 });
+
+test('a device that disconnects with its pedal down lets go of the pedal, so the notes it sustained end', () => {
+  const { midi, calls } = setup();
+  midi.handle('a', [0xb0, 64, 127]);
+  midi.handle('a', [0x90, 60, 100]);
+  midi.handle('a', [0x80, 60, 0]);
+  assert.deepEqual(calls, [['on', 60, 100]]);
+  midi.deviceDisconnected('a');
+  assert.deepEqual(calls, [['on', 60, 100], ['off', 60]]);
+});
+
+test('with two pedals down, lifting one keeps the sustain', () => {
+  const { midi, calls } = setup();
+  midi.handle('a', [0xb0, 64, 127]);
+  midi.handle('b', [0xb0, 64, 127]);
+  midi.handle('a', [0x90, 60, 100]);
+  midi.handle('a', [0x80, 60, 0]);
+  midi.handle('a', [0xb0, 64, 0]);
+  assert.deepEqual(calls, [['on', 60, 100]]);
+  midi.deviceDisconnected('b');
+  assert.deepEqual(calls, [['on', 60, 100], ['off', 60]]);
+});

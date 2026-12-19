@@ -46,6 +46,7 @@ export interface MidiInput {
 export function createMidiInput(deps: MidiInputDeps): MidiInput {
   const { hold, engine, macros } = deps;
   const pickup = createPickup();
+  const pedalDevices = new Set<string>(); // devices whose sustain pedal is down
   const listeners = new Set<(s: MidiInputState) => void>();
   let state: MidiInputState = { bindings: deps.bindings, learning: null, activity: 0 };
   const publish = (next: Partial<MidiInputState>) => {
@@ -57,11 +58,15 @@ export function createMidiInput(deps: MidiInputDeps): MidiInput {
     deps.onBindingsChange(bindings);
   };
 
-  function control(cc: number, value: number) {
+  function control(deviceId: string, cc: number, value: number) {
     // While learning, a reserved CC is explained, and its fixed effect (if it has one) still applies.
     if (state.learning !== null && isReservedCc(cc)) deps.notify({ kind: 'reserved', cc });
     if (cc === 1) return engine.modWheel(value / 127);
-    if (cc === 64) return hold.pedal(value >= 64);
+    if (cc === 64) {
+      if (value >= 64) pedalDevices.add(deviceId);
+      else pedalDevices.delete(deviceId);
+      return hold.pedal(pedalDevices.size > 0);
+    }
     if (cc === 120 || cc === 123) return hold.panic(); // allNotesOff only: no Pattern or Latch change
     if (isReservedCc(cc)) return;
     if (state.learning !== null) return learn(state.learning, cc, value);
@@ -104,10 +109,12 @@ export function createMidiInput(deps: MidiInputDeps): MidiInput {
         case 'pitchBend':
           return engine.pitchBend(event.value);
         case 'cc':
-          return control(event.cc, event.value);
+          return control(deviceId, event.cc, event.value);
       }
     },
     deviceDisconnected(deviceId) {
+      // A pedal that was down on that device will never come up.
+      if (pedalDevices.delete(deviceId)) hold.pedal(pedalDevices.size > 0);
       hold.releaseKind(`midi:${deviceId}`);
     },
     startLearn(target) {

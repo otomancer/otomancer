@@ -79,7 +79,7 @@ export function createMidiConnection(deps: MidiConnectionDeps): MidiConnection {
     for (const [id, device] of [...known]) {
       if (now.has(id)) continue;
       known.delete(id);
-      if (announce) deps.onDisconnected(device);
+      if (announce) deps.onDisconnected(device); // not filtered: held notes of any device must be released
     }
     for (const [id, port] of now) {
       // The handler is (re)attached every time: the same merged stream whatever the filter is.

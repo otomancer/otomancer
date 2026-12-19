@@ -34,6 +34,7 @@
     clearTimeout(ledTimer);
     ledTimer = setTimeout(() => (led = false), 80);
   });
+  $effect(() => () => clearTimeout(ledTimer));
   const midiLabel = $derived(
     midi === null || midi.devices.length === 0 ? t(m.midi_indicator_none) : midi.devices.length === 1 ? midi.devices[0]! : t(m.midi_indicator_count, { count: midi.devices.length }),
   );
