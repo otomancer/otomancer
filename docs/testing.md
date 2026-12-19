@@ -24,7 +24,7 @@ v1 is tested in two halves:
 
 - **`eval/`**: a Node CLI that imports the production `llm` module (adapters, Variation fan-out, timeouts, retries, runaway detection), the LLM-facing mapping and `validation`. It measures the code that ships, not a copy of it. The throwaway spike harness on `spike/structured-output` is not kept.
 - **`core/tools/render`**: a native CLI that renders Patches offline to WAV and computes the render metrics below. It uses the loudness test signal of [Factory Patches, Loudness reference](factory-patches.md#loudness-reference).
-- Each run writes the full Prompt set with n = 4 Variations (≈ 190 calls per model) to `eval/runs/<date>_<model>/`:
+- Each run writes the full Prompt set with n = 4 Variations (≈ 190 calls per model, ≈ 240 with the noise-floor repeat of each Prompt) to `eval/runs/<date>_<model>/`:
   - the Generation records, in the app's format ([Generation contract, Generation record](generation-contract.md#generation-record));
   - the renders, which are gitignored;
   - a Markdown report with every metric, which is committed.
@@ -32,7 +32,7 @@ v1 is tested in two halves:
 
 #### Running it
 
-`pnpm build:native`, then `pnpm eval --provider <name> [--model ID]` (run `pnpm eval --bogus` for every option). `<name>` is `anthropic`, `openai`, `gemini` or an OpenAI-compatible preset (`openrouter`, `ollama`, `llamacpp`, `lmstudio`, `custom`); a preset needs `--model`. Keys come only from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `LLM_SYNTH_ENDPOINT_API_KEY`); there is no option for them, and they are redacted from everything written or printed. `--unconstrained` is the harness's form of `?unconstrained`.
+`pnpm build:native`, then `pnpm eval --provider <name> [--model ID]` (run `pnpm eval --bogus` for every option). `<name>` is `anthropic`, `openai`, `gemini` or an OpenAI-compatible preset (`openrouter`, `ollama`, `llamacpp`, `lmstudio`, `custom`); a preset needs `--model`. Keys come only from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `LLM_SYNTH_ENDPOINT_API_KEY`); there is no option for them, and they are redacted from what a provider or a model wrote and from every printed error, however short. `--unconstrained` is the harness's form of `?unconstrained`. Such a run gets no default-bar verdict. The levers of a default model (loudness and schema-rejection fallback) are judged only when the run is on the provider's default model, and nothing is judged on a partial or interrupted run.
 
 Each Prompt costs one call more than its 4 Variations: the repeat of Variation 1 that gives the noise floor (`--no-noise-floor` skips it). `--price input,cached,output` (USD per million tokens) turns on the cost estimate; without it none is made, so no price table goes stale in the repo. `--only id,id` is a partial run, judged against no bar.
 
@@ -194,6 +194,7 @@ Indicative cost: about $5–10 per mid-tier model per full run.
 - schema codegen, and a check that `docs/patch-schema.md` matches the definition;
 - native C++ unit tests, including the Pattern golden files and the Morph and Capture tests;
 - the WASM build and the native ↔ WASM parity test;
+- the evaluation harness tests (`pnpm test:eval`): a scripted provider and a local server, no key, with the native render tool;
 - TS unit tests:
   - `validation`: both rule sets, LLM path and import path;
   - `input`: pickup, the hold state machine (key, sustain pedal, Latch, Panic, focus-loss release), the code-to-note mapping;

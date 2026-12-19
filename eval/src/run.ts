@@ -1,6 +1,6 @@
 // One evaluation run (docs/testing.md, Generation evaluation): the Prompt set against one model, through the code that
-// ships. Composition, the retry and fallback policy, timeouts, runaway detection, mapping and validation are the
-// production `llm` module's; the fan-out mirrors `state/generation.ts` (4 Variations in parallel, one per direction).
+// ships. The fan-out, composition, the retry and fallback policy, timeouts, runaway detection, mapping, validation and
+// the Generation record are the production `llm` module's.
 // Each run gets its own directory, written after every Prompt, so an interrupted run keeps what it paid for.
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,9 +9,10 @@ import type { PatchJson } from '@llm-synth/schema';
 import type { Adapter, AdapterConfig, LlmRequest, StreamFetch, Usage } from '../../web/src/llm/adapter.ts';
 import { createAdapter } from '../../web/src/llm/adapters.ts';
 import { createCompatibleAdapter } from '../../web/src/llm/compatible.ts';
-import { runCall } from '../../web/src/llm/call.ts';
 import type { CallResult } from '../../web/src/llm/call.ts';
-import { CONTRACT_VERSION, DIRECTIONS, MAX_VARIATIONS, composeRequest } from '../../web/src/llm/compose.ts';
+import { CONTRACT_VERSION, DIRECTIONS, MAX_VARIATIONS } from '../../web/src/llm/compose.ts';
+import { fanOut } from '../../web/src/llm/fanOut.ts';
+import { generationRecord, variationRecord } from '../../web/src/llm/record.ts';
 import type { GenerationRecord, VariationRecord } from '../../web/src/llm/record.ts';
 import { chainAfter, refinementInput } from '../../web/src/llm/refine.ts';
 import type { RefineSource } from '../../web/src/llm/refine.ts';
@@ -24,10 +25,11 @@ import { runNative } from '../../scripts/lib/render.ts';
 import { patchDistance } from './distance.ts';
 import { checkLanguage } from './language.ts';
 import { summarize } from './metrics.ts';
+import { KEY_VARIABLES, redactor } from './redact.ts';
 import { loadPromptSet } from './promptSet.ts';
 import type { EvalPrompt, PromptSet } from './promptSet.ts';
 import { renderReport } from './report.ts';
-import type { PromptResult, Price, RenderResult, RunInfo, VariationResult } from './types.ts';
+import type { PromptResult, Price, RenderResult, RunInfo, VariationMetrics } from './types.ts';
 
 export interface RunOptions {
   /** A first-party provider, or the preset of an OpenAI-compatible server. */
@@ -60,28 +62,7 @@ export interface RunDeps {
   readonly sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
 }
 
-const KEY_VARIABLES: Readonly<Record<Provider | PresetId, string>> = {
-  anthropic: 'ANTHROPIC_API_KEY',
-  openai: 'OPENAI_API_KEY',
-  gemini: 'GEMINI_API_KEY',
-  openrouter: 'OPENROUTER_API_KEY',
-  ollama: 'LLM_SYNTH_ENDPOINT_API_KEY',
-  llamacpp: 'LLM_SYNTH_ENDPOINT_API_KEY',
-  lmstudio: 'LLM_SYNTH_ENDPOINT_API_KEY',
-  custom: 'LLM_SYNTH_ENDPOINT_API_KEY',
-};
-
-/** A shorter "key" is a local server's placeholder, not a secret, and replacing it would mangle ordinary words. */
-const SECRET_LENGTH = 8;
-
-/** Removes the key from anything that is written or shown: a provider's error or a model's answer may echo it. */
-export function redactor(key: string | undefined): (text: string) => string {
-  if (key === undefined || key.length < SECRET_LENGTH) return (text) => text;
-  const forms = [key, JSON.stringify(key).slice(1, -1)];
-  return (text) => forms.reduce((t, k) => t.replaceAll(k, '[redacted]'), text);
-}
-
-function connect(options: RunOptions, deps: RunDeps): { adapter: Adapter; key: string | undefined } {
+function connect(options: RunOptions, deps: RunDeps): Adapter {
   const { provider, baseUrl } = options;
   if (!isProvider(provider) && !isPreset(provider)) throw new Error(`unknown provider "${provider}"`);
   const variable = KEY_VARIABLES[provider];
@@ -90,14 +71,14 @@ function connect(options: RunOptions, deps: RunDeps): { adapter: Adapter; key: s
   if (isProvider(provider)) {
     if (baseUrl !== undefined) throw new Error(`${provider} takes no base URL`);
     if (key === undefined) throw new Error(`set the ${variable} environment variable`);
-    return { adapter: createAdapter(provider, config, deps.fetchFn), key };
+    return createAdapter(provider, config, deps.fetchFn);
   }
   const preset = PRESETS[provider];
   if (baseUrl !== undefined && preset.keyRequired) throw new Error(`${provider} takes no base URL`);
   const url = baseUrl ?? preset.baseUrl;
   if (checkBaseUrl(url) !== null) throw new Error('the base URL must be https (or http on this computer), with no credentials, query or fragment');
   if (key === undefined && preset.keyRequired) throw new Error(`set the ${variable} environment variable`);
-  return { adapter: createCompatibleAdapter({ baseUrl: url, ...config }, provider, deps.fetchFn), key };
+  return createCompatibleAdapter({ baseUrl: url, ...config }, provider, deps.fetchFn);
 }
 
 /** `<date>_<model>`, safe as a file name, never one that exists. */
@@ -112,6 +93,18 @@ function newRunDir(runsDir: string, date: Date, model: string, unconstrained: bo
 
 const costOf = (usage: Usage, price: Price | undefined): number | null =>
   price === undefined ? null : ((usage.inputTokens - usage.cachedInputTokens) * price.input + usage.cachedInputTokens * price.cachedInput + usage.outputTokens * price.output) / 1e6;
+
+/** A call's result with every text the provider or the model wrote cleared of keys, whatever their length. */
+function scrubbed(result: CallResult, redact: (text: string) => string): CallResult {
+  if (!result.ok) return { ...result, ...(result.message !== undefined ? { message: redact(result.message) } : {}), ...(result.providerText !== undefined ? { providerText: redact(result.providerText) } : {}) };
+  const clean = (value: unknown) => (typeof value === 'string' ? redact(value) : value);
+  return {
+    ...result,
+    patch: { ...result.patch, name: redact(result.patch.name), macros: result.patch.macros.map((m) => ({ ...m, name: redact(m.name) })) },
+    explanation: redact(result.explanation),
+    report: result.report.map((c) => ({ ...c, from: clean(c.from), to: clean(c.to) })),
+  };
+}
 
 /** Renders the Patch with the standard loudness test signal and applies the render checks. */
 function render(patch: PatchJson, wav: string): RenderResult {
@@ -137,9 +130,9 @@ export async function runEvaluation(options: RunOptions, deps: RunDeps): Promise
   const unknown = (options.only ?? []).filter((id) => !set.prompts.some((p) => p.id === id));
   if (unknown.length > 0) throw new Error(`no such Prompt: ${unknown.join(', ')}`);
   const prompts = options.only ? set.prompts.filter((p) => options.only!.includes(p.id)) : set.prompts;
-  const { adapter, key } = connect(options, deps);
-  const redact = redactor(key);
-  const log = (line: string) => deps.log?.(redact(line));
+  const adapter = connect(options, deps);
+  const redact = redactor(deps.env);
+  const log = (line: string) => deps.log?.(line);
   const now = deps.now ?? (() => new Date());
   const effort = options.effort ?? 'low';
   const forced = options.unconstrained === true;
@@ -157,7 +150,7 @@ export async function runEvaluation(options: RunOptions, deps: RunDeps): Promise
     complete: false,
   };
   const dir = newRunDir(options.runsDir, now(), options.model, forced);
-  const write = (path: string, value: unknown) => writeFileSync(join(dir, path), redact(typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\n`));
+  const write = (path: string, value: unknown) => writeFileSync(join(dir, path), typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\n`);
   const records: GenerationRecord[] = [];
   const results: PromptResult[] = [];
   const save = (run: RunInfo) => {
@@ -169,30 +162,38 @@ export async function runEvaluation(options: RunOptions, deps: RunDeps): Promise
     write('report.md', renderReport(run, metrics));
   };
 
-  async function call(prompt: EvalPrompt, source: RefineSource | null, index: number): Promise<{ result: CallResult; attemptFailures: FailureClass[] }> {
-    const refinement = source ? refinementInput(source) : null;
-    const attemptFailures: FailureClass[] = [];
-    const result = await runCall({
-      adapter,
-      makeRequest: (unconstrained) => composeRequest({ shape: adapter.shape, model: options.model, prompt: prompt.text, direction: DIRECTIONS[index]!, effort, unconstrained, ...(refinement ? { refinement } : {}) }),
-      ...(refinement ? { refinement: { base: refinement.patch } } : {}),
-      signal: new AbortController().signal,
-      unconstrained: forced || remembered || !adapter.capabilities.constrainedOutput(options.model),
-      onFallback: (lasting) => {
-        if (lasting) remembered = true;
+  /** The Variations at `indices`, through the app's own fan-out, with the class of every failed attempt. */
+  async function generate(prompt: EvalPrompt, source: RefineSource | null, indices: readonly number[]): Promise<{ result: CallResult; attemptFailures: FailureClass[] }[]> {
+    const attemptFailures = indices.map((): FailureClass[] => []);
+    const results: CallResult[] = [];
+    await fanOut(
+      {
+        adapter,
+        model: options.model,
+        text: prompt.text,
+        ...(source ? { refinement: refinementInput(source) } : {}),
+        effort,
+        unconstrained: forced || remembered,
+        signal: new AbortController().signal,
+        onFallback: (_index, lasting) => {
+          if (lasting) remembered = true;
+        },
+        onAttempt: (index, attempt) => {
+          if (!attempt.ok) attemptFailures[indices.indexOf(index)]!.push(attempt.failure);
+        },
+        ...(deps.sleep ? { sleep: deps.sleep } : {}),
+        ...(deps.limits ? { limits: deps.limits } : {}),
       },
-      onAttempt: (attempt) => {
-        if (!attempt.ok) attemptFailures.push(attempt.failure);
-      },
-      ...(deps.sleep ? { sleep: deps.sleep } : {}),
-      ...(deps.limits ? { limits: deps.limits } : {}),
-    });
-    return { result, attemptFailures };
+      indices,
+      // Nothing cancels a run, so there is always a result.
+      (index, result) => void (results[indices.indexOf(index)] = scrubbed(result!, redact)),
+    );
+    return results.map((result, i) => ({ result, attemptFailures: attemptFailures[i]! }));
   }
 
   for (const [n, prompt] of prompts.entries()) {
     const source: RefineSource | null = prompt.source ? { entryId: null, name: prompt.source.name, patch: prompt.source.patch, provenance: prompt.source.provenance } : null;
-    const calls = await Promise.all(Array.from({ length: MAX_VARIATIONS }, (_, i) => call(prompt, source, i)));
+    const calls = await generate(prompt, source, Array.from({ length: MAX_VARIATIONS }, (_, i) => i));
     if (calls.some((c) => !c.result.ok && c.result.failure === 'auth')) {
       // Nothing more would succeed. A run that has no result yet leaves nothing behind.
       if (n === 0) rmSync(dir, { recursive: true, force: true });
@@ -200,29 +201,20 @@ export async function runEvaluation(options: RunOptions, deps: RunDeps): Promise
     }
     const chain = source ? chainAfter(source, prompt.text) : null;
     const patches: PatchJson[] = [];
-    const variations: VariationResult[] = [];
+    const variations: VariationMetrics[] = [];
     const recorded: VariationRecord[] = [];
     for (const [i, { result, attemptFailures }] of calls.entries()) {
       const id = `${prompt.id}_v${i + 1}`;
       const direction = DIRECTIONS[i]!.id;
       const costEstimate = costOf(result.usage, options.price);
-      const shared = { usage: result.usage, latencyMs: result.latencyMs, retries: result.retries, costEstimate, ...(result.unconstrained ? { unconstrained: true } : {}) };
+      recorded.push(variationRecord(i, result, result.ok ? id : null, costEstimate));
       const metrics = { variation: i + 1, direction, attemptFailures, retries: result.retries, unconstrained: result.unconstrained, usage: result.usage, latencyMs: result.latencyMs, costEstimate };
       if (!result.ok) {
-        recorded.push({ direction, outcome: { kind: 'failed', failure: result.failure }, validationReport: [], ...shared });
         variations.push({ ...metrics, outcome: 'failed', failure: result.failure, corrections: [] });
         continue;
       }
       const { patch, explanation } = result;
       patches.push(patch);
-      recorded.push({
-        direction,
-        outcome: { kind: 'ok', entryId: id },
-        explanation,
-        validationReport: result.report,
-        ...(result.changesMacros !== undefined ? { changesMacros: result.changesMacros, changesPattern: result.changesPattern === true } : {}),
-        ...shared,
-      });
       // The "Patch with provenance" shape of a Library export, so the render tool and the app both read it.
       write(`patches/${id}.json`, {
         patch,
@@ -243,7 +235,7 @@ export async function runEvaluation(options: RunOptions, deps: RunDeps): Promise
     let repeat: PromptResult['repeat'] = null;
     let noise: number | null = null;
     if (info.noiseFloor) {
-      const { result } = await call(prompt, source, 0);
+      const { result } = (await generate(prompt, source, [0]))[0]!;
       repeat = { ok: result.ok, usage: result.usage, costEstimate: costOf(result.usage, options.price) };
       if (result.ok && first.ok) noise = patchDistance(first.patch, result.patch);
     }
@@ -251,18 +243,7 @@ export async function runEvaluation(options: RunOptions, deps: RunDeps): Promise
     const fromFirst: Record<string, number> = {};
     if (first.ok) for (const [i, { result }] of calls.entries()) if (i > 0 && result.ok) fromFirst[DIRECTIONS[i]!.id] = patchDistance(first.patch, result.patch);
 
-    records.push({
-      id: prompt.id,
-      createdAt: now().getTime(),
-      kind: source ? 'refinement' : 'new',
-      text: prompt.text,
-      provider: options.provider,
-      model: options.model,
-      effort,
-      schemaVersion: definition.schemaVersion,
-      contractVersion: CONTRACT_VERSION,
-      variations: recorded,
-    });
+    records.push(generationRecord({ id: prompt.id, createdAt: now().getTime(), text: prompt.text, source, provider: options.provider, model: options.model, effort, variations: recorded }));
     results.push({
       id: prompt.id,
       category: prompt.category,

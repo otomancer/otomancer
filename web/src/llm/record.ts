@@ -2,7 +2,11 @@
 // an archive of what was asked and what it cost. An `ok` Variation's Patch lives in its own Library entry; the record
 // holds that entry's id. Never recorded: the raw model output, the system prompt text (`contractVersion` identifies it)
 // and the API key.
+import { definition } from '@llm-synth/schema';
 import type { Usage } from './adapter.ts';
+import type { CallResult } from './call.ts';
+import { CONTRACT_VERSION, DIRECTIONS } from './compose.ts';
+import type { RefineSource } from './refine.ts';
 import type { FailureClass } from './variation.ts';
 import type { Correction } from '../validation/validate.ts';
 
@@ -37,4 +41,51 @@ export interface GenerationRecord {
   readonly schemaVersion: number;
   readonly contractVersion: string;
   readonly variations: readonly VariationRecord[];
+}
+
+/** The record of the Variation at `index`. `entryId` names where an `ok` Patch was put; a failed one has none. */
+export function variationRecord(index: number, result: CallResult, entryId: string | null, costEstimate: number | null = null): VariationRecord {
+  const direction = DIRECTIONS[index]!.id;
+  const spent = { usage: result.usage, latencyMs: result.latencyMs, retries: result.retries, costEstimate, ...(result.unconstrained ? { unconstrained: true } : {}) };
+  if (!result.ok) return { direction, outcome: { kind: 'failed', failure: result.failure }, validationReport: [], ...spent };
+  return {
+    direction,
+    outcome: { kind: 'ok', entryId: entryId! },
+    explanation: result.explanation,
+    validationReport: result.report,
+    ...(result.changesMacros !== undefined ? { changesMacros: result.changesMacros, changesPattern: result.changesPattern === true } : {}),
+    ...spent,
+  };
+}
+
+export interface GenerationInput {
+  readonly id: string;
+  readonly createdAt: number;
+  /** The Prompt, or the instruction of a Refinement. */
+  readonly text: string;
+  /** The Patch refined; `null` for a new Generation. */
+  readonly source: RefineSource | null;
+  readonly provider: string;
+  readonly model: string;
+  readonly effort: string;
+  /** In direction order; a Variation that never settled (cancelled) is `undefined`. */
+  readonly variations: readonly (VariationRecord | undefined)[];
+}
+
+export function generationRecord({ id, createdAt, text, source, provider, model, effort, variations }: GenerationInput): GenerationRecord {
+  const entryId = source?.entryId;
+  const generationId = source?.provenance.links?.generation;
+  return {
+    id,
+    createdAt,
+    kind: source ? 'refinement' : 'new',
+    text,
+    ...(entryId || generationId ? { source: { ...(entryId ? { entryId } : {}), ...(generationId ? { generationId } : {}) } } : {}),
+    provider,
+    model,
+    effort,
+    schemaVersion: definition.schemaVersion,
+    contractVersion: CONTRACT_VERSION,
+    variations: variations.filter((r): r is VariationRecord => r !== undefined),
+  };
 }

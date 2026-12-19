@@ -205,3 +205,23 @@ test('a saved-endpoint base URL is refused with credentials in it, and for a fir
   await assert.rejects(run({ provider: 'openai', baseUrl: 'https://example.test/v1' }), /base URL/i);
   await assert.rejects(run({ only: ['nope'] }), /nope/);
 });
+
+test('a short key is redacted too, from what the model wrote and from what is printed', async () => {
+  const short = 'q7#';
+  const provider = scriptedProvider((a) =>
+    a.direction === 0
+      ? { status: 500, body: JSON.stringify({ error: { message: `bad key ${short}` } }) }
+      : { text: answer({ ...patchFor(a.direction), name: `Glow ${short}` }, 'arrays', { explanation: `The key is ${short}, so the pad swells in slowly.` }) },
+  );
+  const r = await run({ noiseFloor: false }, provider, { env: { OPENAI_API_KEY: short } });
+  try {
+    const patch = r.read<{ patch: { name: string }; provenance: { explanation: string } }>('patches/pad-concrete-1_v2.json');
+    assert.equal(patch.patch.name, 'Glow [redacted]');
+    assert.equal(patch.provenance.explanation, 'The key is [redacted], so the pad swells in slowly.');
+    for (const f of ['records.json', 'results.json', 'run.json', 'report.md']) assert.ok(!r.text(f).includes(short), f);
+    assert.ok(!r.logged.join('\n').includes(short));
+    assert.match(r.logged.join('\n'), /bad key \[redacted\]/);
+  } finally {
+    r.drop();
+  }
+});

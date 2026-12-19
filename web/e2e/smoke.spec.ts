@@ -1433,6 +1433,9 @@ test('Perform mode: the four Macros are large knobs, turned by dragging up and d
   await page.mouse.up();
   const value = Number(await knob.inputValue());
   expect(value).toBeGreaterThan(0.6);
+  // A dragged control gives up focus (docs/input.md) in a 0 ms timer the release queues. Let that timer run first (timers
+  // fire in the order they were queued): a blur landing after `focus()` sends the arrow to the octave, not the knob.
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 0)));
   await knob.focus();
   await page.keyboard.press('ArrowUp');
   expect(Number(await knob.inputValue())).toBeGreaterThan(value);

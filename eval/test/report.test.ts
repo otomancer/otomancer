@@ -1,9 +1,10 @@
 // Aggregation, the model bars and the contract levers (docs/testing.md), on hand-made results with known answers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { DEFAULT_MODEL } from '../../web/src/providers/models.ts';
 import { summarize } from '../src/metrics.ts';
 import { renderReport } from '../src/report.ts';
-import type { PromptResult, RunInfo, VariationResult } from '../src/types.ts';
+import type { PromptResult, RunInfo, VariationMetrics } from '../src/types.ts';
 
 const run: RunInfo = {
   runFormat: 1,
@@ -27,7 +28,7 @@ interface Spec {
   retried?: boolean;
 }
 
-function variation(i: number, s: Spec = {}): VariationResult {
+function variation(i: number, s: Spec = {}): VariationMetrics {
   const base = { variation: i + 1, direction: ['faithful', 'timbre', 'movement', 'space'][i]!, attemptFailures: s.retried ? (['runaway'] as const) : ([] as const), retries: s.retried ? 1 : 0, unconstrained: false, corrections: ['clamped'] as const, usage, latencyMs: s.latencyMs ?? 8000, costEstimate: null };
   if (s.failed) return { ...base, outcome: 'failed', failure: 'timeout', corrections: [] };
   return {
@@ -90,11 +91,12 @@ test('a partial or interrupted run is judged against no bar', () => {
 });
 
 test('contract levers: directions against the noise floor, runaway, the retry, fallback and loudness', () => {
-  const m = summarize(run, results([{ retried: true }]));
+  const onDefault = { ...run, identity: { ...run.identity, model: DEFAULT_MODEL.openai } };
+  const m = summarize(onDefault, results([{ retried: true }]));
   assert.equal(m.distinctness.aboveNoise.ok, 7);
   assert.ok(Math.abs(m.distinctness.noiseFloor! - 0.05) < 1e-12);
-  assert.ok(m.distinctness.directions.movement! < m.distinctness.noiseFloor!);
-  const report = renderReport(run, m);
+  assert.ok(m.distinctness.directions.movement!.distance < m.distinctness.directions.movement!.noiseFloor!);
+  const report = renderReport(onDefault, m);
   assert.match(report, /movement.*does not clear the noise floor/);
   assert.match(report, /timbre.*clears the noise floor/);
   assert.match(report, /Runaway aborts: 1/);
@@ -102,12 +104,49 @@ test('contract levers: directions against the noise floor, runaway, the retry, f
   assert.match(report, /design intent.*not judged/i);
   assert.match(report, /Mid-tier vs cheap.*not judged/i);
   assert.match(report, /Loudness fallback.*not triggered/i);
-  assert.match(renderReport(run, summarize(run, results([], { inWindow: false }))), /Loudness fallback.*\*\*triggered\*\*/i);
-  const forced = { ...run, unconstrained: true };
+  assert.match(renderReport(onDefault, summarize(onDefault, results([], { inWindow: false }))), /Loudness fallback.*\*\*triggered\*\*/i);
+  const forced = { ...onDefault, unconstrained: true };
   assert.match(renderReport(forced, summarize(forced, results())), /Schema-rejection fallback.*pass/);
 });
 
 test('the report names the run identity, shows both bars, and marks listening as pending', () => {
   const report = renderReport(run, summarize(run, results()));
   for (const part of ['some-model', 'c1-abc', 'Default bar', 'Selectable bar', 'blind listening (ticket 28)', 'not estimated']) assert.ok(report.includes(part), part);
+});
+
+test('the loudness and fallback levers are the default model\'s alone', () => {
+  const report = renderReport(run, summarize(run, results([], { inWindow: false })));
+  assert.match(report, /Loudness fallback: not judged.*default model.*100\.0 % outside/);
+  assert.doesNotMatch(report, /\*\*triggered\*\*/);
+  const forced = { ...run, unconstrained: true };
+  assert.match(renderReport(forced, summarize(forced, results())), /Schema-rejection fallback: not judged.*default model/);
+});
+
+test('no lever gets a verdict from a partial or interrupted run', () => {
+  const onDefault = { ...run, identity: { ...run.identity, model: DEFAULT_MODEL.openai } };
+  for (const info of [{ ...onDefault, partial: true }, { ...onDefault, complete: false }, { ...onDefault, partial: true, unconstrained: true }]) {
+    const m = summarize(info, results([], { inWindow: false }));
+    const report = renderReport(info, m);
+    assert.doesNotMatch(report, /clears the noise floor|does not clear|replace it|\*\*triggered\*\*|not triggered|: pass|: fail|reaches the bar/);
+    assert.ok(m.bars.default.criteria.every((c) => c.status === 'not judged'));
+  }
+});
+
+test('a forced unconstrained run gets no Default bar verdict; the selectable bar is still judged', () => {
+  const m = summarize({ ...run, unconstrained: true }, results());
+  assert.equal(m.bars.default.verdict, 'not judged');
+  assert.ok(m.bars.default.criteria.every((c) => c.status === 'not judged'));
+  assert.equal(m.bars.selectable, 'pass');
+  assert.doesNotMatch(renderReport({ ...run, unconstrained: true }, m), /reaches the bar|does not reach/);
+});
+
+test('direction means and their noise floor are taken over the same Generations', () => {
+  const [a, b, ...rest] = results();
+  // The first Generation has no floor (its repeat failed): its distances must not be held against the others' floor.
+  const mixed = [{ ...a!, distinctness: { meanPairwise: 9, fromFirst: { timbre: 9 }, noise: null } }, { ...b!, distinctness: { meanPairwise: 0.2, fromFirst: { timbre: 0.04 }, noise: 0.05 } }];
+  const { distinctness } = summarize(run, mixed);
+  assert.deepEqual(distinctness.directions.timbre, { distance: 0.04, noiseFloor: 0.05, generations: 1 });
+  assert.equal(distinctness.meanPairwise, 0.2);
+  assert.equal(distinctness.noiseFloor, 0.05);
+  assert.equal(rest.length, 5);
 });

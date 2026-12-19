@@ -15,10 +15,11 @@
 import { definition } from '@llm-synth/schema';
 import type { Adapter } from '../llm/adapter.ts';
 import type { PatchJson } from '@llm-synth/schema';
-import { CONTRACT_VERSION, DIRECTIONS, MAX_VARIATIONS, composeRequest } from '../llm/compose.ts';
+import { DIRECTIONS, MAX_VARIATIONS } from '../llm/compose.ts';
+import { fanOut } from '../llm/fanOut.ts';
 import type { Progress } from '../llm/parser.ts';
-import type { GenerationRecord, VariationRecord } from '../llm/record.ts';
-import { runCall } from '../llm/call.ts';
+import { generationRecord, variationRecord } from '../llm/record.ts';
+import type { VariationRecord } from '../llm/record.ts';
 import type { CallResult } from '../llm/call.ts';
 import type { FailureClass, Limits } from '../llm/variation.ts';
 import type { Correction } from '../validation/validate.ts';
@@ -141,7 +142,6 @@ export interface Generator {
 
 /** What the generator keeps per turn beyond the view: the Patches, entries and the record being built. */
 interface TurnData {
-  kind: 'new' | 'refinement';
   /** The Refinement's starting point, as given. */
   source: RefineSource | null;
   /** Morph was engaged when the Generation started: the result is for B. */
@@ -149,7 +149,7 @@ interface TurnData {
   text: string;
   provider: string;
   model: string;
-  effort: string;
+  effort: 'low' | 'medium' | 'high';
   createdAt: number;
   patches: (PatchJson | undefined)[];
   entries: (RailItem | undefined)[];
@@ -211,7 +211,6 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     const id = uuid();
     const targetB = deps.morph?.engaged() === true;
     data.set(id, {
-      kind: source ? 'refinement' : 'new',
       source,
       targetB,
       text,
@@ -244,7 +243,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     for (const i of indices) turns = turns.map((t) => (t.id === id ? { ...t, variations: t.variations.map((v, j) => (j === i ? emptyCard(v.direction) : v)) } : t));
     patchTurn(id, (t) => ({ ...t, status: 'running', provider: resolved.provider, model: resolved.model, local: resolved.local === true }));
     try {
-      await Promise.all(indices.map((i) => runCard(id, i, resolved, own.signal)));
+      await runCards(id, indices, resolved, own.signal);
     } finally {
       running = false;
       controller = null;
@@ -256,39 +255,40 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     if (d.archived || d.records.some((r) => r !== undefined)) await archive(id);
   }
 
-  async function runCard(id: string, index: number, resolved: Resolved, signal: AbortSignal): Promise<void> {
+  async function runCards(id: string, indices: readonly number[], resolved: Resolved, signal: AbortSignal): Promise<void> {
     const d = data.get(id)!;
-    const direction = DIRECTIONS[index]!;
-    let result: CallResult;
     const refinement = d.source ? refinementInput(d.source) : null;
-    try {
-      result = await runCall({
+    await fanOut(
+      {
         adapter: resolved.adapter,
-        makeRequest: (unconstrained) => composeRequest({ shape: resolved.adapter.shape, model: resolved.model, prompt: d.text, direction, unconstrained, ...(refinement ? { refinement } : {}) }),
-        ...(refinement ? { refinement: { base: refinement.patch } } : {}),
+        model: resolved.model,
+        text: d.text,
+        effort: d.effort,
+        ...(refinement ? { refinement } : {}),
+        unconstrained: resolved.unconstrained === true,
         signal,
-        unconstrained: resolved.unconstrained === true || !resolved.adapter.capabilities.constrainedOutput(resolved.model),
-        onProgress: (progress) => patchCard(id, index, (v) => ({ ...v, progress })),
-        onFallback: (lasting) => {
+        onProgress: (index, progress) => patchCard(id, index, (v) => ({ ...v, progress })),
+        onFallback: (index, lasting) => {
           if (lasting) deps.onSchemaRejected?.(resolved.rememberAs ?? resolved.provider, resolved.model);
           patchCard(id, index, (v) => ({ ...v, unconstrained: true }));
         },
         ...(deps.sleep ? { sleep: deps.sleep } : {}),
         ...(deps.limits ? { limits: deps.limits } : {}),
-      });
-    } catch (e) {
-      // Cancel: the card stays as cancelled, and nothing is recorded or changed for it.
-      if ((e as Error).name !== 'AbortError') throw e;
-      // A retry that is cancelled supersedes the failure it was retrying.
-      d.records[index] = undefined;
-      patchCard(id, index, (v) => ({ ...v, status: 'cancelled' }));
-      return;
-    }
-    if (result.ok) await applyOk(id, index, result);
-    else {
-      d.records[index] = { direction: direction.id, outcome: { kind: 'failed', failure: result.failure }, validationReport: [], usage: result.usage, latencyMs: result.latencyMs, retries: result.retries, costEstimate: null, ...(result.unconstrained ? { unconstrained: true } : {}) };
-      patchCard(id, index, (v) => ({ ...v, status: 'failed', failure: result.failure, providerText: result.providerText ?? null, retries: result.retries, unconstrained: result.unconstrained }));
-    }
+      },
+      indices,
+      async (index, result) => {
+        // Cancel: the card stays as cancelled, and nothing is recorded or changed for it.
+        if (result === null) {
+          // A retry that is cancelled supersedes the failure it was retrying.
+          d.records[index] = undefined;
+          patchCard(id, index, (v) => ({ ...v, status: 'cancelled' }));
+        } else if (result.ok) await applyOk(id, index, result);
+        else {
+          d.records[index] = variationRecord(index, result, null);
+          patchCard(id, index, (v) => ({ ...v, status: 'failed', failure: result.failure, providerText: result.providerText ?? null, retries: result.retries, unconstrained: result.unconstrained }));
+        }
+      },
+    );
   }
 
   /** A completed Variation: its Library entry, and the current Patch when it is the first and nothing was picked. */
@@ -308,18 +308,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     });
     d.patches[index] = result.patch;
     d.entries[index] = entry;
-    d.records[index] = {
-      direction: DIRECTIONS[index]!.id,
-      outcome: { kind: 'ok', entryId: entry.id },
-      explanation: result.explanation,
-      validationReport: result.report,
-      ...(result.changesMacros !== undefined ? { changesMacros: result.changesMacros, changesPattern: result.changesPattern === true } : {}),
-      usage: result.usage,
-      latencyMs: result.latencyMs,
-      retries: result.retries,
-      costEstimate: null,
-      ...(result.unconstrained ? { unconstrained: true } : {}),
-    };
+    d.records[index] = variationRecord(index, result, entry.id);
     patchCard(id, index, (v) => ({
       ...v,
       status: 'ok',
@@ -360,21 +349,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
 
   async function archive(id: string): Promise<void> {
     const d = data.get(id)!;
-    const record: GenerationRecord = {
-      id,
-      createdAt: d.createdAt,
-      kind: d.kind,
-      text: d.text,
-      ...(d.source && (d.source.entryId || d.source.provenance.links?.generation)
-        ? { source: { ...(d.source.entryId ? { entryId: d.source.entryId } : {}), ...(d.source.provenance.links?.generation ? { generationId: d.source.provenance.links.generation } : {}) } }
-        : {}),
-      provider: d.provider,
-      model: d.model,
-      effort: d.effort,
-      schemaVersion: definition.schemaVersion,
-      contractVersion: CONTRACT_VERSION,
-      variations: d.records.filter((r): r is VariationRecord => r !== undefined),
-    };
+    const record = generationRecord({ id, createdAt: d.createdAt, text: d.text, source: d.source, provider: d.provider, model: d.model, effort: d.effort, variations: d.records });
     await deps.library.addGeneration(record);
     d.archived = true;
   }

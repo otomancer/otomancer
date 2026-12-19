@@ -57,7 +57,7 @@ interface VariationBase {
   readonly costEstimate: number | null;
 }
 
-export type VariationResult = VariationBase &
+export type VariationMetrics = VariationBase &
   (
     | { readonly outcome: 'failed'; readonly failure: FailureClass }
     /** `id` names `patches/<id>.json` and `renders/<id>.wav`. */
@@ -70,7 +70,7 @@ export interface PromptResult {
   readonly category: Category;
   readonly language: string;
   readonly text: string;
-  readonly variations: readonly VariationResult[];
+  readonly variations: readonly VariationMetrics[];
   /** The repeat of Variation 1, for the noise floor: not part of the Generation. */
   readonly repeat: { readonly ok: boolean; readonly usage: Usage; readonly costEstimate: number | null } | null;
   readonly distinctness: {

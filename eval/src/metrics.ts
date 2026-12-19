@@ -1,5 +1,16 @@
 // The aggregates of a run and the verdicts on the model bars (docs/testing.md, Automatic metrics and Model bar).
-import type { PromptResult, RunInfo, VariationResult } from './types.ts';
+import type { PromptResult, RunInfo, VariationMetrics } from './types.ts';
+
+/** The thresholds of the model bars (docs/testing.md, Model bar). */
+export const BARS = {
+  default: { success: 0.98, inWindow: 0.9, language: 0.95, usable: 0.6, fitAboveBaseline: 0.5, medianLatencyMs: 20_000 },
+  selectable: { success: 0.9 },
+} as const;
+
+/** The loudness fallback is called for above this share of Patches outside the window. */
+export const LOUDNESS_FALLBACK_OUTSIDE = 1 - BARS.default.inWindow;
+
+export const atLeast = (threshold: number): string => `≥ ${Math.round(threshold * 100)} %`;
 
 export interface Share {
   readonly ok: number;
@@ -8,14 +19,13 @@ export interface Share {
   readonly share: number | null;
 }
 
-export type Status = 'pass' | 'fail' | 'pending';
-export type Verdict = Status | 'not judged';
+export type Verdict = 'pass' | 'fail' | 'pending' | 'not judged';
 
 export interface Criterion {
   readonly name: string;
   readonly target: string;
   readonly measured: string;
-  readonly status: Status;
+  readonly status: Verdict;
 }
 
 export interface Tokens {
@@ -24,7 +34,7 @@ export interface Tokens {
   readonly output: number;
 }
 
-type Ok = Extract<VariationResult, { outcome: 'ok' }>;
+type Ok = Extract<VariationMetrics, { outcome: 'ok' }>;
 
 const share = <T>(items: readonly T[], test: (t: T) => boolean): Share => {
   const ok = items.filter(test).length;
@@ -48,7 +58,10 @@ const tokens = (items: readonly { usage: { inputTokens: number; cachedInputToken
 
 export const percent = (s: Share): string => (s.share === null ? 'not measured' : `${(100 * s.share).toFixed(1)} % (${s.ok}/${s.total})`);
 
-const judged = (s: Share, atLeast: number): Status => (s.share !== null && s.share >= atLeast ? 'pass' : 'fail');
+const judged = (s: Share, threshold: number): 'pass' | 'fail' => (s.share !== null && s.share >= threshold ? 'pass' : 'fail');
+
+/** A bar or a lever is judged on a full run of the Prompt set only. */
+export const isFullRun = (run: RunInfo): boolean => run.complete && !run.partial;
 
 export function summarize(run: RunInfo, prompts: readonly PromptResult[]) {
   const all = prompts.flatMap((p) => p.variations);
@@ -65,39 +78,50 @@ export function summarize(run: RunInfo, prompts: readonly PromptResult[]) {
   }
   const latencyMs = { median: percentile(all.map((v) => v.latencyMs), 0.5), p90: percentile(all.map((v) => v.latencyMs), 0.9) };
 
+  // Distances and noise floor are compared over the same Generations: those whose repeat gave a floor.
   const floored = prompts.filter((p) => p.distinctness.noise !== null && p.distinctness.meanPairwise !== null);
+  const compared = floored.length > 0 ? floored : prompts;
   const directionIds = [...new Set(prompts.flatMap((p) => Object.keys(p.distinctness.fromFirst)))];
   const distinctness = {
-    meanPairwise: mean(prompts.flatMap((p) => p.distinctness.meanPairwise ?? [])),
-    noiseFloor: mean(prompts.flatMap((p) => p.distinctness.noise ?? [])),
+    meanPairwise: mean(compared.flatMap((p) => p.distinctness.meanPairwise ?? [])),
+    noiseFloor: mean(floored.flatMap((p) => p.distinctness.noise ?? [])),
     /** Generations whose Variations are, on average, further apart than their own repeat. */
     aboveNoise: share(floored, (p) => p.distinctness.meanPairwise! > p.distinctness.noise!),
-    /** Mean distance from Variation 1, per direction. */
-    directions: Object.fromEntries(directionIds.map((d) => [d, mean(prompts.flatMap((p) => p.distinctness.fromFirst[d] ?? []))!])),
+    /** Per direction: the mean distance from Variation 1, and the noise floor of the same Generations. */
+    directions: Object.fromEntries(
+      directionIds.map((d) => {
+        const has = prompts.filter((p) => p.distinctness.fromFirst[d] !== undefined);
+        const withFloor = has.filter((p) => p.distinctness.noise !== null);
+        const over = withFloor.length > 0 ? withFloor : has;
+        return [d, { distance: mean(over.map((p) => p.distinctness.fromFirst[d]!))!, noiseFloor: mean(withFloor.map((p) => p.distinctness.noise!)), generations: over.length }];
+      }),
+    ),
   };
 
   const languageShares = Object.values(language);
+  const bar = BARS.default;
   const criteria: Criterion[] = [
-    { name: 'success after retry', target: '≥ 98 %', measured: percent(successAfterRetry), status: judged(successAfterRetry, 0.98) },
-    { name: 'loudness in window', target: '≥ 90 %', measured: percent(loudnessInWindow), status: judged(loudnessInWindow, 0.9) },
+    { name: 'success after retry', target: atLeast(bar.success), measured: percent(successAfterRetry), status: judged(successAfterRetry, bar.success) },
+    { name: 'loudness in window', target: atLeast(bar.inWindow), measured: percent(loudnessInWindow), status: judged(loudnessInWindow, bar.inWindow) },
     {
       name: 'language, per language',
-      target: '≥ 95 %',
+      target: atLeast(bar.language),
       measured: Object.entries(language).map(([code, s]) => `${code} ${percent(s)}`).join(', '),
-      status: languageShares.every((s) => judged(s, 0.95) === 'pass') ? 'pass' : 'fail',
+      status: languageShares.every((s) => judged(s, bar.language) === 'pass') ? 'pass' : 'fail',
     },
-    { name: 'usable', target: '≥ 60 %', measured: 'needs blind listening (ticket 28)', status: 'pending' },
-    { name: 'mean fit', target: '≥ nearest-neighbour baseline + 0.5', measured: 'needs blind listening (ticket 28)', status: 'pending' },
+    { name: 'usable', target: atLeast(bar.usable), measured: 'needs blind listening (ticket 28)', status: 'pending' },
+    { name: 'mean fit', target: `≥ nearest-neighbour baseline + ${bar.fitAboveBaseline}`, measured: 'needs blind listening (ticket 28)', status: 'pending' },
     {
       name: 'median latency per Variation',
-      target: '≤ 20 s',
+      target: `≤ ${bar.medianLatencyMs / 1000} s`,
       measured: latencyMs.median === null ? 'not measured' : `${(latencyMs.median / 1000).toFixed(1)} s`,
-      status: latencyMs.median !== null && latencyMs.median <= 20_000 ? 'pass' : 'fail',
+      status: latencyMs.median !== null && latencyMs.median <= bar.medianLatencyMs ? 'pass' : 'fail',
     },
   ];
-  // A bar is for a full run of the Prompt set.
-  const full = run.complete && !run.partial;
-  const verdict: Verdict = !full ? 'not judged' : criteria.some((c) => c.status === 'fail') ? 'fail' : criteria.some((c) => c.status === 'pending') ? 'pending' : 'pass';
+  // The default bar is about what the app sends by default: a forced unconstrained run is not that.
+  const judgeDefault = isFullRun(run) && !run.unconstrained;
+  const rows: Criterion[] = judgeDefault ? criteria : criteria.map((c) => ({ ...c, status: 'not judged' }));
+  const verdict: Verdict = !judgeDefault ? 'not judged' : criteria.some((c) => c.status === 'fail') ? 'fail' : criteria.some((c) => c.status === 'pending') ? 'pending' : 'pass';
 
   return {
     variations: all.length,
@@ -119,7 +143,7 @@ export function summarize(run: RunInfo, prompts: readonly PromptResult[]) {
     cost: { total: run.price !== null && costs.every((c) => c !== null) ? costs.reduce((a, c) => a + c!, 0) : null },
     unconstrainedCalls: all.filter((v) => v.unconstrained).length,
     refinementRestores: share(prompts.filter((p) => p.category === 'refinement').flatMap((p) => p.variations.filter((v): v is Ok => v.outcome === 'ok')), (v) => v.corrections.includes('restored')),
-    bars: { default: { verdict, criteria }, selectable: (full ? judged(successAfterRetry, 0.9) : 'not judged') as Verdict },
+    bars: { default: { verdict, criteria: rows }, selectable: (isFullRun(run) ? judged(successAfterRetry, BARS.selectable.success) : 'not judged') as Verdict },
   };
 }
 

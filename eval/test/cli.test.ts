@@ -66,3 +66,15 @@ test('usage errors exit 2: no model for an endpoint, a bad price, an unknown opt
   assert.equal(missing.status, 1);
   assert.match(missing.output, /ANTHROPIC_API_KEY/);
 });
+
+test('an error the CLI prints has every key in the environment redacted, short ones included', async () => {
+  for (const key of [KEY, 'q7#']) {
+    // A key pasted where a value was expected: the argument parser and the run both quote what they were given.
+    for (const args of [[key], ['--provider', key, '--model', 'm'], ['--provider', 'openai', '--only', key]]) {
+      const r = await cli(args, { OPENAI_API_KEY: key });
+      assert.notEqual(r.status, 0);
+      assert.ok(!r.output.includes(key), `${args.join(' ')}: ${r.output}`);
+      assert.match(r.output, /\[redacted\]/);
+    }
+  }
+});

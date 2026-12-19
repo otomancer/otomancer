@@ -7,6 +7,7 @@ import { parseArgs } from 'node:util';
 import type { StreamFetch } from '../../web/src/llm/adapter.ts';
 import { DEFAULT_MODEL, isProvider } from '../../web/src/providers/models.ts';
 import { nativeRender } from '../../scripts/lib/render.ts';
+import { redactor } from './redact.ts';
 import { runEvaluation } from './run.ts';
 import type { RunOptions } from './run.ts';
 
@@ -65,11 +66,15 @@ function options(argv: string[]): RunOptions {
   };
 }
 
+// Every error is cleared of the keys before it is printed: a parser quotes the argument it could not take.
+const redact = redactor(process.env);
+
 let chosen: RunOptions;
 try {
   chosen = options(process.argv.slice(2));
 } catch (e) {
-  process.stderr.write(`${(e as Error).message}\n${USAGE}`);
+  // The usage text is ours and stays as it is.
+  process.stderr.write(`${redact((e as Error).message)}\n${USAGE}`);
   process.exit(2);
 }
 try {
@@ -78,7 +83,6 @@ try {
   const { dir } = await runEvaluation(chosen, { fetchFn: fetch as unknown as StreamFetch, env: process.env, log: (line) => console.log(line) });
   console.log(`run written to ${dir}`);
 } catch (e) {
-  // The run's own messages name variables and providers, never a key.
-  process.stderr.write(`${(e as Error).message}\n`);
+  process.stderr.write(`${redact((e as Error).message)}\n`);
   process.exit(1);
 }

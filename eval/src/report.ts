@@ -1,5 +1,6 @@
 // The committed Markdown report of a run.
-import { percent } from './metrics.ts';
+import { DEFAULT_MODEL, isProvider } from '../../web/src/providers/models.ts';
+import { BARS, LOUDNESS_FALLBACK_OUTSIDE, atLeast, isFullRun, percent } from './metrics.ts';
 import type { Metrics } from './metrics.ts';
 import type { RunInfo } from './types.ts';
 
@@ -13,20 +14,48 @@ const distance = (d: number | null): string => (d === null ? 'not measured' : d.
 /** The open levers of the Generation contract, as far as one run can judge them (docs/testing.md, Contract levers). */
 function levers(run: RunInfo, m: Metrics): string[] {
   const { distinctness: d } = m;
-  const directions = Object.entries(d.directions).map(([id, x]) =>
-    d.noiseFloor === null ? `  - ${id}: ${distance(x)}, no noise floor measured` : `  - ${id}: ${distance(x)} from Variation 1, ${x > d.noiseFloor ? 'clears the noise floor' : 'does not clear the noise floor: replace it (bumps contractVersion)'}`,
-  );
-  const fallback = run.unconstrained
-    ? `${run.partial || !run.complete ? 'not judged (partial run)' : (m.successAfterRetry.share ?? 0) >= 0.9 ? 'pass' : 'fail'}: success after retry in forced unconstrained mode ${percent(m.successAfterRetry)}, needs ≥ 90 % (on the provider's default model)`
-    : `not judged: run again with --unconstrained. Calls that fell back in this run: ${m.unconstrainedCalls}`;
+  const { provider, model } = run.identity;
+  const full = isFullRun(run);
+  const onDefault = isProvider(provider) && DEFAULT_MODEL[provider] === model;
+  /** Why a lever of the default model gets no verdict here, or `null` when it does. */
+  const withheld = !full ? 'partial or incomplete run' : !onDefault ? "it is judged on the provider's default model" : null;
+
+  const directions = Object.entries(d.directions).map(([id, x]) => {
+    const measured = `  - ${id}: ${distance(x.distance)} from Variation 1 against a noise floor of ${distance(x.noiseFloor)} (${x.generations} Generations)`;
+    if (!full) return `${measured}, not judged (partial or incomplete run)`;
+    if (x.noiseFloor === null) return `${measured}, not judged (no noise floor)`;
+    return `${measured}, ${x.distance > x.noiseFloor ? 'clears the noise floor' : 'does not clear the noise floor: replace it (bumps contractVersion)'}`;
+  });
+
+  const retry = `success ${percent(m.successFirstTry)} without it, ${percent(m.successAfterRetry)} with it`;
+  const reaches = (m.successAfterRetry.share ?? 0) >= BARS.default.success;
+  const unsent = run.unconstrained ? 'unconstrained mode is not what the app sends' : null;
+  const retryWithheld = !full ? 'partial or incomplete run' : unsent;
+
   const outside = m.loudnessInWindow.share === null ? null : 1 - m.loudnessInWindow.share;
+  const outsideText = outside === null ? 'not measured' : `${(100 * outside).toFixed(1)} % outside the window`;
+  const loudnessWithheld = withheld ?? unsent;
+  const loudness =
+    loudnessWithheld !== null
+      ? `not judged (${loudnessWithheld}); ${outsideText}`
+      : outside === null
+        ? outsideText
+        : `${outsideText}, ${outside > LOUDNESS_FALLBACK_OUTSIDE + 1e-9 ? '**triggered**' : 'not triggered'} (more than ${Math.round(100 * LOUDNESS_FALLBACK_OUTSIDE)} %)`;
+
+  const needed = atLeast(BARS.selectable.success);
+  const fallback = !run.unconstrained
+    ? `not judged: run again with --unconstrained. Calls that fell back in this run: ${m.unconstrainedCalls}`
+    : withheld !== null
+      ? `not judged (${withheld}): success after retry in forced unconstrained mode ${percent(m.successAfterRetry)}`
+      : `${(m.successAfterRetry.share ?? 0) >= BARS.selectable.success ? 'pass' : 'fail'}: success after retry in forced unconstrained mode ${percent(m.successAfterRetry)}, needs ${needed}`;
+
   return [
     `- Directions: Variations are ${distance(d.meanPairwise)} apart on average against a noise floor of ${distance(d.noiseFloor)}; ${percent(d.aboveNoise)} of Generations are above their own. "Clearly distinct" needs blind listening (ticket 28).`,
     ...directions,
     `- Runaway aborts: ${m.attemptFailures.runaway ?? 0}. Attempts that reached the output cap: ${m.attemptFailures.max_tokens ?? 0} (a runaway the whitespace rule missed would be here). Whether an aborted answer would have been valid cannot be seen from a run.`,
-    `- One automatic retry: success ${percent(m.successFirstTry)} without it, ${percent(m.successAfterRetry)} with it (bar ≥ 98 %).`,
+    `- One automatic retry: ${retry}; ${retryWithheld !== null ? `not judged (${retryWithheld})` : `with one retry the model ${reaches ? 'reaches' : 'does not reach'} the bar of ${atLeast(BARS.default.success)}`}.`,
     `- Schema-rejection fallback: ${fallback}.`,
-    `- Loudness fallback: ${outside === null ? 'not measured' : `${(100 * outside).toFixed(1)} % outside the window, ${outside > 0.1 ? '**triggered**' : 'not triggered'} (more than 10 % on the default model)`}.`,
+    `- Loudness fallback: ${loudness}.`,
     `- Refinement: Variations with a restored (undeclared) Macro or Pattern change: ${percent(m.refinementRestores)}. The keyword baseline needs blind listening (ticket 28).`,
     '- Leading design intent field: not judged, it needs an A/B of two contractVersions and blind listening.',
     '- Mid-tier vs cheap: not judged, it needs the runs of both tiers and blind listening.',
@@ -49,7 +78,7 @@ export function renderReport(run: RunInfo, m: Metrics): string {
     '',
     `## Selectable bar: ${m.bars.selectable}`,
     '',
-    `Success after retry ≥ 90 %: ${percent(m.successAfterRetry)}.`,
+    `Success after retry ${atLeast(BARS.selectable.success)}: ${percent(m.successAfterRetry)}.`,
     '',
     '## Automatic metrics',
     '',

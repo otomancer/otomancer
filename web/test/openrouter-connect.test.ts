@@ -49,8 +49,20 @@ function setup({ blocked = false, answer = { status: 200, body: { key: 'sk-or-NE
   };
   return { env, session, openChannel, popup, calls, navigated, keys, failures, connect: createOpenRouterConnect(env) };
 }
+/** For asserting that nothing happens. */
 const settle = () => new Promise((r) => setTimeout(r, 10));
-const stateOf = (url: string) => new URL(new URL(url).searchParams.get('callback_url')!).searchParams;
+/**
+ * Waits for something that does happen. The popup's address waits on `crypto.subtle.digest`, which runs on another
+ * thread and takes as long as the machine lets it: a fixed pause is not enough under load.
+ */
+async function until(done: () => boolean): Promise<void> {
+  const deadline = Date.now() + 5000;
+  while (!done()) {
+    assert.ok(Date.now() < deadline, 'it never happened');
+    await new Promise((r) => setImmediate(r));
+  }
+}
+const opened = (popup: { location: { href: string } }) => until(() => popup.location.href !== 'about:blank');
 
 test('the S256 challenge matches the RFC 7636 example', async () => {
   assert.equal(await challengeOf(VERIFIER), CHALLENGE);
@@ -66,7 +78,7 @@ test('popup: the code comes back over the channel, is exchanged with the verifie
   const s = setup();
   assert.equal(s.connect.start('endpoint:1', false), 'waiting');
   assert.equal(s.popup.opener, null);
-  await settle();
+  await opened(s.popup);
   const sent = new URL(s.popup.location.href);
   const callback = new URL(sent.searchParams.get('callback_url')!);
   assert.equal(callback.origin + callback.pathname, 'https://synth.example/oauth/openrouter.html');
@@ -74,7 +86,7 @@ test('popup: the code comes back over the channel, is exchanged with the verifie
   // The callback page, on the same origin.
   const state = sent.searchParams.get('state')!;
   assert.equal(handleCallback({ url: `${callback.href}?code=CODE&state=${state}`, session: storage(), openChannel: s.openChannel }).kind, 'sent');
-  await settle();
+  await until(() => s.keys.length > 0);
   assert.equal(s.calls[0]!.url, 'https://openrouter.ai/api/v1/auth/keys');
   const body = s.calls[0]!.body as { code: string; code_verifier: string; code_challenge_method: string };
   assert.equal(body.code, 'CODE');
@@ -87,7 +99,7 @@ test('popup: the code comes back over the channel, is exchanged with the verifie
 test('a code with another state, or none, is ignored, and Cancel stops listening', async () => {
   const s = setup();
   s.connect.start('endpoint:1', true);
-  await settle();
+  await opened(s.popup);
   handleCallback({ url: 'https://synth.example/oauth/openrouter.html?code=C&state=other', session: storage(), openChannel: s.openChannel });
   await settle();
   assert.deepEqual(s.calls, []);
@@ -103,9 +115,9 @@ test('a code with another state, or none, is ignored, and Cancel stops listening
 test('a refused exchange is reported and no key is stored', async () => {
   const s = setup({ answer: { status: 403, body: { error: { message: 'Invalid code' } } } });
   s.connect.start('endpoint:1', true);
-  await settle();
+  await opened(s.popup);
   handleCallback({ url: `https://synth.example/oauth/openrouter.html?code=C&state=${new URL(s.popup.location.href).searchParams.get('state')}`, session: storage(), openChannel: s.openChannel });
-  await settle();
+  await until(() => s.failures.length > 0);
   assert.deepEqual(s.keys, []);
   assert.deepEqual(s.failures, ['rejected']);
 });
