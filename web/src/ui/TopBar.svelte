@@ -5,7 +5,12 @@
   import { t } from '../i18n/i18n.svelte.ts';
   import LanguageSelect from './LanguageSelect.svelte';
 
-  let { store, state, snapshot }: { store: PatchStore; state: PatchStore['state']; snapshot: EngineSnapshot } = $props();
+  let {
+    store,
+    state,
+    snapshot,
+    keysTo,
+  }: { store: PatchStore; state: PatchStore['state']; snapshot: EngineSnapshot; keysTo: 'notes' | 'typing' } = $props();
 </script>
 
 <header class="topbar">
@@ -18,6 +23,7 @@
     <span class="live" data-testid="pattern-indicator">{t(m.topbar_pattern_running)}</span>
   {/if}
   <span class="spacer"></span>
+  <span class="keys" data-testid="keys-indicator" data-keys={keysTo} title={t(m.keys_indicator_label)}>{keysTo === 'notes' ? t(m.keys_to_notes) : t(m.keys_to_typing)}</span>
   <button type="button" data-testid="undo" disabled={!state.canUndo} onclick={() => store.undo()}>{t(m.topbar_undo)}</button>
   <button type="button" data-testid="redo" disabled={!state.canRedo} onclick={() => store.redo()}>{t(m.topbar_redo)}</button>
   <LanguageSelect />
@@ -49,6 +55,13 @@
   .live {
     color: #7fd1ae;
     font-size: 0.85rem;
+  }
+  .keys {
+    font-size: 0.85rem;
+    color: #7fd1ae;
+  }
+  .keys[data-keys='typing'] {
+    color: #e6b54f;
   }
   .spacer {
     flex: 1;

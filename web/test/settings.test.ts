@@ -69,3 +69,13 @@ test('the tempo lock is a boolean setting, off by default', () => {
   assert.equal(loadSettings(storage).tempoLock, true);
   assert.equal(loadSettings(memoryStorage({ [SETTINGS_KEY]: '{"version":1,"tempoLock":"yes"}' })).tempoLock, undefined);
 });
+
+test('the computer-keyboard settings round-trip, and invalid stored values are dropped', () => {
+  const storage = memoryStorage();
+  updateSettings(storage, { octave: -2, velocity: 80, keyLabels: false });
+  assert.deepEqual(loadSettings(storage), { version: SETTINGS_VERSION, octave: -2, velocity: 80, keyLabels: false });
+  const bad = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ version: 1, octave: 9, velocity: 0, keyLabels: 'yes' }) });
+  assert.deepEqual(loadSettings(bad), { version: SETTINGS_VERSION });
+  const fractional = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ version: 1, octave: 1.5, velocity: 100.5 }) });
+  assert.deepEqual(loadSettings(fractional), { version: SETTINGS_VERSION });
+});

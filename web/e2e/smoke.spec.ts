@@ -346,3 +346,58 @@ test('the tempo lock holds the tempo and is remembered across a reload', async (
   await page.getByTestId('tab-pattern').click();
   await expect(page.getByTestId('pattern-tempo-lock')).toBeChecked(); // the setting is saved
 });
+
+test('the computer keyboard plays notes, types in text fields, and Panic silences everything', async ({ page }) => {
+  await page.goto('/');
+  await engineReady(page);
+  const indicator = page.getByTestId('keys-indicator');
+  await expect(indicator).toHaveAttribute('data-keys', 'notes');
+
+  // A note key by physical position; releasing it ends the note.
+  await page.keyboard.down('KeyZ');
+  await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(1);
+  await page.keyboard.up('KeyZ');
+  await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(0);
+
+  // Up shifts the octave shared with the on-screen keyboard, and it is saved.
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByTestId('octave-value')).toHaveText('Octave 1');
+  await expect(page.locator('[data-note="72"]')).toBeVisible();
+  await page.reload();
+  await engineReady(page);
+  await expect(page.getByTestId('octave-value')).toHaveText('Octave 1');
+  await page.keyboard.press('ArrowDown');
+
+  // Latch holds a released key; Panic silences it and turns Latch off.
+  await page.keyboard.press('Digit1');
+  await page.getByTestId('tab-pattern').click();
+  await expect(page.getByTestId('pattern-latch')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('KeyZ');
+  await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(1);
+  await page.keyboard.press('Shift+Backspace');
+  await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(0);
+  await expect(page.getByTestId('pattern-latch')).toHaveAttribute('aria-pressed', 'false');
+
+  // In a text field keys type: no note, and the indicator says so; leaving the field with Esc gives the keys back.
+  await page.getByTestId('tab-edit').click();
+  await page.getByTestId('edit-search').click();
+  await expect(indicator).toHaveAttribute('data-keys', 'typing');
+  await page.keyboard.type('zsx');
+  await expect(page.getByTestId('edit-search')).toHaveValue('zsx');
+  expect(await numberAttr(page, 'data-voices')).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(indicator).toHaveAttribute('data-keys', 'notes');
+
+  // A clicked control gives up focus, so keys go straight back to notes.
+  await page.getByTestId('octave-up').click();
+  await expect(page.getByTestId('octave-value')).toHaveText('Octave 1');
+  await page.keyboard.down('KeyZ');
+  await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(1);
+  await page.keyboard.up('KeyZ');
+
+  // The key map opens from the keyboard button.
+  await page.getByTestId('keymap-open').click();
+  await expect(page.getByTestId('keymap')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('keymap')).toHaveCount(0);
+});

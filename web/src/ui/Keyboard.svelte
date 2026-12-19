@@ -2,11 +2,40 @@
   import type { EngineHost, EngineStatus } from '../engine/engineHost.ts';
   import * as m from '../paraglide/messages.js';
   import { t } from '../i18n/i18n.svelte.ts';
+  import type { HoldState } from '../state/holdState.ts';
+  import type { KeyboardInput, KeyboardInputState } from '../state/keyboardInput.ts';
+  import { keyLabel } from '../state/keyLabels.ts';
+  import type { LayoutMapLike } from '../state/keyLabels.ts';
+  import { MAX_OCTAVE, MIN_OCTAVE, codesForNote } from '../state/keyMap.ts';
+  import KeyMap from './KeyMap.svelte';
   import { velocityFromClick } from './velocity.ts';
 
-  let { host, status }: { host: EngineHost; status: EngineStatus } = $props();
+  let {
+    host,
+    status,
+    hold,
+    input,
+    inputState,
+    layout,
+    refusedByKeys,
+    onpanic,
+    octaves = 2,
+  }: {
+    host: EngineHost;
+    status: EngineStatus;
+    hold: HoldState;
+    input: KeyboardInput;
+    inputState: KeyboardInputState;
+    layout: LayoutMapLike | null;
+    /** A computer-keyboard note was refused because the engine cannot play. */
+    refusedByKeys: boolean;
+    onpanic: () => void;
+    /** 2 in Generate mode, 3 in Perform mode (docs/input.md, On-screen keyboard). */
+    octaves?: number;
+  } = $props();
   const playable = $derived(status === 'ready');
   let refused = $state(false);
+  let keyMapOpen = $state(false);
 
   // Held keys do not outlive the engine they were pressed on; a refusal message goes away with the cause.
   $effect(() => {
@@ -14,26 +43,38 @@
     else {
       held.clear();
       pressed = new Set();
+      hold.reset();
     }
   });
 
-  const FIRST_NOTE = 48; // C3
-  const WHITE_KEYS = 22; // C3 .. B5, plus a closing C6
   const hasBlackAfter = [true, true, false, true, true, true, false]; // C C# D D# E | F F# G G# A A# B
+  const whiteOffsets = [0, 2, 4, 5, 7, 9, 11];
 
   interface Cell {
     white: number;
     black: number | null;
   }
 
-  const cells: Cell[] = [];
-  const whiteOffsets = [0, 2, 4, 5, 7, 9, 11];
-  for (let i = 0; i < WHITE_KEYS; i++) {
-    const octave = Math.floor(i / 7);
-    const step = i % 7;
-    const white = FIRST_NOTE + octave * 12 + whiteOffsets[step]!;
-    cells.push({ white, black: hasBlackAfter[step] && i < WHITE_KEYS - 1 ? white + 1 : null });
-  }
+  // The range starts at the shared octave offset: C3 at offset 0, and a closing C. Notes above G9 do not exist.
+  const cells = $derived.by(() => {
+    const first = 48 + 12 * inputState.octave;
+    const whiteKeys = 7 * octaves + 1;
+    const out: Cell[] = [];
+    for (let i = 0; i < whiteKeys; i++) {
+      const white = first + Math.floor(i / 7) * 12 + whiteOffsets[i % 7]!;
+      if (white > 127) break;
+      const black = hasBlackAfter[i % 7] && i < whiteKeys - 1 && white + 1 <= 127 ? white + 1 : null;
+      out.push({ white, black });
+    }
+    return out;
+  });
+
+  /** The computer keys that play `note` at the current offset, as labelled on this keyboard. */
+  const keysFor = (note: number) => codesForNote(note, inputState.octave).map((code) => keyLabel(code, layout));
+  const keyHint = (note: number) => {
+    const keys = keysFor(note);
+    return keys.length === 0 ? t(m.key_label, { note }) : t(m.key_label_with_keys, { note, keys: keys.join(' / ') });
+  };
 
   let pressed = $state(new Set<number>());
   const held = new Map<number, number>(); // pointerId -> note
@@ -55,7 +96,7 @@
     held.set(event.pointerId, note);
     pressed = new Set(pressed).add(note);
     void host.resume();
-    host.noteOn(note, velocityFromClick(event.clientY - rect.top, rect.height));
+    hold.keyDown(`pointer:${event.pointerId}`, note, velocityFromClick(event.clientY - rect.top, rect.height));
   }
 
   function release(event: PointerEvent) {
@@ -65,9 +106,37 @@
     const next = new Set(pressed);
     next.delete(note);
     pressed = next;
-    host.noteOff(note);
+    hold.keyUp(`pointer:${event.pointerId}`);
   }
 </script>
+
+<div class="toolbar" role="group" aria-label={t(m.keyboard_label)}>
+  <button type="button" data-testid="octave-down" disabled={inputState.octave <= MIN_OCTAVE} onclick={() => input.shiftOctave(-1)}>{t(m.kbd_octave_down)}</button>
+  <span class="octave" data-testid="octave-value">{t(m.kbd_octave_value, { offset: inputState.octave })}</span>
+  <button type="button" data-testid="octave-up" disabled={inputState.octave >= MAX_OCTAVE} onclick={() => input.shiftOctave(1)}>{t(m.kbd_octave_up)}</button>
+  <label class="vel">
+    {t(m.kbd_velocity)}
+    <input
+      type="range"
+      data-testid="velocity"
+      min="1"
+      max="127"
+      value={inputState.velocity}
+      oninput={(e) => input.setVelocity(Number(e.currentTarget.value))}
+    />
+    <output>{inputState.velocity}</output>
+  </label>
+  <label class="labels">
+    <input type="checkbox" data-testid="key-labels" checked={inputState.keyLabels} onchange={(e) => input.setKeyLabels(e.currentTarget.checked)} />
+    {t(m.kbd_labels)}
+  </label>
+  <span class="spacer"></span>
+  <button type="button" data-testid="panic" title={t(m.kbd_panic_title)} onclick={onpanic}>{t(m.kbd_panic)}</button>
+  <button type="button" data-testid="keymap-open" title={t(m.kbd_keymap_title)} aria-label={t(m.kbd_keymap_title)} onclick={() => (keyMapOpen = true)}>{t(m.kbd_keymap)}</button>
+</div>
+{#if keyMapOpen}
+  <KeyMap {layout} octave={inputState.octave} onclose={() => (keyMapOpen = false)} />
+{/if}
 
 <div class="instrument">
 <div class="keyboard" role="group" aria-label={t(m.keyboard_label)}>
@@ -78,24 +147,26 @@
         class="white"
         class:down={pressed.has(cell.white)}
         data-note={cell.white}
-        aria-label={t(m.key_label, { note: cell.white })}
+        aria-label={keyHint(cell.white)}
+        title={keyHint(cell.white)}
         onpointerdown={(e) => press(e, cell.white)}
         onpointerup={release}
         onpointercancel={release}
         onlostpointercapture={release}
-      ></button>
+      >{#if inputState.keyLabels}<span class="cap" data-testid="key-cap">{keysFor(cell.white)[0] ?? ''}</span>{/if}</button>
       {#if cell.black !== null}
         <button
           type="button"
           class="black"
           class:down={pressed.has(cell.black)}
           data-note={cell.black}
-          aria-label={t(m.key_label, { note: cell.black })}
+          aria-label={keyHint(cell.black)}
+          title={keyHint(cell.black)}
           onpointerdown={(e) => press(e, cell.black!)}
           onpointerup={release}
           onpointercancel={release}
           onlostpointercapture={release}
-        ></button>
+        >{#if inputState.keyLabels}<span class="cap" data-testid="key-cap">{keysFor(cell.black)[0] ?? ''}</span>{/if}</button>
       {/if}
     </div>
   {/each}
@@ -106,7 +177,7 @@
       {t(m.engine_overlay_loading)}
     </div>
   {/if}
-  {#if refused && !playable}
+  {#if (refused || refusedByKeys) && !playable}
     <p class="refusal" role="alert" data-testid="notes-refused">
       {status === 'failed' ? t(m.notes_refused_stopped) : t(m.notes_refused_loading)}
     </p>
@@ -114,6 +185,49 @@
 </div>
 
 <style>
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.4rem;
+    font-size: 0.85rem;
+  }
+  .toolbar button {
+    background: #1d2029;
+    color: inherit;
+    border: 1px solid #2b2f3b;
+    border-radius: 4px;
+    padding: 0.2rem 0.6rem;
+    cursor: pointer;
+  }
+  .toolbar button:disabled {
+    opacity: 0.4;
+  }
+  .vel {
+    display: flex;
+    gap: 0.3rem;
+    align-items: center;
+  }
+  .spacer {
+    flex: 1;
+  }
+  .cap {
+    display: block;
+    position: absolute;
+    bottom: 0.25rem;
+    left: 0;
+    right: 0;
+    font-size: 0.7rem;
+    pointer-events: none;
+  }
+  .white .cap {
+    color: #4a4f5e;
+  }
+  .black .cap {
+    color: #aab;
+    bottom: 0.15rem;
+  }
   .instrument {
     position: relative;
   }
@@ -145,12 +259,13 @@
     flex: 1 1 0;
     min-width: 0;
   }
-  button {
+  .keyboard button {
     border: 1px solid #0b0c10;
     padding: 0;
     cursor: pointer;
   }
   .white {
+    position: relative;
     display: block;
     width: 100%;
     height: 100%;

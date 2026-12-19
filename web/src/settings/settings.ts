@@ -16,6 +16,12 @@ export interface Settings {
   readonly language?: string;
   /** Keep the current tempo when another Patch is loaded (docs/patch-schema.md, Tempo). Absent means off. */
   readonly tempoLock?: boolean;
+  /** The computer- and on-screen-keyboard octave offset, −4..+4 (docs/input.md). Absent means 0. */
+  readonly octave?: number;
+  /** The velocity of computer-keyboard notes, 1..127. Absent means 100. */
+  readonly velocity?: number;
+  /** Whether on-screen keys show their computer key. Absent means shown. */
+  readonly keyLabels?: boolean;
 }
 
 type Stored = Record<string, unknown>;
@@ -39,10 +45,16 @@ export function loadSettings(storage: KeyValueStorage): Settings {
   const stored = readStored(storage);
   const language = stored?.language;
   const tempoLock = stored?.tempoLock;
+  const octave = stored?.octave;
+  const velocity = stored?.velocity;
+  const keyLabels = stored?.keyLabels;
   return {
     version: SETTINGS_VERSION,
     ...(typeof language === 'string' ? { language } : {}),
     ...(typeof tempoLock === 'boolean' ? { tempoLock } : {}),
+    ...(Number.isInteger(octave) && (octave as number) >= -4 && (octave as number) <= 4 ? { octave: octave as number } : {}),
+    ...(Number.isInteger(velocity) && (velocity as number) >= 1 && (velocity as number) <= 127 ? { velocity: velocity as number } : {}),
+    ...(typeof keyLabels === 'boolean' ? { keyLabels } : {}),
   };
 }
 

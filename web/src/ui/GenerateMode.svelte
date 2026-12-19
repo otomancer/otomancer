@@ -10,13 +10,33 @@
   import MacroPanel from './MacroPanel.svelte';
   import PatternTab from './PatternTab.svelte';
   import Keyboard from './Keyboard.svelte';
+  import type { HoldState } from '../state/holdState.ts';
+  import type { KeyboardInput, KeyboardInputState } from '../state/keyboardInput.ts';
+  import type { LayoutMapLike } from '../state/keyLabels.ts';
 
   let {
     host,
     store,
     state: patchState,
     snapshot,
-  }: { host: EngineHost; store: PatchStore; state: PatchStore['state']; snapshot: EngineSnapshot } = $props();
+    hold,
+    input,
+    inputState,
+    layout,
+    refusedByKeys,
+    onpanic,
+  }: {
+    host: EngineHost;
+    store: PatchStore;
+    state: PatchStore['state'];
+    snapshot: EngineSnapshot;
+    hold: HoldState;
+    input: KeyboardInput;
+    inputState: KeyboardInputState;
+    layout: LayoutMapLike | null;
+    refusedByKeys: boolean;
+    onpanic: () => void;
+  } = $props();
 
   // Arming a Macro (🎯): until Done or Esc, moving a float parameter sets that Macro's offset (docs/ui.md).
   let tab = $state<'edit' | 'pattern'>('edit');
@@ -61,7 +81,7 @@
     {:else}
       <PatternTab {host} {store} patch={patchState.patch} tempo={patchState.tempo} tempoLock={patchState.tempoLock} latch={patchState.latch} {snapshot} />
     {/if}
-    <Keyboard {host} status={snapshot.status} />
+    <Keyboard {host} status={snapshot.status} {hold} {input} {inputState} {layout} {refusedByKeys} {onpanic} />
   </section>
 </div>
 
