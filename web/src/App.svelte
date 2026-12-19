@@ -1,7 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { definition } from '@llm-synth/schema';
-  import { loadInit } from './factory/factory.ts';
+  import { loadFactory, loadInit } from './factory/factory.ts';
+  import { createLibrary } from './library/library.ts';
+  import type { ChannelLike, LibraryEnvironment } from './library/library.ts';
+  import { stepTarget, visibleItems } from './library/browse.ts';
+  import type { Filter } from './library/browse.ts';
   import type { EngineHost, EngineSnapshot } from './engine/engineHost.ts';
   import { noPattern } from './engine/protocol.ts';
   import * as m from './paraglide/messages.js';
@@ -28,6 +32,9 @@
   import EngineBanner from './ui/EngineBanner.svelte';
   import GenerateMode from './ui/GenerateMode.svelte';
   import TopBar from './ui/TopBar.svelte';
+  import LibraryRail from './ui/LibraryRail.svelte';
+  import LibraryBanner from './ui/LibraryBanner.svelte';
+  import SettingsPanel from './ui/SettingsPanel.svelte';
 
   // The UI reaches the engine only through EngineHost.
   let { host }: { host: EngineHost } = $props();
@@ -63,6 +70,70 @@
     noteOff: (note) => host.noteOff(note),
     allNotesOff: () => host.allNotesOff(),
   });
+  // The Library (docs/library.md): factory Patches merged with the user's entries in IndexedDB. The rail's filter and search
+  // live here because ← / → step through what the rail shows.
+  function libraryEnvironment(): LibraryEnvironment {
+    const guard = <T,>(get: () => T | undefined): T | null => {
+      try {
+        return get() ?? null;
+      } catch {
+        return null; // reading these can throw when storage is blocked
+      }
+    };
+    return {
+      indexedDB: guard(() => (typeof indexedDB === 'undefined' ? undefined : indexedDB)),
+      local: settingsStorage,
+      storageManager: guard(() => (typeof navigator === 'undefined' ? undefined : navigator.storage)),
+      openChannel: typeof BroadcastChannel === 'undefined' ? null : () => new BroadcastChannel('llm-synth-library') as unknown as ChannelLike,
+    };
+  }
+  const library = createLibrary(libraryEnvironment(), loadFactory());
+  let libraryState = $state(library.state);
+  let filter = $state<Filter>('all');
+  let query = $state('');
+  /** The Library entry the current Patch was loaded from or saved as; `null` for a new sound. */
+  let currentId = $state<string | null>('factory:init');
+  let evictedDismissed = $state(false);
+  let settingsOpen = $state(false);
+  const visible = $derived(visibleItems(libraryState.items, filter, query));
+  const currentItem = $derived(libraryState.items.find((i) => i.id === currentId) ?? null);
+  /** Morph (ticket 18) is not built yet; ← / → are refused while it is engaged. */
+  const morphEngaged = () => false;
+
+  function loadFromLibrary(id: string) {
+    const result = library.read(id);
+    const name = libraryState.items.find((i) => i.id === id)?.name ?? '';
+    if (!result.ok) {
+      if (result.reason !== 'missing') toasts.show(result.reason === 'newer' ? t(m.library_newer_version, { name }) : t(m.library_unreadable, { name }));
+      return;
+    }
+    store.loadPatch(result.patch);
+    currentId = id;
+  }
+  function newSound() {
+    store.loadPatch(loadInit().patch);
+    currentId = null;
+  }
+  async function saveToLibrary() {
+    const item = await library.saveEdit(store.state.patch, currentId);
+    store.markSaved();
+    currentId = item.id;
+    toasts.show(t(m.library_saved, { name: item.name }));
+  }
+  function stepLibrary(direction: -1 | 1) {
+    const step = stepTarget(visible, currentId, direction, morphEngaged());
+    if (step.kind === 'load') loadFromLibrary(step.item.id);
+    else if (step.kind === 'refused') toasts.show(t(m.library_morph_refused));
+  }
+  async function exportNow() {
+    const url = URL.createObjectURL(new Blob([await library.backup()], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'llm-synth-library.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   const controller = createKeyboardController({
     hold,
     input,
@@ -75,6 +146,7 @@
     stopPattern: () => host.transport(false),
     // The composer arrives with Generation; until then Enter has nowhere to go.
     focusPrompt: () => document.querySelector<HTMLElement>('[data-prompt-composer]')?.focus(),
+    stepLibrary,
     canPlay: () => snapshot.status === 'ready',
     onRefused: () => {
       void host.resume();
@@ -153,6 +225,8 @@
   onMount(() => {
     snapshot = host.snapshot;
     const unsubscribeStore = store.subscribe((s) => (patchState = s));
+    const unsubscribeLibrary = library.subscribe((s) => (libraryState = s));
+    void library.open();
     const unsubscribe = host.subscribe((s) => (snapshot = s));
     // Every new engine (first start or restart) is loaded from the app's current Patch, edits made meanwhile included.
     const unbindEngine = bindEngineToStore(host, store);
@@ -209,6 +283,8 @@
       unsubscribe();
       unbindEngine();
       unsubscribeStore();
+      unsubscribeLibrary();
+      library.close();
       unsubscribeInput();
       unsubscribeMidi();
       unsubscribeConnection();
@@ -242,7 +318,14 @@
   {keysTo}
   midi={connState.available ? { devices: connState.devices.map((d) => d.name), activity: midiState.activity } : null}
   onmidi={() => (midiPanelOpen = !midiPanelOpen)}
+  favourite={currentItem?.favourite ?? null}
+  onfavourite={() => currentItem && void library.setFavourite(currentItem.id, !currentItem.favourite)}
+  onsave={() => void saveToLibrary()}
+  onsettings={() => (settingsOpen = !settingsOpen)}
 />
+{#if settingsOpen}
+  <SettingsPanel status={() => library.storageStatus()} onclose={() => (settingsOpen = false)} />
+{/if}
 {#if midiPanelOpen && connState.available}
   <MidiSettings
     connection={connState}
@@ -258,6 +341,7 @@
 <Toasts toasts={toastList} ondismiss={(id) => toasts.dismiss(id)} />
 <main>
   <EngineBanner {host} {snapshot} />
+  <LibraryBanner writeFailed={libraryState.writeFailed} evicted={libraryState.evicted && !evictedDismissed} onexport={() => void exportNow()} ondismissevicted={() => (evictedDismissed = true)} />
   <p
     class="status"
     data-testid="engine-status"
@@ -273,7 +357,24 @@
     midi={midiView}
     onlearn={(i) => (i === null ? midi.cancelLearn() : midi.startLearn(i))}
     onenablemidi={() => void connection.enable()}
-  />
+  >
+    {#snippet rail()}
+      <LibraryRail
+        items={visible}
+        {filter}
+        {query}
+        {currentId}
+        onfilter={(f) => (filter = f)}
+        onquery={(q) => (query = q)}
+        onnew={newSound}
+        onload={loadFromLibrary}
+        onrename={(id, name) => void library.rename(id, name)}
+        onfavourite={(id, on) => void library.setFavourite(id, on)}
+        ondelete={(id) => void library.remove(id)}
+        onclearhistory={() => void library.clearHistory()}
+      />
+    {/snippet}
+  </GenerateMode>
 </main>
 
 <style>

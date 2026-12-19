@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import type { EngineHost, EngineSnapshot } from '../engine/engineHost.ts';
   import { isTextField } from '../state/undoShortcuts.ts';
   import { escapeLayer } from '../state/escLayers.ts';
@@ -29,6 +30,7 @@
     midi,
     onlearn,
     onenablemidi,
+    rail,
   }: {
     host: EngineHost;
     store: PatchStore;
@@ -44,6 +46,8 @@
     midi: { readonly bindings: readonly (number | null)[]; readonly learning: number | null; readonly ghosts: readonly (number | null)[]; readonly enabled: boolean } | null;
     onlearn: (index: number | null) => void;
     onenablemidi: () => void;
+    /** The Library rail. */
+    rail: Snippet;
   } = $props();
 
   // Arming a Macro (🎯): until Done or Esc, moving a float parameter sets that Macro's offset (docs/ui.md).
@@ -70,12 +74,9 @@
 
 <svelte:window onkeydown={onKey} />
 
-<!-- Generate mode: Library rail, Thread, Design panel (docs/ui.md). The rail and the thread are placeholders for now. -->
+<!-- Generate mode: Library rail, Thread, Design panel (docs/ui.md). The thread is a placeholder for now. -->
 <div class="generate">
-  <aside class="rail" data-testid="library-rail">
-    <h2>{t(m.rail_title)}</h2>
-    <p class="placeholder">{t(m.rail_placeholder)}</p>
-  </aside>
+  {@render rail()}
   <section class="thread" data-testid="thread">
     <h2>{t(m.thread_title)}</h2>
     <p class="placeholder">{t(m.thread_placeholder)}</p>

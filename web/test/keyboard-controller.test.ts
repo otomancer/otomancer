@@ -38,6 +38,7 @@ function setup(options: { playable?: boolean; patternPlaying?: boolean } = {}) {
     focusPrompt: () => calls.push('prompt'),
     canPlay: () => options.playable ?? true,
     onRefused: () => calls.push('refused'),
+    stepLibrary: (d) => calls.push(`step ${d}`),
   });
   return { controller, input, hold };
 }
@@ -195,9 +196,9 @@ test('a control reached with Tab keeps its standard keys, but note keys and 1 st
   assert.deepEqual(calls, ['on 48 100', 'latch true']);
 });
 
-test('keys not yet wired (-, left, right) are left to the browser', () => {
+test('keys not yet wired (-) are left to the browser', () => {
   const { controller } = setup();
-  for (const code of ['Minus', 'ArrowLeft', 'ArrowRight', 'KeyA', 'KeyF', 'KeyK', 'Backquote']) {
+  for (const code of ['Minus', 'KeyA', 'KeyF', 'KeyK', 'Backquote']) {
     const e = key(code, { key: code });
     controller.keyDown(e);
     assert.equal(e.prevented, false, code);
@@ -256,4 +257,18 @@ test('a key up still releases its note when focus is in a text field by then', (
   controller.keyDown(key('KeyZ'));
   controller.keyUp(key('KeyZ', { target: textInput }));
   assert.deepEqual(calls, ['on 48 100', 'off 48']);
+});
+
+test('← and → step through the Library; a control reached with Tab keeps them, and a text field types them', () => {
+  const { controller } = setup();
+  const left = key('ArrowLeft');
+  controller.keyDown(left);
+  controller.keyDown(key('ArrowRight'));
+  assert.deepEqual(calls, ['step -1', 'step 1']);
+  assert.equal(left.prevented, true);
+  calls.length = 0;
+  controller.keyDown(key('ArrowLeft', { target: tabbedSlider }));
+  controller.keyDown(key('ArrowLeft', { target: textInput }));
+  controller.keyDown(key('ArrowLeft', { shiftKey: true }));
+  assert.deepEqual(calls, []);
 });

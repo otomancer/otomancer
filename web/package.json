@@ -22,6 +22,7 @@
     "@inlang/plugin-message-format": "4.5.0",
     "@playwright/test": "1.64.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "fake-indexeddb": "^6.2.9",
     "svelte": "^5.61.1",
     "svelte-check": "^4.8.1",
     "vite": "^8.4.4"

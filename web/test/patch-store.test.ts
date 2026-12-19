@@ -370,3 +370,16 @@ test('Latch is runtime state: sent to the engine, never an undo step or an edit'
   assert.equal(store.state.canUndo, false);
   assert.equal(store.state.edited, false);
 });
+
+test('markSaved makes the current Patch the unedited baseline without adding an undo step', () => {
+  const { store } = setup();
+  store.setParam('filter.cutoff', 800);
+  store.endGesture();
+  assert.equal(store.state.edited, true);
+  store.markSaved();
+  assert.equal(store.state.edited, false);
+  assert.equal(store.state.canUndo, true);
+  store.setParam('filter.cutoff', 900);
+  store.endGesture();
+  assert.equal(store.state.edited, true);
+});

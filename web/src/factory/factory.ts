@@ -10,23 +10,33 @@ export interface FactoryEntry {
   /** Stable id, `factory:<slug>`. */
   readonly id: string;
   readonly patch: PatchJson;
+  /** The curated Prompt and Explanation shown in the Library; absent for `factory:init`. */
+  readonly prompt?: string;
+  readonly explanation?: string;
+}
+
+interface AssetEntry {
+  id: string;
+  patch: unknown;
+  prompt?: string;
+  explanation?: string;
 }
 
 /** The raw asset: one file per factory Patch in `content/factory/`. */
-export const factoryAsset: readonly { id: string; patch: unknown }[] = [initEntry];
+export const factoryAsset: readonly AssetEntry[] = [initEntry];
 
 export function loadFactory(
-  asset: readonly { id: string; patch: unknown }[] = factoryAsset,
+  asset: readonly AssetEntry[] = factoryAsset,
   def: Definition = definition,
 ): FactoryEntry[] {
-  return asset.map(({ id, patch }) => {
+  return asset.map(({ id, patch, prompt, explanation }) => {
     const result = validatePatch(def, patch, 'import');
     if (!result.ok) {
       const why = result.errors.map((e) => `${e.path}: ${e.reason}`).join('; ');
       throw new Error(`factory Patch ${id} is invalid: ${why}`);
     }
     if (result.report.length > 0) throw new Error(`factory Patch ${id} needed ${result.report.length} correction(s)`);
-    return { id, patch: result.patch };
+    return { id, patch: result.patch, ...(prompt !== undefined ? { prompt } : {}), ...(explanation !== undefined ? { explanation } : {}) };
   });
 }
 

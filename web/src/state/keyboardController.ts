@@ -51,6 +51,8 @@ export interface KeyboardControllerDeps {
   /** Whether the engine can play now; when it cannot, a note key is refused. */
   canPlay(): boolean;
   onRefused(): void;
+  /** ← / →: the previous / next Patch in the Library under the rail's active filter. */
+  stepLibrary(direction: -1 | 1): void;
 }
 
 /** The keys that are standard for a control reached with Tab: they stay with it. */
@@ -120,7 +122,12 @@ export function createKeyboardController(deps: KeyboardControllerDeps): Keyboard
           e.preventDefault();
           input.shiftOctave(-1);
           return;
-        // `-` (mode switch) and ←/→ (Library) are wired when Perform mode and the Library exist.
+        case 'ArrowLeft':
+        case 'ArrowRight':
+          e.preventDefault();
+          if (!e.repeat) deps.stepLibrary(e.code === 'ArrowLeft' ? -1 : 1);
+          return;
+        // `-` (mode switch) is wired when Perform mode exists.
       }
     },
     keyUp(e) {

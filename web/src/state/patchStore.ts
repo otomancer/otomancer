@@ -91,6 +91,8 @@ export interface PatchStore {
   removeChordInterval(index: number): void;
   setStepCount(count: number): void;
   setStepValue(step: number, lane: Lane, value: number): void;
+  /** The current Patch was saved to the Library: it becomes the baseline of the "edited" marker. Not an undo step. */
+  markSaved(): void;
   undo(): void;
   redo(): void;
 }
@@ -251,6 +253,11 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
     removeChordInterval: (index) => editPattern(removeChordInterval(patch, index)),
     setStepCount: (count) => editPattern(setStepCount(patch, count)),
     setStepValue: (step, lane, value) => editPattern(setStepValue(patch, step, lane, value)),
+    markSaved() {
+      store.endGesture();
+      loaded = patch;
+      publish();
+    },
     undo() {
       store.endGesture();
       const step = past.pop();

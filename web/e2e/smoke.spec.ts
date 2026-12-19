@@ -532,3 +532,49 @@ test('MIDI: a granted permission reconnects silently at start-up, and without We
   await expect(bare.getByTestId('midi-enable')).toHaveCount(0);
   await expect(bare.getByTestId('macro-learn-0')).toHaveCount(0);
 });
+
+test('Library: a saved edit persists across a reload, loads from the rail, and ← / → step through the filter', async ({ page }) => {
+  await page.goto('/');
+  await engineReady(page);
+  await expect(page.getByTestId('rail-row')).toHaveCount(1); // Init, the factory Patch
+  await expect(page.getByTestId('rail-row').first()).toHaveAttribute('data-id', 'factory:init');
+
+  // Edit, then Save: a new `saved` entry appears and the edited marker clears.
+  const cutoff = page.locator('[data-param="filter.cutoff"] input[type="range"]');
+  await cutoff.focus();
+  await page.keyboard.press('Home');
+  await expect(page.getByTestId('edited-marker')).toBeVisible();
+  await page.getByTestId('save').click();
+  await expect(page.getByTestId('rail-row')).toHaveCount(2);
+  await expect(page.getByTestId('rail-row').first()).toHaveAttribute('data-origin', 'saved');
+  await expect(page.getByTestId('edited-marker')).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.getByTestId('rail-row')).toHaveCount(2);
+
+  // Filters: Saved shows the one entry; Factory shows Init.
+  await page.getByTestId('rail-filter-saved').click();
+  await expect(page.getByTestId('rail-row')).toHaveCount(1);
+  await page.getByTestId('rail-filter-all').click();
+
+  // Loading the factory Patch, then → steps to the next row (the older rows are below).
+  await page.getByTestId('rail-row').nth(1).getByTestId('rail-load').click();
+  await expect(page.getByTestId('rail-row').nth(1)).toHaveClass(/current/);
+  // A click hands focus back so keys play notes and shortcuts work.
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByTestId('rail-row').first()).toHaveClass(/current/);
+
+  // Favourite star and rename in place.
+  const first = page.getByTestId('rail-row').first();
+  await first.getByTestId('rail-favourite').click();
+  await first.getByTestId('rail-rename').click();
+  await page.getByTestId('rail-rename-input').fill('My sound');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('rail-row').first()).toContainText('My sound');
+  await page.getByTestId('rail-filter-favourites').click();
+  await expect(page.getByTestId('rail-row')).toHaveCount(1);
+
+  await page.getByTestId('settings').click();
+  await expect(page.getByTestId('settings-persistence')).not.toBeEmpty();
+});

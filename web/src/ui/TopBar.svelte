@@ -12,6 +12,10 @@
     keysTo,
     midi = null,
     onmidi = () => {},
+    favourite = null,
+    onfavourite = () => {},
+    onsave = () => {},
+    onsettings = () => {},
   }: {
     store: PatchStore;
     state: PatchStore['state'];
@@ -20,6 +24,11 @@
     /** The MIDI indicator; null where WebMIDI is unavailable. `activity` changes with every incoming message. */
     midi?: { readonly devices: readonly string[]; readonly activity: number } | null;
     onmidi?: () => void;
+    /** Whether the current Library entry is a favourite; null while the Patch has no entry. */
+    favourite?: boolean | null;
+    onfavourite?: () => void;
+    onsave?: () => void;
+    onsettings?: () => void;
   } = $props();
 
   // The LED lights for a moment on every message.
@@ -58,6 +67,9 @@
   {/if}
   <button type="button" data-testid="undo" disabled={!patchState.canUndo} onclick={() => store.undo()}>{t(m.topbar_undo)}</button>
   <button type="button" data-testid="redo" disabled={!patchState.canRedo} onclick={() => store.redo()}>{t(m.topbar_redo)}</button>
+  <button type="button" data-testid="favourite" aria-pressed={favourite === true} disabled={favourite === null} title={favourite ? t(m.rail_unfavourite) : t(m.rail_favourite)} onclick={onfavourite}>{favourite ? '★' : '☆'}</button>
+  <button type="button" data-testid="save" title={t(m.topbar_save_title)} onclick={onsave}>{t(m.topbar_save)}</button>
+  <button type="button" data-testid="settings" onclick={onsettings}>{t(m.topbar_settings)}</button>
   <LanguageSelect />
 </header>
 

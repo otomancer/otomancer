@@ -9,7 +9,7 @@ Status: decided by *Library, persistence and sharing* (`.scratch/llm-synth/issue
   - `generations` holds Generation records.
   - The IndexedDB database version tracks only the store layout. It is independent of the Patch `schemaVersion`.
 - **Settings**: unchanged. They stay in their own versioned `localStorage` object ([architecture](architecture.md#settings)) and are never part of the Library or any export.
-- **Persistence**: `navigator.storage.persist()` is requested when the first Generation is stored. Settings shows whether persistence was granted and how much storage is used.
+- **Persistence**: `navigator.storage.persist()` is requested when the first Generation or the first save is stored. Settings shows whether persistence was granted and how much storage is used.
 - **Factory Patches** are not in IndexedDB (see [Factory Patches](#factory-patches)).
 
 ## Library entry
@@ -53,7 +53,7 @@ A Library entry is one Patch in the Library. It has two parts.
 
 - They ship as a **bundled read-only JSON asset**, versioned with the app release, and are never copied into IndexedDB. The rail merges them into the view.
 - Each factory Patch has a stable id `factory:<slug>` and passes through `validation`, like every other source.
-- Favourites on factory Patches are stored on the user side, as a set of ids, so they survive updates.
+- Favourites on factory Patches are stored on the user side, as a set of ids in their own `localStorage` key (not in Settings, not in IndexedDB), so they survive updates.
 - Editing a factory Patch and saving it creates a `saved` entry.
 - **Localized text.** A factory Patch's name, Macro names, Prompt and Explanation are shown in the UI language, from a per-language overlay, falling back to English. Whenever a factory Patch leaves the Library (loaded, exported, shared, saved as an edit), it carries the texts the user sees ([Factory Patches, Localization](factory-patches.md#localization-of-factory-text)).
 - **Frozen sound.** A released slug's sound never changes except through schema migrations. A corrected sound gets a new slug.
