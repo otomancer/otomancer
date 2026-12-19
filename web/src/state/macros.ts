@@ -1,7 +1,7 @@
 // Editing a Patch's Macros: pure functions on immutable Patches (docs/patch-schema.md, Macros; docs/ui.md, Assigning a
 // Macro target). The rules live here: a target is a `float` parameter, unique within its Macro, at most 8 per Macro,
 // with a bipolar amount of -100..+100 % of the parameter's normalized range.
-import { definition, findParam, normalizedToReal, realToNormalized } from '@llm-synth/schema';
+import { definition, realToNormalized } from '@llm-synth/schema';
 import type { PatchJson } from '@llm-synth/schema';
 import type { ParamValue } from './params.ts';
 
@@ -71,11 +71,4 @@ export function assignOffset(patch: PatchJson, index: number, param: string, mov
   if (amount === 0) return { patch };
   const target: Target = { param, amount };
   return { patch: withMacro(patch, index, (m) => ({ ...m, targets: [...m.targets, target] })) };
-}
-
-/** What the parameter would be at Macro position 1 with `amount`, in real units (a hint for the editor; the core does the real work). */
-export function offsetValueAtFull(param: string, base: number, amount: number): number {
-  const spec = findParam(param);
-  if (spec.type !== 'float') return base;
-  return normalizedToReal(spec, Math.min(1, Math.max(0, realToNormalized(spec, base) + amount / 100)));
 }

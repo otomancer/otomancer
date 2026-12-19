@@ -279,3 +279,13 @@ test('undoing a target edit keeps the live Macro positions and tells the engine 
   assert.deepEqual(store.state.patch.macros[0].targets, []);
   assert.equal(host.calls.at(-1)![0], 'loadPatch');
 });
+
+test('a Macro position is clamped to 0..1 and a non-number is ignored', () => {
+  const { store, host } = setup();
+  store.setMacroPosition(0, 3);
+  store.setMacroPosition(1, -2);
+  store.setMacroPosition(2, Number.NaN);
+  assert.deepEqual(host.calls, [['setMacro', 0, 1]]);
+  assert.equal(store.state.patch.macros[0].value, 1);
+  assert.equal(store.state.patch.macros[1].value, 0);
+});

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { EngineHost, EngineSnapshot } from '../engine/engineHost.ts';
+  import { isTextField } from '../state/undoShortcuts.ts';
   import type { PatchStore } from '../state/patchStore.ts';
   import * as m from '../paraglide/messages.js';
   import { t } from '../i18n/i18n.svelte.ts';
@@ -24,14 +25,13 @@
     notice = '';
   };
   function refused(reason: MacroRefusal, param: string) {
-    const name = patchState.patch.macros[armed ?? 0]!;
-    notice =
-      reason === 'full'
-        ? t(m.macro_refused_full, { name: name.name || t(m.macro_default_name, { n: (armed ?? 0) + 1 }), max: MACRO_MAX_TARGETS })
-        : t(m.macro_refused_not_float, { param });
+    const index = armed ?? 0;
+    const macroName = patchState.patch.macros[index]!.name || t(m.macro_default_name, { n: index + 1 });
+    notice = reason === 'full' ? t(m.macro_refused_full, { name: macroName, max: MACRO_MAX_TARGETS }) : t(m.macro_refused_not_float, { param });
   }
   function onKey(e: KeyboardEvent) {
-    if (armed !== null && e.key === 'Escape') arm(null);
+    // Esc in a text field leaves the field (docs/ui.md); only otherwise does it disarm.
+    if (armed !== null && e.key === 'Escape' && !isTextField(e.target as HTMLElement | null)) arm(null);
   }
 </script>
 

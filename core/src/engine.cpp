@@ -219,9 +219,7 @@ void Engine::init(float sampleRate) {
   const float a = 1.0f - driftCoef_;
   driftScale_ = 0.5f / (0.57735027f * std::sqrt(driftCoef_ * (1.0f + a * a) / ((2.0f - driftCoef_) * (2.0f - driftCoef_) * (2.0f - driftCoef_))));
   schema::setDefaults(patch_);
-  for (int i = 0; i < schema::kMacroCount; ++i) macroPosition_[i] = macroTarget_[i] = 0.0f;
-  macroTicks_ = 0;
-  refreshEffective();
+  snapMacros();
   std::memset(staging_, 0, sizeof(staging_));
   for (Voice& v : voices_) v = Voice{};
   nextOrder_ = 1;
@@ -247,9 +245,7 @@ int Engine::loadPatch(int slot) {
   std::memcpy(staging_[s], &blob, sizeof(blob));  // the host can read back what was accepted
   if (s == 0) {  // slot B is validated but only used once Morph exists
     patch_ = blob;
-    for (int i = 0; i < schema::kMacroCount; ++i) macroPosition_[i] = macroTarget_[i] = patch_.macros[i].value;
-    macroTicks_ = 0;
-    refreshEffective();
+    snapMacros();
   }
   return 0;
 }
@@ -257,6 +253,13 @@ int Engine::loadPatch(int slot) {
 void Engine::setParam(int id, float value) {
   if (id < 0 || id >= schema::kParamCount) return;
   storeParam(patch_, schema::kParams[id], value);
+  refreshEffective();
+}
+
+// The Patch's stored Macro positions take effect at once (a Patch load, and init).
+void Engine::snapMacros() {
+  for (int i = 0; i < schema::kMacroCount; ++i) macroPosition_[i] = macroTarget_[i] = patch_.macros[i].value;
+  macroTicks_ = 0;
   refreshEffective();
 }
 

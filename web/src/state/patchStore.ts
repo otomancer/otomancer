@@ -156,9 +156,11 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
     },
     setMacroPosition(index, value) {
       const macro = patch.macros[index];
-      if (!macro || macro.value === value) return;
-      patch = { ...patch, macros: patch.macros.map((m, i) => (i === index ? { ...m, value } : m)) };
-      host.setMacro(index, value);
+      if (!macro || !Number.isFinite(value)) return;
+      const v = Math.min(1, Math.max(0, value));
+      if (macro.value === v) return;
+      patch = { ...patch, macros: patch.macros.map((m, i) => (i === index ? { ...m, value: v } : m)) };
+      host.setMacro(index, v);
       publish();
     },
     assignMacroOffset(index, id, moved) {

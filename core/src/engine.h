@@ -117,6 +117,7 @@ class Engine {
   Voice& allocateVoice(bool& mustSteal);
   void renderVoice(Voice& v, int count, float* left, float* right);
   FxParams fxParams() const;
+  void snapMacros();
   void stepMacros();         // control-rate step of the smoothed Macro positions
   void refreshEffective();   // eff_ from patch_ and the smoothed Macro positions
   void stepGlobalModulation();  // control-rate step of LFO2 and of the free-running clock of LFO1
