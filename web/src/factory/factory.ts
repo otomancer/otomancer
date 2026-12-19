@@ -33,10 +33,18 @@ export const factoryAsset: readonly AssetEntry[] = [initEntry, glacierPad, rubbe
 /** The slugs of the few-shot examples, in order (`content/few-shot.json`). It belongs to the Generation contract. */
 export const fewShotSlugs: readonly string[] = fewShotList;
 
+let bundled: FactoryEntry[] | undefined;
+
+/** The bundled asset is validated once; an explicit asset (tests) is always validated afresh. */
 export function loadFactory(
   asset: readonly AssetEntry[] = factoryAsset,
   def: Definition = definition,
 ): FactoryEntry[] {
+  if (asset === factoryAsset && def === definition) return (bundled ??= validated(asset, def));
+  return validated(asset, def);
+}
+
+function validated(asset: readonly AssetEntry[], def: Definition): FactoryEntry[] {
   return asset.map(({ id, patch, provenance }) => {
     const result = validatePatch(def, patch, 'import');
     if (!result.ok) {

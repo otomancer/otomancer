@@ -221,6 +221,6 @@
   },
   "provenance": {
     "prompt": "a broken radio hunting for a station in the middle of a storm",
-    "explanation": "A bit-crushed digital table is frequency-modulated by a chaotic one and mixed with noise, then squeezed through a resonant band-pass filter that a slow saw LFO sweeps like a dial. A sample-and-hold LFO jumps the pitch and flickers the level, which sounds like a signal breaking up, and heavy echoes and drive add the storm. Interference deepens the jumps and the hiss, Tuning sweeps the filter, Storm adds drive and space, and Echoes lengthens the repeats."
+    "explanation": "A bit-crushed digital table is frequency-modulated by a chaotic one and mixed with noise, then squeezed through a resonant band-pass filter that a slow saw LFO sweeps like a dial. A sample-and-hold LFO jumps the pitch and flickers the level, which sounds like a signal breaking up, and heavy echoes and drive add the storm. Interference deepens and speeds up the pitch jumps and raises the hiss, Tuning sweeps the filter, Storm adds drive and space, and Echoes adds repeats."
   }
 }

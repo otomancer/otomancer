@@ -53,14 +53,9 @@ test('4 stress Prompts, one per kind', () => {
 
 test('no Prompt equals a few-shot Prompt', () => {
   const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
-  // The four curated Prompts, verbatim from docs/factory-patches.md (Few-shot set), and the ones the build renders.
-  const fewShot = [
-    'glacier at dawn — slow, shimmering, endless',
-    'fat rubbery bass that bounces, funky and round',
-    'wooden kalimba notes rippling up and down like water drops',
-    'a broken radio hunting for a station in the middle of a storm',
-    ...fewShotPairs('arrays').map((pair) => pair.user),
-  ].map(norm);
+  // The Prompts the build renders into the few-shot pairs: the four curated Prompts of docs/factory-patches.md.
+  const fewShot = fewShotPairs('arrays').map((pair) => norm(pair.user));
+  assert.equal(fewShot.length, 4);
   for (const p of set.prompts) assert.ok(!fewShot.includes(norm(p.text)), p.text);
 });
 

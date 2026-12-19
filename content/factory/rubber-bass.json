@@ -221,6 +221,6 @@
   },
   "provenance": {
     "prompt": "fat rubbery bass that bounces, funky and round",
-    "explanation": "A single mono oscillator is doubled by a sub table an octave down, then pushed through a resonant 24 dB filter that a short envelope snaps open on every note, which makes the note bounce like rubber. A little glide and drive keep it round and funky. Stretch opens the squelch, Bounce shortens the note, Round fattens the low end, and Funk adds bite."
+    "explanation": "A single mono oscillator is doubled by a sub table an octave down, then pushed through a resonant 24 dB filter that a short envelope snaps open on every note, which makes the note bounce like rubber. A little glide and drive keep it round and funky. Stretch raises the resonance and the envelope sweep, Bounce shortens the note and the filter snap while adding glide, Round fattens the low end, and Funk adds drive and opens the filter."
   }
 }

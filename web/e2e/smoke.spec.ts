@@ -568,9 +568,12 @@ test('Library: a saved edit persists across a reload, loads from the rail, and â
   await page.reload();
   await expect(page.getByTestId('rail-row')).toHaveCount(6);
 
-  // Filters: Saved shows the one entry.
+  // Filters: Saved shows the one entry; Factory shows Init and the four few-shot Patches, Init first.
   await page.getByTestId('rail-filter-saved').click();
   await expect(page.getByTestId('rail-row')).toHaveCount(1);
+  await page.getByTestId('rail-filter-factory').click();
+  await expect(page.getByTestId('rail-row')).toHaveCount(5);
+  await expect(page.getByTestId('rail-row').first()).toHaveAttribute('data-id', 'factory:init');
   await page.getByTestId('rail-filter-all').click();
 
   // Loading the factory Patch, then â†’ steps to the next row (the older rows are below).

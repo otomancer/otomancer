@@ -94,11 +94,26 @@ export function refinementMessage(instruction: string, direction: Direction, ref
 
 const faithful = DIRECTIONS[0]!;
 
-/** The few-shot answers carry the Refinement booleans when the schema asks for them: a whole new sound changes everything. */
+/**
+ * The few-shot answers carry the Refinement booleans when the schema asks for them, and they are truthful to the
+ * example: its Macros are always new (a whole new sound), and its Pattern is declared changed only where the example
+ * has one (`pattern` null stands for off, so nothing was added). Memoised: the pairs are fixed for the build.
+ */
+const refinementExamples = new Map<LlmShape, { user: string; assistant: string }[]>();
+function refinementExamplesOf(shape: LlmShape): { user: string; assistant: string }[] {
+  let cached = refinementExamples.get(shape);
+  if (!cached) {
+    cached = fewShotPairs(shape, (p) => userMessage(p, faithful)).map((pair) => {
+      const answer = JSON.parse(pair.assistant);
+      return { user: pair.user, assistant: JSON.stringify({ changesMacros: true, changesPattern: answer.pattern !== null, ...answer }) };
+    });
+    refinementExamples.set(shape, cached);
+  }
+  return cached;
+}
+
 function examplesFor(shape: LlmShape, refinement: boolean): { user: string; assistant: string }[] {
-  const pairs = fewShotPairs(shape, (p) => userMessage(p, faithful));
-  if (!refinement) return pairs;
-  return pairs.map((pair) => ({ user: pair.user, assistant: JSON.stringify({ changesMacros: true, changesPattern: true, ...JSON.parse(pair.assistant) }) }));
+  return refinement ? refinementExamplesOf(shape) : fewShotPairs(shape, (p) => userMessage(p, faithful));
 }
 
 /** FNV-1a, 32 bits, as 8 hex digits: a fingerprint, not a security measure. */
@@ -112,11 +127,11 @@ function fingerprint(text: string): string {
 }
 
 /**
- * Identifies one combination of system prompt, few-shot set and direction list. It is derived from them, so it changes
+ * Identifies one combination of system prompt, few-shot set (both shapes, new and Refinement answers) and direction list. It is derived from them, so it changes
  * whenever any of them changes. The leading number is the contract's own generation.
  */
 export const CONTRACT_VERSION = `c1-${fingerprint(
-  JSON.stringify([systemPrompt(), fewShotPairs('arrays', (p) => userMessage(p, faithful)), fewShotPairs('fixed', (p) => userMessage(p, faithful)), DIRECTIONS]),
+  JSON.stringify([systemPrompt(), examplesFor('arrays', false), examplesFor('fixed', false), examplesFor('arrays', true), examplesFor('fixed', true), DIRECTIONS]),
 )}`;
 
 export interface ComposeInput {

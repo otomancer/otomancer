@@ -9,12 +9,24 @@ import { fewShotSlugs, loadFactory } from '../factory/factory.ts';
 /** The user message of a few-shot pair is the same template as a real request, in the faithful direction. */
 export type UserMessage = (prompt: string) => string;
 
-/** The (Prompt, LLM-facing JSON) pairs for a shape. Fixed order, so the prefix is byte-stable. */
+const cache = new Map<LlmShape, { user: string; assistant: string }[]>();
+
+/**
+ * The (Prompt, LLM-facing JSON) pairs for a shape, in fixed order so the prefix is byte-stable. Built once per shape
+ * and user-message template: the factory Patches are validated on the first call, and a bad one throws a clear error then.
+ */
 export function fewShotPairs(shape: LlmShape, userMessage: UserMessage = (p) => p): { user: string; assistant: string }[] {
+  const answers = (cache.get(shape) ?? build(shape));
+  return answers.map((a) => ({ user: userMessage(a.user), assistant: a.assistant }));
+}
+
+function build(shape: LlmShape): { user: string; assistant: string }[] {
   const factory = loadFactory();
-  return fewShotSlugs.map((slug) => {
+  const built = fewShotSlugs.map((slug) => {
     const entry = factory.find((e) => e.id === `factory:${slug}`);
     if (entry?.prompt === undefined || entry.explanation === undefined) throw new Error(`few-shot slug ${slug} is not a factory Patch with a Prompt and an Explanation`);
-    return { user: userMessage(entry.prompt), assistant: JSON.stringify(patchToLlm(definition, entry.patch, shape, entry.explanation)) };
+    return { user: entry.prompt, assistant: JSON.stringify(patchToLlm(definition, entry.patch, shape, entry.explanation)) };
   });
+  cache.set(shape, built);
+  return built;
 }

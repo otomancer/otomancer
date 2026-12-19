@@ -89,3 +89,14 @@ test('the few-shot answers of a Refinement request carry the booleans so they ma
     assert.ok(mapped.ok);
   }
 });
+
+test('the few-shot answers of a Refinement request declare truthfully: the Macros are always new, the Pattern changes only where the example has one', () => {
+  const r = composeRequest({ ...input('x'), refinement: { patch: base(), name: 'n' } });
+  const declared = r.examples.map((pair) => {
+    const a = JSON.parse(pair.assistant);
+    return { macros: a.changesMacros, pattern: a.changesPattern, hasPattern: a.pattern !== null };
+  });
+  assert.deepEqual(declared.map((d) => d.macros), [true, true, true, true]);
+  for (const d of declared) assert.equal(d.pattern, d.hasPattern);
+  assert.deepEqual(declared.map((d) => d.hasPattern), [false, false, true, false]);
+});
