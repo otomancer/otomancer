@@ -24,13 +24,18 @@
     { keys: 'Shift+Backspace', label: () => t(m.shortcut_panic) },
   ];
 
+  // Esc closes the innermost layer only: the key map takes the key, so an armed Macro stays armed.
+  function closeOnEscape(e: KeyboardEvent) {
+    if (e.key !== 'Escape') return;
+    e.stopPropagation();
+    onclose();
+  }
+
   let dialog: HTMLDivElement | undefined = $state();
   $effect(() => dialog?.focus());
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && onclose()} />
-
-<div class="keymap" role="dialog" aria-modal="true" aria-label={t(m.keymap_title)} data-testid="keymap" tabindex="-1" bind:this={dialog}>
+<div class="keymap" role="dialog" aria-modal="true" aria-label={t(m.keymap_title)} data-testid="keymap" tabindex="-1" bind:this={dialog} onkeydown={closeOnEscape}>
   <h3>{t(m.keymap_title)}</h3>
   <p class="note">{t(m.keymap_octave_note, { offset: octave })}</p>
   {#each rows as row (row.title)}

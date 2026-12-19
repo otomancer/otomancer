@@ -396,8 +396,13 @@ test('the computer keyboard plays notes, types in text fields, and Panic silence
   await page.keyboard.up('KeyZ');
 
   // The key map opens from the keyboard button.
+  await page.getByTestId('macro-assign-0').click();
   await page.getByTestId('keymap-open').click();
   await expect(page.getByTestId('keymap')).toBeVisible();
+  // Esc closes the innermost layer only: the key map first, the armed Macro on the next press.
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('keymap')).toHaveCount(0);
+  await expect(page.getByTestId('macro-armed-banner')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('macro-armed-banner')).toHaveCount(0);
 });

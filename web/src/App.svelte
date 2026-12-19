@@ -114,7 +114,7 @@
         shiftKey: e.shiftKey,
         altKey: e.altKey,
         repeat: e.repeat,
-        isComposing: e.isComposing,
+        isComposing: e.isComposing || e.keyCode === 229, // 229: an IME key some browsers do not flag
         target: targetOf(e.target),
         preventDefault: () => e.preventDefault(),
       });

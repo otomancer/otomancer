@@ -2,6 +2,8 @@
 // separate from the Library and the API keys, and never part of Patch export. Later tickets add their fields here
 // (MIDI learn, provider, ...); keys this version does not know are kept when it writes.
 
+import { MAX_OCTAVE, MIN_OCTAVE } from '../state/keyMap.ts';
+
 export interface KeyValueStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -52,7 +54,7 @@ export function loadSettings(storage: KeyValueStorage): Settings {
     version: SETTINGS_VERSION,
     ...(typeof language === 'string' ? { language } : {}),
     ...(typeof tempoLock === 'boolean' ? { tempoLock } : {}),
-    ...(Number.isInteger(octave) && (octave as number) >= -4 && (octave as number) <= 4 ? { octave: octave as number } : {}),
+    ...(Number.isInteger(octave) && (octave as number) >= MIN_OCTAVE && (octave as number) <= MAX_OCTAVE ? { octave: octave as number } : {}),
     ...(Number.isInteger(velocity) && (velocity as number) >= 1 && (velocity as number) <= 127 ? { velocity: velocity as number } : {}),
     ...(typeof keyLabels === 'boolean' ? { keyLabels } : {}),
   };
