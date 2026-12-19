@@ -16,7 +16,7 @@ function distinctByEar({ listening: l }: Metrics, full: boolean): string {
   if (!l) return '"Clearly distinct" needs blind listening (pnpm eval:listen).';
   const measured = `Clearly distinct by ear: ${percent(l.distinct)} of Generations`;
   if (!full) return `${measured}, not judged (partial or incomplete run).`;
-  if (l.distinct.total < l.distinctAsked) return `${measured}, not judged (${l.distinct.total} of ${l.distinctAsked} Generations answered).`;
+  if (l.distinctAnswered < l.distinctAsked) return `${measured}, not judged (${l.distinctAnswered} of ${l.distinctAsked} Generations answered).`;
   return `${measured}, ${(l.distinct.share ?? 0) >= BARS.distinct ? 'pass' : 'fail'} (needs ${atLeast(BARS.distinct)}).`;
 }
 

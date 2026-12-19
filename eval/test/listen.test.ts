@@ -2,10 +2,10 @@
 // is what is asserted.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { importScores, prepareListening } from '../src/listen.ts';
-import type { ListenKey, ListenManifest, Scores } from '../src/listening.ts';
+import type { ListenKey, ListenManifest, Round2, Scores } from '../src/listening.ts';
 import { factory, fixtureRun } from './support/listening.ts';
 
 const wav = (path: string) => readFileSync(path);
@@ -26,11 +26,16 @@ test('the listening folder mixes Variations and baselines under opaque names, wi
         const { id } = key.items[item.key]!;
         assert.ok(wav(join(run.dir, 'listen', item.audio)).equals(wav(join(run.dir, 'renders', `${id}.wav`))), id);
       }
-      // The distinctness round hears the Variations only, under names of its own.
-      assert.equal(g.distinct.length, 4);
-      assert.ok(g.distinct.every((audio) => existsSync(join(run.dir, 'listen', audio)) && !g.items.some((i) => i.audio === audio)));
+      // The distinctness round, in a file of its own, names the Variations' sounds and no new copies.
+      const variations = g.items.filter((i) => key.items[i.key]!.origin === 'model').map((i) => i.audio);
+      assert.deepEqual([...run.read<Round2>('listen-round2.json').distinct[g.id]!].sort(), variations.sort());
       assert.equal(g.reference === undefined, g.id !== 'refine-darker', 'only a Refinement has a starting sound');
     }
+    // A sound with a twin in the folder would give away the one without: every file is used once, and no two are alike.
+    const files = readdirSync(join(run.dir, 'listen')).filter((f) => f.endsWith('.wav'));
+    const used = manifest.generations.flatMap((g) => [...g.items.map((i) => i.audio), ...(g.reference ? [g.reference] : [])]);
+    assert.deepEqual(files.sort(), used.sort());
+    assert.doesNotMatch(run.text('listen/listen.json'), /distinct/);
     // Nothing the page reads says where a sound came from.
     const shown = run.text('listen/listen.json') + readdirSync(join(run.dir, 'listen')).join(' ');
     assert.doesNotMatch(shown, /_v\d|baseline|model|nearest|keyword|factory|fixture/i);
@@ -127,6 +132,29 @@ test('scores from another session, out of range or for unknown items are refused
     // Preparing again would orphan imported scores.
     importScores(run.dir, good);
     await assert.rejects(prepareListening(run.dir, factory(24)), /listening\.json/);
+  } finally {
+    run.drop();
+  }
+});
+
+test('a Generation left with fewer than two Variations counts as not clearly distinct', async () => {
+  const run = await fixtureRun();
+  try {
+    const results = run.read<{ prompts: { id: string; variations: { outcome: string }[] }[] }>('results.json');
+    const fail = (id: string, from: number) => {
+      for (const v of results.prompts.find((p) => p.id === id)!.variations.slice(from)) v.outcome = 'failed';
+    };
+    fail('pad-concrete-1', 1);
+    fail('pad-concrete-2', 0);
+    writeFileSync(join(run.dir, 'results.json'), JSON.stringify(results));
+    await prepareListening(run.dir, factory(24));
+    const manifest = run.read<ListenManifest>('listen/listen.json');
+    assert.deepEqual(manifest.generations.map((g) => g.id).sort(), ['pad-concrete-1', 'refine-darker'], 'with nothing to hear there is nothing to rate');
+    assert.deepEqual(Object.keys(run.read<Round2>('listen-round2.json').distinct), ['refine-darker']);
+    importScores(run.dir, { scoresFormat: 1, session: manifest.session, ratings: {}, distinct: { 'refine-darker': true } });
+    const { listening } = run.read<any>('metrics.json');
+    assert.deepEqual([listening.distinct.ok, listening.distinct.total], [1, 3]);
+    assert.match(run.text('report.md'), /Clearly distinct by ear: 33\.3 % \(1\/3\)/);
   } finally {
     run.drop();
   }

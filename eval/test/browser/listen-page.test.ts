@@ -46,18 +46,28 @@ test('rate blind, lock, judge distinctness, export; the scores are those chosen 
     assert.doesNotMatch(await page.content(), /\.wav|_v\d|baseline|factory/i);
     assert.equal(await page.locator('section.distinct').count(), 0, 'not asked before the ratings are locked');
 
+    assert.equal(await page.getByLabel('Round 2 file').isVisible(), false, 'not asked for before the ratings are locked');
     // A reload keeps what was chosen.
     await page.reload();
     await page.getByLabel('Listening folder').setInputFiles(join(run.dir, 'listen'));
     await lock.click();
+    // Round 2 needs the file that says which sounds are Variations, asked for only now.
+    assert.equal(await page.locator('section.distinct').count(), 0);
+    await page.getByLabel('Round 2 file').setInputFiles(join(run.dir, 'listen-round2.json'));
     assert.ok(await generation.first().locator('.item input').first().isDisabled());
     const questions = page.locator('section.distinct');
+    await questions.first().waitFor();
     assert.equal(await questions.count(), manifest.generations.length);
     for (let n = 0; n < manifest.generations.length; n++) {
       assert.equal(await questions.nth(n).locator('audio').count(), 4);
       await questions.nth(n).getByRole('radio', { name: n === 0 ? 'No, too alike' : 'Yes, distinct' }).check();
     }
 
+    // The round 2 file is remembered too.
+    await page.reload();
+    await page.getByLabel('Listening folder').setInputFiles(join(run.dir, 'listen'));
+    await questions.first().waitFor();
+    assert.equal(await questions.count(), manifest.generations.length);
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export scores' }).click()]);
     const file = await download.path();
     const scores = JSON.parse(readFileSync(file, 'utf8')) as Scores;

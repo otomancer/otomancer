@@ -9,6 +9,9 @@ import type { Embedder } from './embed.ts';
 /** The decided factory set has 24 slots with a curated Prompt. With fewer, "nearest" says little: no verdict. */
 export const MIN_BASELINE_PATCHES = 24;
 
+export const noVerdict = (candidates: number): string =>
+  `no baseline verdict: ${candidates} factory Patch${candidates === 1 ? '' : 'es'} with a curated Prompt, ${MIN_BASELINE_PATCHES} needed`;
+
 export const curated = (entries: readonly FactoryEntry[]): (FactoryEntry & { readonly prompt: string })[] =>
   entries.filter((e): e is FactoryEntry & { readonly prompt: string } => !!e.prompt);
 

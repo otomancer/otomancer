@@ -1,17 +1,18 @@
 // Blind listening, by hand (docs/testing.md, Blind listening):
 //   pnpm eval:listen prepare <run dir>             the baselines, and the folder the listening page reads
 //   pnpm eval:listen scores <run dir> <file>       the page's export, into the run's report
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import type { StreamFetch } from '../../web/src/llm/adapter.ts';
 import { checkBaseUrl } from '../../web/src/providers/endpoints.ts';
 import { nativeRender } from '../../scripts/lib/render.ts';
-import { MIN_BASELINE_PATCHES } from './baseline.ts';
-import { EMBED_MODEL, EMBED_URL, httpEmbedder } from './embed.ts';
+import { MIN_BASELINE_PATCHES, noVerdict } from './baseline.ts';
+import { EMBED_MODEL, EMBED_URL, embeddingKey, httpEmbedder } from './embed.ts';
 import type { Embedder } from './embed.ts';
 import { importScores, prepareListening } from './listen.ts';
-import { KEY_VARIABLES, redactor } from './redact.ts';
+import { readJson } from './files.ts';
+import { redactor } from './redact.ts';
 
 const USAGE = `usage: pnpm eval:listen prepare <run dir> [--embed-url URL] [--embed-model ID]
        pnpm eval:listen scores <run dir> <scores.json>
@@ -35,12 +36,10 @@ function options(argv: string[]) {
 /** Connects only when there is something to embed: with no curated factory Prompt no key is needed. */
 function embedder(url: string, model: string): Embedder {
   if (checkBaseUrl(url) !== null) throw new Error('the embedding base URL must be https (or http on this computer), with no credentials, query or fragment');
-  // Each key goes to its own server only.
-  const variable = url === EMBED_URL ? KEY_VARIABLES.openai : KEY_VARIABLES.custom;
-  const key = process.env[variable]?.trim() || undefined;
+  const { variable, key, required } = embeddingKey(url, process.env);
   return (texts) => {
-    if (url === EMBED_URL && key === undefined) throw new Error(`set the ${variable} environment variable, or point --embed-url at a local server`);
-    return httpEmbedder({ baseUrl: url, model, ...(key !== undefined ? { apiKey: key } : {}) }, fetch as unknown as StreamFetch)(texts);
+    if (required && key === undefined) throw new Error(`set the ${variable} environment variable, or point --embed-url at a local server`);
+    return httpEmbedder({ baseUrl: url, model, ...(key !== undefined ? { apiKey: key } : {}) }, fetch as unknown as StreamFetch, redact)(texts);
   };
 }
 
@@ -54,14 +53,14 @@ try {
 try {
   const { command, dir, file, url, model } = chosen;
   if (command === 'scores') {
-    importScores(dir, JSON.parse(readFileSync(file!, 'utf8')));
+    importScores(dir, readJson(file!));
     console.log(`scores are in ${dir}/report.md`);
   } else {
     const embed = embedder(url, model);
     if (!existsSync(nativeRender)) throw new Error(`${nativeRender} is missing: run "pnpm build:native" first`);
     const done = await prepareListening(dir, { embed, embeddingModel: model });
-    if (done.candidates < MIN_BASELINE_PATCHES) console.log(`${done.candidates} factory Patch${done.candidates === 1 ? '' : 'es'} with a curated Prompt, ${MIN_BASELINE_PATCHES} needed: no baseline verdict`);
-    console.log(`${done.generations} Generations, ${done.items} sounds. Open eval/listen/index.html and choose ${dir}/listen`);
+    if (done.candidates < MIN_BASELINE_PATCHES) console.log(noVerdict(done.candidates));
+    console.log(`${done.generations} Generations, ${done.items} sounds. Open eval/listen/index.html and choose ${dir}/listen; round 2 asks for ${dir}/listen-round2.json`);
   }
 } catch (e) {
   process.stderr.write(`${redact((e as Error).message)}\n`);

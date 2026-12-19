@@ -14,9 +14,16 @@ export interface ListenManifest {
     readonly reference?: string;
     /** Variations and the baseline output, shuffled. */
     readonly items: readonly { readonly key: string; readonly audio: string }[];
-    /** The Variations alone, shuffled again, for "clearly distinct"; empty with fewer than two. */
-    readonly distinct: readonly string[];
   }[];
+}
+
+/**
+ * `listen-round2.json`, outside the listening folder and asked for once the ratings are locked: which of a
+ * Generation's sounds are its Variations, shuffled again. Those with fewer than two are not in it.
+ */
+export interface Round2 {
+  readonly session: string;
+  readonly distinct: Readonly<Record<string, readonly string[]>>;
 }
 
 /** `listen-key.json`, which the page never reads. */
@@ -69,6 +76,9 @@ const share = (answers: readonly boolean[]): Share => {
 export function summarizeListening(key: ListenKey, scores: Scores) {
   const rated = Object.entries(key.items).flatMap(([item, about]) => (scores.ratings[item] ? [{ ...about, ...scores.ratings[item] }] : []));
   const asked = Object.entries(key.generations).filter(([, g]) => g.askDistinct);
+  const answered = asked.flatMap(([id]) => (scores.distinct[id] === undefined ? [] : [scores.distinct[id]!]));
+  // Fewer than two Variations that succeeded are not "clearly distinct Variations": counted as no, without asking.
+  const unasked = Object.values(key.generations).filter((g) => !g.askDistinct).map(() => false);
 
   /** Model against its baseline, Generation by Generation, so that both are judged on the same Prompts. */
   const fit = (refinement: boolean): Fit => {
@@ -92,8 +102,9 @@ export function summarizeListening(key: ListenKey, scores: Scores) {
     usable: share(rated.filter((r) => r.origin === 'model').map((r) => r.usable)),
     fit: fit(false),
     refinementFit: fit(true),
-    distinct: share(asked.flatMap(([id]) => (scores.distinct[id] === undefined ? [] : [scores.distinct[id]!]))),
+    distinct: share([...answered, ...unasked]),
     distinctAsked: asked.length,
+    distinctAnswered: answered.length,
     baseline: key.baseline,
   };
 }

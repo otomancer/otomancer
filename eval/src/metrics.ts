@@ -1,4 +1,5 @@
 // The aggregates of a run and the verdicts on the model bars (docs/testing.md, Automatic metrics and Model bar).
+import { noVerdict } from './baseline.ts';
 import type { Listening } from './listening.ts';
 import type { PromptResult, RunInfo, VariationMetrics } from './types.ts';
 
@@ -74,7 +75,7 @@ function listeningCriteria(listening: Listening | null): Criterion[] {
   const unfinished = listening.complete ? '' : ` (listening incomplete: ${listening.rated} of ${listening.items} items)`;
   const { model, baseline, generations } = listening.fit;
   const { candidates, required } = listening.baseline;
-  const without = candidates < required ? `no baseline verdict: ${candidates} factory Patch${candidates === 1 ? '' : 'es'} with a curated Prompt, ${required} needed` : baseline === null ? 'no baseline verdict: no baseline output was scored' : null;
+  const without = candidates < required ? noVerdict(candidates) : baseline === null ? 'no baseline verdict: no baseline output was scored' : null;
   return [
     { ...usable, measured: `${percent(listening.usable)}${unfinished}`, status: listening.complete ? judged(listening.usable, BARS.default.usable) : 'pending' },
     {

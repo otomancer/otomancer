@@ -4,7 +4,8 @@
 (() => {
   /** @typedef {import('../src/listening.ts').ListenManifest} Manifest */
   /** @typedef {Manifest['generations'][number]} Generation */
-  /** @typedef {{ratings: Record<string, {fit?: number, usable?: boolean}>, distinct: Record<string, boolean>, locked: boolean}} State */
+  /** @typedef {import('../src/listening.ts').Round2} Round2 */
+  /** @typedef {{ratings: Record<string, {fit?: number, usable?: boolean}>, distinct: Record<string, boolean>, locked: boolean, round2?: Round2}} State */
 
   const byId = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
   const lock = /** @type {HTMLButtonElement} */ (byId('lock'));
@@ -81,9 +82,12 @@
     return section;
   }
 
+  /** The Generations round 2 asks about, once its file is in. */
+  const asked = () => manifest.generations.filter((g) => state.round2?.distinct[g.id]);
+
   function distinctSection(/** @type {Generation} */ g) {
     const section = el('section', { class: 'distinct' }, el('h2', {}, g.text));
-    for (const [i, file] of g.distinct.entries()) section.append(el('div', { class: 'sound' }, el('span', { class: 'name' }, `Sound ${i + 1}`), player(file)));
+    for (const [i, file] of (state.round2?.distinct[g.id] ?? []).entries()) section.append(el('div', { class: 'sound' }, el('span', { class: 'name' }, `Sound ${i + 1}`), player(file)));
     section.append(question(`distinct-${g.id}`, 'Are these clearly distinct?', [['yes', 'Yes, distinct', true], ['no', 'No, too alike', false]], state.distinct[g.id], false, (v) => (state.distinct[g.id] = v)));
     return section;
   }
@@ -92,15 +96,16 @@
 
   function progress() {
     const items = manifest.generations.reduce((n, g) => n + g.items.length, 0);
-    const asked = manifest.generations.filter((g) => g.distinct.length > 0).length;
-    byId('progress').textContent = state.locked ? `Round 2: ${Object.keys(state.distinct).length} of ${asked} groups` : `Round 1: ${rated()} of ${items} sounds`;
+    const second = state.round2 ? `Round 2: ${Object.keys(state.distinct).length} of ${asked().length} groups` : 'Round 2: choose its file';
+    byId('progress').textContent = state.locked ? second : `Round 1: ${rated()} of ${items} sounds`;
     lock.hidden = state.locked;
     lock.disabled = rated() < items;
   }
 
   function show() {
     // Round 2 comes first on the page once the ratings are locked; they stay below, read only.
-    const second = state.locked ? manifest.generations.filter((g) => g.distinct.length > 0).map(distinctSection) : [];
+    const second = state.locked ? asked().map(distinctSection) : [];
+    byId('round2').hidden = !state.locked;
     byId('session').replaceChildren(...second, ...manifest.generations.map(ratingSection));
     byId('bar').hidden = false;
     progress();
@@ -119,6 +124,22 @@
     } catch (e) {
       byId('session').replaceChildren();
       byId('bar').hidden = true;
+      byId('round2').hidden = true;
+      byId('problem').textContent = /** @type {Error} */ (e).message;
+    }
+  });
+
+  byId('round2-file').addEventListener('change', async (event) => {
+    const file = /** @type {HTMLInputElement} */ (event.target).files?.[0];
+    if (!file) return;
+    byId('problem').textContent = '';
+    try {
+      const chosen = /** @type {Round2} */ (JSON.parse(await file.text()));
+      if (chosen.session !== manifest.session || !chosen.distinct) throw new Error('this is not the round 2 file of this listening session');
+      state.round2 = chosen;
+      save();
+      show();
+    } catch (e) {
       byId('problem').textContent = /** @type {Error} */ (e).message;
     }
   });

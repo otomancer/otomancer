@@ -23,6 +23,7 @@ import { isProvider } from '../../web/src/providers/models.ts';
 import type { Provider } from '../../web/src/providers/models.ts';
 import { runNative } from '../../scripts/lib/render.ts';
 import { patchDistance } from './distance.ts';
+import { writeJson } from './files.ts';
 import { checkLanguage } from './language.ts';
 import { summarize } from './metrics.ts';
 import { KEY_VARIABLES, redactor } from './redact.ts';
@@ -150,7 +151,7 @@ export async function runEvaluation(options: RunOptions, deps: RunDeps): Promise
     complete: false,
   };
   const dir = newRunDir(options.runsDir, now(), options.model, forced);
-  const write = (path: string, value: unknown) => writeFileSync(join(dir, path), typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\n`);
+  const write = (path: string, value: unknown) => writeJson(join(dir, path), value);
   const records: GenerationRecord[] = [];
   const results: PromptResult[] = [];
   const save = (run: RunInfo) => {
@@ -159,7 +160,7 @@ export async function runEvaluation(options: RunOptions, deps: RunDeps): Promise
     write('records.json', records);
     write('results.json', { prompts: results });
     write('metrics.json', metrics);
-    write('report.md', renderReport(run, metrics));
+    writeFileSync(join(dir, 'report.md'), renderReport(run, metrics));
   };
 
   /** The Variations at `indices`, through the app's own fan-out, with the class of every failed attempt. */

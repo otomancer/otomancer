@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadFactory } from '../../web/src/factory/factory.ts';
 import { MIN_BASELINE_PATCHES, curated } from '../src/baseline.ts';
-import { httpEmbedder } from '../src/embed.ts';
+import { embeddingKey, httpEmbedder } from '../src/embed.ts';
 import type { ListenManifest } from '../src/listening.ts';
 import { fixtureRun } from './support/listening.ts';
 
@@ -58,6 +58,27 @@ async function embeddings() {
   return { url: `http://127.0.0.1:${(server.address() as { port: number }).port}/v1`, close: () => server.close() };
 }
 
+test('the endpoint key never goes to OpenAI, however its URL is spelled; the OpenAI key goes nowhere else', () => {
+  const env = { OPENAI_API_KEY: 'openai-key', LLM_SYNTH_ENDPOINT_API_KEY: 'endpoint-key' };
+  for (const url of ['https://api.openai.com/v1', 'https://api.openai.com/v1/', 'HTTPS://API.OpenAI.com:443/v1', 'https://api.openai.com./v1//', 'https://api.openai.com/V1', 'https://api.openai.com']) {
+    assert.deepEqual(embeddingKey(url, env), { variable: 'OPENAI_API_KEY', key: 'openai-key', required: true }, url);
+  }
+  for (const url of ['http://127.0.0.1:11434/v1', 'https://api.openai.com.example.org/v1', 'https://example.org/api.openai.com/v1']) {
+    assert.deepEqual(embeddingKey(url, env), { variable: 'LLM_SYNTH_ENDPOINT_API_KEY', key: 'endpoint-key', required: false }, url);
+  }
+});
+
+test('a failed embedding call reports no part of a key, wherever the body is cut', async () => {
+  const key = 'sk-SENTINEL-abcdefghij';
+  // The key straddles the 500-character limit of the message.
+  const fetchFn = async () => ({ status: 401, headers: { get: () => null }, body: null, text: async () => `${'x'.repeat(490)}${key} rejected` });
+  await assert.rejects(httpEmbedder({ baseUrl: 'https://example.org/v1', model: 'm', apiKey: key }, fetchFn)(['x']), (e: Error) => {
+    assert.doesNotMatch(e.message, /sk-SENT/);
+    assert.match(e.message, /status 401: x+\[redacted/);
+    return true;
+  });
+});
+
 test('prepare then scores, with the bundled factory set and no key; too few curated Prompts are said to be', async () => {
   const run = await fixtureRun();
   const server = await embeddings();
@@ -66,7 +87,7 @@ test('prepare then scores, with the bundled factory set and no key; too few cura
     assert.equal(prepared.status, 0, prepared.output);
     // Whatever the bundled set holds: only Init today, 24 curated Prompts once the factory batch lands.
     const count = curated(loadFactory()).length;
-    const said = new RegExp(`${count} factory Patch(es)? with a curated Prompt, ${MIN_BASELINE_PATCHES} needed: no baseline verdict`);
+    const said = new RegExp(`no baseline verdict: ${count} factory Patch(es)? with a curated Prompt, ${MIN_BASELINE_PATCHES} needed`);
     if (count < MIN_BASELINE_PATCHES) assert.match(prepared.output, said);
     else assert.doesNotMatch(prepared.output, /no baseline verdict/);
     assert.ok(readdirSync(join(run.dir, 'listen')).includes('listen.json'));

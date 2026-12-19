@@ -1,6 +1,6 @@
 // A run directory made ready for blind listening, and the scores brought back into its report.
 import { randomBytes, randomInt } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { PatchJson } from '@llm-synth/schema';
 import { loadFactory } from '../../web/src/factory/factory.ts';
@@ -8,8 +8,9 @@ import type { FactoryEntry } from '../../web/src/factory/factory.ts';
 import { chainAfter } from '../../web/src/llm/refine.ts';
 import { MIN_BASELINE_PATCHES, curated, keywordRefine, nearestNeighbour } from './baseline.ts';
 import type { Embedder } from './embed.ts';
+import { readJson, writeJson } from './files.ts';
 import { checkScores, summarizeListening } from './listening.ts';
-import type { ListenKey, ListenManifest, Origin } from './listening.ts';
+import type { ListenKey, ListenManifest, Origin, Round2 } from './listening.ts';
 import { summarize } from './metrics.ts';
 import { loadPromptSet } from './promptSet.ts';
 import { renderReport } from './report.ts';
@@ -24,10 +25,9 @@ export interface ListenDeps {
   readonly entries?: readonly FactoryEntry[];
 }
 
-type BaselineRecord = { readonly render: RenderResult } & ({ readonly kind: 'nearest-neighbour'; readonly factory: string; readonly similarity: number } | { readonly kind: 'keyword'; readonly rules: readonly string[] });
-
-const readJson = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
-const writeJson = (path: string, value: unknown) => writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
+/** How a Prompt's baseline was made. */
+type BaselineSource = { readonly kind: 'nearest-neighbour'; readonly factory: string; readonly similarity: number } | { readonly kind: 'keyword'; readonly rules: readonly string[] };
+type BaselineRecord = BaselineSource & { readonly render: RenderResult };
 const opaque = () => randomBytes(8).toString('hex');
 
 function shuffled<T>(items: readonly T[]): T[] {
@@ -44,8 +44,10 @@ export async function prepareListening(dir: string, deps: ListenDeps): Promise<{
   const run = readJson<RunInfo>(join(dir, 'run.json'));
   const set = loadPromptSet();
   if (run.identity.promptSetVersion !== set.promptSetVersion) throw new Error(`the run used Prompt set ${run.identity.promptSetVersion}, this checkout has ${set.promptSetVersion}`);
-  // Stress Prompts are not listened to, and a Generation with no Variation that succeeded has nothing to compare.
-  const results = readJson<{ prompts: PromptResult[] }>(join(dir, 'results.json')).prompts.filter((p) => p.category !== 'stress' && p.variations.some((v) => v.outcome === 'ok'));
+  // Stress Prompts are not listened to. A Generation with no Variation that succeeded has nothing to hear, but still
+  // counts as not distinct.
+  const scope = readJson<{ prompts: PromptResult[] }>(join(dir, 'results.json')).prompts.filter((p) => p.category !== 'stress');
+  const results = scope.filter((p) => p.variations.some((v) => v.outcome === 'ok'));
 
   const entries = deps.entries ?? loadFactory();
   const candidates = curated(entries).length;
@@ -69,19 +71,19 @@ export async function prepareListening(dir: string, deps: ListenDeps): Promise<{
 
   const baselines: Record<string, BaselineRecord> = {};
   const keyItems: Record<string, ListenKey['items'][string]> = {};
-  const keyGenerations: Record<string, ListenKey['generations'][string]> = {};
+  const keyGenerations: Record<string, ListenKey['generations'][string]> = Object.fromEntries(scope.map((p) => [p.id, { refinement: p.category === 'refinement', askDistinct: false }]));
+  const round2: Record<string, string[]> = {};
   const generations: ListenManifest['generations'][number][] = [];
 
   for (const prompt of results) {
     const source = set.prompts.find((p) => p.id === prompt.id)?.source;
     const sounds: { origin: Origin; id: string; wav: string }[] = prompt.variations.flatMap((v) => (v.outcome === 'ok' ? [{ origin: 'model' as const, id: v.id, wav: audioOf(v.id, `patches/${v.id}.json`) }] : []));
-    const variations = sounds.map((s) => s.wav);
 
     const id = `${prompt.id}_baseline`;
     const wav = join(dir, 'renders', `${id}.wav`);
-    const add = (origin: Origin, patch: PatchJson, provenance: object, record: object) => {
+    const add = (origin: Origin, patch: PatchJson, provenance: object, source: BaselineSource) => {
       writeJson(join(dir, 'baselines', `${prompt.id}.json`), { patch, provenance });
-      baselines[prompt.id] = { ...(record as { kind: 'keyword'; rules: string[] }), render: render(patch, wav) };
+      baselines[prompt.id] = { ...source, render: render(patch, wav) };
       sounds.push({ origin, id, wav });
     };
     let reference: string | undefined;
@@ -97,19 +99,26 @@ export async function prepareListening(dir: string, deps: ListenDeps): Promise<{
       if (near) add('nearest-neighbour', near.entry.patch, { prompt: near.entry.prompt }, { kind: 'nearest-neighbour', factory: near.entry.id, similarity: near.similarity });
     }
 
+    const variations: string[] = [];
     const items = shuffled(sounds).map((s) => {
       const key = opaque();
       keyItems[key] = { generation: prompt.id, origin: s.origin, id: s.id };
-      return { key, audio: copy(s.wav) };
+      // One file per sound: a second copy of each Variation would leave the baseline as the one without a twin.
+      const audio = copy(s.wav);
+      if (s.origin === 'model') variations.push(audio);
+      return { key, audio };
     });
-    const distinct = variations.length > 1 ? shuffled(variations).map(copy) : [];
-    keyGenerations[prompt.id] = { refinement: prompt.category === 'refinement', askDistinct: distinct.length > 0 };
-    generations.push({ id: prompt.id, text: prompt.text, ...(reference ? { reference } : {}), items, distinct });
+    if (variations.length > 1) {
+      round2[prompt.id] = shuffled(variations);
+      keyGenerations[prompt.id] = { refinement: prompt.category === 'refinement', askDistinct: true };
+    }
+    generations.push({ id: prompt.id, text: prompt.text, ...(reference ? { reference } : {}), items });
   }
 
   const session = opaque();
   writeJson(join(dir, 'baselines.json'), { embedding: neighbours.size > 0 ? deps.embeddingModel : null, candidates, required: MIN_BASELINE_PATCHES, prompts: baselines });
   writeJson(join(dir, 'listen-key.json'), { session, items: keyItems, generations: keyGenerations, baseline: { candidates, required: MIN_BASELINE_PATCHES } } satisfies ListenKey);
+  writeJson(join(dir, 'listen-round2.json'), { session, distinct: round2 } satisfies Round2);
   writeJson(join(dir, 'listen', 'listen.json'), { session, generations: shuffled(generations) } satisfies ListenManifest);
   return { generations: generations.length, items: Object.keys(keyItems).length, candidates };
 }

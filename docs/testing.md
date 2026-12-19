@@ -50,11 +50,12 @@ Each Prompt costs one call more than its 4 Variations: the repeat of Variation 1
 | `report.md` | the report | yes |
 | `baselines.json`, `baselines/<prompt id>.json` | per Prompt, the baseline's render checks and how it was made (factory slug and similarity, or keyword rules), the embedding model, and how many curated factory Prompts there were; then each baseline's Patch with provenance | yes |
 | `listen-key.json` | which listening item is which: its Prompt, origin (model, nearest-neighbour, keyword) and render | yes |
+| `listen-round2.json` | which sounds in `listen/` are Variations, for the second round | no (gitignored) |
 | `listening.json` | the scores exported by the listening page | yes |
-| `listen/` | what the page reads: `listen.json` and copies of the renders under random names | no (gitignored) |
+| `listen/` | what the page reads in the first round: `listen.json` and one copy of each sound under a random name | no (gitignored) |
 | `renders/<entryId>.wav` | the standard loudness test signal at 48 kHz, seed 0; `pnpm render patches/<entryId>.json --out x.wav` makes it again | no (gitignored) |
 
-The last five rows are added by [blind listening](#blind-listening). Baseline renders are `renders/<prompt id>_baseline.wav`.
+The last five rows are added by [blind listening](#blind-listening). Baseline renders are `renders/<prompt id>_baseline.wav`, and a Refinement's starting sound is `renders/<prompt id>_start.wav` (gitignored like the others).
 
 ### Automatic metrics
 
@@ -84,7 +85,7 @@ Per Variation, and aggregated per model:
 - For each item:
   - **fit to the Prompt**, 1–5;
   - **usable**, yes/no ("I would keep it as a starting point").
-- For each Generation: **clearly distinct Variations**, yes/no. This is asked in a second round, once the ratings are locked, over the Variations only: asking it earlier would show which sound is the baseline.
+- For each Generation: **clearly distinct Variations**, yes/no. This is asked in a second round, once the ratings are locked, over the Variations only: asking it earlier would show which sound is the baseline. A Generation with fewer than two successful Variations is not asked about and counts as **not** distinct.
 - A Refinement shows its starting sound as a labelled reference.
 - Listener: the project owner. Two or three more listeners are optional and never block a release; the report takes one listener's scores.
 - Scope: the Prompt set without the stress Prompts.
@@ -92,7 +93,7 @@ Per Variation, and aggregated per model:
 #### Listening to a run
 
 1. `pnpm build:native`, then `pnpm eval:listen prepare <run dir>`. It makes the baselines, renders them with the same test signal as the Variations and writes `<run dir>/listen/`.
-2. Open `eval/listen/index.html` in a browser (from disk, no server) and choose that `listen` folder. Choices are kept in the browser, so listening can be split over several sittings.
+2. Open `eval/listen/index.html` in a browser (from disk, no server) and choose that `listen` folder. Choices are kept in the browser, so listening can be split over several sittings. After locking the ratings, choose the run's `listen-round2.json` when the page asks for it.
 3. **Export scores**, then `pnpm eval:listen scores <run dir> <downloaded listening.json>`. It writes the scores into the run and the report again.
 
 Preparing again starts a new session with new names, so earlier exports no longer apply; it is refused once `listening.json` is in the run.
@@ -104,7 +105,7 @@ The report then has:
 - the same for Refinements against the keyword baseline, reported and not judged;
 - **clearly distinct %**, against the Directions lever.
 
-Usable and mean fit stay `pending` until every item is scored; distinctness is judged once every Generation is answered.
+Usable and mean fit stay `pending` until every item is scored; distinctness is judged once every Generation the page asks about is answered.
 
 ### Baselines
 

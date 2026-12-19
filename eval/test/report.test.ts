@@ -83,6 +83,7 @@ const heard = (over: Partial<Listening> = {}): Listening => ({
   refinementFit: { model: null, baseline: null, generations: 0 },
   distinct: { ok: 6, total: 7, share: 6 / 7 },
   distinctAsked: 7,
+  distinctAnswered: 7,
   baseline: { candidates: 24, required: 24 },
   ...over,
 });
