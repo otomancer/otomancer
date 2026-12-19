@@ -293,7 +293,6 @@
   "composer_nokey": "Generation is off until a provider key is added in Settings.",
   "composer_morph": "Morph is engaged. Leave Morph to generate a new sound.",
   "turn_new_sound": "New sound",
-  "turn_you": "You",
   "turn_running": "Generating. Your current sound keeps playing.",
   "turn_cancelled": "Cancelled. Nothing changed.",
   "turn_failed": "The Generation failed. Nothing changed.",

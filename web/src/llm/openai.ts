@@ -69,7 +69,7 @@ function errorFromEvent(error: unknown): LlmError {
   const code = isObject(error) && typeof error.code === 'string' ? error.code : '';
   const message = isObject(error) && typeof error.message === 'string' ? error.message : 'OpenAI reported an error';
   if (code === 'rate_limit_exceeded') return new LlmError('rate_limit', message);
-  if (code === 'invalid_api_key' || code === 'insufficient_quota') return new LlmError('auth', message);
+  if (code === 'invalid_api_key') return new LlmError('auth', message);
   return new LlmError('network', message);
 }
 

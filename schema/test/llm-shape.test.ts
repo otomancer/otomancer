@@ -129,3 +129,8 @@ test('fixed uses mod0..mod5 and macro0..macro3; only targets, chord and steps st
   assert.equal(a.properties.macros.maxItems, 4);
   assert.equal(a.properties.engine.properties.mod.minItems, 6);
 });
+
+test('a non-string explanation is refused, not turned into an empty one', () => {
+  const llm = patchToLlm(definition, initPatch(definition), 'arrays', 'x');
+  assert.equal(llmToPatch(definition, { ...llm, explanation: 5 }, 'arrays').ok, false);
+});

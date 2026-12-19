@@ -82,8 +82,6 @@ export interface Generator {
   cancel(): void;
 }
 
-const EFFORT = 'low';
-
 export function createGenerator(deps: GeneratorDeps): Generator {
   const now = deps.now ?? (() => Date.now());
   const uuid = deps.uuid ?? (() => globalThis.crypto.randomUUID());
@@ -136,7 +134,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     }
 
     try {
-      await finish(id, { text, provider, model, direction: direction.id }, result);
+      await finish(id, { text, provider, model, direction: direction.id, effort: request.effort }, result);
     } finally {
       running = false;
       controller = null;
@@ -145,8 +143,8 @@ export function createGenerator(deps: GeneratorDeps): Generator {
   }
 
   /** Applies a finished Variation: the entry and the current Patch on success, then the archive record. */
-  async function finish(id: string, ask: { text: string; provider: string; model: string; direction: string }, result: VariationResult): Promise<void> {
-    const { text, provider, model, direction } = ask;
+  async function finish(id: string, ask: { text: string; provider: string; model: string; direction: string; effort: string }, result: VariationResult): Promise<void> {
+    const { text, provider, model, direction, effort } = ask;
     let variation: VariationRecord;
     if (result.ok) {
       const entry = await deps.library.addEntry({
@@ -193,7 +191,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       text,
       provider,
       model,
-      effort: EFFORT,
+      effort,
       schemaVersion: definition.schemaVersion,
       contractVersion: CONTRACT_VERSION,
       variations: [variation],

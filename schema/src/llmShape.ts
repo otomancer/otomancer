@@ -229,7 +229,9 @@ export function llmToPatch(def: Definition, llm: unknown, shape: LlmShape): LlmT
   }
 
   if (errors.length > 0) return { ok: false, errors };
-  const explanation = typeof root.explanation === 'string' ? root.explanation : '';
+  if (typeof root.explanation !== 'string') errors.push({ path: 'explanation', reason: 'must be a string' });
+  if (errors.length > 0) return { ok: false, errors };
+  const explanation = root.explanation as string;
   return { ok: true, patch: { schemaVersion: def.schemaVersion, name: root.name as string, tempo: root.tempo as number, engine, macros, pattern } as PatchJson, explanation };
 }
 

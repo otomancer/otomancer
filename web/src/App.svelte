@@ -33,10 +33,9 @@
   import type { GeneratorState } from './state/generation.ts';
   import { createAdapter, hasAdapter } from './llm/adapters.ts';
   import type { StreamFetch } from './llm/adapter.ts';
-  import { DEFAULT_MODEL } from './providers/models.ts';
   import { createKeyStore } from './keys/keyStore.ts';
   import type { KeyStorage } from './keys/keyStore.ts';
-  import { DEFAULT_PROVIDER } from './providers/models.ts';
+  import { DEFAULT_MODEL, DEFAULT_PROVIDER } from './providers/models.ts';
   import type { Provider } from './providers/models.ts';
   import { PROVIDER_NAMES } from './providers/info.ts';
   import { testKey } from './providers/keyTest.ts';

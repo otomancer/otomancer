@@ -26,6 +26,8 @@
     schema_rejected: m.failure_schema_rejected,
     timeout: m.failure_timeout,
   };
+  const MODES: Record<string, () => string> = { off: m.pattern_mode_off, arp: m.pattern_mode_arp, sequence: m.pattern_mode_sequence, drone: m.pattern_mode_drone };
+  const modeLabel = (mode: string): string => (MODES[mode] ? t(MODES[mode]!) : mode);
   const v = $derived(turn.variation);
   const correction = (c: Correction): string => {
     const shown = (x: unknown) => (typeof x === 'number' ? fmt.number(x) : typeof x === 'string' ? x : JSON.stringify(x));
@@ -70,7 +72,7 @@
         <dt>{t(m.card_osc_a)}</dt>
         <dd data-testid="card-osc-a">{v.card.oscATable}</dd>
         <dt>{t(m.card_pattern)}</dt>
-        <dd data-testid="card-pattern">{v.card.patternMode} · {t(m.card_tempo, { bpm: fmt.number(v.card.tempo) })}</dd>
+        <dd data-testid="card-pattern">{modeLabel(v.card.patternMode)} · {t(m.card_tempo, { bpm: fmt.number(v.card.tempo) })}</dd>
       </dl>
       {#if !v.loaded}<p class="muted">{t(m.turn_kept_only)}</p>{/if}
     </section>

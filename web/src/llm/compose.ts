@@ -42,7 +42,7 @@ export function systemPrompt(): string {
     'Rules for the Macros:',
     '- There are exactly 4 Macros. Each is a performance knob that moves several parameters at once, relative to the values in `engine`.',
     "- Name each Macro from the imagery of the Prompt (an evocative word or two), not after a parameter.",
-    '- Give each Macro 2 to 6 targets, on `float` parameters only. A parameter appears once per Macro. `amount` is a signed percentage of the parameter\'s range; use the sign to say which way the knob turns the sound.',
+    '- Give each Macro up to 8 targets (usually 2 to 6), on `float` parameters only. A parameter appears once per Macro. `amount` is a signed percentage of the parameter\'s range; use the sign to say which way the knob turns the sound.',
     '',
     'Rules for the Pattern:',
     '- `pattern` is `null` unless the Prompt implies motion, rhythm or a drone. A sustained pad, a lead or a single bass note has no Pattern.',
@@ -105,5 +105,3 @@ export function composeRequest(input: ComposeInput): ComposedRequest {
     contractVersion: CONTRACT_VERSION,
   };
 }
-
-export { TEMPORARY_FEW_SHOT };
