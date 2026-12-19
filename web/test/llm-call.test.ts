@@ -106,3 +106,9 @@ test('Cancel during the retry wait aborts and throws', async () => {
   setTimeout(() => c.abort(), 10);
   await assert.rejects(r, { name: 'AbortError' });
 });
+
+test('usage is the sum over every attempt, so the record agrees with the spanned latency', async () => {
+  const u = (n: number) => ({ inputTokens: n, cachedInputTokens: 1, outputTokens: n * 2 });
+  const { result } = run([[{ text: '{' }, { done: 'end', usage: u(10) }], streamScript(GLASS_RAIN, { usage: u(5) })]);
+  assert.deepEqual((await result).usage, { inputTokens: 15, cachedInputTokens: 2, outputTokens: 30 });
+});

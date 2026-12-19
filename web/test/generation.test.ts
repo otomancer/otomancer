@@ -344,3 +344,18 @@ test('one failure class per card: timeout and runaway are reported, retried once
   assert.deepEqual(v.map((c) => c.retries), [0, 1, 1]);
   assert.equal(adapter.requests.length, 5);
 });
+
+test('a cancelled card can be retried, and a cancelled Retry does not leave its old failure in the archive', async () => {
+  const bad = [{ error: 'auth' as const }];
+  const { generator, records } = await setup([bad, [{ wait: 5000 }], streamScript(variant('Later'))]);
+  await generator.generate('x');
+  const id = generator.state.turns[0]!.id;
+  const run = generator.retry(id, 0);
+  await new Promise((r) => setTimeout(r, 20));
+  generator.cancel();
+  await run;
+  assert.equal(generator.state.turns[0]!.variations[0]!.status, 'cancelled');
+  assert.deepEqual((await records())[0]!.variations, [], 'the superseded failure is not archived');
+  await generator.retry(id, 0);
+  assert.equal(generator.state.turns[0]!.variations[0]!.status, 'ok');
+});

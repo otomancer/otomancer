@@ -5,7 +5,8 @@
 // - Not retried: `auth` and `schema_rejected`.
 // - A rejected schema is not a failure yet: the call is made again in unconstrained JSON mode (free, not the retry) and
 //   the caller is told so it can remember the model. A rejection in that mode too is final.
-import type { Adapter, LlmRequest } from './adapter.ts';
+import { NO_USAGE } from './adapter.ts';
+import type { Adapter, LlmRequest, Usage } from './adapter.ts';
 import { runVariation } from './variation.ts';
 import type { FailureClass, Limits, VariationResult } from './variation.ts';
 import type { Progress } from './parser.ts';
@@ -56,6 +57,7 @@ export async function runCall(input: CallInput): Promise<CallResult> {
   let unconstrained = input.unconstrained === true;
   let retries = 0;
   const started = Date.now();
+  let usage: Usage = NO_USAGE;
   for (;;) {
     const result = await runVariation({
       adapter: input.adapter,
@@ -64,7 +66,9 @@ export async function runCall(input: CallInput): Promise<CallResult> {
       ...(input.onProgress ? { onProgress: input.onProgress } : {}),
       ...(input.limits ? { limits: input.limits } : {}),
     });
-    const done = (): CallResult => ({ ...result, latencyMs: Date.now() - started, retries, unconstrained });
+    // Every attempt costs tokens, so the record's usage is the sum, like `latencyMs` which spans all attempts.
+    usage = { inputTokens: usage.inputTokens + result.usage.inputTokens, cachedInputTokens: usage.cachedInputTokens + result.usage.cachedInputTokens, outputTokens: usage.outputTokens + result.usage.outputTokens };
+    const done = (): CallResult => ({ ...result, usage, latencyMs: Date.now() - started, retries, unconstrained });
     if (result.ok) return done();
     if (result.failure === 'schema_rejected' && !unconstrained) {
       unconstrained = true;

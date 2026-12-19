@@ -40,9 +40,9 @@
   /** The card whose Explanation and report are shown: the current one, else the first finished one. */
   const shown = $derived<VariationView | undefined>(turn.variations[turn.selected ?? -1] ?? turn.variations.find((v) => v.status === 'ok'));
   const correction = (c: Correction): string => {
-    const shown = (x: unknown) => (typeof x === 'number' ? fmt.number(x) : typeof x === 'string' ? x : JSON.stringify(x));
-    if (c.kind === 'clamped') return t(m.report_clamped, { path: c.path, from: shown(c.from), to: shown(c.to) });
-    if (c.kind === 'truncated') return t(m.report_truncated, { path: c.path, from: shown(c.from), to: shown(c.to) });
+    const text = (x: unknown) => (typeof x === 'number' ? fmt.number(x) : typeof x === 'string' ? x : JSON.stringify(x));
+    if (c.kind === 'clamped') return t(m.report_clamped, { path: c.path, from: text(c.from), to: text(c.to) });
+    if (c.kind === 'truncated') return t(m.report_truncated, { path: c.path, from: text(c.from), to: text(c.to) });
     return t(m.report_deduplicated, { path: c.path });
   };
 </script>
@@ -73,11 +73,11 @@
         <div class="error" role="alert" data-testid="variation-failed" data-index={i} data-failure={v.failure}>
           <p class="direction">{directionLabel(v.direction)}</p>
           <p>{t(m.variation_failed, { reason: t(FAILURES[v.failure]) })}{#if v.retries > 0} {t(m.variation_retried)}{/if}</p>
+          {#if v.unconstrained}<p class="muted">{t(m.card_unconstrained)}</p>{/if}
           {#if v.failure === 'auth'}
             <button type="button" onclick={onsettings}>{t(m.failure_open_settings)}</button>
-          {:else}
-            <button type="button" data-testid="variation-retry" disabled={turn.status === 'running'} onclick={() => onretry(i)}>{t(m.variation_retry)}</button>
           {/if}
+          <button type="button" data-testid="variation-retry" disabled={turn.status === 'running'} onclick={() => onretry(i)}>{t(m.variation_retry)}</button>
         </div>
       {:else if v.card}
         <button type="button" class="card pick" class:current={v.loaded} aria-pressed={v.loaded} data-testid="variation-card" data-index={i} data-status="ok" data-entry={v.entryId} onclick={() => onselect(i)}>

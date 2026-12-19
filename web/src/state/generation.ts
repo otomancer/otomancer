@@ -16,7 +16,7 @@ import type { Progress } from '../llm/parser.ts';
 import type { GenerationRecord, VariationRecord } from '../llm/record.ts';
 import { runCall } from '../llm/call.ts';
 import type { CallResult } from '../llm/call.ts';
-import type { FailureClass } from '../llm/variation.ts';
+import type { FailureClass, Limits } from '../llm/variation.ts';
 import type { Correction } from '../validation/validate.ts';
 import type { RailItem } from '../library/entry.ts';
 import type { Library } from '../library/library.ts';
@@ -94,7 +94,7 @@ export interface GeneratorDeps {
   /** Test seam for the retry wait. */
   readonly sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
   /** Test seam for the call limits. */
-  readonly limits?: { readonly firstTokenMs: number; readonly totalMs: number };
+  readonly limits?: Limits;
 }
 
 export interface Generator {
@@ -104,7 +104,7 @@ export interface Generator {
   generate(prompt: string, count?: number): Promise<void>;
   /** Makes a finished Variation the current Patch (auditions it): no undo step is added. Refused while Morph is engaged. */
   select(turnId: string, index: number): void;
-  /** Runs a failed Variation again (`index`), or every failed one of the turn. */
+  /** Runs a failed or cancelled Variation again (`index`), or every such one of the turn. */
   retry(turnId: string, index?: number): Promise<void>;
   /** Aborts every call in flight. */
   cancel(): void;
@@ -124,6 +124,8 @@ interface TurnData {
   chosen: boolean;
   /** At least one load of this turn is on the undo stack. */
   loadedOnce: boolean;
+  /** The record is in the archive, so a later change to it must be written even if it is now empty. */
+  archived: boolean;
 }
 
 const emptyCard = (direction: string): VariationView => ({
@@ -180,6 +182,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       records: [],
       chosen: false,
       loadedOnce: false,
+      archived: false,
     });
     turns = [
       ...turns,
@@ -208,7 +211,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     const status = cards.some((v) => v.status === 'ok') ? 'done' : cards.some((v) => v.status === 'failed') ? 'failed' : 'cancelled';
     patchTurn(id, (t) => ({ ...t, status }));
     // Cancelled calls leave no trace: a Generation with nothing settled is not archived.
-    if (d.records.some((r) => r !== undefined)) await archive(id);
+    if (d.archived || d.records.some((r) => r !== undefined)) await archive(id);
   }
 
   async function runCard(id: string, index: number, resolved: Resolved, signal: AbortSignal): Promise<void> {
@@ -232,6 +235,8 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     } catch (e) {
       // Cancel: the card stays as cancelled, and nothing is recorded or changed for it.
       if ((e as Error).name !== 'AbortError') throw e;
+      // A retry that is cancelled supersedes the failure it was retrying.
+      d.records[index] = undefined;
       patchCard(id, index, (v) => ({ ...v, status: 'cancelled' }));
       return;
     }
@@ -307,6 +312,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       variations: d.records.filter((r): r is VariationRecord => r !== undefined),
     };
     await deps.library.addGeneration(record);
+    d.archived = true;
   }
 
   return {
@@ -328,7 +334,8 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       if (running) return;
       const turn = turns.find((t) => t.id === turnId);
       if (!turn) return;
-      const indices = index !== undefined ? (turn.variations[index]?.status === 'failed' ? [index] : []) : turn.variations.flatMap((v, i) => (v.status === 'failed' ? [i] : []));
+      const again = (v: VariationView | undefined) => v?.status === 'failed' || v?.status === 'cancelled';
+      const indices = index !== undefined ? (again(turn.variations[index]) ? [index] : []) : turn.variations.flatMap((v, i) => (again(v) ? [i] : []));
       if (indices.length === 0) return;
       const resolved = deps.resolve();
       if (resolved === null) return;

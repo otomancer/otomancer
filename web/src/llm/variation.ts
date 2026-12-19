@@ -49,15 +49,15 @@ export async function runVariation(input: VariationInput): Promise<VariationResu
   // The call runs on its own signal, so a limit can abort it without looking like a Cancel.
   const own = new AbortController();
   let limit: 'timeout' | 'runaway' | null = null;
-  const stop_ = (why: 'timeout' | 'runaway') => {
+  const abortFor = (why: 'timeout' | 'runaway') => {
     limit ??= why;
     own.abort();
   };
   const onCancel = () => own.abort(signal.reason);
   if (signal.aborted) onCancel();
   else signal.addEventListener('abort', onCancel, { once: true });
-  let firstToken: ReturnType<typeof setTimeout> | undefined = setTimeout(() => stop_('timeout'), limits.firstTokenMs);
-  const total = setTimeout(() => stop_('timeout'), limits.totalMs);
+  let firstToken: ReturnType<typeof setTimeout> | undefined = setTimeout(() => abortFor('timeout'), limits.firstTokenMs);
+  const total = setTimeout(() => abortFor('timeout'), limits.totalMs);
   const failed = (failure: FailureClass, message?: string, retryAfterMs?: number): VariationResult => ({ ok: false, failure, ...(message !== undefined ? { message } : {}), ...(retryAfterMs !== undefined ? { retryAfterMs } : {}), usage, latencyMs: now() - started });
 
   try {
@@ -68,7 +68,7 @@ export async function runVariation(input: VariationInput): Promise<VariationResu
         const progress = parser.push(event.text);
         input.onProgress?.(progress);
         if (parser.longestWhitespaceRun > RUNAWAY_WHITESPACE) {
-          stop_('runaway');
+          abortFor('runaway');
           break;
         }
       }
