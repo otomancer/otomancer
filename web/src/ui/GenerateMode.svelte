@@ -46,7 +46,9 @@
     thread,
     generationOff,
     providerName,
+    refineName,
     ongenerate,
+    onrefine,
     onselectvariation,
     onretryvariation,
     oncancelgeneration,
@@ -77,10 +79,13 @@
     /** The Generations of this session (docs/ui.md, Thread). */
     thread: GeneratorState;
     /** Why the composer cannot send, or null. */
-    generationOff: 'nokey' | 'morph' | 'unsupported' | null;
+    generationOff: 'nokey' | 'unsupported' | null;
     /** The active provider's name. */
     providerName: string;
+    /** The Patch Refine would start from (B while Morph is engaged), by label name; null when there is none. */
+    refineName: string | null;
     ongenerate: (prompt: string, count: number) => void;
+    onrefine: (instruction: string, count: number) => void;
     onselectvariation: (turnId: string, index: number) => void;
     onretryvariation: (turnId: string, index?: number) => void;
     oncancelgeneration: () => void;
@@ -127,7 +132,7 @@
     {#each thread.turns as turn (turn.id)}
       <ThreadTurn {turn} {onsettings} onselect={(i) => onselectvariation(turn.id, i)} onretry={(i) => onretryvariation(turn.id, i)} />
     {/each}
-    <Composer provider={providerName} running={thread.running} off={generationOff} {ongenerate} oncancel={oncancelgeneration} onaddkey={onsettings} />
+    <Composer provider={providerName} running={thread.running} off={generationOff} {refineName} morph={morph.engaged} {ongenerate} {onrefine} oncancel={oncancelgeneration} onaddkey={onsettings} />
   </section>
   <section class="design" data-testid="design-panel">
     <h2>{t(m.design_title)}</h2>

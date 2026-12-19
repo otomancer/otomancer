@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition, llmJsonSchema, llmToPatch } from '@llm-synth/schema';
+import { definition, initPatch, llmJsonSchema, llmToPatch } from '@llm-synth/schema';
 import { CONTRACT_VERSION, DIRECTIONS, composeRequest, systemPrompt } from '../src/llm/compose.ts';
 import { TEMPORARY_FEW_SHOT, fewShotPairs } from '../src/llm/fewShot.ts';
 import { validatePatch } from '../src/validation/validate.ts';
@@ -67,4 +67,43 @@ test('the temporary few-shot examples are marked, and each maps and validates wi
   }
   assert.ok(TEMPORARY_FEW_SHOT.every((e) => e.temporary === true));
   assert.ok(TEMPORARY_FEW_SHOT.some((e) => e.patternMode === 'arp') && TEMPORARY_FEW_SHOT.some((e) => e.patternMode === null));
+});
+
+const base = () => ({ ...initPatch(definition), name: 'Stored name' });
+
+test('a Refinement request shares the prefix, uses the Refinement schema and sends the Patch under its label name, with the text chain', () => {
+  const plain = composeRequest(input('p'));
+  const r = composeRequest({
+    ...input('darker'),
+    refinement: { patch: base(), name: 'Renamed', chain: { prompt: 'glassy rain', refinements: ['slower', 'more squirrels'] } },
+  });
+  assert.equal(r.system, plain.system);
+  assert.match(r.system, /changesMacros/);
+  assert.deepEqual(r.schema, llmJsonSchema(definition, 'arrays', { refinement: true }));
+  assert.notEqual(r.cacheKey, plain.cacheKey);
+  assert.match(r.user, /^Refine the current Patch\./);
+  assert.match(r.user, /Instruction: darker/);
+  assert.match(r.user, /Original Prompt: glassy rain/);
+  assert.match(r.user, /1\. slower\n2\. more squirrels/);
+  assert.match(r.user, /Name: Renamed/);
+  const json = JSON.parse(r.user.slice(r.user.indexOf('Current Patch:\n') + 'Current Patch:\n'.length));
+  assert.equal(json.name, 'Renamed');
+  assert.equal(json.pattern, null, 'an off Pattern is sent as null, as the LLM writes it');
+  assert.equal('explanation' in json, false);
+  assert.equal(JSON.stringify(json).includes('"value"'), false, 'no Macro positions');
+  assert.ok(r.contractVersion === CONTRACT_VERSION);
+});
+
+test('with no Prompt in the chain, only the Patch and the name are sent', () => {
+  const r = composeRequest({ ...input('brighter'), refinement: { patch: base(), name: 'Captured one' } });
+  assert.doesNotMatch(r.user, /Original Prompt|Earlier instructions/);
+  assert.match(r.user, /Name: Captured one/);
+});
+
+test('the few-shot answers of a Refinement request carry the booleans so they match its schema', () => {
+  const r = composeRequest({ ...input('x'), refinement: { patch: base(), name: 'n' } });
+  for (const pair of r.examples) {
+    const mapped = llmToPatch(definition, JSON.parse(pair.assistant), 'arrays', { refinement: true });
+    assert.ok(mapped.ok);
+  }
 });

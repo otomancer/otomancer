@@ -6,6 +6,7 @@
 // - A rejected schema is not a failure yet: the call is made again in unconstrained JSON mode (free, not the retry) and
 //   the caller is told so it can remember the model. A rejection in that mode too is final.
 import { NO_USAGE } from './adapter.ts';
+import type { PatchJson } from '@llm-synth/schema';
 import type { Adapter, LlmRequest, Usage } from './adapter.ts';
 import { runVariation } from './variation.ts';
 import type { FailureClass, Limits, VariationResult } from './variation.ts';
@@ -28,6 +29,8 @@ export interface CallInput {
   /** The schema was rejected and the call switched to unconstrained mode. */
   readonly onFallback?: () => void;
   readonly limits?: Limits;
+  /** A Refinement: see `VariationInput.refinement`. */
+  readonly refinement?: { readonly base: PatchJson };
   /** Waits `ms`, throwing the platform's `AbortError` when `signal` fires. */
   readonly sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
 }
@@ -65,6 +68,7 @@ export async function runCall(input: CallInput): Promise<CallResult> {
       signal: input.signal,
       ...(input.onProgress ? { onProgress: input.onProgress } : {}),
       ...(input.limits ? { limits: input.limits } : {}),
+      ...(input.refinement ? { refinement: input.refinement } : {}),
     });
     // Every attempt costs tokens, so the record's usage is the sum, like `latencyMs` which spans all attempts.
     usage = { inputTokens: usage.inputTokens + result.usage.inputTokens, cachedInputTokens: usage.cachedInputTokens + result.usage.cachedInputTokens, outputTokens: usage.outputTokens + result.usage.outputTokens };

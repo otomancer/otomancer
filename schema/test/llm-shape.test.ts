@@ -134,3 +134,26 @@ test('a non-string explanation is refused, not turned into an empty one', () => 
   const llm = patchToLlm(definition, initPatch(definition), 'arrays', 'x');
   assert.equal(llmToPatch(definition, { ...llm, explanation: 5 }, 'arrays').ok, false);
 });
+
+for (const shape of SHAPES) {
+  test(`${shape}: a Refinement schema starts with changesMacros and changesPattern; the plain one has neither`, () => {
+    const s = llmJsonSchema(definition, shape, { refinement: true }) as Node;
+    assert.deepEqual(Object.keys(s.properties), ['changesMacros', 'changesPattern', 'engine', 'tempo', 'macros', 'pattern', 'name', 'explanation']);
+    assert.deepEqual(s.required, Object.keys(s.properties));
+    assert.equal(s.properties.changesMacros.type, 'boolean');
+    assert.equal(s.properties.changesPattern.type, 'boolean');
+    assert.equal(Object.hasOwn((llmJsonSchema(definition, shape) as Node).properties, 'changesMacros'), false);
+  });
+
+  test(`${shape}: a Refinement answer maps back with its declarations, and needs both booleans`, () => {
+    const llm = patchToLlm(definition, initPatch(definition), shape, 'x');
+    const answer = { changesMacros: false, changesPattern: true, ...llm };
+    const back = llmToPatch(definition, answer, shape, { refinement: true });
+    assert.ok(back.ok);
+    assert.equal(back.changesMacros, false);
+    assert.equal(back.changesPattern, true);
+    assert.equal(llmToPatch(definition, llm, shape, { refinement: true }).ok, false, 'booleans missing');
+    assert.equal(llmToPatch(definition, { ...answer, changesPattern: 'yes' }, shape, { refinement: true }).ok, false);
+    assert.equal(llmToPatch(definition, answer, shape).ok, false, 'a plain answer must not carry them');
+  });
+}

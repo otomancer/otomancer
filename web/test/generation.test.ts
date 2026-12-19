@@ -12,6 +12,8 @@ import { CONTRACT_VERSION } from '../src/llm/compose.ts';
 import { DEFAULT_MODEL } from '../src/providers/models.ts';
 import { GLASS_RAIN } from './support/glassRain.ts';
 import type { GenerationRecord } from '../src/llm/record.ts';
+import type { RefineSource } from '../src/llm/refine.ts';
+import type { MorphSource } from '../src/state/morph.ts';
 import { openDb } from '../src/library/idb.ts';
 
 async function setup(scripts: Parameters<typeof createMockAdapter>[0], overrides: Partial<GeneratorDeps> = {}) {
@@ -358,4 +360,145 @@ test('a cancelled card can be retried, and a cancelled Retry does not leave its 
   assert.deepEqual((await records())[0]!.variations, [], 'the superseded failure is not archived');
   await generator.retry(id, 0);
   assert.equal(generator.state.turns[0]!.variations[0]!.status, 'ok');
+});
+
+// ---- Refinement and Generation during Morph (ticket 22) ----
+
+const refined = (change: (llm: Record<string, any>) => void = () => {}, declared = { changesMacros: false, changesPattern: false }) => { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const llm = JSON.parse(GLASS_RAIN) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  change(llm);
+  return JSON.stringify({ ...declared, ...llm });
+};
+
+/** Generates "glassy rain" so there is a Library entry with a Prompt to refine, and returns its refine source. */
+async function withGlassRain(second: Parameters<typeof createMockAdapter>[0], overrides: Partial<GeneratorDeps> = {}) {
+  const ctx = await setup([streamScript(GLASS_RAIN), ...second], overrides);
+  await ctx.generator.generate('glassy rain');
+  const item = ctx.library.state.items.find((i) => i.origin === 'variation')!;
+  const source = (extra: Partial<RefineSource> = {}): RefineSource => ({ entryId: item.id, name: item.name, patch: ctx.store.state.patch, provenance: item.provenance, ...extra });
+  return { ...ctx, item, source };
+}
+
+test('a Refinement sends the Patch, the instruction and the text chain, and its Variation records the chain', async () => {
+  const { library, store, generator, adapter, records, item, source } = await withGlassRain([streamScript(refined((llm) => (llm.engine.filter.cutoff = 600)))]);
+  store.setMacroPosition(0, 0.6);
+  await generator.refine(source(), 'darker');
+
+  const request = adapter.requests[1]!;
+  assert.match(request.user, /Instruction: darker/);
+  assert.match(request.user, /Original Prompt: glassy rain/);
+  assert.match(request.user, /Name: Glass Rain/);
+  assert.equal(JSON.stringify(request.schema).includes('changesMacros'), true);
+
+  const entries = library.state.items.filter((i) => i.origin === 'variation');
+  assert.equal(entries.length, 2);
+  const child = entries.find((e) => e.id !== item.id)!;
+  assert.equal(child.provenance.prompt, 'glassy rain');
+  assert.deepEqual(child.provenance.refinements, ['darker']);
+  assert.equal(child.provenance.links?.source, item.id);
+  assert.equal((child.patch as { engine: { filter: { cutoff: number } } }).engine.filter.cutoff, 600);
+
+  assert.equal(store.state.patch.engine.filter.cutoff, 600);
+  assert.equal(store.state.patch.macros[0]!.value, 0.6, 'the live Macro position is kept');
+  const [first, second] = await records();
+  const record = [first!, second!].find((r) => r.kind === 'refinement')!;
+  assert.equal(record.text, 'darker');
+  assert.deepEqual(record.source, { entryId: item.id, generationId: item.provenance.links?.generation });
+  assert.equal(record.variations[0]!.changesMacros, false);
+  assert.equal(record.variations[0]!.changesPattern, false);
+});
+
+test('refining a Refinement extends the chain', async () => {
+  const { library, generator, source, item } = await withGlassRain([streamScript(refined()), streamScript(refined())]);
+  await generator.refine(source(), 'darker');
+  const child = library.state.items.find((i) => i.origin === 'variation' && i.id !== item.id)!;
+  await generator.refine(source({ entryId: child.id, name: child.name, provenance: child.provenance }), 'slower');
+  const grandchild = library.state.items.filter((i) => i.origin === 'variation').find((i) => i.provenance.refinements?.length === 2)!;
+  assert.deepEqual(grandchild.provenance.refinements, ['darker', 'slower']);
+  assert.equal(grandchild.provenance.prompt, 'glassy rain');
+});
+
+test('a Patch with no Prompt sends only the Patch and the name, and its result has only the instruction as chain', async () => {
+  const { library, generator, adapter, source } = await withGlassRain([streamScript(refined())]);
+  await generator.refine(source({ entryId: null, name: 'My edit', provenance: {} }), 'brighter');
+  const request = adapter.requests[1]!;
+  assert.doesNotMatch(request.user, /Original Prompt|Earlier instructions/);
+  assert.match(request.user, /Name: My edit/);
+  const child = library.state.items.filter((i) => i.origin === 'variation').find((i) => i.provenance.refinements)!;
+  assert.equal(child.provenance.prompt, undefined);
+  assert.deepEqual(child.provenance.refinements, ['brighter']);
+  assert.equal(child.provenance.links?.source, undefined);
+});
+
+test('undeclared Macro changes are restored and noted in the card and the record; the card lists before -> after', async () => {
+  const { generator, states, records, source } = await withGlassRain([streamScript(refined((llm) => { llm.engine.filter.cutoff = 900; llm.macros[0].name = 'Nope'; }))]);
+  await generator.refine(source(), 'darker');
+  const card = states.at(-1)!.turns.at(-1)!.variations[0]!;
+  assert.equal(card.card!.macroNames[0], 'Shimmer');
+  assert.deepEqual(card.report.map((c) => [c.kind, c.path]), [['restored', 'macros']]);
+  assert.deepEqual(card.changes!.params.map((p) => p.id), ['filter.cutoff']);
+  assert.equal(card.changes!.params[0]!.after, 900);
+  assert.equal(card.changes!.macros, false);
+  const record = (await records()).find((r) => r.kind === 'refinement')!;
+  assert.deepEqual(record.variations[0]!.validationReport.map((c) => c.kind), ['restored']);
+  assert.equal(states.at(-1)!.turns.at(-1)!.kind, 'refinement');
+  assert.equal(states.at(-1)!.turns.at(-1)!.sourceName, 'Glass Rain');
+});
+
+function morphFake(b: MorphSource | null = null) {
+  const calls: MorphSource[] = [];
+  const morph = { on: true, engaged: () => morph.on, setB: (next: MorphSource) => void calls.push(next) };
+  return { morph, calls, b };
+}
+
+test('while Morph is engaged a Generation replaces B: nothing is loaded, no undo step, the Library and the record still get it', async () => {
+  const { morph, calls } = morphFake();
+  const { library, store, generator, loaded, records } = await setup([streamScript(GLASS_RAIN)], { morph });
+  store.setMorphLocked(true);
+  await generator.generate('glassy rain', 1);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0]!.name, 'Glass Rain');
+  assert.equal(calls[0]!.patch.name, 'Glass Rain');
+  assert.equal(calls[0]!.id, library.state.items.find((i) => i.origin === 'variation')!.id);
+  assert.equal(calls[0]!.provenance.prompt, 'glassy rain');
+  assert.equal(store.state.patch.name, 'Init');
+  assert.deepEqual(loaded, []);
+  assert.equal(store.state.canUndo, false);
+  assert.equal((await records()).length, 1);
+});
+
+test('clicking a card during Morph makes it B; a Refinement during Morph refines B and its result becomes B', async () => {
+  const { morph, calls } = morphFake();
+  const { generator, states, store, adapter, library } = await setup([streamScript(GLASS_RAIN), streamScript(GLASS_RAIN), streamScript(refined((llm) => (llm.name = 'Darker Rain')))], { morph });
+  store.setMorphLocked(true);
+  await generator.generate('glassy rain', 2);
+  const turnId = states.at(-1)!.turns[0]!.id;
+  assert.equal(calls.length, 1, 'the first to complete is B');
+  generator.select(turnId, 1);
+  assert.equal(calls.length, 2);
+  assert.equal(states.at(-1)!.turns[0]!.selected, 1);
+
+  const b = calls[1]!;
+  await generator.refine({ entryId: b.id, name: b.name, patch: b.patch, provenance: b.provenance }, 'darker');
+  assert.equal(calls.length, 3);
+  assert.equal(calls[2]!.name, 'Darker Rain');
+  assert.deepEqual(calls[2]!.provenance.refinements, ['darker']);
+  assert.match(adapter.requests.at(-1)!.user, /Original Prompt: glassy rain/);
+  assert.equal(states.at(-1)!.turns.at(-1)!.target, 'b');
+  assert.equal(store.state.canUndo, false);
+  assert.equal(library.state.items.filter((i) => i.origin === 'variation').length, 3);
+});
+
+test('a Generation started for B does not load into A when Morph was left meanwhile', async () => {
+  const { morph, calls } = morphFake();
+  const { generator, store, library, loaded } = await setup([[{ wait: 5 }, ...streamScript(GLASS_RAIN)]], { morph });
+  store.setMorphLocked(true);
+  const run = generator.generate('x');
+  morph.on = false;
+  store.setMorphLocked(false);
+  await run;
+  assert.equal(calls.length, 0);
+  assert.deepEqual(loaded, []);
+  assert.equal(store.state.patch.name, 'Init');
+  assert.ok(library.state.items.some((i) => i.origin === 'variation'), 'still kept in the Library');
 });

@@ -7,7 +7,11 @@
 // 1-4 Variations run in parallel, one call each, with distinct directions; cards keep direction order. The first to
 // complete is loaded (one undo step) unless the user has already picked a card; clicking a card auditions it and adds
 // no undo step. Every `ok` Variation is a Library entry. A failed card shows its class and can be retried on its own.
-// `new` only: Refinement and Generation during Morph are ticket 22.
+//
+// Refinement ([Refinement](../../../docs/generation-contract.md#refinement)) is the same machine with a Patch to start from:
+// the request carries it and its text chain, undeclared Macro and Pattern changes are restored, and the card lists what
+// changed. While Morph is engaged the composer targets B ([Generation during Morph](../../../docs/generation-contract.md#generation-during-morph)):
+// the first Variation replaces B, clicking a card makes it B, a Refinement refines B, and none of it is an undo step.
 import { definition } from '@llm-synth/schema';
 import type { Adapter } from '../llm/adapter.ts';
 import type { PatchJson } from '@llm-synth/schema';
@@ -20,6 +24,9 @@ import type { FailureClass, Limits } from '../llm/variation.ts';
 import type { Correction } from '../validation/validate.ts';
 import type { RailItem } from '../library/entry.ts';
 import type { Library } from '../library/library.ts';
+import { chainAfter, diffPatches, refinementInput } from '../llm/refine.ts';
+import type { Changes, RefineSource } from '../llm/refine.ts';
+import type { MorphSource } from './morph.ts';
 import type { PatchStore } from './patchStore.ts';
 
 /** What a Variation card shows ([UI v1, Generate mode](../../../docs/ui.md#generate-mode)). */
@@ -48,14 +55,21 @@ export interface VariationView {
   readonly loaded: boolean;
   /** Automatic retries used. */
   readonly retries: number;
+  /** A Refinement's result: what changed from the Patch refined, before -> after. */
+  readonly changes: Changes | null;
   /** The call ran in unconstrained JSON mode (the schema was rejected, or the debug flag forced it). */
   readonly unconstrained: boolean;
 }
 
 export interface Turn {
   readonly id: string;
-  readonly kind: 'new';
+  readonly kind: 'new' | 'refinement';
+  /** The Prompt, or the Refinement instruction. */
   readonly text: string;
+  /** A Refinement: the label name of the Patch refined. */
+  readonly sourceName: string | null;
+  /** Where the result goes: the current Patch (A), or B while Morph is engaged. */
+  readonly target: 'a' | 'b';
   /** `done`: at least one Variation is usable. `failed`: every Variation failed. */
   readonly status: 'running' | 'done' | 'failed' | 'cancelled';
   readonly provider: string;
@@ -83,6 +97,8 @@ export interface Resolved {
 export interface GeneratorDeps {
   readonly library: Pick<Library, 'addEntry' | 'addGeneration'>;
   readonly store: Pick<PatchStore, 'loadPatch' | 'state'>;
+  /** Morph, when the app has one: while it is engaged a Generation targets B, and no Patch is loaded. */
+  readonly morph?: { readonly engaged: () => boolean; readonly setB: (b: MorphSource) => void };
   /** `null` when Generation is off (no key): nothing is called. */
   readonly resolve: () => Resolved | null;
   /** A Variation was loaded as the current Patch. */
@@ -102,7 +118,9 @@ export interface Generator {
   subscribe(listener: (state: GeneratorState) => void): () => void;
   /** Starts a Generation of `count` (1-4) Variations. */
   generate(prompt: string, count?: number): Promise<void>;
-  /** Makes a finished Variation the current Patch (auditions it): no undo step is added. Refused while Morph is engaged. */
+  /** Starts a Refinement of `source` with `count` (1-4) Variations. */
+  refine(source: RefineSource, instruction: string, count?: number): Promise<void>;
+  /** Makes a finished Variation the current Patch (auditions it): no undo step is added. While Morph is engaged it makes it B. */
   select(turnId: string, index: number): void;
   /** Runs a failed or cancelled Variation again (`index`), or every such one of the turn. */
   retry(turnId: string, index?: number): Promise<void>;
@@ -112,6 +130,11 @@ export interface Generator {
 
 /** What the generator keeps per turn beyond the view: the Patches, entries and the record being built. */
 interface TurnData {
+  kind: 'new' | 'refinement';
+  /** The Refinement's starting point, as given. */
+  source: RefineSource | null;
+  /** Morph was engaged when the Generation started: the result is for B. */
+  targetB: boolean;
   text: string;
   provider: string;
   model: string;
@@ -140,6 +163,7 @@ const emptyCard = (direction: string): VariationView => ({
   entryId: null,
   loaded: false,
   retries: 0,
+  changes: null,
   unconstrained: false,
 });
 
@@ -164,14 +188,21 @@ export function createGenerator(deps: GeneratorDeps): Generator {
   const patchCard = (id: string, index: number, change: (v: VariationView) => VariationView) =>
     patchTurn(id, (t) => ({ ...t, variations: t.variations.map((v, i) => (i === index ? change(v) : v)) }));
 
-  async function generate(prompt: string, count = 1): Promise<void> {
-    const text = prompt.trim();
+  const generate = (prompt: string, count = 1) => start(null, prompt, count);
+  const refine = (source: RefineSource, instruction: string, count = 1) => start(source, instruction, count);
+
+  async function start(source: RefineSource | null, input: string, count: number): Promise<void> {
+    const text = input.trim();
     if (running || text === '') return;
     const resolved = deps.resolve();
     if (resolved === null) return;
     const n = Math.min(MAX_VARIATIONS, Math.max(1, Math.floor(count)));
     const id = uuid();
+    const targetB = deps.morph?.engaged() === true;
     data.set(id, {
+      kind: source ? 'refinement' : 'new',
+      source,
+      targetB,
       text,
       provider: resolved.provider,
       model: resolved.model,
@@ -186,7 +217,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     });
     turns = [
       ...turns,
-      { id, kind: 'new', text, status: 'running', provider: resolved.provider, model: resolved.model, variations: DIRECTIONS.slice(0, n).map((d) => emptyCard(d.id)), selected: null },
+      { id, kind: source ? 'refinement' : 'new', text, sourceName: source?.name ?? null, target: targetB ? 'b' : 'a', status: 'running', provider: resolved.provider, model: resolved.model, variations: DIRECTIONS.slice(0, n).map((d) => emptyCard(d.id)), selected: null },
     ];
     await runBatch(id, resolved, Array.from({ length: n }, (_, i) => i));
   }
@@ -218,10 +249,12 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     const d = data.get(id)!;
     const direction = DIRECTIONS[index]!;
     let result: CallResult;
+    const refinement = d.source ? refinementInput(d.source) : null;
     try {
       result = await runCall({
         adapter: resolved.adapter,
-        makeRequest: (unconstrained) => composeRequest({ shape: resolved.adapter.shape, model: resolved.model, prompt: d.text, direction, unconstrained }),
+        makeRequest: (unconstrained) => composeRequest({ shape: resolved.adapter.shape, model: resolved.model, prompt: d.text, direction, unconstrained, ...(refinement ? { refinement } : {}) }),
+        ...(refinement ? { refinement: { base: refinement.patch } } : {}),
         signal,
         unconstrained: resolved.unconstrained === true,
         onProgress: (progress) => patchCard(id, index, (v) => ({ ...v, progress })),
@@ -250,10 +283,17 @@ export function createGenerator(deps: GeneratorDeps): Generator {
   /** A completed Variation: its Library entry, and the current Patch when it is the first and nothing was picked. */
   async function applyOk(id: string, index: number, result: Extract<CallResult, { ok: true }>): Promise<void> {
     const d = data.get(id)!;
+    const chain = d.source ? chainAfter(d.source, d.text) : null;
     const entry = await deps.library.addEntry({
       origin: 'variation',
       patch: result.patch,
-      provenance: { prompt: d.text, explanation: result.explanation, provider: d.provider, model: d.model, links: { generation: id, variation: index } },
+      provenance: {
+        ...(chain ? { ...(chain.prompt !== undefined ? { prompt: chain.prompt } : {}), refinements: chain.refinements } : { prompt: d.text }),
+        explanation: result.explanation,
+        provider: d.provider,
+        model: d.model,
+        links: { generation: id, variation: index, ...(d.source?.entryId ? { source: d.source.entryId } : {}) },
+      },
     });
     d.patches[index] = result.patch;
     d.entries[index] = entry;
@@ -262,6 +302,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       outcome: { kind: 'ok', entryId: entry.id },
       explanation: result.explanation,
       validationReport: result.report,
+      ...(result.changesMacros !== undefined ? { changesMacros: result.changesMacros, changesPattern: result.changesPattern === true } : {}),
       usage: result.usage,
       latencyMs: result.latencyMs,
       retries: result.retries,
@@ -278,22 +319,31 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       report: result.report,
       entryId: entry.id,
       retries: result.retries,
+      changes: d.source ? diffPatches(definition, refinementInput(d.source).patch, result.patch) : null,
       unconstrained: result.unconstrained,
     }));
-    // Morph engaged meanwhile: the Variation is kept in the Library, and the sound under the player's hands stays.
-    if (!d.chosen && !deps.store.state.morphLocked) apply(id, index);
+    // A Generation for B goes to B while Morph is still engaged. Otherwise, with Morph engaged meanwhile, the Variation
+    // is kept in the Library and the sound under the player's hands stays.
+    const wanted = d.targetB ? deps.morph?.engaged() === true : !deps.store.state.morphLocked;
+    if (!d.chosen && wanted) apply(id, index);
   }
 
-  /** Makes card `index` the current Patch: the first load of a turn is the undo step, the rest replace its result. */
+  /**
+   * Makes card `index` the current Patch: the first load of a turn is the undo step, the rest replace its result. While
+   * Morph is engaged it becomes B instead, which is never an undo step (undo is suspended).
+   */
   function apply(id: string, index: number): void {
     const d = data.get(id)!;
     const patch = d.patches[index];
     const entry = d.entries[index];
     if (!patch || !entry) return;
-    deps.store.loadPatch(patch, { replaceLast: d.loadedOnce });
-    d.loadedOnce = true;
+    if (deps.morph?.engaged() === true) deps.morph.setB({ id: entry.id, name: entry.name, patch, provenance: entry.provenance });
+    else {
+      deps.store.loadPatch(patch, { replaceLast: d.loadedOnce });
+      d.loadedOnce = true;
+      deps.onLoaded?.(entry);
+    }
     d.chosen = true;
-    deps.onLoaded?.(entry);
     patchTurn(id, (t) => ({ ...t, selected: index, variations: t.variations.map((v, i) => ({ ...v, loaded: i === index })) }));
   }
 
@@ -302,8 +352,11 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     const record: GenerationRecord = {
       id,
       createdAt: d.createdAt,
-      kind: 'new',
+      kind: d.kind,
       text: d.text,
+      ...(d.source && (d.source.entryId || d.source.provenance.links?.generation)
+        ? { source: { ...(d.source.entryId ? { entryId: d.source.entryId } : {}), ...(d.source.provenance.links?.generation ? { generationId: d.source.provenance.links.generation } : {}) } }
+        : {}),
       provider: d.provider,
       model: d.model,
       effort: d.effort,
@@ -324,8 +377,9 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       return () => listeners.delete(listener);
     },
     generate,
+    refine,
     select(turnId, index) {
-      if (!data.has(turnId) || deps.store.state.morphLocked) return;
+      if (!data.has(turnId) || (deps.store.state.morphLocked && deps.morph?.engaged() !== true)) return;
       const turn = turns.find((t) => t.id === turnId);
       if (!turn || turn.variations[index]?.status !== 'ok') return;
       apply(turnId, index);

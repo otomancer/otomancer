@@ -58,6 +58,7 @@
   import type { ImportSummary } from './library/library.ts';
   import type { PatchJson } from '@llm-synth/schema';
   import type { Provenance } from './library/entry.ts';
+  import type { RefineSource } from './llm/refine.ts';
 
   // The UI reaches the engine only through EngineHost.
   let { host }: { host: EngineHost } = $props();
@@ -167,6 +168,7 @@
   const generator = createGenerator({
     library,
     store,
+    morph: { engaged: () => morph.state.engaged, setB: (b) => morph.setB(b) },
     resolve: () => {
       const key = keyStore.get(activeProvider);
       if (key === null) return null;
@@ -241,6 +243,24 @@
     const entry = store.state.edited ? null : currentItem;
     return { id: entry?.id ?? null, name: currentItem?.name ?? store.state.patch.name, patch: store.state.patch, provenance: entry?.provenance ?? {} };
   };
+  /**
+   * What a Refinement starts from: B while Morph is engaged, else the current Patch. An unsaved edit is not the entry it
+   * came from, so it brings no Prompt (only the Patch and the name); a factory Patch brings the Macro names the user sees.
+   */
+  function refineSource(): RefineSource | null {
+    if (morph.state.engaged) {
+      const b = morph.state.b;
+      return b ? { entryId: b.id, name: b.name, patch: b.patch, provenance: b.provenance } : null;
+    }
+    const entry = store.state.edited ? null : currentItem;
+    return {
+      entryId: entry?.id ?? null,
+      name: currentItem?.name ?? store.state.patch.name,
+      patch: store.state.patch,
+      provenance: entry?.provenance ?? {},
+      ...(entry?.factory ? { macroNames: entry.macroNames } : {}),
+    };
+  }
   function engageMorph() {
     morph.engage(currentSource());
   }
@@ -623,9 +643,14 @@
     onmorphcapture={() => void captureMorph()}
     onmorphleave={() => void leaveMorph()}
     thread={generatorState}
-    generationOff={morphState.engaged ? 'morph' : !keyState.entries[activeProvider] ? 'nokey' : !hasAdapter(activeProvider) ? 'unsupported' : null}
+    generationOff={!keyState.entries[activeProvider] ? 'nokey' : !hasAdapter(activeProvider) ? 'unsupported' : null}
     providerName={PROVIDER_NAMES[activeProvider]}
+    refineName={morphState.engaged ? (morphState.b?.name ?? null) : (currentItem?.name ?? patchState.patch.name)}
     ongenerate={(prompt, count) => void generator.generate(prompt, count)}
+    onrefine={(instruction, count) => {
+      const source = refineSource();
+      if (source) void generator.refine(source, instruction, count);
+    }}
     onselectvariation={(turnId, index) => generator.select(turnId, index)}
     onretryvariation={(turnId, index) => void generator.retry(turnId, index)}
     oncancelgeneration={() => generator.cancel()}

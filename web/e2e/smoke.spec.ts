@@ -856,7 +856,7 @@ test('Variations: three cards in direction order, one failed with its class (aut
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     const body = route.request().postData() ?? '';
     const sse = { 'content-type': 'text/event-stream' };
-    if (body.includes('Interpret the Prompt clearly differently from the literal reading along one axis: the sound source')) {
+    if (body.includes('Interpret the request clearly differently from the literal reading along one axis: the sound source')) {
       return route.fulfill({ status: 401, headers: cors, body: '{}' });
     }
     if (body.includes('along one axis: movement')) return route.fulfill({ status: 200, headers: { ...cors, ...sse }, body: sseFor('Movement Three') });
@@ -881,5 +881,55 @@ test('Variations: three cards in direction order, one failed with its class (aut
   await expect(page.getByTestId('patch-name')).toHaveText('Movement Three');
   await page.getByTestId('undo').click();
   await expect(page.getByTestId('patch-name')).toHaveText('Init');
+  await expect(page.getByTestId('undo')).toBeDisabled();
+});
+
+// Refinement and Generation during Morph, at the same network seam: a Refinement answer carries the two declarations first.
+test('Refine: the toggle names the current Patch, the Patch and its chain go out, the card lists before to after; during Morph the composer targets B', async ({ page }) => {
+  const answer = readFileSync(fileURLToPath(new URL('../test/fixtures/glass-rain.arrays.json', import.meta.url)), 'utf8');
+  const stream = (text: string) => {
+    const events = [
+      ...(text.match(/[\s\S]{1,300}/g) ?? []).map((delta) => ({ type: 'response.output_text.delta', delta })),
+      { type: 'response.completed', response: { status: 'completed', usage: { input_tokens: 10, output_tokens: 10, input_tokens_details: { cached_tokens: 0 } } } },
+    ];
+    return events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
+  };
+  const bodies: string[] = [];
+  await page.addInitScript(() => localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { openai: 'sk-e2e-REFINE-1' } })));
+  await page.route('https://api.openai.com/**', async (route) => {
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    const body = route.request().postData() ?? '';
+    bodies.push(body);
+    const text = body.includes('Instruction: ') ? JSON.stringify({ changesMacros: false, changesPattern: false, ...JSON.parse(answer), name: 'Darker Rain' }) : answer;
+    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream' }, body: stream(text) });
+  });
+
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('prompt-composer').fill('glassy rain');
+  await page.getByTestId('generate').click();
+  await expect(page.getByTestId('patch-name')).toHaveText('Glass Rain');
+
+  await expect(page.getByTestId('mode-refine')).toContainText('Refine "Glass Rain"');
+  await page.getByTestId('mode-refine').click();
+  await page.getByTestId('prompt-composer').fill('darker');
+  await page.getByTestId('generate').click();
+  await expect(page.getByTestId('patch-name')).toHaveText('Darker Rain');
+  await expect(page.getByTestId('turn-tag').last()).toContainText('Refine · Glass Rain');
+  expect(bodies).toHaveLength(2);
+  expect(bodies[1]).toContain('Original Prompt: glassy rain');
+  expect(bodies[1]).toContain('Instruction: darker');
+  await expect(page.getByTestId('changes').last()).toBeVisible();
+
+  // During Morph the same composer generates B and never touches A.
+  await page.getByTestId('tab-morph').click();
+  await page.getByTestId('morph-engage').click();
+  await expect(page.getByTestId('mode-new')).toHaveText('Generate B');
+  await page.getByTestId('mode-new').click();
+  await page.getByTestId('prompt-composer').fill('another one');
+  await page.getByTestId('generate').click();
+  await expect(page.getByTestId('morph-b')).toContainText('Glass Rain');
+  await expect(page.getByTestId('turn-tag').last()).toHaveText('Generate B');
   await expect(page.getByTestId('undo')).toBeDisabled();
 });

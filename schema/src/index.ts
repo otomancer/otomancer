@@ -9,4 +9,4 @@ export type { BlobValue } from './blob.ts';
 export { decodePatchBlob, encodePatchJson, initPatch } from './patchJson.ts';
 export type { BlobTexts, PatchJson } from './patchJson.ts';
 export { LLM_SHAPES, llmJsonSchema, llmToPatch, patchToLlm } from './llmShape.ts';
-export type { LlmShape, LlmShapeError, LlmToPatch } from './llmShape.ts';
+export type { LlmOptions, LlmShape, LlmShapeError, LlmToPatch } from './llmShape.ts';

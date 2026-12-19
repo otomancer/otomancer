@@ -7,6 +7,7 @@ import { LlmError, NO_USAGE } from './adapter.ts';
 import type { Adapter, LlmErrorKind, LlmRequest, Usage } from './adapter.ts';
 import { createProgressParser } from './parser.ts';
 import type { Progress } from './parser.ts';
+import { restoreUndeclared } from './refine.ts';
 import { validatePatch } from '../validation/validate.ts';
 import type { Correction } from '../validation/validate.ts';
 
@@ -31,10 +32,12 @@ export interface VariationInput {
   readonly onProgress?: (progress: Progress) => void;
   readonly now?: () => number;
   readonly limits?: Limits;
+  /** A Refinement: the answer carries `changesMacros` / `changesPattern`, and `base` is the Patch that was sent. */
+  readonly refinement?: { readonly base: PatchJson };
 }
 
 export type VariationResult =
-  | { readonly ok: true; readonly patch: PatchJson; readonly explanation: string; readonly report: readonly Correction[]; readonly usage: Usage; readonly latencyMs: number }
+  | { readonly ok: true; readonly patch: PatchJson; readonly explanation: string; readonly report: readonly Correction[]; readonly changesMacros?: boolean; readonly changesPattern?: boolean; readonly usage: Usage; readonly latencyMs: number }
   | { readonly ok: false; readonly failure: FailureClass; readonly message?: string; readonly retryAfterMs?: number; readonly usage: Usage; readonly latencyMs: number };
 
 /** An abort (Cancel) is thrown through, not reported as a failure. */
@@ -98,9 +101,20 @@ export async function runVariation(input: VariationInput): Promise<VariationResu
     return failed('invalid_json', (e as Error).message);
   }
   const reasons = (errors: readonly { path: string; reason: string }[]) => errors.map((x) => `${x.path}: ${x.reason}`).join('; ');
-  const mapped = llmToPatch(definition, answer, adapter.shape);
+  const refinement = input.refinement;
+  const mapped = llmToPatch(definition, answer, adapter.shape, { refinement: refinement !== undefined });
   if (!mapped.ok) return failed('invalid_json', reasons(mapped.errors));
-  const validated = validatePatch(definition, mapped.patch, 'llm');
+  // Refinement: keep the live Macro positions, and undo Macro and Pattern changes that were not declared.
+  const kept = refinement ? restoreUndeclared(refinement.base, mapped.patch, { changesMacros: mapped.changesMacros === true, changesPattern: mapped.changesPattern === true }) : null;
+  const validated = validatePatch(definition, kept ? kept.patch : mapped.patch, 'llm');
   if (!validated.ok) return failed('invalid_json', reasons(validated.errors));
-  return { ok: true, patch: validated.patch, explanation: mapped.explanation, report: validated.report, usage, latencyMs: now() - started };
+  return {
+    ok: true,
+    patch: validated.patch,
+    explanation: mapped.explanation,
+    report: kept ? [...validated.report, ...kept.restored] : validated.report,
+    ...(mapped.changesMacros !== undefined ? { changesMacros: mapped.changesMacros, changesPattern: mapped.changesPattern } : {}),
+    usage,
+    latencyMs: now() - started,
+  };
 }

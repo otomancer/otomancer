@@ -13,7 +13,7 @@ import type { Definition, FieldSpec, NumberSpec, PatchJson } from '@llm-synth/sc
 export type Rules = 'llm' | 'import';
 
 export interface Correction {
-  readonly kind: 'clamped' | 'truncated' | 'deduplicated';
+  readonly kind: 'clamped' | 'truncated' | 'deduplicated' | 'restored';
   /** Where it happened, in the Patch's own paths: `engine.filter.cutoff`, `macros[0].targets[2]`. */
   readonly path: string;
   readonly from: unknown;

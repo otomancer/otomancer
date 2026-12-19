@@ -4,6 +4,7 @@
   import type { Turn, VariationView } from '../state/generation.ts';
   import type { FailureClass } from '../llm/variation.ts';
   import type { Correction } from '../validation/validate.ts';
+  import type { ParamValue } from '../state/params.ts';
 
   // One turn of the thread (docs/ui.md, Generate mode): the Prompt, then the Variation card while it streams and once it
   // is done, with the Explanation and the validation report. 1-4 cards in direction order; a failed card shows its class
@@ -39,16 +40,26 @@
   const directionLabel = (id: string): string => (DIRECTION_LABELS[id] ? t(DIRECTION_LABELS[id]!) : id);
   /** The card whose Explanation and report are shown: the current one, else the first finished one. */
   const shown = $derived<VariationView | undefined>(turn.variations[turn.selected ?? -1] ?? turn.variations.find((v) => v.status === 'ok'));
+  /** A parameter value in a before -> after line. */
+  const valueText = (v: ParamValue): string => (typeof v === 'number' ? fmt.number(v) : typeof v === 'boolean' ? (v ? t(m.changes_on) : t(m.changes_off)) : v);
+  /** Past this many lines the rest is summarised, so a broad Refinement stays readable. */
+  const MAX_CHANGES = 12;
   const correction = (c: Correction): string => {
     const text = (x: unknown) => (typeof x === 'number' ? fmt.number(x) : typeof x === 'string' ? x : JSON.stringify(x));
     if (c.kind === 'clamped') return t(m.report_clamped, { path: c.path, from: text(c.from), to: text(c.to) });
     if (c.kind === 'truncated') return t(m.report_truncated, { path: c.path, from: text(c.from), to: text(c.to) });
+    if (c.kind === 'restored') return c.path === 'macros' ? t(m.report_restored_macros) : t(m.report_restored_pattern);
     return t(m.report_deduplicated, { path: c.path });
   };
 </script>
 
 <article class="turn" data-testid="turn" data-status={turn.status}>
-  <p class="you"><span class="tag">{t(m.turn_new_sound)}</span> <span data-testid="turn-text">{turn.text}</span></p>
+  <p class="you">
+    <span class="tag" data-testid="turn-tag">
+      {#if turn.kind === 'refinement'}{t(turn.target === 'b' ? m.turn_refine_b : m.turn_refine, { name: turn.sourceName ?? '' })}{:else}{turn.target === 'b' ? t(m.turn_generate_b) : t(m.turn_new_sound)}{/if}
+    </span>
+    <span data-testid="turn-text">{turn.text}</span>
+  </p>
   <div class="cards" data-testid="variation-cards">
     {#each turn.variations as v, i (i)}
       {#if v.status === 'running'}
@@ -81,7 +92,7 @@
         </div>
       {:else if v.card}
         <button type="button" class="card pick" class:current={v.loaded} aria-pressed={v.loaded} data-testid="variation-card" data-index={i} data-status="ok" data-entry={v.entryId} onclick={() => onselect(i)}>
-          <span class="direction">{directionLabel(v.direction)}{#if v.loaded} · {t(m.card_current)}{/if}</span>
+          <span class="direction">{directionLabel(v.direction)}{#if v.loaded} · {turn.target === 'b' ? t(m.card_target_b) : t(m.card_current)}{/if}</span>
           <h3 data-testid="card-name">{v.card.name}</h3>
           <dl>
             <dt>{t(m.card_macros)}</dt>
@@ -105,6 +116,22 @@
   {#if shown && shown.card}
     {#if !shown.loaded}<p class="muted">{t(m.turn_kept_only)}</p>{/if}
     <p class="explanation" data-testid="explanation">{shown.explanation}</p>
+    {#if shown.changes}
+      <details class="changes" data-testid="changes" open>
+        <summary>{t(m.changes_title, { count: shown.changes.params.length })}</summary>
+        {#if shown.changes.params.length === 0 && !shown.changes.macros && !shown.changes.pattern}
+          <p class="muted">{t(m.changes_none)}</p>
+        {/if}
+        <ul>
+          {#each shown.changes.params.slice(0, MAX_CHANGES) as c (c.id)}
+            <li data-testid="change-line">{t(m.changes_line, { id: c.id, before: valueText(c.before), after: valueText(c.after) })}</li>
+          {/each}
+          {#if shown.changes.params.length > MAX_CHANGES}<li class="muted">{t(m.changes_more, { count: shown.changes.params.length - MAX_CHANGES })}</li>{/if}
+          {#if shown.changes.macros}<li>{t(m.changes_macros)}</li>{/if}
+          {#if shown.changes.pattern}<li>{t(m.changes_pattern)}</li>{/if}
+        </ul>
+      </details>
+    {/if}
     {#if shown.report.length > 0}
       <details class="report" data-testid="validation-report">
         <summary>{t(m.report_corrected, { count: shown.report.length })}</summary>
@@ -210,6 +237,13 @@
   }
   .error p {
     margin: 0 0 0.3rem;
+  }
+  .changes {
+    font-size: 0.85rem;
+  }
+  .changes ul {
+    margin: 0.2rem 0 0;
+    padding-left: 1.1rem;
   }
   .report {
     font-size: 0.85rem;

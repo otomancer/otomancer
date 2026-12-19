@@ -11,7 +11,7 @@ export interface VariationRecord {
   readonly outcome: { readonly kind: 'ok'; readonly entryId: string } | { readonly kind: 'failed'; readonly failure: FailureClass };
   readonly explanation?: string;
   readonly validationReport: readonly Correction[];
-  /** Refinement only (ticket 22). */
+  /** Refinement only: what the LLM declared. */
   readonly changesMacros?: boolean;
   readonly changesPattern?: boolean;
   readonly usage: Usage;
@@ -29,8 +29,8 @@ export interface GenerationRecord {
   readonly kind: 'new' | 'refinement';
   /** The Prompt (`new`) or the instruction (`refinement`). */
   readonly text: string;
-  /** `refinement` only: the Library entry refined, and its parent Generation if it has one. */
-  readonly source?: { readonly entryId: string; readonly generationId?: string };
+  /** `refinement` only: the Library entry refined and its parent Generation, when it has them (an unsaved edit has neither). */
+  readonly source?: { readonly entryId?: string; readonly generationId?: string };
   readonly provider: string;
   readonly model: string;
   readonly effort: string;
