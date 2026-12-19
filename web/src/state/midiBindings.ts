@@ -48,3 +48,8 @@ export function sanitizeBindings(raw: unknown): MidiBindings {
   if (raw.length === MORPH_TARGET && !seen.has(MORPH_DEFAULT_CC)) result[MORPH_TARGET] = MORPH_DEFAULT_CC;
   return result;
 }
+
+/** What a Morph control shows of MIDI: the position's CC, whether it is learning and the pickup ghost; null without WebMIDI. */
+export function morphMidi(midi: { readonly bindings: readonly (number | null)[]; readonly learning: number | null; readonly ghosts: readonly (number | null)[] } | null) {
+  return midi ? { cc: midi.bindings[MORPH_TARGET] ?? null, learning: midi.learning === MORPH_TARGET, ghost: midi.ghosts[MORPH_TARGET] ?? null } : null;
+}

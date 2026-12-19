@@ -10,7 +10,8 @@
   import type { RailItem } from '../library/entry.ts';
   import { isTextField } from '../state/undoShortcuts.ts';
   import { escapeLayer } from '../state/escLayers.ts';
-  import { MORPH_TARGET } from '../state/midiBindings.ts';
+  import { MORPH_TARGET, morphMidi } from '../state/midiBindings.ts';
+  import type { KeysTo } from '../state/keyboardController.ts';
   import * as m from '../paraglide/messages.js';
   import { t } from '../i18n/i18n.svelte.ts';
   import Composer from './Composer.svelte';
@@ -101,7 +102,7 @@
     onclosesheet: () => void;
     drawerOpen: boolean;
     modWheel: { readonly value: number; onchange: (value: number) => void };
-    keysTo: 'notes' | 'typing';
+    keysTo: KeysTo;
   } = $props();
 
   let pickerOpen = $state(false);
@@ -141,7 +142,7 @@
 
   <div class="row macros-row">
     <div class="plate centred">
-      <MacroPanel perform {store} patch={patchState.patch} armed={null} notice="" onarm={() => {}} {midi} {onlearn} readOnly={patchState.morphLocked} />
+      <MacroPanel perform {store} patch={patchState.patch} {midi} {onlearn} readOnly={patchState.morphLocked} />
     </div>
     <div class="plate"><Visualizations tap={host.output} size="large" /></div>
   </div>
@@ -157,10 +158,15 @@
         onleave={onmorphleave}
         {onuseb}
         ongenerate={(prompt) => ongenerate(prompt, 1)}
-        canGenerate={generationOff === null && !thread.running}
+        {generationOff}
+        running={thread.running}
+        bTurn={last?.target === 'b' ? last : null}
+        {onsettings}
+        onselect={onselectvariation}
+        onretry={onretryvariation}
         bind:draft
         bind:pickerOpen
-        midi={midi ? { cc: midi.bindings[MORPH_TARGET] ?? null, learning: midi.learning === MORPH_TARGET, ghost: midi.ghosts[MORPH_TARGET] ?? null } : null}
+        midi={morphMidi(midi)}
         onlearn={(on) => onlearn(on ? MORPH_TARGET : null)}
       />
     </div>

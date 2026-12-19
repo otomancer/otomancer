@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { EngineSnapshot } from '../engine/engineHost.ts';
   import type { PatchStore } from '../state/patchStore.ts';
+  import type { ViewMode } from './viewMode.ts';
+  import type { KeysTo } from '../state/keyboardController.ts';
   import * as m from '../paraglide/messages.js';
   import { t } from '../i18n/i18n.svelte.ts';
 
@@ -22,15 +24,15 @@
     onstep = () => {},
     onlibrary = () => {},
   }: {
-    mode: 'generate' | 'perform';
-    onmode: (mode: 'generate' | 'perform') => void;
+    mode: ViewMode;
+    onmode: (mode: ViewMode) => void;
     /** Perform mode: ◀ ▶ and the Library drawer. */
     onstep?: (direction: -1 | 1) => void;
     onlibrary?: () => void;
     store: PatchStore;
     state: PatchStore['state'];
     snapshot: EngineSnapshot;
-    keysTo: 'notes' | 'typing';
+    keysTo: KeysTo;
     /** The MIDI indicator; null where WebMIDI is unavailable. `activity` changes with every incoming message. */
     midi?: { readonly devices: readonly string[]; readonly activity: number } | null;
     onmidi?: () => void;

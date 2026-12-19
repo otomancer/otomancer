@@ -74,10 +74,14 @@
     </span>
     <span data-testid="turn-text">{turn.text}</span>
   </p>
+  {#snippet letter(i: number)}
+    {#if pads}<span class="letter" data-testid="pad-letter">{'ABCD'[i]}</span>{/if}
+  {/snippet}
   <div class="cards" data-testid="variation-cards">
     {#each turn.variations as v, i (i)}
       {#if v.status === 'running'}
         <section class="card running" data-testid="variation-card" data-index={i} data-status="running" aria-live="polite">
+          {@render letter(i)}
           <p class="direction">{directionLabel(v.direction)}</p>
           {#if v.progress.stage === 'engine'}
             <progress max={ENGINE_VALUES} value={v.progress.engineValues}></progress>
@@ -93,9 +97,10 @@
           {#if i === 0}<p class="muted">{t(m.turn_running)}</p>{/if}
         </section>
       {:else if v.status === 'cancelled'}
-        <p class="muted" data-testid="turn-cancelled" data-index={i}>{t(m.turn_cancelled)}</p>
+        <p class="muted" data-testid="turn-cancelled" data-index={i}>{@render letter(i)}{t(m.turn_cancelled)}</p>
       {:else if v.status === 'failed' && v.failure !== null}
         <div class="error" role="alert" data-testid="variation-failed" data-index={i} data-failure={v.failure}>
+          {@render letter(i)}
           <p class="direction">{directionLabel(v.direction)}</p>
           <p>{t(m.variation_failed, { reason: t(FAILURES[v.failure]) })}{#if v.retries > 0} {t(m.variation_retried)}{/if}</p>
           {#if v.failure === 'network' && v.providerText}<p class="muted" data-testid="failure-detail">{t(m.failure_detail, { message: v.providerText })}</p>{/if}
@@ -111,7 +116,7 @@
         </div>
       {:else if v.card}
         <button type="button" class="card pick" class:current={v.loaded} aria-pressed={v.loaded} data-testid="variation-card" data-index={i} data-status="ok" data-entry={v.entryId} onclick={() => onselect(i)}>
-          {#if pads}<span class="letter" data-testid="pad-letter">{'ABCD'[i]}</span>{/if}
+          {@render letter(i)}
           <span class="direction">{directionLabel(v.direction)}{#if v.loaded} · {turn.target === 'b' ? t(m.card_target_b) : t(m.card_current)}{/if}</span>
           <span class="cover"><Cover cover={v.card.cover} /></span>
           <h3 data-testid="card-name" title={pads ? v.card.name : undefined}>{v.card.name}</h3>

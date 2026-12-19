@@ -6,6 +6,8 @@
   import * as m from '../paraglide/messages.js';
   import { fmt, t } from '../i18n/i18n.svelte.ts';
   import Cover from './Cover.svelte';
+  import ThreadTurn from './ThreadTurn.svelte';
+  import type { Turn } from '../state/generation.ts';
   import type { Draft } from './draft.ts';
 
   // Perform mode's Morph block (docs/ui.md, Perform mode): ON/OFF, pad A, the crossfader, pad B with its picker (Library
@@ -20,7 +22,12 @@
     onleave,
     onuseb,
     ongenerate,
-    canGenerate,
+    generationOff,
+    running,
+    bTurn,
+    onsettings,
+    onselect,
+    onretry,
     draft = $bindable(),
     pickerOpen = $bindable(),
     midi = null,
@@ -37,8 +44,14 @@
     onuseb: (id: string) => void;
     /** Generation while Morph is engaged targets B. */
     ongenerate: (prompt: string) => void;
-    /** A Generation can start now. */
-    canGenerate: boolean;
+    generationOff: 'nokey' | 'nomodel' | null;
+    /** A Generation is under way. */
+    running: boolean;
+    /** The latest Generation, when it was for B: shown here until it succeeds. */
+    bTurn: Turn | null;
+    onsettings: () => void;
+    onselect: (turnId: string, index: number) => void;
+    onretry: (turnId: string, index?: number) => void;
     draft: Draft;
     pickerOpen: boolean;
     midi?: { readonly cc: number | null; readonly learning: boolean; readonly ghost: number | null } | null;
@@ -48,6 +61,7 @@
   let query = $state('');
   const choices = $derived(pickerOpen ? visibleItems(items, 'all', query) : []);
   const nameA = $derived(morph.a?.name ?? patchName);
+  const canGenerate = $derived(generationOff === null && !running);
   const percent = $derived(Math.round(morph.position * 100));
   $effect(() => {
     if (!morph.engaged) pickerOpen = false;
@@ -58,9 +72,9 @@
     pickerOpen = false;
   }
   function describe() {
-    if (!canGenerate || draft.b.trim() === '') return;
-    ongenerate(draft.b);
-    draft.b = '';
+    if (!canGenerate || draft.describeB.trim() === '') return;
+    ongenerate(draft.describeB);
+    draft.describeB = '';
     pickerOpen = false;
   }
 </script>
@@ -124,6 +138,11 @@
       <span>{morph.b ? t(m.morph_b, { name: morph.b.name }) : morph.engaged ? t(m.morph_pad_b_choose) : t(m.morph_b_none)}</span>
     </button>
   </div>
+  {#if morph.engaged && bTurn && bTurn.status !== 'done'}
+    <div class="turn-b">
+      <ThreadTurn pads turn={bTurn} {onsettings} onselect={(i) => onselect(bTurn.id, i)} onretry={(i) => onretry(bTurn.id, i)} />
+    </div>
+  {/if}
   {#if morph.error}<p class="error" role="alert">{t(m.morph_error, { reason: morph.error })}</p>{/if}
   {#if pickerOpen}
     <div class="picker" role="dialog" aria-label={t(m.morph_picker_title)} data-testid="morph-picker">
@@ -132,9 +151,15 @@
         <button type="button" data-testid="morph-picker-close" onclick={() => (pickerOpen = false)}>{t(m.morph_picker_close)}</button>
       </header>
       <form onsubmit={(e) => (e.preventDefault(), describe())}>
-        <input type="text" data-testid="morph-describe" aria-label={t(m.morph_picker_describe)} placeholder={t(m.morph_picker_describe)} bind:value={draft.b} />
-        <button type="submit" data-testid="morph-generate" disabled={!canGenerate || draft.b.trim() === ''}>{t(m.composer_generate_b)}</button>
+        <input type="text" data-testid="morph-describe" aria-label={t(m.morph_picker_describe)} placeholder={t(m.morph_picker_describe)} bind:value={draft.describeB} />
+        <button type="submit" data-testid="morph-generate" disabled={!canGenerate || draft.describeB.trim() === ''}>{t(m.composer_generate_b)}</button>
       </form>
+      {#if generationOff !== null}
+        <p class="off" data-testid="morph-off-reason">
+          {generationOff === 'nokey' ? t(m.composer_nokey) : t(m.composer_nomodel)}
+          <button type="button" onclick={onsettings}>{generationOff === 'nokey' ? t(m.nokey_add) : t(m.nomodel_choose)}</button>
+        </p>
+      {/if}
       <input type="search" data-testid="morph-search" aria-label={t(m.rail_search)} placeholder={t(m.rail_search_placeholder)} bind:value={query} />
       <ul>
         {#each choices as item (item.id)}
@@ -257,6 +282,15 @@
   .error {
     margin: 0;
     color: #ff8d8d;
+  }
+  /* One Variation for B: the pad takes the block's width. */
+  .block .turn-b :global(.pads .cards) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .off {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #e6b54f;
   }
   .picker {
     position: absolute;

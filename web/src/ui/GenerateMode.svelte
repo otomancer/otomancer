@@ -11,7 +11,7 @@
   import EditTable from './EditTable.svelte';
   import MacroPanel from './MacroPanel.svelte';
   import PatternTab from './PatternTab.svelte';
-  import { MORPH_TARGET } from '../state/midiBindings.ts';
+  import { MORPH_TARGET, morphMidi } from '../state/midiBindings.ts';
   import MorphTab from './MorphTab.svelte';
   import MorphBanner from './MorphBanner.svelte';
   import type { Draft } from './draft.ts';
@@ -161,7 +161,7 @@
         onposition={onmorphposition}
         oncapture={onmorphcapture}
         onleave={onmorphleave}
-        midi={midi ? { cc: midi.bindings[MORPH_TARGET] ?? null, learning: midi.learning === MORPH_TARGET, ghost: midi.ghosts[MORPH_TARGET] ?? null } : null}
+        midi={morphMidi(midi)}
         onlearn={(on) => onlearn(on ? MORPH_TARGET : null)}
       />
     {/if}

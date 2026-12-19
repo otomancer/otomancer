@@ -16,7 +16,7 @@
   import { createPatchStore } from './state/patchStore.ts';
   import { createHoldState } from './state/holdState.ts';
   import { createKeyboardController } from './state/keyboardController.ts';
-  import type { TargetLike } from './state/keyboardController.ts';
+  import type { KeysTo, TargetLike } from './state/keyboardController.ts';
   import { createKeyboardInput } from './state/keyboardInput.ts';
   import { loadLayoutMap } from './state/keyLabels.ts';
   import type { LayoutMapLike } from './state/keyLabels.ts';
@@ -54,6 +54,7 @@
   import GenerateMode from './ui/GenerateMode.svelte';
   import PerformMode from './ui/PerformMode.svelte';
   import type { Draft } from './ui/draft.ts';
+  import type { ViewMode } from './ui/viewMode.ts';
   import { createModWheel } from './state/modWheel.ts';
   import TopBar from './ui/TopBar.svelte';
   import LibraryRail from './ui/LibraryRail.svelte';
@@ -98,13 +99,13 @@
   });
   let inputState = $state(input.state);
   let layout = $state<LayoutMapLike | null>(null);
-  let focusKeysTo = $state<'notes' | 'typing'>('notes');
+  let focusKeysTo = $state<KeysTo>('notes');
 
   // The two modes are views over the same state (docs/ui.md, Two modes). Generate is the start-up default.
-  let mode = $state<'generate' | 'perform'>('generate');
+  let mode = $state<ViewMode>('generate');
   let sheetOpen = $state(false);
   let drawerOpen = $state(false);
-  let draft = $state<Draft>({ text: '', mode: 'new', count: 1, b: '' });
+  let draft = $state<Draft>({ text: '', mode: 'new', count: 1, describeB: '' });
   const keysTo = $derived(sheetOpen ? 'typing' : focusKeysTo);
   // svelte-ignore state_referenced_locally: the host never changes for the life of the app
   const wheel = createModWheel(host);
@@ -487,8 +488,10 @@
     keysMoved();
   }
   /** Changes only the view: sound and state stay as they are. */
-  function setMode(next: 'generate' | 'perform') {
+  function setMode(next: ViewMode) {
     if (next === mode) return;
+    // A slider being dragged goes away with its view: not every browser tells it that the drag ended.
+    store.endGesture();
     mode = next;
     drawerOpen = false;
     void closeSheet();
@@ -615,10 +618,10 @@
     const unsubscribeInput = input.subscribe((s) => (inputState = s));
     const unsubscribeWheel = wheel.subscribe((v) => (wheelValue = v));
     // A new engine starts with the wheel down: send it where the wheel is.
-    let wheelReady = false;
+    let engineWasReady = false;
     const unsubscribeWheelResync = host.subscribe((s) => {
-      if (s.status === 'ready' && !wheelReady && wheel.value > 0) wheel.resync();
-      wheelReady = s.status === 'ready';
+      if (s.status === 'ready' && !engineWasReady && wheel.value > 0) wheel.resync();
+      engineWasReady = s.status === 'ready';
     });
     const unsubscribeMidi = midi.subscribe((s) => (midiState = s));
     const unsubscribeConnection = connection.subscribe((s) => (connState = s));

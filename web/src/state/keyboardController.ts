@@ -26,6 +26,9 @@ export interface KeyEventLike {
   preventDefault(): void;
 }
 
+/** Where the computer keys go (docs/ui.md, Computer keyboard and focus). */
+export type KeysTo = 'notes' | 'typing';
+
 export interface KeyboardController {
   keyDown(e: KeyEventLike): void;
   keyUp(e: Pick<KeyEventLike, 'code'>): void;
@@ -34,7 +37,7 @@ export interface KeyboardController {
   /** Focus moved to `target`. Keys switching from notes to typing is a focus loss. */
   focusMoved(target: TargetLike | null): void;
   /** Where keys go with focus on `target` (the top-bar indicator). */
-  keysGoTo(target: TargetLike | null): 'notes' | 'typing';
+  keysGoTo(target: TargetLike | null): KeysTo;
   /** `allNotesOff`, stop the Pattern, Latch off. */
   panic(): void;
 }
@@ -65,7 +68,7 @@ const CONTROL_KEYS = new Set(['Space', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLe
 export function createKeyboardController(deps: KeyboardControllerDeps): KeyboardController {
   const { hold, input, store } = deps;
   const down = new Map<string, number>(); // code -> note, so the release matches the note that was pressed
-  let lastGoesTo: 'notes' | 'typing' = 'notes';
+  let lastGoesTo: KeysTo = 'notes';
 
   const keysGoTo = (target: TargetLike | null) => (deps.promptSheetOpen() || isTextField(target) ? 'typing' : 'notes');
 

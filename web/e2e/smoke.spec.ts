@@ -1397,3 +1397,104 @@ test('Perform mode: MIDI learn under each Macro, and CC 1 moves the on-screen mo
   await midi(page, 'send', 'k1', 0xb0, 1, 127);
   await expect(page.getByTestId('mod-wheel')).toHaveValue('1');
 });
+
+test('switching mode in the middle of a slider drag ends the gesture: it is one undo step', async ({ page }) => {
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('tab-pattern').click();
+  await expect(page.getByTestId('undo')).toBeDisabled();
+  const box = (await page.getByTestId('pattern-tempo').boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2);
+  await page.keyboard.press('Minus');
+  await expect(page.getByTestId('perform-mode')).toBeVisible();
+  await page.mouse.up();
+  // The next edit is a step of its own: undoing it goes back to where the drag stopped, not to before it.
+  const tempo = page.getByTestId('pattern-tempo');
+  const dragged = await tempo.inputValue();
+  await tempo.fill('60');
+  await page.getByTestId('undo').click();
+  await expect(tempo).toHaveValue(dragged);
+});
+
+test('Perform mode: the four Macros are large knobs, turned by dragging up and down or with the arrows', async ({ page }) => {
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('view-perform').click();
+  const knob = page.getByTestId('macro-knob-0');
+  const face = page.getByTestId('macro-face-0');
+  const size = (await face.boundingBox())!;
+  expect(size.width).toBeGreaterThanOrEqual(96);
+  expect(Math.abs(size.width - size.height)).toBeLessThan(1);
+  await page.mouse.move(size.x + size.width / 2, size.y + size.height * 0.8);
+  await page.mouse.down();
+  await page.mouse.move(size.x + size.width / 2, size.y + size.height * 0.2, { steps: 4 });
+  await page.mouse.up();
+  const value = Number(await knob.inputValue());
+  expect(value).toBeGreaterThan(0.6);
+  await knob.focus();
+  await page.keyboard.press('ArrowUp');
+  expect(Number(await knob.inputValue())).toBeGreaterThan(value);
+});
+
+// One Variation is refused and the others are held back, so every state of a pad can be seen.
+async function stubSlowVariations(page: Page, release: Promise<void>) {
+  const answer = readFileSync(fileURLToPath(new URL('../test/fixtures/glass-rain.arrays.json', import.meta.url)), 'utf8');
+  const events = [
+    ...(answer.match(/[\s\S]{1,300}/g) ?? []).map((delta) => ({ type: 'response.output_text.delta', delta })),
+    { type: 'response.completed', response: { status: 'completed', usage: { input_tokens: 10, output_tokens: 10, input_tokens_details: { cached_tokens: 0 } } } },
+  ];
+  const sse = events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
+  await page.addInitScript(() => localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { openai: 'sk-e2e-PADS-1' } })));
+  await page.route('https://api.openai.com/**', async (route) => {
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    const body = route.request().postData() ?? '';
+    if (body.includes('along one axis: the sound source') || body.includes('refused B')) return route.fulfill({ status: 401, headers: cors, body: '{}' });
+    await release;
+    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream' }, body: sse });
+  });
+}
+
+test('Perform mode: streaming and failed pads are lettered too', async ({ page }) => {
+  let answer = () => {};
+  await stubSlowVariations(page, new Promise<void>((r) => (answer = r)));
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('view-perform').click();
+  await page.getByTestId('prompt-bar').click();
+  await page.getByTestId('variations-count').selectOption('3');
+  await page.getByTestId('prompt-composer').fill('glassy rain');
+  await page.getByTestId('generate').click();
+  await expect(page.getByTestId('variation-failed')).toBeVisible();
+  await expect(page.getByTestId('pad-letter')).toHaveText(['A', 'B', 'C']); // A and C streaming, B failed
+  answer();
+  await expect(page.getByTestId('card-name')).toHaveCount(2);
+  await expect(page.getByTestId('pad-letter')).toHaveText(['A', 'B', 'C']);
+});
+
+test('Perform mode: a failed "describe B…" shows in the Morph block with Retry, and a missing key says why Generate is off', async ({ page }) => {
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('view-perform').click();
+  await page.getByTestId('morph-toggle').click();
+  await page.getByTestId('morph-pad-b').click();
+  await page.getByTestId('morph-describe').fill('anything');
+  await expect(page.getByTestId('morph-generate')).toBeDisabled();
+  await expect(page.getByTestId('morph-off-reason')).toContainText('key');
+
+  await stubSlowVariations(page, Promise.resolve());
+  await page.reload();
+  await engineReady(page);
+  await page.getByTestId('view-perform').click();
+  await page.getByTestId('morph-toggle').click();
+  await page.getByTestId('morph-pad-b').click();
+  await expect(page.getByTestId('morph-off-reason')).toHaveCount(0);
+  await page.getByTestId('morph-describe').fill('refused B');
+  await page.getByTestId('morph-generate').click();
+  const block = page.getByTestId('morph-block');
+  await expect(block.getByTestId('variation-failed')).toHaveAttribute('data-failure', 'auth');
+  await expect(block.getByTestId('variation-retry')).toBeEnabled();
+  await expect(block.getByTestId('turn-retry')).toBeVisible();
+});

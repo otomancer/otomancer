@@ -6,5 +6,5 @@ export interface Draft {
   /** Variations, 1-4. */
   count: number;
   /** The "describe B…" box of Perform mode's Morph picker. */
-  b: string;
+  describeB: string;
 }

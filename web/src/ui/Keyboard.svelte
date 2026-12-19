@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { EngineHost, EngineStatus } from '../engine/engineHost.ts';
+  import type { KeysTo } from '../state/keyboardController.ts';
   import * as m from '../paraglide/messages.js';
   import { t } from '../i18n/i18n.svelte.ts';
   import type { HoldState } from '../state/holdState.ts';
@@ -27,7 +28,7 @@
     keysTo = null,
   }: {
     /** Where the computer keys go, shown here too in Perform mode. */
-    keysTo?: 'notes' | 'typing' | null;
+    keysTo?: KeysTo | null;
     /** Perform mode's mod wheel, beside a larger keyboard; null without one. */
     modWheel?: { readonly value: number; onchange: (value: number) => void } | null;
     host: EngineHost;

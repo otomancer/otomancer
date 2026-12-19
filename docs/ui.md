@@ -13,7 +13,7 @@ A mode switch is always visible in the top bar; its shortcut is `-` ([Input mapp
 
 ## Shared top bar
 
-The top bar appears in both modes. From left to right:
+The top bar appears in both modes. From left to right, after the app's name:
 
 - the mode switch;
 - the Patch name with its provenance, taken from the Library entry: the Prompt and model of a Generation, "Refinement: …", the parents of a Capture, Factory, Imported, or a saved edit;
@@ -73,7 +73,7 @@ The layout has no editor. In order:
 The computer keyboard plays notes. Whether a key plays or types depends on the mode, and that rule is decided:
 
 - **Generate mode**: keys play notes unless the focus is in a text field. Esc leaves the field.
-- **Perform mode**: keys always play notes except while the Prompt sheet is open.
+- **Perform mode**: keys play notes except while the Prompt sheet is open or a text field has the focus (the Library drawer's search and rename, "describe B…"), where they type, as [Input mapping v1](input.md#focus-on-non-text-controls) sets for every text field.
 - An indicator in the top bar always shows which way the keys currently go ("keys → notes" / "keys → typing").
 
 Note keys, shortcuts, MIDI, Panic, Latch and focus on non-text controls are specified in [Input mapping v1](input.md), decided by *MIDI and computer-keyboard mapping*. The prototype's "/" for the Prompt and Tab for the mode were replaced: "/" is a note key, and Tab keeps moving focus.
