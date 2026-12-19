@@ -124,6 +124,8 @@ The disclosure does not claim that a Gemini key can be locked to the app's site:
 
   **Review at ticket 24 (OpenAI-compatible endpoints):** the string is unchanged. Endpoint and OpenRouter calls are `fetch` to `https:` origins or to `http://localhost` / `http://127.0.0.1`, which `connect-src` already allows (and which is why plain HTTP to `[::1]` or a LAN address is refused when the URL is entered). Opening OpenRouter is a navigation, which CSP does not restrict. The callback page loads its own script and styles from the app's origin and carries the same policy. `targetAddressSpace` is a `fetch` option and needs no directive.
 
+  **Review at ticket 25 (visualizations and procedural covers):** the string is unchanged, with no `img-src` or `style-src` addition. Covers are inline SVG coloured by presentation attributes, not images or inline `style` attributes, and the scope, spectrum and level meter draw on `<canvas>`.
+
   The Vite **dev server** is the one exception: it injects component CSS as inline `<style>` elements and talks to its HMR websocket, so its copy of the page adds `style-src 'self' 'unsafe-inline'` and `ws://localhost:*` / `ws://127.0.0.1:*` to `connect-src`. Only `vite` in dev mode does this (`web/vite.config.ts`); `vite build`, `vite preview` and everything deployed carry the minimum above, and the Playwright smoke test runs against the preview.
 
   `frame-ancestors` is added as an HTTP header where the static host allows it, because a `<meta>` CSP ignores it. `connect-src` cannot be a closed list, because OpenAI-compatible endpoints have arbitrary URLs.

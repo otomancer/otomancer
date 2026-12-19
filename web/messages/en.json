@@ -409,5 +409,8 @@
   "origin_help_lmstudio": "Turn on \"Enable CORS\" in the server settings, or start the server with:",
   "origin_help_llamacpp": "llama.cpp accepts any origin by default, unless started with tools or MCP servers. To allow only this app:",
   "origin_help_custom": "Configure the server to accept requests from this origin (CORS).",
-  "failure_detail": "Details: {message}"
+  "failure_detail": "Details: {message}",
+  "viz_scope": "Oscilloscope",
+  "viz_spectrum": "Spectrum",
+  "viz_level": "Output level"
 }

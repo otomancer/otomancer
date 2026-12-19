@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
+import { coverOf } from '../src/state/cover.ts';
 import { definition } from '@llm-synth/schema';
 import { createGenerator } from '../src/state/generation.ts';
 import type { GeneratorDeps, GeneratorState } from '../src/state/generation.ts';
@@ -98,7 +99,7 @@ test('a Prompt becomes a variation entry with Provenance, a Generation record, a
 });
 
 test('the thread turn carries progress while running, then the card, the Explanation and the report', async () => {
-  const { generator, states } = await setup([streamScript(GLASS_RAIN, { size: 5 })]);
+  const { generator, states, store } = await setup([streamScript(GLASS_RAIN, { size: 5 })]);
   await generator.generate('glassy rain');
   const first = states[0]!.turns.at(-1)!;
   assert.equal(first.status, 'running');
@@ -109,7 +110,9 @@ test('the thread turn carries progress while running, then the card, the Explana
   assert.equal(counts.at(-1), 83);
   const done = states.at(-1)!.turns.at(-1)!;
   assert.equal(done.status, 'done');
-  assert.deepEqual(done.variations[0]!.card, { name: 'Glass Rain', macroNames: ['Shimmer', 'Drizzle', 'Thaw', 'Hush'], oscATable: 'glass', patternMode: 'off', tempo: 120 });
+  const { cover, ...card } = done.variations[0]!.card!;
+  assert.deepEqual(card, { name: 'Glass Rain', macroNames: ['Shimmer', 'Drizzle', 'Thaw', 'Hush'], oscATable: 'glass', patternMode: 'off', tempo: 120 });
+  assert.deepEqual(cover, coverOf(store.state.patch)); // the cover of the Patch that was made
   assert.match(done.variations[0]!.explanation, /glassy tables/);
   assert.deepEqual(done.variations[0]!.report, []);
   assert.equal(done.variations[0]!.failure, null);

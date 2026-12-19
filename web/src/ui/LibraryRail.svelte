@@ -4,6 +4,8 @@
   import { FILTERS } from '../library/browse.ts';
   import type { Filter } from '../library/browse.ts';
   import type { RailItem } from '../library/entry.ts';
+  import { coverOf } from '../state/cover.ts';
+  import Cover from './Cover.svelte';
 
   let {
     items,
@@ -135,8 +137,11 @@
             />
           {:else}
             <button type="button" class="load" data-testid="rail-load" aria-label={t(m.rail_load, { name: item.name })} ondblclick={() => startRename(item)} onclick={() => onload(item.id)}>
-              <span class="name">{item.name}</span>
-              <span class="origin">{t(originLabels[item.origin])}</span>
+              <span class="thumb"><Cover cover={coverOf(item.patch)} /></span>
+              <span class="label">
+                <span class="name">{item.name}</span>
+                <span class="origin">{t(originLabels[item.origin])}</span>
+              </span>
             </button>
             {#if morphEngaged}
               <button type="button" class="small" data-testid="rail-use-b" aria-label={t(m.morph_use_b_label, { name: item.name })} onclick={() => onuseb(item.id)}>{t(m.morph_use_b)}</button>
@@ -216,19 +221,32 @@
   }
   li {
     display: flex;
+    flex-wrap: wrap;
+    flex-shrink: 0;
     gap: 0.25rem;
     align-items: center;
   }
   li.current .load {
     border-color: #7fd1ae;
   }
+  /* The name keeps a readable width: a narrow rail moves the row's buttons to a second line. */
   .load {
-    flex: 1;
+    flex: 1 1 8rem;
     min-width: 0;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
+    gap: 0.4rem;
     text-align: left;
+  }
+  .thumb {
+    flex: none;
+    width: 2.5rem;
+    height: 1.6rem;
+  }
+  .label {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
   }
   .name {
     overflow-wrap: anywhere;

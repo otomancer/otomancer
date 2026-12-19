@@ -26,6 +26,8 @@ import type { RailItem } from '../library/entry.ts';
 import type { Library } from '../library/library.ts';
 import { chainAfter, diffPatches, refinementInput } from '../llm/refine.ts';
 import type { Changes, RefineSource } from '../llm/refine.ts';
+import { coverOf } from './cover.ts';
+import type { Cover } from './cover.ts';
 import type { MorphSource } from './morph.ts';
 import type { PatchStore } from './patchStore.ts';
 
@@ -36,6 +38,8 @@ export interface Card {
   readonly oscATable: string;
   readonly patternMode: string;
   readonly tempo: number;
+  /** The procedural cover, from the Patch's values. */
+  readonly cover: Cover;
 }
 
 export type CardStatus = 'running' | 'ok' | 'failed' | 'cancelled';
@@ -321,7 +325,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       status: 'ok',
       failure: null,
       providerText: null,
-      card: { name: result.patch.name, macroNames: result.patch.macros.map((m) => m.name), oscATable: result.patch.engine.oscA.table, patternMode: result.patch.pattern.mode, tempo: result.patch.tempo },
+      card: { name: result.patch.name, macroNames: result.patch.macros.map((m) => m.name), oscATable: result.patch.engine.oscA.table, patternMode: result.patch.pattern.mode, tempo: result.patch.tempo, cover: coverOf(result.patch) },
       explanation: result.explanation,
       report: result.report,
       entryId: entry.id,

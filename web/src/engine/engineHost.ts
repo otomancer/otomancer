@@ -16,11 +16,28 @@ export interface EngineSnapshot {
 }
 
 /**
+ * The engine's output as the visualizations read it (docs/architecture.md, Visualizations). The object stays the same
+ * across restarts. Each read fills the caller's buffer, or returns false (and leaves it) while there is no engine.
+ */
+export interface AudioTap {
+  /** Samples in the waveform; the spectrum has half as many bins. */
+  readonly size: number;
+  /** 0 while there is no engine. */
+  readonly sampleRate: number;
+  /** The latest `size` samples, mixed down to mono. */
+  waveform(into: Float32Array<ArrayBuffer>): boolean;
+  /** The magnitude in dB of `size / 2` bins from 0 Hz to half the sample rate. */
+  spectrum(into: Float32Array<ArrayBuffer>): boolean;
+}
+
+/**
  * The only path from the app to the engine. The web implementation runs the core in an AudioWorklet;
  * a future plugin provides its own.
  */
 export interface EngineHost {
   readonly snapshot: EngineSnapshot;
+  /** What the engine puts out, for the scope, the spectrum and the level meter. */
+  readonly output: AudioTap;
   /** Calls `listener` on every change; returns the unsubscribe function. */
   subscribe(listener: (snapshot: EngineSnapshot) => void): () => void;
 

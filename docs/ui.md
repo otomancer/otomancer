@@ -81,7 +81,7 @@ Note keys, shortcuts, MIDI, Panic, Latch and focus on non-text controls are spec
 ## Visualizations
 
 - An oscilloscope, a spectrum and a level meter come from the AnalyserNode (per architecture). They are small in Generate mode and large in Perform mode.
-- Variation cards carry a **procedural cover** drawn from the Patch's own values, such as table position, cutoff and reverb. No image model is involved, so no image provider is needed in v1.
+- Variation cards and Library rows carry a **procedural cover** drawn from the Patch's own Engine values: the two tables set the colours; Osc A position and cutoff place a disc; reverb rings it; resonance and attack shape a wave; noise speckles it; tone tilt sets the brightness. Names, Macros, Pattern and Tempo do not take part. No image model is involved, so no image provider is needed in v1.
 
 ## Engine and provider states
 

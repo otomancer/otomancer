@@ -14,9 +14,25 @@ class FakeContext {
   }
   moduleLoaded: Promise<void> = Promise.resolve();
   readonly audioWorklet = { addModule: () => this.moduleLoaded };
+  readonly sampleRate = 48000;
+  readonly analyser = new FakeAnalyser();
+  createAnalyser() {
+    return this.analyser;
+  }
   async resume() {
     this.resumeCalls++;
     this.state = 'running';
+  }
+}
+
+class FakeAnalyser {
+  fftSize = 0;
+  level = 0.25;
+  getFloatTimeDomainData(into: Float32Array) {
+    into.fill(this.level);
+  }
+  getFloatFrequencyData(into: Float32Array) {
+    into.fill(-20);
   }
 }
 
@@ -24,7 +40,10 @@ class FakeNode {
   readonly port = new FakePort();
   onprocessorerror: (() => void) | null = null;
   disconnected = false;
-  connect() {}
+  readonly connections: unknown[] = [];
+  connect(to: unknown) {
+    this.connections.push(to);
+  }
   disconnect() {
     this.disconnected = true;
   }
@@ -189,4 +208,37 @@ test('restart while the engine is still loading does not build a second node', a
   await host.restart();
   await started;
   assert.equal(nodes, 1);
+});
+
+test('the output tap reads an analyser that branches off the worklet output', async () => {
+  const { host, context, node } = setup();
+  const wave = new Float32Array(host.output.size);
+  assert.equal(host.output.waveform(wave), false); // no engine yet: nothing is written
+  await host.start();
+  assert.deepEqual(node.connections, [context.destination, context.analyser]);
+  assert.equal(context.analyser.fftSize, host.output.size);
+  assert.equal(host.output.sampleRate, 48000);
+  assert.equal(host.output.waveform(wave), true);
+  assert.equal(wave[0], 0.25);
+  const spectrum = new Float32Array(host.output.size / 2);
+  assert.equal(host.output.spectrum(spectrum), true);
+  assert.equal(spectrum[0], -20);
+});
+
+test('after a restart the same tap reads the new engine', async () => {
+  const contexts = [new FakeContext(), new FakeContext()];
+  contexts[1]!.analyser.level = 0.75;
+  const nodes: FakeNode[] = [];
+  let made = 0;
+  const host = new WebEngineHost(
+    { wasmUrl: 'core.wasm', workletUrl: 'processor.js' },
+    { loadModule: async () => ({}) as WebAssembly.Module, createContext: () => contexts[made++] as never, createNode: () => (nodes.push(new FakeNode()), nodes.at(-1)) as never },
+  );
+  const tap = host.output;
+  await host.start();
+  nodes[0]!.port.deliver({ type: 'ready' });
+  await host.restart();
+  const wave = new Float32Array(tap.size);
+  assert.equal(tap.waveform(wave), true);
+  assert.equal(wave[0], 0.75);
 });

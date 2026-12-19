@@ -3,6 +3,7 @@
   import { t, fmt } from '../i18n/i18n.svelte.ts';
   import type { Turn, VariationView } from '../state/generation.ts';
   import type { FailureClass } from '../llm/variation.ts';
+  import Cover from './Cover.svelte';
   import type { Correction } from '../validation/validate.ts';
   import type { ParamValue } from '../state/params.ts';
 
@@ -98,6 +99,7 @@
       {:else if v.card}
         <button type="button" class="card pick" class:current={v.loaded} aria-pressed={v.loaded} data-testid="variation-card" data-index={i} data-status="ok" data-entry={v.entryId} onclick={() => onselect(i)}>
           <span class="direction">{directionLabel(v.direction)}{#if v.loaded} · {turn.target === 'b' ? t(m.card_target_b) : t(m.card_current)}{/if}</span>
+          <span class="cover"><Cover cover={v.card.cover} /></span>
           <h3 data-testid="card-name">{v.card.name}</h3>
           <dl>
             <dt>{t(m.card_macros)}</dt>
@@ -196,6 +198,11 @@
     border-radius: 6px;
     padding: 0.5rem 0.7rem;
     background: #181b23;
+  }
+  .cover {
+    display: block;
+    aspect-ratio: 5 / 2;
+    margin: 0 0 0.4rem;
   }
   h3 {
     margin: 0 0 0.3rem;

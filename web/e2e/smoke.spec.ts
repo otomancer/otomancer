@@ -813,8 +813,15 @@ test('a Generation: the Prompt streams into a card, the sound loads as one undo 
   await expect(page.getByTestId('progress-label')).toContainText('engine 0/83');
   await page.keyboard.press('Escape');
 
+  // The visualizations read the engine's output through an analyser: silent now, and moving with the note below.
+  const level = async () => Number((await page.getByTestId('level-meter').getAttribute('data-level')) ?? Number.NaN); // NaN until a frame is drawn
+  await expect(page.getByTestId('scope')).toBeVisible();
+  await expect(page.getByTestId('spectrum')).toBeVisible();
+  await expect.poll(level).toBe(-60);
+
   // While the call is in flight the engine keeps sounding: a held note stays audible.
   await page.keyboard.down('KeyZ');
+  await expect.poll(level, { timeout: 10_000 }).toBeGreaterThan(-40);
   await expect.poll(() => numberAttr(page, 'data-voices'), { timeout: 10_000 }).toBe(1);
   await expect.poll(() => numberAttr(page, 'data-peak')).toBeGreaterThan(0.05);
   await expect(engine(page)).toHaveAttribute('data-status', 'ready');
@@ -834,6 +841,10 @@ test('a Generation: the Prompt streams into a card, the sound loads as one undo 
   // The result is a History entry with the Prompt, and applying it was one undo step.
   await page.getByTestId('rail-search').fill('glassy rain');
   await expect(page.locator('[data-testid="rail-row"][data-origin="variation"]')).toContainText('Glass Rain');
+  // The card and the Library row of one Patch carry the same procedural cover, drawn under the CSP.
+  const cover = await page.getByTestId('variation-card').getByTestId('cover').innerHTML();
+  expect(cover).toContain('<path');
+  expect(await page.locator('[data-testid="rail-row"][data-origin="variation"]').getByTestId('cover').innerHTML()).toBe(cover);
   await page.getByTestId('undo').click();
   await expect(page.getByTestId('patch-name')).toHaveText('Init');
   await expect(page.getByTestId('undo')).toBeDisabled();

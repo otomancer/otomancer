@@ -1,7 +1,10 @@
 import { EngineClient } from './engineClient.ts';
-import type { EngineHost, EngineSnapshot } from './engineHost.ts';
+import type { AudioTap, EngineHost, EngineSnapshot } from './engineHost.ts';
 import { noPattern, processorName } from './protocol.ts';
 import type { CaptureResult, EngineProcessorOptions, PatchSlot } from './protocol.ts';
+
+/** The analyser's window: about 43 ms at 48 kHz, and 1024 spectrum bins. */
+const TAP_SIZE = 2048;
 
 export interface WebEngineHostOptions {
   /** URL of the core's `.wasm` (same origin). */
@@ -59,9 +62,27 @@ export class WebEngineHost implements EngineHost {
   // Set by the first gesture; honoured as soon as the context exists, whatever the order of events.
   #wantsRunning = false;
 
+  #analyser: AnalyserNode | null = null;
+  readonly output: AudioTap;
+
   constructor(options: WebEngineHostOptions, audio: AudioPlatform = browserAudio) {
     this.#options = options;
     this.#audio = audio;
+    const host = this;
+    this.output = {
+      size: TAP_SIZE,
+      get sampleRate() {
+        return host.#analyser ? host.#context!.sampleRate : 0;
+      },
+      waveform(into) {
+        host.#analyser?.getFloatTimeDomainData(into);
+        return host.#analyser !== null;
+      },
+      spectrum(into) {
+        host.#analyser?.getFloatFrequencyData(into);
+        return host.#analyser !== null;
+      },
+    };
   }
 
   get snapshot(): EngineSnapshot {
@@ -97,6 +118,7 @@ export class WebEngineHost implements EngineHost {
     const context = this.#context;
     this.#client = null;
     this.#node = null;
+    this.#analyser = null;
     this.#context = null;
     this.#pending = [];
     this.#starting = null;
@@ -190,6 +212,11 @@ export class WebEngineHost implements EngineHost {
       this.#unsubscribeClient = client.subscribe((s) => this.#set(s));
       node.onprocessorerror = () => client.fail('engine stopped \u2014 restart');
       node.connect(context.destination);
+      // A side branch for the visualizations, on the main thread; nothing is heard through it.
+      const analyser = context.createAnalyser();
+      analyser.fftSize = TAP_SIZE;
+      node.connect(analyser);
+      this.#analyser = analyser;
       this.#client = client;
       this.#node = node;
       if (this.#wantsRunning) await this.#runContext(context);

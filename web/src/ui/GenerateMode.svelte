@@ -19,6 +19,7 @@
   import type { GeneratorState } from '../state/generation.ts';
   import type { MorphState } from '../state/morph.ts';
   import Keyboard from './Keyboard.svelte';
+  import Visualizations from './viz/Visualizations.svelte';
   import type { HoldState } from '../state/holdState.ts';
   import type { KeyboardInput, KeyboardInputState } from '../state/keyboardInput.ts';
   import type { LayoutMapLike } from '../state/keyLabels.ts';
@@ -141,7 +142,10 @@
     {#if morph.engaged}
       <MorphBanner canCapture={morph.b !== null} busy={morph.busy} oncapture={onmorphcapture} onleave={onmorphleave} />
     {/if}
-    <MacroPanel {store} patch={patchState.patch} {armed} {notice} onarm={arm} {midi} {onlearn} readOnly={patchState.morphLocked} />
+    <div class="macro-row">
+      <MacroPanel {store} patch={patchState.patch} {armed} {notice} onarm={arm} {midi} {onlearn} readOnly={patchState.morphLocked} />
+      <Visualizations tap={host.output} size="small" />
+    </div>
     {#if tab === 'edit'}
       <EditTable {store} patch={patchState.patch} {snapshot} {armed} onrefuse={refused} readOnly={patchState.morphLocked} />
     {:else if tab === 'pattern'}
@@ -184,6 +188,20 @@
     flex-direction: column;
     gap: 0.75rem;
     min-width: 0;
+  }
+  /* The visualizations sit beside the Macros where the panel is wide enough, else under them. */
+  .macro-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: start;
+  }
+  .macro-row > :global(.macros) {
+    flex: 999 1 28rem;
+    min-width: 0;
+  }
+  .macro-row > :global(.viz) {
+    flex: 1 1 9rem;
   }
   .tabs button {
     background: transparent;
