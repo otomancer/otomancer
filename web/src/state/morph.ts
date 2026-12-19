@@ -1,0 +1,194 @@
+// Morph and Capture, app side (docs/architecture.md, State ownership, Undo / redo and Capture; docs/ui.md, Morph tab).
+// The app owns the Morph state (A, B, engaged, position); the core only blends and freezes. While Morph is engaged the
+// store is locked (read-only editor, undo suspended) and Patch A is the store's Patch, untouched. Leaving or Capturing
+// asks the core for the frozen blend, leaves, and loads it as an ordinary Patch: one undo step.
+import { decodePatchBlob } from '@llm-synth/schema';
+import type { Definition, PatchJson } from '@llm-synth/schema';
+import type { EngineHost } from '../engine/engineHost.ts';
+import { patchToBlob, validatePatch } from '../validation/validate.ts';
+import type { ParentProvenance, Provenance, RailItem } from '../library/entry.ts';
+import type { NewEntry } from '../library/library.ts';
+import { summarizeMorph } from './morphSummary.ts';
+import type { MorphSummary } from './morphSummary.ts';
+import type { PatchStore } from './patchStore.ts';
+
+/** One side of a Morph: the Patch as it plays, the label it is shown under, and where it came from. */
+export interface MorphSource {
+  /** The Library entry it was loaded from, when it is one. */
+  readonly id: string | null;
+  readonly name: string;
+  readonly patch: PatchJson;
+  readonly provenance: Provenance;
+}
+
+export interface MorphState {
+  readonly engaged: boolean;
+  readonly a: MorphSource | null;
+  readonly b: MorphSource | null;
+  /** 0 (all A) to 1 (all B). */
+  readonly position: number;
+  readonly summary: MorphSummary | null;
+  /** A Capture or Leave is waiting for the engine. */
+  readonly busy: boolean;
+  /** Why the last Capture or Leave did not happen, as text for the user. */
+  readonly error: string | null;
+}
+
+export interface MorphDeps {
+  readonly host: Pick<EngineHost, 'loadPatch' | 'morphEngage' | 'morphPosition' | 'morphLeave' | 'capture'>;
+  readonly store: Pick<PatchStore, 'state' | 'setMorphLocked' | 'loadPatch'>;
+  readonly definition: Definition;
+  /** Stores a Library entry (the Library's `addEntry`). */
+  readonly addCapture: (entry: NewEntry) => Promise<RailItem>;
+}
+
+export interface CaptureOutcome {
+  readonly item: RailItem;
+  /** Macro targets dropped per Macro because a slot would have held more than 8 (the 8 largest are kept). */
+  readonly dropped: readonly number[];
+}
+
+export interface Morph {
+  readonly state: MorphState;
+  subscribe(listener: (state: MorphState) => void): () => void;
+  /** Starts Morph with `a` (the current Patch) as A. B comes next. Creates no undo step. */
+  engage(a: MorphSource): void;
+  /** Picks B (loading it into the engine's second slot); the first B starts the blend at position 0. */
+  setB(b: MorphSource): void;
+  setPosition(position: number): void;
+  /** Leaves Morph and keeps what is heard (nothing changes at position 0). */
+  leave(): Promise<void>;
+  /** Freezes the blend into a `capture` Library entry, makes it the current Patch and leaves Morph. `null`: nothing was captured, see `state.error`. */
+  capture(): Promise<CaptureOutcome | null>;
+  /** The engine restarted: send B, the engagement and the position again. */
+  resync(): void;
+}
+
+const idle: MorphState = { engaged: false, a: null, b: null, position: 0, summary: null, busy: false, error: null };
+
+const parentOf = (s: MorphSource): ParentProvenance => ({
+  name: s.name,
+  ...(s.provenance.prompt ? { prompt: s.provenance.prompt } : {}),
+  ...(s.provenance.refinements && s.provenance.refinements.length > 0 ? { refinements: s.provenance.refinements } : {}),
+  ...(s.provenance.explanation ? { explanation: s.provenance.explanation } : {}),
+});
+
+export function createMorph(deps: MorphDeps): Morph {
+  const { host, store, definition } = deps;
+  let state = idle;
+  const listeners = new Set<(s: MorphState) => void>();
+  const set = (next: Partial<MorphState>) => {
+    state = { ...state, ...next };
+    for (const l of listeners) l(state);
+  };
+
+  /** The frozen blend as a validated Patch, named "<A> × <B>" with the dominant side's Macro names. */
+  async function frozen(): Promise<{ patch: PatchJson; dropped: readonly number[] } | null> {
+    const { a, b } = state;
+    if (!a || !b) return null;
+    let reply;
+    try {
+      reply = await host.capture();
+    } catch (error) {
+      set({ error: String((error as Error).message ?? error) });
+      return null;
+    }
+    let decoded: PatchJson;
+    try {
+      const dominant = reply.side === 1 ? b.patch : a.patch;
+      decoded = decodePatchBlob(definition, reply.patch, { name: `${a.name} × ${b.name}`, macroNames: dominant.macros.map((m: { name: string }) => m.name) });
+    } catch (error) {
+      set({ error: String((error as Error).message ?? error) });
+      return null;
+    }
+    const checked = validatePatch(definition, decoded, 'import');
+    if (!checked.ok) {
+      set({ error: checked.errors.map((e) => `${e.path}: ${e.reason}`).join('; ') });
+      return null;
+    }
+    return { patch: checked.patch, dropped: reply.dropped };
+  }
+
+  const finish = () => {
+    if (state.b !== null) host.morphLeave();
+    store.setMorphLocked(false);
+    set({ ...idle });
+  };
+
+  const morph: Morph = {
+    get state() {
+      return state;
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    engage(a) {
+      if (state.engaged) return;
+      store.setMorphLocked(true);
+      set({ ...idle, engaged: true, a });
+    },
+    setB(b) {
+      if (!state.engaged || !state.a) return;
+      const first = state.b === null;
+      host.loadPatch(1, patchToBlob(definition, b.patch));
+      if (first) {
+        host.morphEngage();
+        host.morphPosition(state.position);
+      }
+      set({ b, summary: summarizeMorph(definition, state.a.patch, b.patch), error: null });
+    },
+    setPosition(position) {
+      if (!state.engaged || !Number.isFinite(position)) return;
+      const p = Math.min(1, Math.max(0, position));
+      if (state.b !== null) host.morphPosition(p);
+      set({ position: p });
+    },
+    async leave() {
+      if (!state.engaged || state.busy) return;
+      if (state.b === null || state.position === 0) {
+        finish();
+        return;
+      }
+      set({ busy: true, error: null });
+      const result = await frozen();
+      if (!result) {
+        set({ busy: false });
+        return;
+      }
+      host.morphLeave();
+      store.setMorphLocked(false);
+      store.loadPatch(result.patch, { keepBaseline: true });
+      set({ ...idle });
+    },
+    async capture() {
+      const { a, b, position } = state;
+      if (!state.engaged || state.busy || !a || !b) return null;
+      set({ busy: true, error: null });
+      const result = await frozen();
+      if (!result) {
+        set({ busy: false });
+        return null;
+      }
+      const parents = [a.id, b.id].filter((id): id is string => id !== null);
+      const item = await deps.addCapture({
+        origin: 'capture',
+        patch: result.patch,
+        name: result.patch.name,
+        provenance: { capture: { position, parents: [parentOf(a), parentOf(b)] }, ...(parents.length > 0 ? { links: { parents } } : {}) },
+      });
+      host.morphLeave();
+      store.setMorphLocked(false);
+      store.loadPatch(result.patch);
+      set({ ...idle });
+      return { item, dropped: result.dropped };
+    },
+    resync() {
+      if (!state.engaged || !state.b) return;
+      host.loadPatch(1, patchToBlob(definition, state.b.patch));
+      host.morphEngage();
+      host.morphPosition(state.position);
+    },
+  };
+  return morph;
+}

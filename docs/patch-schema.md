@@ -277,10 +277,13 @@ Decided in *Morph semantics* (`.scratch/llm-synth/issues/10-morph-semantics.md`)
 | `macros` | each side's effective normalized values (base + its own Macro offsets) are computed, then blended; Macro knob n moves both sides with one shared position | per slot: union of both sides' targets, amounts interpolated (missing = 0), dominant side's name, live position as `value`; over 8 targets keeps the 8 largest \|amount\| and reports |
 | `name` | — | default "<A> × <B>", editable |
 
+- The side that is heard for discrete settings changes to B when the smoothed position passes 0.5 and back to A below 0.49 (a hysteresis of 0.01, so a position resting at 0.5 does not flutter). At exactly 0.5 the side that was already heard stays.
+- The Morph position is smoothed at control rate like a Macro position (about 20 ms). Engaging starts at position 0; the core also has an immediate setter, for restoring a saved state and for tests that need a known history.
 - Discrete switches reach sounding voices on the next control tick through the same path as a manual edit made while playing.
 - `tempo` blends continuously; the tempo lock and an external clock override it as they do on Patch load.
 - The core recomputes blended values at control rate only when the position, either Patch or a Macro changes.
 - Morph position is never modulated in v1 (no Macro or LFO target); it is MIDI-learnable as an app setting.
+- A Macro target that would be added with an amount of exactly 0 (a target that exists on one side only, at position 0 or 1) is left out of a Capture; the report counts only targets dropped because a slot had more than 8.
 - A captured Patch is ordinary: it can be edited, refined and exported. Small differences from the live sound caused by per-side clamping of Macro offsets are accepted.
 
 ## Divisions

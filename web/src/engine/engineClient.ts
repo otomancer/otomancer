@@ -1,13 +1,14 @@
 import type { EngineSnapshot } from './engineHost.ts';
 import { parseOutbound, transferListOf } from './protocol.ts';
 import { noPattern } from './protocol.ts';
-import type { InboundMessage, MessagePortLike, PatchSlot } from './protocol.ts';
+import type { CaptureResult, InboundMessage, MessagePortLike, PatchSlot } from './protocol.ts';
 
 /** The main-thread end of the protocol: sends typed messages, folds the worklet's replies into a snapshot. */
 export class EngineClient {
   readonly #port: MessagePortLike;
   readonly #listeners = new Set<(snapshot: EngineSnapshot) => void>();
   #snapshot: EngineSnapshot = { status: 'loading', activeVoices: 0, peak: 0, effective: [], pattern: noPattern };
+  readonly #captures: { resolve: (r: CaptureResult) => void; reject: (e: Error) => void }[] = [];
 
   constructor(port: MessagePortLike) {
     this.#port = port;
@@ -25,6 +26,7 @@ export class EngineClient {
 
   /** Marks the engine failed from outside the protocol (a `processorerror`, a trap). */
   fail(message: string): void {
+    for (const pending of this.#captures.splice(0)) pending.reject(new Error(message));
     this.#update({ ...this.#snapshot, status: 'failed', error: message });
   }
 
@@ -63,6 +65,23 @@ export class EngineClient {
     this.#send({ type: 'modWheel', value });
   }
 
+  morphEngage(): void {
+    this.#send({ type: 'morphEngage' });
+  }
+  morphPosition(value: number): void {
+    this.#send({ type: 'morphPosition', value });
+  }
+  morphLeave(): void {
+    this.#send({ type: 'morphLeave' });
+  }
+  /** Asks the core to freeze the blend; resolves with its answer. Only call it while Morph is engaged. */
+  capture(): Promise<CaptureResult> {
+    return new Promise((resolve, reject) => {
+      this.#captures.push({ resolve, reject });
+      this.#send({ type: 'capture' });
+    });
+  }
+
   #send(message: InboundMessage): void {
     this.#port.postMessage(message, transferListOf(message));
   }
@@ -76,6 +95,9 @@ export class EngineClient {
         break;
       case 'status':
         this.#update({ ...this.#snapshot, activeVoices: message.activeVoices, peak: message.peak, effective: message.effective, pattern: message.pattern });
+        break;
+      case 'captured':
+        this.#captures.shift()?.resolve({ patch: message.patch, side: message.side, dropped: message.dropped });
         break;
       case 'stopped':
         this.fail(message.message);

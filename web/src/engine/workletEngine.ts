@@ -128,6 +128,20 @@ export class WorkletEngine {
         case 'tempoOverride':
           core.setTempoOverride(m.bpm);
           break;
+        case 'morphEngage':
+          core.morphEngage();
+          break;
+        case 'morphPosition':
+          core.morphPosition(m.value);
+          break;
+        case 'morphLeave':
+          core.morphLeave();
+          break;
+        case 'capture': {
+          const captured = core.capture();
+          if (captured) this.#post({ type: 'captured', ...captured }, [captured.patch]);
+          break;
+        }
       }
     }
   }
@@ -150,7 +164,7 @@ export class WorkletEngine {
     this.#post({ type: 'status', activeVoices: voices, peak, effective: [...effective], pattern });
   }
 
-  #post(message: OutboundMessage): void {
-    this.#port.postMessage(message);
+  #post(message: OutboundMessage, transfer: Transferable[] = []): void {
+    this.#port.postMessage(message, transfer);
   }
 }

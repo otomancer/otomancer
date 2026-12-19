@@ -11,6 +11,9 @@
   import EditTable from './EditTable.svelte';
   import MacroPanel from './MacroPanel.svelte';
   import PatternTab from './PatternTab.svelte';
+  import MorphTab from './MorphTab.svelte';
+  import MorphBanner from './MorphBanner.svelte';
+  import type { MorphState } from '../state/morph.ts';
   import Keyboard from './Keyboard.svelte';
   import type { HoldState } from '../state/holdState.ts';
   import type { KeyboardInput, KeyboardInputState } from '../state/keyboardInput.ts';
@@ -30,6 +33,11 @@
     midi,
     onlearn,
     onenablemidi,
+    morph,
+    onmorphengage,
+    onmorphposition,
+    onmorphcapture,
+    onmorphleave,
     rail,
   }: {
     host: EngineHost;
@@ -44,6 +52,12 @@
     onpanic: () => void;
     /** MIDI state for the Macros and the keyboard's Enable button; null where WebMIDI is unavailable. */
     midi: { readonly bindings: readonly (number | null)[]; readonly learning: number | null; readonly ghosts: readonly (number | null)[]; readonly enabled: boolean } | null;
+    /** Morph (docs/ui.md, Morph tab). */
+    morph: MorphState;
+    onmorphengage: () => void;
+    onmorphposition: (position: number) => void;
+    onmorphcapture: () => void;
+    onmorphleave: () => void;
     onlearn: (index: number | null) => void;
     onenablemidi: () => void;
     /** The Library rail. */
@@ -51,13 +65,17 @@
   } = $props();
 
   // Arming a Macro (🎯): until Done or Esc, moving a float parameter sets that Macro's offset (docs/ui.md).
-  let tab = $state<'edit' | 'pattern'>('edit');
+  let tab = $state<'edit' | 'pattern' | 'morph'>('edit');
   let armed = $state<number | null>(null);
   let notice = $state('');
   const arm = (index: number | null) => {
     armed = index;
     notice = '';
   };
+  // Morph makes the editor read-only: a Macro cannot stay armed.
+  $effect(() => {
+    if (patchState.morphLocked) arm(null);
+  });
   function refused(reason: MacroRefusal, param: string) {
     const index = armed ?? 0;
     const macroName = patchState.patch.macros[index]!.name || t(m.macro_default_name, { n: index + 1 });
@@ -86,12 +104,27 @@
     <div class="tabs" role="tablist">
       <button type="button" role="tab" data-testid="tab-edit" aria-selected={tab === 'edit'} onclick={() => (tab = 'edit')}>{t(m.edit_tab)}</button>
       <button type="button" role="tab" data-testid="tab-pattern" aria-selected={tab === 'pattern'} onclick={() => (tab = 'pattern')}>{t(m.pattern_tab)}</button>
+      <button type="button" role="tab" data-testid="tab-morph" aria-selected={tab === 'morph'} onclick={() => (tab = 'morph')}>{t(m.morph_tab)}</button>
     </div>
-    <MacroPanel {store} patch={patchState.patch} {armed} {notice} onarm={arm} {midi} {onlearn} />
+    {#if morph.engaged}
+      <MorphBanner canCapture={morph.b !== null} busy={morph.busy} oncapture={onmorphcapture} onleave={onmorphleave} />
+    {/if}
+    <MacroPanel {store} patch={patchState.patch} {armed} {notice} onarm={arm} {midi} {onlearn} readOnly={patchState.morphLocked} />
     {#if tab === 'edit'}
-      <EditTable {store} patch={patchState.patch} {snapshot} {armed} onrefuse={refused} />
+      <EditTable {store} patch={patchState.patch} {snapshot} {armed} onrefuse={refused} readOnly={patchState.morphLocked} />
+    {:else if tab === 'pattern'}
+      <PatternTab {host} {store} patch={patchState.patch} tempo={patchState.tempo} tempoLock={patchState.tempoLock} latch={patchState.latch} {snapshot} readOnly={patchState.morphLocked} />
     {:else}
-      <PatternTab {host} {store} patch={patchState.patch} tempo={patchState.tempo} tempoLock={patchState.tempoLock} latch={patchState.latch} {snapshot} />
+      <MorphTab
+        {morph}
+        patchName={patchState.patch.name}
+        onengage={onmorphengage}
+        onposition={onmorphposition}
+        oncapture={onmorphcapture}
+        onleave={onmorphleave}
+        midi={midi ? { cc: midi.bindings[4] ?? null, learning: midi.learning === 4, ghost: midi.ghosts[4] ?? null } : null}
+        onlearn={(on) => onlearn(on ? 4 : null)}
+      />
     {/if}
     <Keyboard {host} status={snapshot.status} {hold} {input} {inputState} {layout} {refusedByKeys} {onpanic} midiAvailable={midi !== null} midiEnabled={midi?.enabled ?? false} {onenablemidi} />
   </section>

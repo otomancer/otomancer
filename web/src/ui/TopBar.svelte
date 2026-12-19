@@ -17,6 +17,7 @@
     onsave = () => {},
     onshare = () => {},
     onsettings = () => {},
+    morph = null,
   }: {
     store: PatchStore;
     state: PatchStore['state'];
@@ -31,6 +32,8 @@
     onsave?: () => void;
     onshare?: () => void;
     onsettings?: () => void;
+    /** The Morph position while Morph is engaged; null otherwise. */
+    morph?: { readonly position: number } | null;
   } = $props();
 
   // The LED lights for a moment on every message.
@@ -59,6 +62,9 @@
   {/if}
   {#if snapshot.pattern.running}
     <span class="live" data-testid="pattern-indicator">{t(m.topbar_pattern_running)}</span>
+  {/if}
+  {#if morph}
+    <span class="live" data-testid="morph-indicator">{t(m.morph_indicator, { percent: Math.round(morph.position * 100) })}</span>
   {/if}
   <span class="spacer"></span>
   <span class="keys" data-testid="keys-indicator" data-keys={keysTo} title={t(m.keys_indicator_label)}>{keysTo === 'notes' ? t(m.keys_to_notes) : t(m.keys_to_typing)}</span>

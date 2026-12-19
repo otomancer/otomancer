@@ -2,6 +2,7 @@ import { encodePatchBlob } from './blob.ts';
 import type { BlobValue } from './blob.ts';
 import { stepFieldKey } from './ids.ts';
 import type { Definition, FieldSpec } from './types.ts';
+import { computeLayout } from './layout.ts';
 
 /**
  * A Patch as JSON, in the container shape of docs/patch-schema.md. Typed loosely on purpose: this module is the
@@ -139,4 +140,62 @@ export function encodePatchJson(def: Definition, patch: unknown): ArrayBuffer {
     // blob.ts names the field first ("oscA.table: nope is not one of ..."); keep that path in front.
     throw new Error(`Patch field ${message}`);
   }
+}
+
+export interface BlobTexts {
+  readonly name: string;
+  /** One name per Macro; the binary Patch carries no text. */
+  readonly macroNames: readonly string[];
+}
+
+/** A float32 read back as the shortest decimal that is the same float32 (0.1, not 0.10000000149). */
+const cleanFloat = (v: number): number => Number(v.toPrecision(7));
+
+/**
+ * The inverse of `encodePatchJson`: reads a binary Patch (for example the core's Capture) back into the Patch container
+ * shape, with the names the caller supplies. Values are as the core holds them; the app validates the result afterwards.
+ */
+export function decodePatchBlob(def: Definition, blob: ArrayBuffer, texts: BlobTexts): PatchJson {
+  const layout = computeLayout(def);
+  if (blob.byteLength !== layout.size) throw new Error(`a binary Patch is ${layout.size} bytes, got ${blob.byteLength}`);
+  const view = new DataView(blob);
+  const at = new Map(layout.fields.map((f) => [f.path, f]));
+  const raw = (path: string): number => {
+    const f = at.get(path);
+    if (!f) throw new Error(`no such Patch field: ${path}`);
+    return f.scalar === 'int32' ? view.getInt32(f.offset, true) : cleanFloat(view.getFloat32(f.offset, true));
+  };
+  const valueOf = (spec: FieldSpec, path: string): BlobValue => {
+    const v = raw(path);
+    if (spec.type === 'enum') return spec.values[v] ?? spec.default;
+    if (spec.type === 'bool') return v !== 0;
+    return v;
+  };
+
+  const engine: Record<string, unknown> = {};
+  for (const p of def.params) place(engine, p.id, valueOf(p, p.id));
+
+  const pattern: Record<string, unknown> = {};
+  for (const f of def.pattern.fields) {
+    const key = f.id.replace('pattern.', '');
+    if (key === 'chord') {
+      pattern[key] = Array.from({ length: raw('pattern.chordLength') }, (_, i) => raw(`pattern.chord[${i}]`));
+    } else if (key === 'steps') {
+      pattern[key] = Array.from({ length: raw('pattern.stepCount') }, (_, i) =>
+        Object.fromEntries(def.pattern.stepFields.map((s) => [stepFieldKey(s.id), raw(`pattern.steps[${i}].${stepFieldKey(s.id)}`)])),
+      );
+    } else pattern[key] = valueOf(f as FieldSpec, f.id);
+  }
+
+  const byNum = new Map(def.params.map((p) => [p.num, p.id]));
+  const macros = Array.from({ length: def.macros.count }, (_, m) => ({
+    name: texts.macroNames[m] ?? '',
+    value: raw(`macros[${m}].value`),
+    targets: Array.from({ length: raw(`macros[${m}].targetCount`) }, (_, t) => ({
+      param: byNum.get(raw(`macros[${m}].targets[${t}].param`)) ?? '',
+      amount: raw(`macros[${m}].targets[${t}].amount`),
+    })).filter((t) => t.param !== ''),
+  }));
+
+  return { schemaVersion: raw('schemaVersion'), name: texts.name, tempo: raw('tempo'), engine, macros, pattern };
 }

@@ -383,3 +383,53 @@ test('markSaved makes the current Patch the unedited baseline without adding an 
   store.endGesture();
   assert.equal(store.state.edited, true);
 });
+
+test('Morph lock: the editor is read-only and undo is suspended, but Macro positions still move', () => {
+  const { store, host } = setup();
+  store.setParam('filter.cutoff', 800);
+  store.endGesture();
+  assert.equal(store.state.canUndo, true);
+  store.setMorphLocked(true);
+  assert.equal(store.state.morphLocked, true);
+  assert.equal(store.state.canUndo, false);
+  const calls = host.calls.length;
+  store.setParam('filter.cutoff', 300);
+  store.setTempo(90);
+  store.setPatternField('mode', 'arp');
+  assert.equal(store.assignMacroOffset(0, 'filter.cutoff', 100), 'locked');
+  store.renameMacro(0, 'x');
+  store.undo();
+  store.redo();
+  assert.equal(host.calls.length, calls, 'the engine was told nothing');
+  assert.equal(cutoff(store), 800);
+  store.setMacroPosition(0, 0.5);
+  assert.deepEqual(host.calls.at(-1), ['setMacro', 0, 0.5]);
+  store.setMorphLocked(false);
+  assert.equal(store.state.canUndo, true, 'the stack was kept');
+  store.undo();
+  assert.equal(cutoff(store), 12000);
+});
+
+test('loading a Patch while Morph is locked is refused', () => {
+  const { store } = setup();
+  store.setMorphLocked(true);
+  const other = { ...store.state.patch, name: 'Other' };
+  store.loadPatch(other);
+  assert.equal(store.state.patch.name, 'Init');
+});
+
+test('leaving Morph loads what was heard as one undo step that does not move the saved baseline', () => {
+  const { store, host } = setup();
+  const heard = structuredClone(store.state.patch);
+  heard.name = 'A x B';
+  heard.engine.filter.cutoff = 500;
+  store.setMorphLocked(true);
+  store.setMorphLocked(false);
+  store.loadPatch(heard, { keepBaseline: true });
+  assert.equal(host.calls.at(-1)![0], 'loadPatch');
+  assert.equal(store.state.edited, true, 'it is not a saved sound');
+  assert.equal(store.state.canUndo, true);
+  store.undo();
+  assert.equal(store.state.patch.name, 'Init');
+  assert.equal(store.state.edited, false);
+});

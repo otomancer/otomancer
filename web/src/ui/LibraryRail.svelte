@@ -20,6 +20,9 @@
     onclearhistory,
     onimport,
     onexport,
+    morphEngaged = false,
+    onuseb = () => {},
+    onshare = () => {},
   }: {
     /** The visible rows, already filtered, searched and ordered. */
     items: readonly RailItem[];
@@ -36,6 +39,10 @@
     onclearhistory: () => void;
     onimport: (files: File[]) => void;
     onexport: () => void;
+    /** Morph is engaged: each row offers "use as Morph B". */
+    morphEngaged?: boolean;
+    onuseb?: (id: string) => void;
+    onshare?: (id: string) => void;
   } = $props();
 
   let fileInput: HTMLInputElement;
@@ -131,6 +138,10 @@
               <span class="name">{item.name}</span>
               <span class="origin">{t(originLabels[item.origin])}</span>
             </button>
+            {#if morphEngaged}
+              <button type="button" class="small" data-testid="rail-use-b" aria-label={t(m.morph_use_b_label, { name: item.name })} onclick={() => onuseb(item.id)}>{t(m.morph_use_b)}</button>
+            {/if}
+            <button type="button" class="small" data-testid="rail-share" aria-label={t(m.rail_share_label, { name: item.name })} onclick={() => onshare(item.id)}>{t(m.rail_share)}</button>
             {#if !item.factory}
               <button type="button" class="small" data-testid="rail-rename" onclick={() => startRename(item)}>{t(m.rail_rename)}</button>
               <button type="button" class="small" data-testid="rail-delete" aria-label={t(m.rail_delete_label, { name: item.name })} onclick={() => ondelete(item.id)}>×</button>

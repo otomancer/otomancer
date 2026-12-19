@@ -15,6 +15,7 @@
     onarm,
     midi = null,
     onlearn = () => {},
+    readOnly = false,
   }: {
     store: PatchStore;
     patch: PatchJson;
@@ -27,11 +28,13 @@
     midi?: { readonly bindings: readonly (number | null)[]; readonly learning: number | null; readonly ghosts: readonly (number | null)[] } | null;
     /** Arms MIDI learn for a Macro, or cancels it (null). */
     onlearn?: (index: number | null) => void;
+    /** Morph is engaged: Macros can be turned (one position moves both sides) but not edited or armed. */
+    readOnly?: boolean;
   } = $props();
 
   let editing = $state<number | null>(null);
   const label = (index: number) => patch.macros[index]!.name || t(m.macro_default_name, { n: index + 1 });
-  const editedMacro = $derived(editing === null ? null : patch.macros[editing]!);
+  const editedMacro = $derived(editing === null || readOnly ? null : patch.macros[editing]!);
 </script>
 
 <section class="macros" data-testid="macros">
@@ -60,6 +63,7 @@
             type="button"
             data-testid="macro-edit-{i}"
             aria-pressed={editing === i}
+            disabled={readOnly}
             aria-label={t(m.macro_edit_label, { name: label(i) })}
             onclick={() => (editing = editing === i ? null : i)}>{t(m.macro_edit)}</button
           >
@@ -67,6 +71,7 @@
             type="button"
             data-testid="macro-assign-{i}"
             aria-pressed={armed === i}
+            disabled={readOnly}
             aria-label={t(m.macro_assign_label, { name: label(i) })}
             title={t(m.macro_assign)}
             onclick={() => onarm(armed === i ? null : i)}>🎯</button

@@ -19,6 +19,7 @@
     snapshot,
     armed = null,
     onrefuse = () => {},
+    readOnly = false,
   }: {
     store: PatchStore;
     patch: PatchJson;
@@ -27,6 +28,8 @@
     armed?: number | null;
     /** A movement while armed was refused (a non-float parameter, a full Macro). */
     onrefuse?: (reason: MacroRefusal, param: string) => void;
+    /** Morph is engaged: the rows show the blended (effective) values and cannot be edited. */
+    readOnly?: boolean;
   } = $props();
 
   function edit(id: string, value: ParamValue) {
@@ -35,7 +38,7 @@
       return;
     }
     const outcome = store.assignMacroOffset(armed, id, value);
-    if (outcome !== 'ok') onrefuse(outcome, id);
+    if (outcome !== 'ok' && outcome !== 'locked') onrefuse(outcome, id);
   }
 
   const specs = new Map(definition.params.map((p) => [p.id, p]));
@@ -75,9 +78,9 @@
   <div class="rows" role="table">
     {#each rows as param (param.id)}
       {@const spec = specs.get(param.id)!}
-      {@const value = paramValue(patch, param.id)}
       {@const effective = snapshot.effective[param.num]}
-      {@const differs = effectiveDiffers(spec, value, effective)}
+      {@const value = readOnly && effective !== undefined ? fromEngineValue(spec, effective) : paramValue(patch, param.id)}
+      {@const differs = !readOnly && effectiveDiffers(spec, value, effective)}
       <div class="row" role="row" data-param={param.id}>
         <div class="name" role="cell">
           <code>{param.id}</code>
@@ -101,6 +104,7 @@
             {param}
             {value}
             armed={armed !== null}
+            disabled={readOnly}
             onedit={(v) => edit(param.id, v)}
             onend={() => store.endGesture()}
           />

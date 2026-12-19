@@ -42,6 +42,12 @@ class FakeHost implements EngineHost {
   setTempoOverride(_bpm: number) {}
   pitchBend(_value: number) {}
   modWheel(_value: number) {}
+  morphEngage() {}
+  morphPosition(_value: number) {}
+  morphLeave() {}
+  capture(): Promise<never> {
+    return Promise.reject(new Error('not used'));
+  }
 }
 
 test('the engine gets the current Patch when it becomes ready, edits made while it loaded included', () => {

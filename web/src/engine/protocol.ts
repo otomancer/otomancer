@@ -1,7 +1,7 @@
 // The typed message protocol between the UI (main thread) and the engine worklet, over `port.postMessage`.
 // Inbound messages are applied by the worklet at block boundaries (docs/architecture.md, UI <-> worklet protocol).
 
-/** Slot A is the sounding Patch; slot B is the Morph partner (not rendered yet). */
+/** Slot A is the sounding Patch; slot B is the Morph partner. */
 export type PatchSlot = 0 | 1;
 
 export type InboundMessage =
@@ -22,7 +22,15 @@ export type InboundMessage =
   /** Latch, a runtime performance control: released keys stay held. */
   | { readonly type: 'latch'; readonly on: boolean }
   /** The user's tempo (the app's tempo lock); 0 clears it and the Patch's tempo applies. */
-  | { readonly type: 'tempoOverride'; readonly bpm: number };
+  | { readonly type: 'tempoOverride'; readonly bpm: number }
+  /** Starts blending slot A with slot B at position 0 (nothing happens while no Patch B was loaded). */
+  | { readonly type: 'morphEngage' }
+  /** The Morph position, 0..1; the core smooths it. Ignored while Morph is off. A performance control, never an undo step. */
+  | { readonly type: 'morphPosition'; readonly value: number }
+  /** Back to slot A as loaded. */
+  | { readonly type: 'morphLeave' }
+  /** Freezes the blend at the current position; answered by `captured` (not at all while Morph is off). */
+  | { readonly type: 'capture' };
 
 /** The core's read-only Pattern state: the step clock (or a drone) runs, Play was pressed, the step that played last (-1: none). */
 export interface PatternStatus {
@@ -46,6 +54,8 @@ export type OutboundMessage =
       readonly pattern: PatternStatus;
     }
   | { readonly type: 'error'; readonly message: string }
+  /** The answer to `capture`: the binary Patch, the side that dominated the discrete settings, and the Macro targets dropped per Macro. */
+  | { readonly type: 'captured'; readonly patch: ArrayBuffer; readonly side: 0 | 1; readonly dropped: readonly number[] }
   /** The core trapped. The engine is dead until the app recreates the node. */
   | { readonly type: 'stopped'; readonly message: string };
 
@@ -65,6 +75,13 @@ export interface MessagePortLike {
 /** Objects to transfer rather than copy when posting a message. */
 export function transferListOf(message: InboundMessage): Transferable[] {
   return message.type === 'loadPatch' ? [message.patch] : [];
+}
+
+/** What a Capture hands back (see the `captured` message). */
+export interface CaptureResult {
+  readonly patch: ArrayBuffer;
+  readonly side: 0 | 1;
+  readonly dropped: readonly number[];
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
@@ -101,6 +118,14 @@ export function parseInbound(data: unknown): InboundMessage | null {
       return typeof data.on === 'boolean' ? { type: 'latch', on: data.on } : null;
     case 'tempoOverride':
       return typeof data.bpm === 'number' ? { type: 'tempoOverride', bpm: data.bpm } : null;
+    case 'morphEngage':
+      return { type: 'morphEngage' };
+    case 'morphLeave':
+      return { type: 'morphLeave' };
+    case 'capture':
+      return { type: 'capture' };
+    case 'morphPosition':
+      return typeof data.value === 'number' ? { type: 'morphPosition', value: data.value } : null;
     default:
       return null;
   }
@@ -121,6 +146,10 @@ export function parseOutbound(data: unknown): OutboundMessage | null {
         data.effective.every((v) => typeof v === 'number') &&
         isPatternStatus(data.pattern)
         ? { type: 'status', activeVoices: data.activeVoices, peak: data.peak, effective: data.effective as number[], pattern: data.pattern }
+        : null;
+    case 'captured':
+      return data.patch instanceof ArrayBuffer && (data.side === 0 || data.side === 1) && Array.isArray(data.dropped) && data.dropped.every((v) => typeof v === 'number')
+        ? { type: 'captured', patch: data.patch, side: data.side, dropped: data.dropped as number[] }
         : null;
     case 'error':
       return typeof data.message === 'string' ? { type: 'error', message: data.message } : null;

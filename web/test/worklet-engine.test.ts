@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition, encodePatchBlob, encodePatchJson } from '@llm-synth/schema';
+import { computeLayout, definition, encodePatchBlob, encodePatchJson, initPatch } from '@llm-synth/schema';
 import { loadInit } from '../src/factory/factory.ts';
 import { uiParams } from '@llm-synth/schema/generated/ui-metadata.ts';
 import { Core } from '../src/engine/core.ts';
@@ -267,4 +267,38 @@ test('Latch holds a released key in the core', () => {
   port.deliver({ type: 'latch', on: false });
   run(engine, seconds(2));
   assert.equal(run(engine, seconds(0.1)).peak, 0);
+});
+
+test('Morph through the worklet: the blend is heard, and capture answers with the frozen Patch', () => {
+  const { port, engine } = newEngine();
+  const a = structuredClone(initPatch(definition));
+  const b = structuredClone(initPatch(definition));
+  a.engine.oscA.level = 0;
+  b.engine.oscA.level = 100;
+  b.engine.oscA.table = 'bell';
+  port.deliver({ type: 'loadPatch', slot: 0, patch: encodePatchJson(definition, a) });
+  port.deliver({ type: 'loadPatch', slot: 1, patch: encodePatchJson(definition, b) });
+  port.deliver({ type: 'morphEngage' });
+  port.deliver({ type: 'noteOn', note: 60, velocity: 100 });
+  const quiet = run(engine, seconds(0.3)).peak;
+  port.deliver({ type: 'morphPosition', value: 1 });
+  const loud = run(engine, seconds(0.3)).peak;
+  assert.ok(loud > quiet + 0.05, `${quiet} then ${loud}`);
+
+  port.deliver({ type: 'morphPosition', value: 0.5 });
+  run(engine, seconds(0.1));
+  port.deliver({ type: 'capture' });
+  run(engine, 1);
+  const reply = port.sentOfType('captured').at(-1)!;
+  assert.equal(reply.side, 1, 'B is kept on the way back down to just below 0.5');
+  assert.deepEqual(reply.dropped, [0, 0, 0, 0]);
+  const view = new DataView(reply.patch as ArrayBuffer);
+  const level = computeLayout(definition).fields.find((f) => f.path === 'oscA.level')!.offset;
+  assert.ok(Math.abs(view.getFloat32(level, true) - 50) < 1e-3);
+
+  port.deliver({ type: 'morphLeave' });
+  run(engine, seconds(0.3));
+  port.deliver({ type: 'capture' });
+  run(engine, 1);
+  assert.equal(port.sentOfType('captured').length, 1, 'a Capture while Morph is off gets no reply from the core');
 });

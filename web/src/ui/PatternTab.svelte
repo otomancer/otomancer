@@ -26,6 +26,7 @@
     tempoLock,
     latch,
     snapshot,
+    readOnly = false,
   }: {
     host: EngineHost;
     store: PatchStore;
@@ -35,6 +36,8 @@
     tempoLock: boolean;
     latch: boolean;
     snapshot: EngineSnapshot;
+    /** Morph is engaged: the Pattern is shown but cannot be edited. */
+    readOnly?: boolean;
   } = $props();
 
   let lane = $state<Lane>('velocity');
@@ -81,6 +84,7 @@
         max={TEMPO_MAX}
         step="1"
         value={tempo}
+        disabled={readOnly}
         oninput={(e) => store.setTempo(e.currentTarget.valueAsNumber)}
         onchange={() => store.endGesture()}
       />
@@ -92,6 +96,7 @@
     </label>
   </div>
 
+  <fieldset class="frame" disabled={readOnly}>
   <div class="grid">
     <label>
       {t(m.pattern_mode)}
@@ -220,9 +225,19 @@
     />
     {#if off}<p class="hint">{t(m.pattern_off_hint)}</p>{/if}
   </div>
+  </fieldset>
 </section>
 
 <style>
+  .frame {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
   .pattern {
     display: flex;
     flex-direction: column;

@@ -1,7 +1,7 @@
 import { EngineClient } from './engineClient.ts';
 import type { EngineHost, EngineSnapshot } from './engineHost.ts';
 import { noPattern, processorName } from './protocol.ts';
-import type { EngineProcessorOptions, PatchSlot } from './protocol.ts';
+import type { CaptureResult, EngineProcessorOptions, PatchSlot } from './protocol.ts';
 
 export interface WebEngineHostOptions {
   /** URL of the core's `.wasm` (same origin). */
@@ -154,6 +154,20 @@ export class WebEngineHost implements EngineHost {
   }
   modWheel(value: number): void {
     this.#send((c) => c.modWheel(value));
+  }
+
+  morphEngage(): void {
+    this.#send((c) => c.morphEngage());
+  }
+  morphPosition(value: number): void {
+    this.#send((c) => c.morphPosition(value));
+  }
+  morphLeave(): void {
+    this.#send((c) => c.morphLeave());
+  }
+  capture(): Promise<CaptureResult> {
+    if (this.#snapshot.status === 'failed') return Promise.reject(new Error(this.#snapshot.error ?? 'the engine failed'));
+    return new Promise((resolve, reject) => this.#send((c) => c.capture().then(resolve, reject)));
   }
 
   #send(command: (client: EngineClient) => void): void {

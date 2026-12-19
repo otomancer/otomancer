@@ -1,9 +1,9 @@
 // MIDI input (docs/input.md, MIDI): every device and channel arrives merged. Notes and the sustain pedal go through the
-// hold state, bend and mod wheel to the engine, CC 120/123 to allNotesOff; a CC bound to a Macro drives it through
+// hold state, bend and mod wheel to the engine, CC 120/123 to allNotesOff; a CC bound to a Macro or to the Morph position drives it through
 // pickup; everything else is ignored. This module also owns MIDI learn. It works on raw bytes and small function
 // dependencies, so it is tested without WebMIDI; `midiAccess.ts` brings the bytes in.
 import type { HoldState } from './holdState.ts';
-import { clearBinding, defaultBindings, isReservedCc, learnBinding, targetOfCc } from './midiBindings.ts';
+import { MORPH_TARGET, clearBinding, defaultBindings, isReservedCc, learnBinding, targetOfCc } from './midiBindings.ts';
 import type { MidiBindings } from './midiBindings.ts';
 import { parseMidi } from './midiMessages.ts';
 import { createPickup } from './pickup.ts';
@@ -24,6 +24,8 @@ export interface MidiInputDeps {
   readonly engine: { pitchBend(value: number): void; modWheel(value: number): void };
   /** The Macro positions, 0..1. */
   readonly macros: { get(index: number): number; set(index: number, value: number): void };
+  /** The Morph position, 0..1. A CC bound to it is ignored (and never engages Morph) while `engaged()` is false. */
+  readonly morph: { engaged(): boolean; get(): number; set(value: number): void };
   readonly bindings: MidiBindings;
   readonly onBindingsChange: (bindings: MidiBindings) => void;
   readonly notify: (notice: MidiNotice) => void;
@@ -72,6 +74,13 @@ export function createMidiInput(deps: MidiInputDeps): MidiInput {
     if (state.learning !== null) return learn(state.learning, cc, value);
     const target = targetOfCc(state.bindings, cc);
     if (target === null) return;
+    if (target === MORPH_TARGET) {
+      // Morph off: nothing moves, but the controller's position is noted so that engaging does not pick it up by accident.
+      if (!deps.morph.engaged()) return pickup.seen(target, value / 127);
+      const { apply } = pickup.receive(target, value / 127, deps.morph.get());
+      if (apply !== null) deps.morph.set(apply);
+      return;
+    }
     const { apply } = pickup.receive(target, value / 127, macros.get(target));
     if (apply !== null) macros.set(target, apply);
   }

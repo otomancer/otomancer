@@ -33,6 +33,13 @@ export interface PatchState {
   readonly tempoLock: boolean;
   /** Latch, a runtime performance control: never stored, never undone. */
   readonly latch: boolean;
+  /** Morph is engaged: the editor is read-only and undo and redo are suspended (docs/architecture.md, Undo / redo). */
+  readonly morphLocked: boolean;
+}
+
+export interface LoadOptions {
+  /** Leaving Morph: the Patch is what was heard, not a saved sound, so the "edited" baseline stays where it was. */
+  readonly keepBaseline?: boolean;
 }
 
 interface Step {
@@ -64,15 +71,20 @@ export interface PatchStore {
   setParam(id: string, value: unknown): void;
   /** Ends the gesture in progress (a drag released, a discrete control changed). */
   endGesture(): void;
-  /** Makes `patch` the current Patch, as one undo step. The Patch must already have passed `validation`. */
-  loadPatch(patch: PatchJson): void;
+  /** Makes `patch` the current Patch, as one undo step. The Patch must already have passed `validation`. Refused while Morph is locked. */
+  loadPatch(patch: PatchJson, options?: LoadOptions): void;
+  /**
+   * Morph engaged (true) or left (false). While locked every edit and every load is refused and undo and redo do nothing
+   * (the stack is kept); Macro positions still move, because one position drives both sides.
+   */
+  setMorphLocked(locked: boolean): void;
   /** A Macro position: a performance control, never an undo step and never an edit. */
   setMacroPosition(index: number, value: number): void;
   /**
    * Arm-and-move: the parameter `id` was moved to `moved`, which becomes an offset of Macro `index` while the base stays.
    * Part of the gesture in progress. Refused (and nothing changes) for a non-float parameter or a Macro with 8 targets.
    */
-  assignMacroOffset(index: number, id: string, moved: unknown): 'ok' | MacroRefusal;
+  assignMacroOffset(index: number, id: string, moved: unknown): 'ok' | MacroRefusal | 'locked';
   /** Sets the amount (-100..+100 %) of a Macro's existing target; part of the gesture in progress. */
   setMacroTargetAmount(index: number, id: string, amount: number): void;
   /** Removes a target, as one undo step. */
@@ -118,12 +130,14 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
 
   let lockedTempo: number | null = options.tempoLock ? options.initial.tempo : null;
   let latch = false;
+  let locked = false;
 
   const snapshot = (): PatchState => ({
     patch,
     edited,
-    canUndo: past.length > 0,
-    canRedo: future.length > 0,
+    canUndo: !locked && past.length > 0,
+    canRedo: !locked && future.length > 0,
+    morphLocked: locked,
     tempo: lockedTempo ?? patch.tempo,
     tempoLock: lockedTempo !== null,
     latch,
@@ -150,7 +164,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
 
   /** Replaces the Patch with an edited one: part of the gesture; `tellEngine` sends it whole (a Macro rename needs no send). */
   const editPatch = (next: PatchJson, tellEngine: boolean) => {
-    if (next === patch) return;
+    if (locked || next === patch) return;
     gestureStart ??= patch;
     patch = next;
     if (tellEngine) sendWhole();
@@ -169,6 +183,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
       return () => listeners.delete(listener);
     },
     setParam(id, raw) {
+      if (locked) return;
       const spec = findParam(id);
       const value = normalizeValue(spec, raw) as ParamValue | undefined;
       if (value === undefined) return;
@@ -188,12 +203,20 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
       push({ before: start, after: patch, replacesMacros: false, baselineBefore: loaded, baselineAfter: loaded });
       publish();
     },
-    loadPatch(next) {
+    setMorphLocked(on) {
+      if (on === locked) return;
+      store.endGesture();
+      locked = on;
+      publish();
+    },
+    loadPatch(next, loadOptions) {
+      if (locked) return;
       store.endGesture();
       const before = patch;
-      push({ before, after: next, replacesMacros: true, baselineBefore: loaded, baselineAfter: next });
+      const baseline = loadOptions?.keepBaseline ? loaded : next;
+      push({ before, after: next, replacesMacros: true, baselineBefore: loaded, baselineAfter: baseline });
       patch = next;
-      loaded = next;
+      loaded = baseline;
       sendWhole();
       publish();
     },
@@ -207,6 +230,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
       publish();
     },
     assignMacroOffset(index, id, moved) {
+      if (locked) return 'locked';
       const result = assignOffset(patch, index, id, moved as ParamValue, paramValue(patch, id));
       if ('refused' in result) return result.refused;
       editPatch(result.patch, true);
@@ -216,6 +240,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
       editPatch(setTargetAmount(patch, index, id, amount), true);
     },
     removeMacroTarget(index, id) {
+      if (locked) return;
       store.endGesture();
       editPatch(removeTarget(patch, index, id), true);
       store.endGesture();
@@ -224,6 +249,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
       editPatch(renameMacro(patch, index, name), false);
     },
     setTempo(bpm) {
+      if (locked) return;
       if (lockedTempo !== null) {
         const next = setTempo({ ...patch, tempo: lockedTempo }, bpm).tempo;
         if (next === lockedTempo) return;
@@ -254,11 +280,13 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
     setStepCount: (count) => editPattern(setStepCount(patch, count)),
     setStepValue: (step, lane, value) => editPattern(setStepValue(patch, step, lane, value)),
     markSaved() {
+      if (locked) return;
       store.endGesture();
       loaded = patch;
       publish();
     },
     undo() {
+      if (locked) return;
       store.endGesture();
       const step = past.pop();
       if (!step) return;
@@ -268,6 +296,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
       publish();
     },
     redo() {
+      if (locked) return;
       store.endGesture();
       const step = future.pop();
       if (!step) return;

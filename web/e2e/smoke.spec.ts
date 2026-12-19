@@ -632,3 +632,53 @@ test('Import and export: a Patch file imports with a summary, the Share dialog o
   const [backup] = await Promise.all([page.waitForEvent('download'), page.getByTestId('rail-export').click()]);
   expect(backup.suggestedFilename()).toBe('llm-synth-library.json');
 });
+
+test('Morph: engage, pick B from the rail, the editor is read-only with undo paused, move the position, Capture to the Library, and undo the Capture', async ({ page }) => {
+  await page.goto('/');
+  await engineReady(page);
+  // A second sound to morph towards: Init with its cutoff turned down, saved.
+  const cutoff = page.locator('[data-param="filter.cutoff"] input[type="range"]');
+  await cutoff.focus();
+  await page.keyboard.press('Home');
+  await page.getByTestId('save').click();
+  await expect(page.getByTestId('rail-row')).toHaveCount(2);
+
+  await page.getByTestId('tab-morph').click();
+  await expect(page.getByTestId('rail-use-b')).toHaveCount(0); // not while Morph is off
+  await page.getByTestId('morph-engage').click();
+  await expect(page.getByTestId('morph-banner')).toBeVisible();
+  await expect(page.getByTestId('morph-indicator')).toContainText('0 %');
+  await expect(page.getByTestId('undo')).toBeDisabled();
+  await expect(page.getByTestId('morph-capture')).toBeDisabled(); // no B yet
+
+  // B is the factory Init; the saved sound is A.
+  await page.locator('[data-testid="rail-row"][data-origin="factory"]').getByTestId('rail-use-b').click();
+  await expect(page.getByTestId('morph-b')).toContainText('Init');
+  await expect(page.getByTestId('morph-glide')).toContainText('1'); // only the cutoff differs
+  await expect(page.getByTestId('morph-pattern')).toContainText('same');
+
+  // Loading another Patch is refused while Morph is engaged.
+  await page.locator('[data-testid="rail-row"][data-origin="factory"]').getByTestId('rail-load').click();
+  await expect(page.getByTestId('toast').filter({ hasText: 'Leave or Capture Morph first' })).toHaveCount(1);
+
+  // The editor shows the blended value and cannot be edited.
+  await page.getByTestId('tab-edit').click();
+  await expect(cutoff).toBeDisabled();
+  await page.getByTestId('tab-morph').click();
+  const position = page.getByTestId('morph-position');
+  await position.fill('1');
+  await expect(page.getByTestId('morph-indicator')).toContainText('100 %');
+  await page.getByTestId('tab-edit').click();
+  await expect(page.getByTestId('value-filter.cutoff')).toHaveText(/^12[,.\s\u202f]?000/); // B's cutoff, heard at the end of the sweep
+  await page.getByTestId('tab-morph').click();
+
+  await page.getByTestId('morph-capture').click();
+  await expect(page.getByTestId('morph-indicator')).toHaveCount(0);
+  await expect(page.getByTestId('morph-banner')).toHaveCount(0);
+  await expect(page.locator('[data-testid="rail-row"][data-origin="capture"]')).toHaveCount(1);
+  await expect(page.getByTestId('undo')).toBeEnabled();
+  await page.getByTestId('undo').click();
+  await expect(page.getByTestId('morph-indicator')).toHaveCount(0); // undoing does not re-engage Morph
+  await page.getByTestId('tab-edit').click();
+  await expect(cutoff).toBeEnabled();
+});

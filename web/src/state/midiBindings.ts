@@ -1,11 +1,13 @@
 // MIDI learn bindings (docs/input.md, Bindings and MIDI learn): one CC per target and one target per CC, keyed by the
-// CC number alone. Targets are Macro slots 0..3 (the Morph position joins with Morph). An entry is a CC or null.
+// CC number alone. Targets are Macro slots 0..3 and the Morph position (4). An entry is a CC or null.
 // Pure functions on immutable arrays.
 
 export type MidiBindings = readonly (number | null)[];
-export const MIDI_TARGETS = 4;
+export const MIDI_TARGETS = 5;
+/** The target index of the Morph position. */
+export const MORPH_TARGET = 4;
 
-export const defaultBindings = (): MidiBindings => [16, 17, 18, 19];
+export const defaultBindings = (): MidiBindings => [16, 17, 18, 19, 20];
 
 /** CC 1 (mod wheel), 64 (sustain pedal) and 120-127 (channel mode) cannot be learned. */
 export const isReservedCc = (cc: number): boolean => cc === 1 || cc === 64 || (cc >= 120 && cc <= 127);
@@ -35,10 +37,13 @@ export const clearBinding = (bindings: MidiBindings, target: number): MidiBindin
 export function sanitizeBindings(raw: unknown): MidiBindings {
   if (!Array.isArray(raw)) return defaultBindings();
   const seen = new Set<number>();
-  return Array.from({ length: MIDI_TARGETS }, (_, i) => {
+  const result = Array.from({ length: MIDI_TARGETS }, (_, i) => {
     const v: unknown = raw[i];
     if (typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > 127 || isReservedCc(v) || seen.has(v)) return null;
     seen.add(v);
     return v;
   });
+  // Bindings saved before Morph existed have four entries: the Morph position gets its default CC if it is free.
+  if (raw.length === 4 && !seen.has(20)) result[MORPH_TARGET] = 20;
+  return result;
 }

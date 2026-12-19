@@ -14,6 +14,7 @@ function setup(initial: MidiBindings = defaultBindings()) {
     allNotesOff: () => calls.push(['allOff']),
   });
   const macros = [0.5, 0.5, 0.5, 0.5];
+  const morph = { engaged: false, position: 0 };
   const notices: MidiNotice[] = [];
   const saved: MidiBindings[] = [];
   const midi = createMidiInput({
@@ -26,11 +27,19 @@ function setup(initial: MidiBindings = defaultBindings()) {
         calls.push(['macro', i, v]);
       },
     },
+    morph: {
+      engaged: () => morph.engaged,
+      get: () => morph.position,
+      set: (v) => {
+        morph.position = v;
+        calls.push(['morph', v]);
+      },
+    },
     bindings: initial,
     onBindingsChange: (b) => saved.push(b),
     notify: (n) => notices.push(n),
   });
-  return { midi, calls, macros, notices, saved, hold };
+  return { midi, calls, macros, morph, notices, saved, hold };
 }
 
 test('notes with velocity, from any channel, play and release through the hold state', () => {
@@ -95,8 +104,8 @@ test('learn: the first learnable CC binds the armed target, with the controller 
   assert.equal(midi.state.learning, 2);
   midi.handle('d', [0xb0, 74, 20]);
   assert.equal(midi.state.learning, null);
-  assert.deepEqual(midi.state.bindings, [16, 17, 74, 19]);
-  assert.deepEqual(saved.at(-1), [16, 17, 74, 19]);
+  assert.deepEqual(midi.state.bindings, [16, 17, 74, 19, 20]);
+  assert.deepEqual(saved.at(-1), [16, 17, 74, 19, 20]);
   assert.deepEqual(calls, []); // binding does not move the Macro
   assert.deepEqual(notices, []);
   midi.handle('d', [0xb0, 74, 10]); // still below 0.5: ignored
@@ -116,7 +125,7 @@ test('learn: a CC bound elsewhere moves, with a notice', () => {
   const { midi, notices } = setup();
   midi.startLearn(3);
   midi.handle('d', [0xb0, 16, 5]);
-  assert.deepEqual(midi.state.bindings, [null, 17, 18, 16]);
+  assert.deepEqual(midi.state.bindings, [null, 17, 18, 16, 20]);
   assert.deepEqual(notices, [{ kind: 'moved', cc: 16, from: 0, to: 3 }]);
 });
 
@@ -136,7 +145,7 @@ test('learn: only one target is armed; arming again re-arms, cancel disarms, and
 test('clear and reset change the bindings and save them', () => {
   const { midi, saved } = setup();
   midi.clearBinding(1);
-  assert.deepEqual(midi.state.bindings, [16, null, 18, 19]);
+  assert.deepEqual(midi.state.bindings, [16, null, 18, 19, 20]);
   midi.resetBindings();
   assert.deepEqual(midi.state.bindings, defaultBindings());
   assert.equal(saved.length, 2);
@@ -177,4 +186,45 @@ test('with two pedals down, lifting one keeps the sustain', () => {
   assert.deepEqual(calls, [['on', 60, 100]]);
   midi.deviceDisconnected('b');
   assert.deepEqual(calls, [['on', 60, 100], ['off', 60]]);
+});
+
+test('the Morph position CC (default 20) is ignored while Morph is off, and never engages it', () => {
+  const { midi, calls, morph } = setup();
+  midi.handle('d', [0xb0, 20, 127]);
+  midi.handle('d', [0xb0, 20, 0]);
+  assert.deepEqual(calls, []);
+  assert.equal(morph.engaged, false);
+});
+
+test('while Morph is engaged the Morph CC drives the position through pickup', () => {
+  const { midi, calls, morph } = setup();
+  morph.engaged = true; // position 0
+  midi.handle('d', [0xb0, 20, 100]); // the controller is far from 0: no pickup yet
+  assert.deepEqual(calls, []);
+  assert.equal(midi.ghost(4, morph.position), 100 / 127);
+  midi.handle('d', [0xb0, 20, 0]); // crosses 0
+  assert.deepEqual(calls, [['morph', 0]]);
+  midi.handle('d', [0xb0, 20, 64]);
+  assert.deepEqual(calls.at(-1), ['morph', 64 / 127]);
+});
+
+test('a controller position seen while Morph was off is remembered, so engaging does not pick up by accident', () => {
+  const { midi, calls, morph } = setup();
+  midi.handle('d', [0xb0, 20, 90]); // Morph off: ignored, but the controller is known to be at 90
+  morph.engaged = true;
+  morph.position = 0;
+  midi.handle('d', [0xb0, 20, 91]);
+  assert.deepEqual(calls, [], 'still far from the position');
+  assert.equal(midi.ghost(4, 0), 91 / 127);
+});
+
+test('the Morph position is learnable and a Macro CC still moves a Macro while Morph is engaged', () => {
+  const { midi, calls, morph } = setup();
+  midi.startLearn(4);
+  midi.handle('d', [0xb0, 74, 10]);
+  assert.deepEqual(midi.state.bindings, [16, 17, 18, 19, 74]);
+  morph.engaged = true;
+  midi.handle('d', [0xb0, 16, 10]);
+  midi.handle('d', [0xb0, 16, 100]); // crosses the Macro's 0.5
+  assert.deepEqual(calls, [['macro', 0, 100 / 127]]);
 });

@@ -28,6 +28,21 @@ export const REASONS = {
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
+function textCapture(raw: unknown, str: (v: unknown) => string | undefined): Provenance['capture'] | undefined {
+  if (!isObject(raw) || typeof raw.position !== 'number' || !Number.isFinite(raw.position) || !Array.isArray(raw.parents)) return undefined;
+  const parents = raw.parents.slice(0, 2).map((parent) => {
+    const p = isObject(parent) ? parent : {};
+    const refinements = Array.isArray(p.refinements) ? p.refinements.filter((r): r is string => typeof r === 'string').slice(0, 50).map((r) => r.slice(0, 4000)) : [];
+    return {
+      name: str(p.name) ?? '',
+      ...(str(p.prompt) ? { prompt: str(p.prompt) } : {}),
+      ...(refinements.length > 0 ? { refinements } : {}),
+      ...(str(p.explanation) ? { explanation: str(p.explanation) } : {}),
+    };
+  });
+  return { position: Math.min(1, Math.max(0, raw.position)), parents: parents as NonNullable<Provenance['capture']>['parents'] };
+}
+
 /** The text-only part of a Provenance: what a file or link may carry. Local ids (`links`) never leave the Library. */
 export function textProvenance(p: unknown): Provenance {
   if (!isObject(p)) return {};
@@ -45,6 +60,8 @@ export function textProvenance(p: unknown): Provenance {
   if (provider) out.provider = provider;
   if (model) out.model = model;
   if (editedFrom) out.editedFrom = editedFrom;
+  const capture = textCapture(p.capture, str);
+  if (capture) out.capture = capture;
   return out as Provenance;
 }
 

@@ -25,7 +25,9 @@
   import { browserMidiEnvironment } from './state/midiBrowser.ts';
   import { createMidiInput } from './state/midiInput.ts';
   import type { MidiNotice } from './state/midiInput.ts';
-  import { defaultBindings } from './state/midiBindings.ts';
+  import { MORPH_TARGET, defaultBindings } from './state/midiBindings.ts';
+  import { createMorph } from './state/morph.ts';
+  import type { MorphSource, MorphState } from './state/morph.ts';
   import { createToasts } from './state/toasts.ts';
   import MidiSettings from './ui/MidiSettings.svelte';
   import Toasts from './ui/Toasts.svelte';
@@ -105,11 +107,22 @@
   let evictedDismissed = $state(false);
   let settingsOpen = $state(false);
   const visible = $derived(visibleItems(libraryState.items, filter, query));
+
+  // Morph (docs/ui.md, Morph tab): the app owns A, B and the position; the core blends.
+  // svelte-ignore state_referenced_locally: the host never changes for the life of the app
+  const morph = createMorph({ host, store, definition, addCapture: (entry) => library.addEntry(entry) });
+  let morphState = $state<MorphState>(morph.state);
+  const morphEngaged = () => morph.state.engaged;
+  /** Loading another Patch is refused while Morph is engaged. Returns true when the caller must stop. */
+  function refuseWhileMorphing(): boolean {
+    if (!morphEngaged()) return false;
+    toasts.show(t(m.library_morph_refused));
+    return true;
+  }
   const currentItem = $derived(libraryState.items.find((i) => i.id === currentId) ?? null);
-  /** Morph (ticket 18) is not built yet; ← / → are refused while it is engaged. */
-  const morphEngaged = () => false;
 
   function loadFromLibrary(id: string) {
+    if (refuseWhileMorphing()) return;
     const result = library.read(id);
     const name = libraryState.items.find((i) => i.id === id)?.name ?? '';
     if (!result.ok) {
@@ -120,10 +133,12 @@
     currentId = id;
   }
   function newSound() {
+    if (refuseWhileMorphing()) return;
     store.loadPatch(loadInit().patch);
     currentId = null;
   }
   async function saveToLibrary() {
+    if (refuseWhileMorphing()) return;
     const item = await library.saveEdit(store.state.patch, currentId);
     store.markSaved();
     currentId = item.id;
@@ -143,8 +158,49 @@
     download('llm-synth-library.json', await library.backup());
   }
 
+  const currentSource = (): MorphSource => ({
+    id: currentId,
+    name: currentItem?.name ?? store.state.patch.name,
+    patch: store.state.patch,
+    provenance: currentItem?.provenance ?? {},
+  });
+  function engageMorph() {
+    morph.engage(currentSource());
+  }
+  function useAsB(id: string) {
+    const result = library.read(id);
+    const item = libraryState.items.find((i) => i.id === id);
+    if (!result.ok || !item) {
+      if (item && result.ok === false && result.reason !== 'missing') toasts.show(result.reason === 'newer' ? t(m.library_newer_version, { name: item.name }) : t(m.library_unreadable, { name: item.name }));
+      return;
+    }
+    morph.setB({ id, name: item.name, patch: result.patch, provenance: item.provenance });
+  }
+  async function captureMorph() {
+    const outcome = await morph.capture();
+    if (!outcome) return;
+    currentId = outcome.item.id;
+    toasts.show(t(m.morph_captured, { name: outcome.item.name }));
+    outcome.dropped.forEach((count, i) => count > 0 && toasts.show(t(m.morph_dropped, { name: macroName(i), count })));
+  }
+  async function leaveMorph() {
+    const was = morph.state.position;
+    await morph.leave();
+    // What was heard is a new sound that is not in the Library; at position 0 the Patch is A as before.
+    if (was > 0 && !morph.state.engaged) currentId = null;
+  }
+
   // Sharing and import (docs/library.md, Export and import and Share via URL).
   let shareOpen = $state(false);
+  /** A rail row being shared instead of the current sound. */
+  let rowShare = $state<{ patch: PatchJson; provenance: Provenance } | null>(null);
+  function shareRow(id: string) {
+    const result = library.read(id);
+    const item = libraryState.items.find((i) => i.id === id);
+    if (!result.ok || !item) return;
+    rowShare = { patch: result.patch, provenance: item.provenance };
+    shareOpen = true;
+  }
   let shared = $state<{ patch: PatchJson; provenance: Provenance | undefined } | null>(null);
   let importSummary = $state<ImportSummary | null>(null);
   /** The Patch as it leaves the app: the current Library label's name is written into the outgoing copy. */
@@ -160,6 +216,7 @@
       toasts.show(t(m.shared_invalid, { reason: reasonText(result.reason) }));
       return;
     }
+    if (refuseWhileMorphing()) return;
     store.loadPatch(result.patch);
     currentId = null;
     shared = { patch: result.patch, provenance: result.provenance };
@@ -228,12 +285,14 @@
   const toasts = createToasts();
   let toastList = $state(toasts.list);
   const macroName = (i: number) => store.state.patch.macros[i]!.name || t(m.macro_default_name, { n: i + 1 });
+  const targetName = (i: number) => (i === MORPH_TARGET ? t(m.morph_position_label) : macroName(i));
   const noticeText = (n: MidiNotice) =>
-    n.kind === 'moved' ? t(m.midi_moved, { cc: n.cc, from: macroName(n.from), to: macroName(n.to) }) : t(m.midi_reserved, { cc: n.cc });
+    n.kind === 'moved' ? t(m.midi_moved, { cc: n.cc, from: targetName(n.from), to: targetName(n.to) }) : t(m.midi_reserved, { cc: n.cc });
   const midi = createMidiInput({
     hold,
     engine: { pitchBend: (v) => host.pitchBend(v), modWheel: (v) => host.modWheel(v) },
     macros: { get: (i) => store.state.patch.macros[i]!.value, set: (i, v) => store.setMacroPosition(i, v) },
+    morph: { engaged: () => morph.state.engaged, get: () => morph.state.position, set: (v) => morph.setPosition(v) },
     bindings: saved?.midiBindings ?? defaultBindings(),
     onBindingsChange: (midiBindings) => settingsStorage !== null && updateSettings(settingsStorage, { midiBindings }),
     notify: (n) => toasts.show(noticeText(n)),
@@ -258,7 +317,7 @@
           learning: midiState.learning,
           enabled: connState.status === 'on',
           // Reading `midiState` re-runs this on every message, so the ghost follows the controller.
-          ghosts: midiState.bindings.map((_, i) => midi.ghost(i, patchState.patch.macros[i]!.value)),
+          ghosts: midiState.bindings.map((_, i) => midi.ghost(i, i === MORPH_TARGET ? morphState.position : patchState.patch.macros[i]!.value)),
         }
       : null,
   );
@@ -292,6 +351,14 @@
   onMount(() => {
     snapshot = host.snapshot;
     const unsubscribeStore = store.subscribe((s) => (patchState = s));
+    const unsubscribeMorph = morph.subscribe((s) => (morphState = s));
+    // A restarted engine knows nothing of a Morph in progress: send B, the engagement and the position again.
+    let wasReady = host.snapshot.status === 'ready';
+    const unsubscribeResync = host.subscribe((s) => {
+      const ready = s.status === 'ready';
+      if (ready && !wasReady) morph.resync();
+      wasReady = ready;
+    });
     const unsubscribeLibrary = library.subscribe((s) => (libraryState = s));
     void library.open();
     void openShareLink();
@@ -353,6 +420,8 @@
       unsubscribe();
       unbindEngine();
       unsubscribeStore();
+      unsubscribeMorph();
+      unsubscribeResync();
       unsubscribeLibrary();
       window.removeEventListener('hashchange', onHashChange);
       library.close();
@@ -392,20 +461,29 @@
   favourite={currentItem?.favourite ?? null}
   onfavourite={() => currentItem && void library.setFavourite(currentItem.id, !currentItem.favourite)}
   onsave={() => void saveToLibrary()}
-  onshare={() => (shareOpen = !shareOpen)}
+  onshare={() => {
+    rowShare = null;
+    shareOpen = !shareOpen;
+  }}
   onsettings={() => (settingsOpen = !settingsOpen)}
+  morph={morphState.engaged ? { position: morphState.position } : null}
 />
 {#if settingsOpen}
   <SettingsPanel status={() => library.storageStatus()} onclose={() => (settingsOpen = false)} />
 {/if}
 {#if shareOpen}
-  <ShareDialog patch={outgoing} provenance={patchState.edited ? null : (currentItem?.provenance ?? null)} base={window.location.origin + window.location.pathname} onclose={() => (shareOpen = false)} />
+  <ShareDialog
+    patch={rowShare?.patch ?? outgoing}
+    provenance={rowShare ? rowShare.provenance : patchState.edited ? null : (currentItem?.provenance ?? null)}
+    base={window.location.origin + window.location.pathname}
+    onclose={() => (shareOpen = false)}
+  />
 {/if}
 {#if midiPanelOpen && connState.available}
   <MidiSettings
     connection={connState}
     input={midiState}
-    macroNames={midiState.bindings.map((_, i) => patchState.patch.macros[i]!.name || t(m.macro_default_name, { n: i + 1 }))}
+    macroNames={midiState.bindings.map((_, i) => (i === MORPH_TARGET ? t(m.morph_position_label) : patchState.patch.macros[i]!.name || t(m.macro_default_name, { n: i + 1 })))}
     onenable={() => void connection.enable()}
     onprefer={preferDevice}
     onclear={(i) => midi.clearBinding(i)}
@@ -438,6 +516,11 @@
     midi={midiView}
     onlearn={(i) => (i === null ? midi.cancelLearn() : midi.startLearn(i))}
     onenablemidi={() => void connection.enable()}
+    morph={morphState}
+    onmorphengage={engageMorph}
+    onmorphposition={(p) => morph.setPosition(p)}
+    onmorphcapture={() => void captureMorph()}
+    onmorphleave={() => void leaveMorph()}
   >
     {#snippet rail()}
       <LibraryRail
@@ -455,6 +538,9 @@
         onclearhistory={() => void library.clearHistory()}
         onimport={(files) => void importFiles(files)}
         onexport={() => void exportNow()}
+        morphEngaged={morphState.engaged}
+        onuseb={useAsB}
+        onshare={shareRow}
       />
     {/snippet}
   </GenerateMode>

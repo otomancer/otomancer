@@ -11,6 +11,15 @@ interface CoreExports {
   llm_load_patch(slot: number): number;
   llm_set_param(id: number, value: number): void;
   llm_set_macro(index: number, value: number): void;
+  llm_morph_engage(): number;
+  llm_morph_leave(): void;
+  llm_morph_position(value: number): void;
+  llm_morph_position_now(value: number): void;
+  llm_morph_side(): number;
+  llm_capture_buffer(): number;
+  llm_capture(): number;
+  llm_capture_dropped(macro: number): number;
+  llm_current_tempo(): number;
   llm_set_tempo_override(bpm: number): void;
   llm_set_clock(tempoBpm: number, beatPosition: number, running: number): void;
   llm_use_internal_clock(): void;
@@ -74,6 +83,30 @@ export class Core {
   /** The user's tempo (tempo lock); 0 clears it and the Patch's tempo applies. */
   setTempoOverride(bpm: number): void {
     this.#x.llm_set_tempo_override(bpm);
+  }
+  /** Starts a Morph from slot A towards slot B. Returns false while no Patch B was loaded. */
+  morphEngage(): boolean {
+    return this.#x.llm_morph_engage() === 0;
+  }
+  morphPosition(value: number): void {
+    this.#x.llm_morph_position(value);
+  }
+  /** The position at once, with no smoothing (a restored state; tests that need a known history). */
+  morphPositionNow(value: number): void {
+    this.#x.llm_morph_position_now(value);
+  }
+  morphLeave(): void {
+    this.#x.llm_morph_leave();
+  }
+  /** Freezes the blend; null while Morph is off. `dropped` is per Macro the number of targets that did not fit 8. */
+  capture(): { patch: ArrayBuffer; side: 0 | 1; dropped: number[] } | null {
+    if (this.#x.llm_capture() < 0) return null;
+    const bytes = new Uint8Array(this.#x.memory.buffer, this.#x.llm_capture_buffer(), this.patchSize);
+    return {
+      patch: bytes.slice().buffer,
+      side: this.#x.llm_morph_side() === 1 ? 1 : 0,
+      dropped: [0, 1, 2, 3].map((i) => this.#x.llm_capture_dropped(i)),
+    };
   }
   /** Pattern Play/Stop. */
   transport(play: boolean): void {

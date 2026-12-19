@@ -107,6 +107,15 @@ class Engine : private NoteSink {
   void setClock(float tempoBpm, float beat, bool running);
   void useInternalClock();
   float tempo() const;
+  // Morph (docs/patch-schema.md, Morph): A is the Patch in slot A, B the one in slot B.
+  int morphEngage();                // 0, or -1 while no Patch B was loaded
+  void morphLeave();
+  void morphPosition(float p, bool immediate = false);  // 0..1, smoothed at control rate unless immediate; ignored while not engaged
+  bool morphEngaged() const { return morph_; }
+  int morphSide() const { return side_; }
+  void* captureBuffer() { return &capture_; }
+  int capture();                    // freezes the blend into captureBuffer(); dropped Macro targets, or -1 if not engaged
+  int captureDropped(int macro) const { return macro >= 0 && macro < schema::kMacroCount ? dropped_[macro] : 0; }
   // The Pattern: transport, Latch and the test-only event trace.
   void transport(bool play);
   void setLatch(bool on) { player_.setLatch(on); }
@@ -135,8 +144,11 @@ class Engine : private NoteSink {
   void renderVoice(Voice& v, int count, float* left, float* right);
   FxParams fxParams() const;
   void snapMacros();
-  void stepMacros();         // control-rate step of the smoothed Macro positions
-  void refreshEffective();   // eff_ from patch_ and the smoothed Macro positions
+  void refreshEffective();   // eff_ from patch_ (and patchB_ while Morph is engaged) and the smoothed Macro positions
+  void applyMacros(const schema::PatchBlob& base, schema::PatchBlob& out) const;
+  void stepMotion();         // control-rate step of the Macro positions and the Morph position
+  void updateSide();         // the dominant side from the smoothed Morph position, with its hysteresis; moves the Pattern
+  const schema::PatchBlob& sideBase() const { return side_ == 0 ? patch_ : patchB_; }
   void stepGlobalModulation();  // control-rate step of LFO2 and of the free-running clock of LFO1
   void newNote(Voice& v, bool restartLfo);  // a note begins on a voice: its Note Random value and, optionally, its LFO1 cycle
 
@@ -171,6 +183,16 @@ class Engine : private NoteSink {
   float macroPosition_[schema::kMacroCount] = {};  // smoothed positions
   float macroTarget_[schema::kMacroCount] = {};
   int macroTicks_ = 0;                       // control intervals left of the current smoothing
+  schema::PatchBlob patchB_;                 // Patch B, the Morph partner (clamped)
+  schema::PatchBlob capture_;                // the last Capture
+  int dropped_[schema::kMacroCount] = {};
+  bool hasB_ = false;
+  bool morph_ = false;
+  float morphPosition_ = 0.0f;               // smoothed
+  float morphTarget_ = 0.0f;
+  int morphTicks_ = 0;
+  int side_ = 0;                             // 0: A, 1: B
+  float morphTempo_ = 120.0f;                // the blended Patch tempo
   alignas(4) unsigned char staging_[2][schema::kPatchBlobSize];
   Voice voices_[kMaxVoices];
   Effects fx_;               // Drive -> Chorus -> Delay -> Reverb -> Tone -> limiter, on the summed voices

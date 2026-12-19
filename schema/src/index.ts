@@ -6,5 +6,5 @@ export { computeLayout } from './layout.ts';
 export type { Layout, LayoutField, Scalar } from './layout.ts';
 export { encodePatchBlob } from './blob.ts';
 export type { BlobValue } from './blob.ts';
-export { encodePatchJson, initPatch } from './patchJson.ts';
-export type { PatchJson } from './patchJson.ts';
+export { decodePatchBlob, encodePatchJson, initPatch } from './patchJson.ts';
+export type { BlobTexts, PatchJson } from './patchJson.ts';

@@ -17,6 +17,7 @@ using schema::ParamInfo;
 constexpr float kMinTempo = 1.0f;
 constexpr float kMaxTempo = 999.0f;
 constexpr float kStealFadeSeconds = 0.003f;  // 2-5 ms fade when a voice is stolen
+constexpr float kMorphHysteresis = 0.01f;    // B is kept on the way back down to 0.49
 constexpr float kSilence = 1e-4f;            // release ends here (-80 dB)
 constexpr float kAttackTarget = 1.3f;        // attack is an RC rise towards 1.3, stopping at 1
 constexpr float kAttackShape = 1.4663371f;   // ln(1.3 / (1.3 - 1)): the RC time constants needed to reach 1
@@ -223,6 +224,13 @@ void Engine::init(float sampleRate) {
   driftScale_ = 0.5f / (0.57735027f * std::sqrt(driftCoef_ * (1.0f + a * a) / ((2.0f - driftCoef_) * (2.0f - driftCoef_) * (2.0f - driftCoef_))));
   player_.init(this);
   schema::setDefaults(patch_);
+  schema::setDefaults(patchB_);
+  hasB_ = false;
+  morph_ = false;
+  morphPosition_ = morphTarget_ = 0.0f;
+  morphTicks_ = 0;
+  side_ = 0;
+  morphTempo_ = patch_.tempo;
   tempoOverride_ = 0.0f;
   externalClock_ = false;
   externalRunning_ = false;
@@ -254,10 +262,14 @@ int Engine::loadPatch(int slot) {
   if (blob.schemaVersion != schema::kSchemaVersion) return -1;
   sanitizeBlob(blob);
   std::memcpy(staging_[s], &blob, sizeof(blob));  // the host can read back what was accepted
-  if (s == 0) {  // slot B is validated but only used once Morph exists
+  if (s == 0) {
     patch_ = blob;
     snapMacros();
-    player_.setPattern(patch_.pattern);
+    player_.setPattern(morph_ && side_ == 1 ? patchB_.pattern : patch_.pattern);
+  } else {
+    patchB_ = blob;
+    hasB_ = true;
+    if (morph_) refreshEffective();
   }
   return 0;
 }
@@ -279,6 +291,7 @@ void Engine::setMacro(int index, float value) {
   if (index < 0 || index >= schema::kMacroCount || value != value) return;
   macroTarget_[index] = clampFloat(value, schema::kMacroValueMin, schema::kMacroValueMax, 0.0f);
   patch_.macros[index].value = macroTarget_[index];
+  patchB_.macros[index].value = macroTarget_[index];  // one position moves both sides
   macroTicks_ = kMacroSmoothTicks;  // every position still on its way is re-aimed over the full time
 }
 
@@ -287,24 +300,33 @@ float Engine::effectiveParam(int id) const {
   return loadParam(eff_, schema::kParams[id]);
 }
 
-// Macro positions move linearly onto their targets over kMacroSmoothTicks control intervals (about 20 ms).
-void Engine::stepMacros() {
-  if (macroTicks_ <= 0) return;
-  const float n = static_cast<float>(macroTicks_);
-  for (int i = 0; i < schema::kMacroCount; ++i) macroPosition_[i] += (macroTarget_[i] - macroPosition_[i]) / n;
-  if (--macroTicks_ == 0)
-    for (int i = 0; i < schema::kMacroCount; ++i) macroPosition_[i] = macroTarget_[i];
-  refreshEffective();
+// Macro positions and the Morph position move linearly onto their targets over kMacroSmoothTicks control intervals (about
+// 20 ms). The effective values are recomputed only while one of them is moving.
+void Engine::stepMotion() {
+  bool moved = false;
+  if (macroTicks_ > 0) {
+    const float n = static_cast<float>(macroTicks_);
+    for (int i = 0; i < schema::kMacroCount; ++i) macroPosition_[i] += (macroTarget_[i] - macroPosition_[i]) / n;
+    if (--macroTicks_ == 0)
+      for (int i = 0; i < schema::kMacroCount; ++i) macroPosition_[i] = macroTarget_[i];
+    moved = true;
+  }
+  if (morphTicks_ > 0) {
+    morphPosition_ += (morphTarget_ - morphPosition_) / static_cast<float>(morphTicks_);
+    if (--morphTicks_ == 0) morphPosition_ = morphTarget_;
+    moved = true;
+  }
+  if (moved) refreshEffective();
 }
 
-// The Engine parameters the voices read: the base Patch with every Macro's offset on top, in normalized space
+// The Engine parameters the voices read from one Patch: its base with every Macro's offset on top, in normalized space
 // (docs/patch-schema.md, Macros). A parameter no Macro targets keeps its base bit for bit.
-void Engine::refreshEffective() {
-  eff_ = patch_;
+void Engine::applyMacros(const schema::PatchBlob& base, schema::PatchBlob& out) const {
+  out = base;
   float offset[schema::kParamCount] = {};
   bool targeted[schema::kParamCount] = {};
   for (int i = 0; i < schema::kMacroCount; ++i) {
-    const schema::Macro& m = patch_.macros[i];
+    const schema::Macro& m = base.macros[i];
     const int count = clampInt(m.targetCount, 0, schema::kMacroTargetCapacity);
     for (int j = 0; j < count; ++j) {
       const int id = m.targets[j].param;
@@ -316,10 +338,187 @@ void Engine::refreshEffective() {
   for (int id = 0; id < schema::kParamCount; ++id) {
     if (!targeted[id]) continue;
     const schema::ParamInfo& p = schema::kParams[id];
-    const float x = clamp01(schema::realToNormalized(p, loadParam(patch_, p)) + offset[id]);
-    storeParam(eff_, p, schema::normalizedToReal(p, x));
+    const float x = clamp01(schema::realToNormalized(p, loadParam(base, p)) + offset[id]);
+    storeParam(out, p, schema::normalizedToReal(p, x));
   }
+}
+
+namespace {
+
+// `mod[i].source` and its neighbours sit at consecutive numeric ids; the id string tells which slot an amount belongs to.
+int modSlotOf(const schema::ParamInfo& p) {
+  const char* id = p.id;
+  if (id[0] != 'm' || id[1] != 'o' || id[2] != 'd' || id[3] != '[') return -1;
+  return id[4] - '0';
+}
+bool isModAmount(const schema::ParamInfo& p) { return modSlotOf(p) >= 0 && std::strcmp(p.id + 5, "].amount") == 0; }
+
+const schema::ParamInfo& tempoInfo() {
+  static const schema::ParamInfo* found = [] {
+    for (const schema::ParamInfo& f : schema::kExtraFields)
+      if (std::strcmp(f.id, "tempo") == 0) return &f;
+    return &schema::kExtraFields[0];
+  }();
+  return *found;
+}
+
+// The Morph blend of two Patches at position p (docs/patch-schema.md, Morph): everything starts from the dominant side
+// (so ints, enums, bools and the whole Pattern follow it); floats are then interpolated in normalized space, a modulation
+// amount whose routing differs fades through zero instead, and the tempo blends.
+void blendBlobs(schema::PatchBlob& out, const schema::PatchBlob& a, const schema::PatchBlob& b, float p, int side) {
+  out = side == 0 ? a : b;
+  for (const schema::ParamInfo& info : schema::kParams) {
+    if (info.type != schema::ParamType::Float) continue;
+    if (isModAmount(info)) {
+      const schema::ParamInfo& srcInfo = schema::kParams[info.num - 2];  // a slot's source, destination and amount are consecutive
+      const schema::ParamInfo& dstInfo = schema::kParams[info.num - 1];
+      const bool same = loadParam(a, srcInfo) == loadParam(b, srcInfo) && loadParam(a, dstInfo) == loadParam(b, dstInfo);
+      const float amountA = loadParam(a, info), amountB = loadParam(b, info);
+      float amount;
+      if (same) {
+        amount = amountA + (amountB - amountA) * p;
+      } else if (side == 0) {
+        const float k = 1.0f - 2.0f * p;
+        amount = amountA * (k > 0.0f ? k : 0.0f);
+      } else {
+        const float k = 2.0f * p - 1.0f;
+        amount = amountB * (k > 0.0f ? k : 0.0f);
+      }
+      storeParam(out, info, amount);
+      continue;
+    }
+    const float na = schema::realToNormalized(info, loadParam(a, info));
+    const float nb = schema::realToNormalized(info, loadParam(b, info));
+    storeParam(out, info, schema::normalizedToReal(info, clamp01(na + (nb - na) * p)));
+  }
+  const schema::ParamInfo& t = tempoInfo();
+  const float ta = schema::realToNormalized(t, a.tempo), tb = schema::realToNormalized(t, b.tempo);
+  out.tempo = schema::normalizedToReal(t, clamp01(ta + (tb - ta) * p));
+}
+
+}  // namespace
+
+void Engine::updateSide() {
+  int side = side_;
+  if (side == 0 && morphPosition_ > 0.5f) side = 1;
+  else if (side == 1 && morphPosition_ < 0.5f - kMorphHysteresis) side = 0;
+  if (side == side_) return;
+  side_ = side;
+  player_.setPattern(sideBase().pattern);  // the Pattern switches as one unit; a running one reads it at its next step
+}
+
+void Engine::refreshEffective() {
+  if (!morph_) {
+    applyMacros(patch_, eff_);
+    eff_.tempo = tempo();
+    return;
+  }
+  updateSide();
+  schema::PatchBlob a, b;
+  applyMacros(patch_, a);
+  applyMacros(patchB_, b);
+  blendBlobs(eff_, a, b, morphPosition_, side_);
+  morphTempo_ = eff_.tempo;
   eff_.tempo = tempo();
+}
+
+int Engine::morphEngage() {
+  if (!hasB_) return -1;
+  if (!morph_) {
+    morph_ = true;
+    morphPosition_ = morphTarget_ = 0.0f;
+    morphTicks_ = 0;
+    side_ = 0;
+    for (int i = 0; i < schema::kMacroCount; ++i) patchB_.macros[i].value = macroTarget_[i];
+  }
+  refreshEffective();
+  return 0;
+}
+
+void Engine::morphLeave() {
+  if (!morph_) return;
+  morph_ = false;
+  morphTicks_ = 0;
+  if (side_ != 0) {
+    side_ = 0;
+    player_.setPattern(patch_.pattern);
+  }
+  refreshEffective();
+}
+
+void Engine::morphPosition(float p, bool immediate) {
+  if (!morph_ || p != p) return;
+  morphTarget_ = clamp01(p);
+  if (immediate) {
+    morphPosition_ = morphTarget_;
+    morphTicks_ = 0;
+    refreshEffective();
+  } else {
+    morphTicks_ = kMacroSmoothTicks;
+  }
+}
+
+// Capture: the blend of the two base Patches at the smoothed position, as an ordinary Patch. The Macros are rebuilt:
+// per slot the union of both sides' targets with the amounts interpolated (a target missing on one side counts as 0),
+// the live position as `value`, and at most 8 targets, keeping the largest by |amount|.
+int Engine::capture() {
+  if (!morph_) return -1;
+  blendBlobs(capture_, patch_, patchB_, morphPosition_, side_);
+  const float p = morphPosition_;
+  int droppedTotal = 0;
+  for (int i = 0; i < schema::kMacroCount; ++i) {
+    struct Entry {
+      int param;
+      float amount;
+    } list[2 * schema::kMacroTargetCapacity];
+    int n = 0;
+    auto validTarget = [](const schema::MacroTarget& t) {
+      return t.param >= 0 && t.param < schema::kParamCount && schema::kParams[t.param].type == schema::ParamType::Float;
+    };
+    const schema::Macro& ma = patch_.macros[i];
+    const schema::Macro& mb = patchB_.macros[i];
+    for (int j = 0; j < clampInt(ma.targetCount, 0, schema::kMacroTargetCapacity); ++j) {
+      if (!validTarget(ma.targets[j])) continue;
+      bool dup = false;
+      for (int k = 0; k < n; ++k) dup |= list[k].param == ma.targets[j].param;
+      if (!dup) list[n++] = {ma.targets[j].param, ma.targets[j].amount * (1.0f - p)};
+    }
+    for (int j = 0; j < clampInt(mb.targetCount, 0, schema::kMacroTargetCapacity); ++j) {
+      if (!validTarget(mb.targets[j])) continue;
+      const float add = mb.targets[j].amount * p;
+      bool found = false;
+      for (int k = 0; k < n; ++k)
+        if (list[k].param == mb.targets[j].param) {
+          list[k].amount += add;
+          found = true;
+        }
+      if (!found) list[n++] = {mb.targets[j].param, add};
+    }
+    int kept = 0;
+    for (int k = 0; k < n; ++k)
+      if (list[k].amount != 0.0f) list[kept++] = list[k];  // a target that contributes nothing is not part of the result
+    n = kept;
+    int dropped = 0;
+    while (n > schema::kMacroTargetCapacity) {  // drop the smallest |amount|; the earlier one goes first on a tie
+      int smallest = 0;
+      for (int k = 1; k < n; ++k)
+        if (std::fabs(list[k].amount) < std::fabs(list[smallest].amount)) smallest = k;
+      for (int k = smallest; k + 1 < n; ++k) list[k] = list[k + 1];
+      --n;
+      ++dropped;
+    }
+    schema::Macro& out = capture_.macros[i];
+    out.value = macroTarget_[i];
+    out.targetCount = n;
+    for (int k = 0; k < schema::kMacroTargetCapacity; ++k) {
+      out.targets[k].param = k < n ? list[k].param : schema::kNoParam;
+      out.targets[k].amount = k < n ? clampFloat(list[k].amount, schema::kMacroAmountMin, schema::kMacroAmountMax, 0.0f) : 0.0f;
+    }
+    dropped_[i] = dropped;
+    droppedTotal += dropped;
+  }
+  sanitizeBlob(capture_);
+  return droppedTotal;
 }
 
 int Engine::activeVoices() const {
@@ -746,7 +945,7 @@ FxParams Engine::fxParams() const {
 }
 
 float Engine::tempo() const {
-  const float bpm = externalClock_ ? externalTempo_ : (tempoOverride_ >= kMinTempo ? tempoOverride_ : patch_.tempo);
+  const float bpm = externalClock_ ? externalTempo_ : (tempoOverride_ >= kMinTempo ? tempoOverride_ : (morph_ ? morphTempo_ : patch_.tempo));
   return clampFloat(bpm, kMinTempo, kMaxTempo, 120.0f);
 }
 
@@ -803,7 +1002,7 @@ void Engine::process(float* left, float* right, int frames) {
   while (done < frames) {
     if (samplesToControl_ == 0) {
       patternTick();
-      stepMacros();
+      stepMotion();
       stepGlobalModulation();
       for (Voice& v : voices_)
         if (v.amp.stage != EnvStage::Idle) updateVoice(v, false);

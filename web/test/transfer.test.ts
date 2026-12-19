@@ -101,3 +101,13 @@ test('import rejects unknown keys, newer versions and nonsense, with reasons', (
   assert.ok(!parseTransfer('[1]').ok);
   assert.ok(!parseTransfer('{"format":"llm-synth-library","version":2,"entries":[]}').ok);
 });
+
+test('a Capture\'s provenance travels as text: both parents with their Prompts, and the Morph position', () => {
+  const provenance: Provenance = {
+    capture: { position: 0.4, parents: [{ name: 'Warm pad', prompt: 'a warm pad' }, { name: 'Bell', refinements: ['brighter'], explanation: 'glassy' }] },
+    links: { parents: ['a', 'b'] },
+  };
+  const parsed = parseTransfer(exportPatch(init(), provenance));
+  assert.ok(parsed.ok && parsed.kind === 'patch');
+  assert.deepEqual(parsed.provenance, { capture: { position: 0.4, parents: [{ name: 'Warm pad', prompt: 'a warm pad' }, { name: 'Bell', refinements: ['brighter'], explanation: 'glassy' }] } });
+});

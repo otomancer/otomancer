@@ -113,3 +113,23 @@ test('a stopped message marks a running engine failed, unlike a Patch error', ()
   assert.equal(client.snapshot.status, 'failed');
   assert.equal(client.snapshot.error, 'engine stopped: trap');
 });
+
+test('Morph commands go out as typed messages', () => {
+  const { port, client } = newClient();
+  client.morphEngage();
+  client.morphPosition(0.3);
+  client.morphLeave();
+  assert.deepEqual(port.sent.map((s) => s.message), [{ type: 'morphEngage' }, { type: 'morphPosition', value: 0.3 }, { type: 'morphLeave' }]);
+});
+
+test('capture resolves with the reply, in order, and rejects when the engine fails', async () => {
+  const { port, client } = newClient();
+  const first = client.capture();
+  const second = client.capture();
+  assert.deepEqual(port.sentOfType('capture').length, 2);
+  const patch = new ArrayBuffer(4);
+  port.deliver({ type: 'captured', patch, side: 1, dropped: [0, 0, 1, 0] });
+  assert.deepEqual(await first, { patch, side: 1, dropped: [0, 0, 1, 0] });
+  client.fail('engine stopped');
+  await assert.rejects(second, /engine stopped/);
+});

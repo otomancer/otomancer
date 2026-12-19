@@ -23,6 +23,16 @@ void llm_set_param(int id, float value) { g_engine.setParam(id, value); }
 int llm_param_count(void) { return llmsynth::schema::kParamCount; }
 void llm_set_macro(int index, float value) { g_engine.setMacro(index, value); }
 float llm_effective_param(int id) { return g_engine.effectiveParam(id); }
+int llm_morph_engage(void) { return g_engine.morphEngage(); }
+void llm_morph_leave(void) { g_engine.morphLeave(); }
+void llm_morph_position(float value) { g_engine.morphPosition(value); }
+void llm_morph_position_now(float value) { g_engine.morphPosition(value, true); }
+int llm_morph_engaged(void) { return g_engine.morphEngaged() ? 1 : 0; }
+int llm_morph_side(void) { return g_engine.morphSide(); }
+void* llm_capture_buffer(void) { return g_engine.captureBuffer(); }
+int llm_capture(void) { return g_engine.capture(); }
+int llm_capture_dropped(int macro) { return g_engine.captureDropped(macro); }
+float llm_current_tempo(void) { return g_engine.tempo(); }
 void llm_set_tempo_override(float bpm) { g_engine.setTempoOverride(bpm); }
 void llm_set_clock(float tempoBpm, double beatPosition, int running) {
   // the beat is reduced in double first, so a long-running host position keeps its float precision

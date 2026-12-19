@@ -13,6 +13,7 @@
     onedit,
     onend,
     armed = false,
+    disabled = false,
   }: {
     param: UiParam;
     value: ParamValue;
@@ -20,6 +21,8 @@
     onend: () => void;
     /** A Macro is armed: a movement is an offset, not a new base, so the control springs back to the base value. */
     armed?: boolean;
+    /** Read-only (Morph engaged): the control only shows the value. */
+    disabled?: boolean;
   } = $props();
 
   const STEPS = 1000;
@@ -28,6 +31,7 @@
 {#if param.type === 'enum'}
   <select
     aria-label={param.id}
+    {disabled}
     value={value as string}
     onchange={(e) => {
       onedit(e.currentTarget.value);
@@ -43,6 +47,7 @@
   <input
     type="checkbox"
     aria-label={param.id}
+    {disabled}
     checked={value as boolean}
     onchange={(e) => {
       onedit(e.currentTarget.checked);
@@ -54,6 +59,7 @@
   <input
     type="range"
     aria-label={param.id}
+    {disabled}
     min={param.min}
     max={param.max}
     step="1"
@@ -68,6 +74,7 @@
   <input
     type="range"
     aria-label={param.id}
+    {disabled}
     min="0"
     max={STEPS}
     step="1"

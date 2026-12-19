@@ -6,6 +6,13 @@ export type Origin = 'variation' | 'capture' | 'factory' | 'imported' | 'saved';
  * The text snapshot taken when an entry is made. It never depends on another entry or record still existing; the
  * `links` are only for navigation and work while the target exists. Later tickets add the fields their origins need.
  */
+export interface ParentProvenance {
+  readonly name: string;
+  readonly prompt?: string;
+  readonly refinements?: readonly string[];
+  readonly explanation?: string;
+}
+
 export interface Provenance {
   readonly prompt?: string;
   /** The Refinement instructions up to this entry, oldest first. */
@@ -15,6 +22,8 @@ export interface Provenance {
   readonly model?: string;
   /** "edited from <name>": the label name of the source of a `saved` entry. */
   readonly editedFrom?: string;
+  /** A `capture` entry: both parents (each with its Prompt if it has one) and the Morph position, as text. */
+  readonly capture?: { readonly position: number; readonly parents: readonly ParentProvenance[] };
   readonly links?: { readonly generation?: string; readonly variation?: number; readonly source?: string; readonly parents?: readonly string[] };
 }
 

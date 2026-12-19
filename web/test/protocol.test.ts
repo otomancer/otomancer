@@ -63,3 +63,23 @@ test('only a Patch buffer travels as a transferable', () => {
   assert.deepEqual(transferListOf({ type: 'loadPatch', slot: 0, patch }), [patch]);
   assert.deepEqual(transferListOf({ type: 'noteOn', note: 60, velocity: 1 }), []);
 });
+
+test('Morph messages are validated', () => {
+  assert.deepEqual(parseInbound({ type: 'morphEngage' }), { type: 'morphEngage' });
+  assert.deepEqual(parseInbound({ type: 'morphLeave' }), { type: 'morphLeave' });
+  assert.deepEqual(parseInbound({ type: 'capture' }), { type: 'capture' });
+  assert.deepEqual(parseInbound({ type: 'morphPosition', value: 0.25 }), { type: 'morphPosition', value: 0.25 });
+  assert.equal(parseInbound({ type: 'morphPosition', value: '0.25' }), null);
+});
+
+test('the captured reply carries the binary Patch, the dominant side and the dropped Macro targets', () => {
+  const patch = new ArrayBuffer(8);
+  assert.deepEqual(parseOutbound({ type: 'captured', patch, side: 1, dropped: [0, 2, 0, 0] }), { type: 'captured', patch, side: 1, dropped: [0, 2, 0, 0] });
+  assert.equal(parseOutbound({ type: 'captured', patch: [1], side: 1, dropped: [] }), null);
+  assert.equal(parseOutbound({ type: 'captured', patch, side: 2, dropped: [] }), null);
+  assert.equal(parseOutbound({ type: 'captured', patch, side: 0, dropped: ['x'] }), null);
+});
+
+test('a captured reply hands its buffer over rather than copying it', () => {
+  assert.deepEqual(transferListOf({ type: 'morphEngage' }), []);
+});

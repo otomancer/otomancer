@@ -87,7 +87,9 @@ The core produces the frozen Patch, as a binary struct, using the rules in [Patc
 1. converts it to JSON;
 2. adds provenance (the parent Patches and the Morph position);
 3. passes it through `validation`;
-4. makes it the current Patch, as one undo step.
+4. makes it the current Patch, as one undo step, and leaves Morph (Capture, like Leave, ends the Morph; undoing it restores Patch A and does not re-engage Morph).
+
+The core answers a `capture` message with `captured`: the binary struct, the side that dominated the discrete settings, and the number of Macro targets dropped per Macro. Names are not in the struct: the app names the result "<A> × <B>" and takes each Macro's name from the dominant side. Leave (when the position is not 0) uses the same freeze, without the Library entry.
 
 ## Input layer
 

@@ -1,4 +1,4 @@
-import type { PatchSlot, PatternStatus } from './protocol.ts';
+import type { CaptureResult, PatchSlot, PatternStatus } from './protocol.ts';
 
 /** `idle`: not started. `loading`: the worklet is being set up. `ready`: the core answered. `failed`: it did not. */
 export type EngineStatus = 'idle' | 'loading' | 'ready' | 'failed';
@@ -52,4 +52,13 @@ export interface EngineHost {
   pitchBend(value: number): void;
   /** Mod wheel (MIDI CC 1), 0..1. */
   modWheel(value: number): void;
+
+  /** Morph: blends slot A with slot B (loaded with `loadPatch(1, ...)`) from position 0. */
+  morphEngage(): void;
+  /** The Morph position, 0..1 (a performance control; the core smooths it). */
+  morphPosition(value: number): void;
+  /** Back to slot A. */
+  morphLeave(): void;
+  /** Freezes the blend at the current position. Only while Morph is engaged; rejects if the engine fails first. */
+  capture(): Promise<CaptureResult>;
 }

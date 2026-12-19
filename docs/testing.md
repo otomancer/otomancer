@@ -162,7 +162,8 @@ Indicative cost: about $5–10 per mid-tier model per full run.
   - int/enum/bool values and the whole Pattern switch only at 0.5.
   - Differing mod routings fade through zero.
 - **Audio**: at positions 0.25, 0.5 and 0.75, the render of the Capture matches the live render at that position within **−60 dB** residual. This allows for the accepted small per-side clamping differences ([Patch schema, Morph](patch-schema.md#morph)).
-- Run on pairs of factory Patches, in CI.
+- Run on pairs of factory Patches, in CI. Until the factory batch is bundled the pairs are Init, the bundled factory Patches and the Patches of the native render checks (`web/test/morph-capture.test.ts`). The live render sets its position with the core's immediate setter, so that free-running LFOs have the same history as in the Capture (a glide would shift their phase).
+- The sweep and the blend rules are native C++ tests (`core/tests/morph_test.cpp`).
 
 ### Continuous integration
 

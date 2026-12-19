@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeLayout, definition, encodePatchBlob, encodePatchJson, initPatch } from '../src/index.ts';
+import { computeLayout, decodePatchBlob, definition, encodePatchBlob, encodePatchJson, initPatch } from '../src/index.ts';
 
 const layout = computeLayout(definition);
 const offsetOf = (path: string) => layout.fields.find((f) => f.path === path)!.offset;
@@ -67,4 +67,24 @@ test('a partial Patch takes the defaults for what it omits; unknown keys and bad
   assert.throws(() => encodePatchJson(definition, { engine: { voice: { loudness: 1 } } }), /voice\.loudness/);
   assert.throws(() => encodePatchJson(definition, { engine: { oscA: { table: 'nope' } } }), /oscA\.table/);
   assert.throws(() => encodePatchJson(definition, { surprise: 1 }), /surprise/);
+});
+
+test('decoding a binary Patch gives back the Patch that was encoded, with the supplied names', () => {
+  const patch = structuredClone(initPatch(definition));
+  patch.name = 'Round trip';
+  patch.tempo = 97.5;
+  patch.engine.oscA.table = 'bell';
+  patch.engine.oscA.level = 33.3;
+  patch.engine.fx.delay.sync = true;
+  patch.engine.mod[1] = { source: 'lfo2', destination: 'pan', amount: -12.5 };
+  patch.macros[2] = { name: 'Bright', value: 0.4, targets: [{ param: 'filter.cutoff', amount: 25 }, { param: 'fx.reverb.mix', amount: -50 }] };
+  patch.pattern.mode = 'arp';
+  patch.pattern.chord = [0, 4, 7];
+  patch.pattern.steps = [{ offset: 0, velocity: 100, gate: 50, probability: 100 }, { offset: 12, velocity: 70, gate: 25, probability: 80 }];
+  const decoded = decodePatchBlob(definition, encodePatchJson(definition, patch), { name: 'Round trip', macroNames: ['', '', 'Bright', ''] });
+  assert.deepEqual(decoded, patch);
+});
+
+test('decoding refuses a blob of the wrong size', () => {
+  assert.throws(() => decodePatchBlob(definition, new ArrayBuffer(8), { name: 'x', macroNames: [] }), /bytes/);
 });

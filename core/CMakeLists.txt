@@ -63,6 +63,7 @@ if(EMSCRIPTEN)
   target_link_libraries(llm_synth_core_wasm PRIVATE llm_synth_core)
   set(_exports llm_max_voices llm_init llm_patch_buffer llm_patch_size llm_load_patch llm_set_param llm_param_count llm_effective_param
       llm_note_on llm_note_off llm_all_notes_off llm_pitch_bend llm_mod_wheel llm_set_macro
+      llm_morph_engage llm_morph_leave llm_morph_position llm_morph_position_now llm_morph_engaged llm_morph_side llm_capture_buffer llm_capture llm_capture_dropped llm_current_tempo
       llm_set_tempo_override llm_set_clock llm_use_internal_clock llm_transport llm_set_latch llm_seed llm_pattern_running llm_transport_playing llm_pattern_step
       llm_process llm_active_voices llm_scratch llm_max_block_frames)
   list(TRANSFORM _exports PREPEND "_")
@@ -129,6 +130,11 @@ else()
   add_executable(macro_test tests/macro_test.cpp)
   target_link_libraries(macro_test PRIVATE llm_synth_core)
   add_test(NAME macro_test COMMAND macro_test)
+
+  # Morph and Capture through the C ABI: the blend rules, the position sweep and the Capture rules.
+  add_executable(morph_test tests/morph_test.cpp)
+  target_link_libraries(morph_test PRIVATE llm_synth_core)
+  add_test(NAME morph_test COMMAND morph_test)
 
   # The Pattern through the C ABI, with the test-only event trace.
   add_executable(pattern_test tests/pattern_test.cpp)
