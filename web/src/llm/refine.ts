@@ -43,6 +43,9 @@ export function chainAfter(source: RefineSource, instruction: string): { prompt?
   return { ...(prompt !== undefined && prompt !== '' ? { prompt } : {}), refinements: [...(prompt !== undefined && prompt !== '' ? (refinements ?? []) : []), instruction] };
 }
 
+/** Two Patterns are the same when equal, or when both are `off` (their hidden fields do not sound). */
+const samePattern = (a: PatchJson, b: PatchJson): boolean => (a.pattern.mode === 'off' && b.pattern.mode === 'off') || JSON.stringify(a.pattern) === JSON.stringify(b.pattern);
+
 const macroShape = (p: PatchJson) => JSON.stringify(p.macros.map((m) => ({ name: m.name, targets: m.targets })));
 
 export interface Restored {
@@ -65,8 +68,7 @@ export function restoreUndeclared(base: PatchJson, candidate: PatchJson, declare
     patch = { ...patch, macros: base.macros };
   }
   if (!declared.changesPattern) {
-    const same = JSON.stringify(patch.pattern) === JSON.stringify(base.pattern) || (patch.pattern.mode === 'off' && base.pattern.mode === 'off');
-    if (!same) restored.push({ kind: 'restored', path: 'pattern', from: null, to: null });
+    if (!samePattern(patch, base)) restored.push({ kind: 'restored', path: 'pattern', from: null, to: null });
     patch = { ...patch, pattern: base.pattern };
   }
   return { patch, restored };
@@ -95,5 +97,5 @@ export function diffPatches(def: Definition, before: PatchJson, after: PatchJson
     const b = paramValue(after, p.id);
     if (a !== b) params.push({ id: p.id, before: a, after: b });
   }
-  return { params, macros: macroShape(before) !== macroShape(after), pattern: JSON.stringify(before.pattern) !== JSON.stringify(after.pattern) };
+  return { params, macros: macroShape(before) !== macroShape(after), pattern: !samePattern(before, after) };
 }

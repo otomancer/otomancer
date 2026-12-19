@@ -250,7 +250,9 @@
   function refineSource(): RefineSource | null {
     if (morph.state.engaged) {
       const b = morph.state.b;
-      return b ? { entryId: b.id, name: b.name, patch: b.patch, provenance: b.provenance } : null;
+      if (!b) return null;
+      const row = libraryState.items.find((i) => i.id === b.id);
+      return { entryId: b.id, name: b.name, patch: b.patch, provenance: b.provenance, ...(row?.factory ? { macroNames: row.macroNames } : {}) };
     }
     const entry = store.state.edited ? null : currentItem;
     return {
