@@ -14,6 +14,18 @@ export const SHARE_PREFIX = 'p1.';
 /** A link that inflates beyond this is not a Patch (the worst case is about 4 KB of JSON). */
 const MAX_SHARE_JSON = 64 * 1024;
 
+/** The app's own rejection reasons; the UI maps each to a message. Validator reasons (`path: reason`) pass through as raw text. */
+export const REASONS = {
+  newer: 'created with a newer version',
+  damaged: 'the link is damaged',
+  tooLarge: 'the link is too large to be a Patch',
+  unknownLink: 'not a share link this version understands',
+  notLibraryLink: 'a link carries one Patch, not a Library',
+  notTransfer: 'not a Patch or a Library backup',
+  unreadableBackup: 'not a readable Library backup',
+  notEntry: 'not a Library entry',
+} as const;
+
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** The text-only part of a Provenance: what a file or link may carry. Local ids (`links`) never leave the Library. */
@@ -43,7 +55,7 @@ export type PatchCheck =
 /** Migrates a stored or incoming Patch to the current `schemaVersion` and validates it with the import rules. */
 export function checkPatch(raw: unknown, def: Definition = definition): PatchCheck {
   const migrated = migratePatch(raw);
-  if (!migrated.ok && migrated.reason === 'newer') return { ok: false, reason: 'created with a newer version' };
+  if (!migrated.ok && migrated.reason === 'newer') return { ok: false, reason: REASONS.newer };
   const result = validatePatch(def, migrated.ok ? migrated.patch : raw, 'import');
   if (result.ok) return { ok: true, patch: result.patch, report: result.report };
   return { ok: false, reason: result.errors.slice(0, 3).map((e) => `${e.path}: ${e.reason}`).join('; ') + (result.errors.length > 3 ? ` (and ${result.errors.length - 3} more)` : '') };
@@ -67,10 +79,10 @@ export function parseTransfer(text: string, def: Definition = definition): Trans
   } catch (e) {
     return { ok: false, reason: `invalid JSON: ${(e as Error).message}` };
   }
-  if (!isObject(value)) return { ok: false, reason: 'not a Patch or a Library backup' };
+  if (!isObject(value)) return { ok: false, reason: REASONS.notTransfer };
   if (value.format === BACKUP_FORMAT) {
-    if (typeof value.version === 'number' && value.version > BACKUP_VERSION) return { ok: false, reason: 'created with a newer version' };
-    if (value.version !== BACKUP_VERSION || !Array.isArray(value.entries)) return { ok: false, reason: 'not a readable Library backup' };
+    if (typeof value.version === 'number' && value.version > BACKUP_VERSION) return { ok: false, reason: REASONS.newer };
+    if (value.version !== BACKUP_VERSION || !Array.isArray(value.entries)) return { ok: false, reason: REASONS.unreadableBackup };
     return {
       ok: true,
       kind: 'backup',
@@ -133,17 +145,17 @@ export type ShareResult =
 /** Decodes, migrates and validates a share fragment (with or without its `#`). Never throws. */
 export async function decodeShare(fragment: string, def: Definition = definition): Promise<ShareResult> {
   const body = fragment.replace(/^#/, '');
-  if (!body.startsWith(SHARE_PREFIX)) return { ok: false, reason: 'not a share link this version understands' };
+  if (!body.startsWith(SHARE_PREFIX)) return { ok: false, reason: REASONS.unknownLink };
   try {
     const bytes = fromBase64Url(body.slice(SHARE_PREFIX.length));
-    if (!bytes || bytes.length === 0) return { ok: false, reason: 'the link is damaged' };
+    if (!bytes || bytes.length === 0) return { ok: false, reason: REASONS.damaged };
     const text = await inflate(bytes);
-    if (text === null) return { ok: false, reason: 'the link is too large to be a Patch' };
+    if (text === null) return { ok: false, reason: REASONS.tooLarge };
     const parsed = parseTransfer(text, def);
     if (!parsed.ok) return parsed;
-    if (parsed.kind !== 'patch') return { ok: false, reason: 'a link carries one Patch, not a Library' };
+    if (parsed.kind !== 'patch') return { ok: false, reason: REASONS.notLibraryLink };
     return { ok: true, patch: parsed.patch, provenance: parsed.provenance, report: parsed.report };
   } catch {
-    return { ok: false, reason: 'the link is damaged' };
+    return { ok: false, reason: REASONS.damaged };
   }
 }

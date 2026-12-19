@@ -51,9 +51,12 @@ test('worst-case fragments stay small: about 1.5 KB bare, about 1.9 KB with prov
   const checked = parseTransfer(JSON.stringify(patch));
   assert.ok(checked.ok && checked.kind === 'patch', 'the worst-case fixture must itself be a valid Patch');
   const bare = await encodeShare(patch);
-  const prov = await encodeShare(patch, { prompt: 'p'.repeat(200), refinements: ['q'.repeat(100), 'r'.repeat(100)], explanation: 'An explanation, with words and commas. '.repeat(20) });
-  assert.ok(bare.length < 2000, `bare fragment was ${bare.length}`);
-  assert.ok(prov.length < 2800, `fragment with provenance was ${prov.length}`);
+  // Prose with little repetition: a Prompt, a two-step chain and an ~800-character Explanation.
+  const words = ['lunar', 'dust', 'squirrel', 'glass', 'slow', 'filter', 'sweeps', 'across', 'a', 'detuned', 'pair', 'of', 'saws', 'while', 'the', 'delay', 'smears', 'each', 'note', 'into', 'echo', 'cave', 'and', 'noise', 'adds', 'wind'];
+  const prose = (n: number, seed: number) => Array.from({ length: n }, (_, i) => words[(i * 7 + seed * 11 + ((i * i) % 5)) % words.length]).join(' ');
+  const prov = await encodeShare(patch, { prompt: prose(15, 1), refinements: [prose(8, 2), prose(8, 3)], explanation: prose(140, 4) });
+  assert.ok(bare.length < 1700, `bare fragment was ${bare.length}`);
+  assert.ok(prov.length < 2100, `fragment with provenance was ${prov.length}`);
   assert.deepEqual((await decodeShare(bare) as { patch: PatchJson }).patch, patch);
 });
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import * as m from '../paraglide/messages.js';
   import { t } from '../i18n/i18n.svelte.ts';
+  import { reasonText } from './reasons.ts';
   import type { ImportSummary } from '../library/library.ts';
 
   let { summary, ondismiss }: { summary: ImportSummary; ondismiss: () => void } = $props();
@@ -12,7 +13,7 @@
   {#if summary.rejected.length > 0}
     <ul data-testid="import-rejections">
       {#each summary.rejected as r}
-        <li>{t(m.import_rejected_item, { name: r.name, reason: r.reason })}</li>
+        <li>{t(m.import_rejected_item, { name: r.name, reason: reasonText(r.reason) })}</li>
       {/each}
     </ul>
   {/if}

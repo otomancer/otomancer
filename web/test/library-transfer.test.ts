@@ -155,3 +155,11 @@ test('no API key or setting reaches a backup, a single-sound export or a share l
     assert.ok(!/llm-synth\.(keys|settings)|SETTING-SENTINEL|tempoLock/.test(out), 'settings must not appear');
   }
 });
+
+test('a backup entry at the current version is stored clamped, like every imported Patch', async () => {
+  const lib = await opened();
+  const entry = { id: 'wild', createdAt: 5, origin: 'saved', patch: { ...patchNamed('Wild'), tempo: 9999 }, provenance: {}, label: { name: 'Wild', favourite: false } };
+  const r = await lib.importText(JSON.stringify({ format: 'llm-synth-library', version: 1, entries: [entry], generations: [], favourites: [] }));
+  assert.equal(r.imported, 1);
+  assert.equal((lib.state.items.find((i) => i.id === 'wild')!.patch as { tempo: number }).tempo, definition.tempo.max);
+});

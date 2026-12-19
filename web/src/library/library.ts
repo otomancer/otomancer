@@ -10,7 +10,7 @@ import type { Db } from './idb.ts';
 import type { LibraryEntry, Provenance, RailItem } from './entry.ts';
 import { migratePatch } from './migrate.ts';
 import { contentHash } from './hash.ts';
-import { checkPatch, parseTransfer, textProvenance } from './transfer.ts';
+import { REASONS, checkPatch, parseTransfer, textProvenance } from './transfer.ts';
 
 export const FACTORY_FAVOURITES_KEY = 'llm-synth.factory-favourites';
 export const NONEMPTY_MARKER_KEY = 'llm-synth.library-nonempty';
@@ -259,7 +259,7 @@ export function createLibrary(env: LibraryEnvironment, factory: readonly Factory
       const label = (typeof e.label === 'object' && e.label !== null ? e.label : {}) as Record<string, unknown>;
       const name = typeof label.name === 'string' && label.name !== '' ? label.name : typeof e.id === 'string' ? e.id : '(unnamed entry)';
       if (!isEntry(raw) || raw.id === '' || raw.id.startsWith('factory:')) {
-        rejected.push({ name, reason: 'not a Library entry' });
+        rejected.push({ name, reason: REASONS.notEntry });
         continue;
       }
       if (entries.has(raw.id)) {
@@ -275,8 +275,10 @@ export function createLibrary(env: LibraryEnvironment, factory: readonly Factory
         ...textProvenance(raw.provenance),
         ...(typeof raw.provenance === 'object' && raw.provenance !== null && typeof (raw.provenance as Provenance).links === 'object' ? { links: (raw.provenance as Provenance).links } : {}),
       };
-      // Only the known fields are kept; the stored Patch stays at its own `schemaVersion`.
-      await commit({ id: raw.id, createdAt: raw.createdAt, origin: raw.origin, patch: raw.patch, provenance, label: { name: raw.label.name, favourite: raw.label.favourite === true } });
+      // Only the known fields are kept. The stored Patch stays at its own `schemaVersion`; one already at the current
+      // version is stored as validated, so out-of-range values are clamped on the way in.
+      const stored = (raw.patch as { schemaVersion?: unknown }).schemaVersion === def.schemaVersion ? (checked.patch as unknown as Record<string, unknown>) : raw.patch;
+      await commit({ id: raw.id, createdAt: raw.createdAt, origin: raw.origin, patch: stored, provenance, label: { name: raw.label.name, favourite: raw.label.favourite === true } });
       imported++;
     }
     if (imported > 0) askPersistence();

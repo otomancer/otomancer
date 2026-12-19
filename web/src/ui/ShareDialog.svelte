@@ -14,10 +14,8 @@
   let copied = $state(false);
   const carried = $derived(withProvenance ? (provenance ?? {}) : undefined);
   $effect(() => {
-    const current = carried;
-    const current_patch = patch;
     copied = false;
-    void encodeShare(current_patch, current).then((fragment) => (link = `${base}#${fragment}`));
+    void encodeShare(patch, carried).then((fragment) => (link = `${base}#${fragment}`));
   });
   async function copy() {
     try {

@@ -39,6 +39,7 @@
   import SharedBanner from './ui/SharedBanner.svelte';
   import ImportSummaryBanner from './ui/ImportSummaryBanner.svelte';
   import { download } from './ui/download.ts';
+  import { reasonText } from './ui/reasons.ts';
   import { decodeShare, SHARE_PREFIX } from './library/transfer.ts';
   import type { ImportSummary } from './library/library.ts';
   import type { PatchJson } from '@llm-synth/schema';
@@ -156,7 +157,7 @@
     history.replaceState(null, '', window.location.pathname + window.location.search);
     const result = await decodeShare(fragment);
     if (!result.ok) {
-      toasts.show(t(m.shared_invalid, { reason: result.reason }));
+      toasts.show(t(m.shared_invalid, { reason: reasonText(result.reason) }));
       return;
     }
     store.loadPatch(result.patch);
@@ -398,7 +399,7 @@
   <SettingsPanel status={() => library.storageStatus()} onclose={() => (settingsOpen = false)} />
 {/if}
 {#if shareOpen}
-  <ShareDialog patch={outgoing} provenance={currentItem?.provenance ?? null} base={window.location.origin + window.location.pathname} onclose={() => (shareOpen = false)} />
+  <ShareDialog patch={outgoing} provenance={patchState.edited ? null : (currentItem?.provenance ?? null)} base={window.location.origin + window.location.pathname} onclose={() => (shareOpen = false)} />
 {/if}
 {#if midiPanelOpen && connState.available}
   <MidiSettings

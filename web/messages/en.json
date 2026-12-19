@@ -204,5 +204,13 @@
   "shared_present": "\"{name}\" is already in the Library",
   "import_summary": "{imported} imported, {present} already present, {rejected} rejected",
   "import_rejected_item": "{name}: {reason}",
-  "import_unreadable": "{name} could not be read."
+  "import_unreadable": "{name} could not be read.",
+  "reason_newer": "created with a newer version of the app",
+  "reason_damaged": "the link is damaged",
+  "reason_too_large": "the link is too large to be a Patch",
+  "reason_unknown_link": "not a share link this version understands",
+  "reason_not_library_link": "a link carries one Patch, not a Library",
+  "reason_not_transfer": "not a Patch or a Library backup",
+  "reason_unreadable_backup": "not a readable Library backup",
+  "reason_not_entry": "not a Library entry"
 }
