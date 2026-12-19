@@ -933,3 +933,46 @@ test('Refine: the toggle names the current Patch, the Patch and its chain go out
   await expect(page.getByTestId('turn-tag').last()).toHaveText('Generate B');
   await expect(page.getByTestId('undo')).toBeDisabled();
 });
+
+test('Anthropic: a Generation from the browser carries the browser-direct header and the structured-output field', async ({ page }) => {
+  const arrays = JSON.parse(readFileSync(fileURLToPath(new URL('../test/fixtures/glass-rain.arrays.json', import.meta.url)), 'utf8'));
+  // The same answer in the `fixed` shape: `mod0..mod5` and `macro0..macro3`.
+  const { mod, ...engineRest } = arrays.engine;
+  const keyed = (prefix: string, items: unknown[]) => Object.fromEntries(items.map((item, i) => [`${prefix}${i}`, item]));
+  const answer = JSON.stringify({ ...arrays, engine: { ...engineRest, ...keyed('mod', mod) }, macros: keyed('macro', arrays.macros) });
+  const events = [
+    { type: 'message_start', message: { usage: { input_tokens: 10, output_tokens: 1 } } },
+    ...(answer.match(/[\s\S]{1,200}/g) ?? []).map((text) => ({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } })),
+    { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 1000 } },
+    { type: 'message_stop' },
+  ];
+  const sse = events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
+  const secret = 'sk-ant-e2e-SECRET-1234';
+  const calls: { url: string; headers: Record<string, string>; body: string }[] = [];
+  await page.addInitScript((key) => {
+    localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { anthropic: key } }));
+    localStorage.setItem('llm-synth.settings', JSON.stringify({ version: 1, provider: 'anthropic' }));
+    const violations: string[] = [];
+    (window as unknown as { __csp: string[] }).__csp = violations;
+    document.addEventListener('securitypolicyviolation', (e) => violations.push(e.violatedDirective));
+  }, secret);
+  await page.route('https://api.anthropic.com/**', async (route) => {
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    calls.push({ url: route.request().url(), headers: route.request().headers(), body: route.request().postData() ?? '' });
+    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream' }, body: sse });
+  });
+
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('prompt-composer').fill('glassy rain');
+  await page.getByTestId('generate').click();
+  await expect(page.getByTestId('patch-name')).toHaveText('Glass Rain');
+
+  expect(calls).toHaveLength(1);
+  expect(calls[0]!.url).toBe('https://api.anthropic.com/v1/messages');
+  expect(calls[0]!.headers).toMatchObject({ 'x-api-key': secret, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true' });
+  expect(calls[0]!.url + calls[0]!.body).not.toContain(secret);
+  expect(JSON.parse(calls[0]!.body).output_config.format.type).toBe('json_schema');
+  expect(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)).toEqual([]);
+});

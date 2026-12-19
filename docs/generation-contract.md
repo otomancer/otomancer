@@ -146,7 +146,8 @@ Adapters live in the `llm` module and are thin:
   Errors are typed: `auth`, `rate_limit`, `network` (including CORS), `schema_rejected`, `timeout`.
 - **Shared code above adapters.** Request composition, Variation fan-out, incremental parsing and progress, runaway detection, timeouts and retries, mapping to the Patch shape, validation, and the Generation record.
 - **OpenAI specifics.** The OpenAI adapter uses the Responses API (`POST {baseUrl}/responses`) with `text.format` `json_schema` and `strict: true`, `reasoning.effort`, `max_output_tokens`, `store: false` and a `prompt_cache_key`. The stable prefix (system prompt, then the few-shot pairs as user/assistant turns) comes first and the variable user message last. It takes the `arrays` shape.
-- **Anthropic specifics.** The Anthropic adapter uses `output_config.format`, not a forced tool call, which recent models reject. It sends no sampling parameters.
+- **Anthropic specifics.** The Anthropic adapter uses the Messages API (`POST {baseUrl}/messages`, `anthropic-version: 2026-10-21`, `anthropic-dangerous-direct-browser-access`) with `output_config.format`, not a forced tool call, which recent models reject. It sends no sampling parameters and no `thinking` field; effort is `output_config.effort`. It takes the `fixed` shape and translates the dialect: `minimum`, `maximum`, `maxLength`, `maxItems` and the other unsupported constraints are dropped and appended to the field's `description`, and `minItems` above 1 is lowered to 1. Cache markers close the system prompt and the few-shot pairs. `model_context_window_exceeded` counts as `max_tokens`. A 401 saying that the organization does not allow CORS requests is a `network` error, not a rejected key.
+- **Gemini specifics.** The Gemini adapter uses the Interactions API (`POST {baseUrl}/interactions`) with `response_format` (`mime_type: application/json` and the schema as is), `generation_config` (`max_output_tokens`, `thinking_level`) and `store: false`; the few-shot pairs are `user_input` / `model_output` steps and caching is implicit. It takes the `arrays` shape, since Gemini enforces array lengths and ranges. It sends no `Api-Revision` header, which fails the browser's CORS preflight. A safety or policy block counts as a refusal.
 
 **v1 adapters:**
 
@@ -163,7 +164,7 @@ If a provider rejects the schema for a model ("too complex", `400 INVALID_ARGUME
 2. The app remembers the switch for that model in the settings store.
 3. The card's report says "unconstrained output".
 
-In the code: `LlmRequest.unconstrained` asks the adapter for plain JSON (OpenAI: `text.format: json_object`) and puts the schema in the system prompt. The switch is made once per call and is not the automatic retry. A rejection in that mode too is final. The remembered models are `unconstrainedModels` (`provider/model`) in the settings. The debug flag is the URL query `?unconstrained`, which forces the mode for every call.
+In the code: `LlmRequest.unconstrained` asks the adapter for plain JSON (OpenAI: `text.format: json_object`; Gemini: `response_format` without a schema; Anthropic: no `output_config.format`) and puts the schema in the system prompt. The switch is made once per call and is not the automatic retry. A rejection in that mode too is final. The remembered models are `unconstrainedModels` (`provider/model`) in the settings. The debug flag is the URL query `?unconstrained`, which forces the mode for every call.
 
 *Structured-output spike on Anthropic and Gemini* confirms whether this path is needed for those providers.
 

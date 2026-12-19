@@ -31,7 +31,7 @@
   import { createToasts } from './state/toasts.ts';
   import { createGenerator } from './state/generation.ts';
   import type { GeneratorState } from './state/generation.ts';
-  import { createAdapter, hasAdapter } from './llm/adapters.ts';
+  import { createAdapter } from './llm/adapters.ts';
   import type { StreamFetch } from './llm/adapter.ts';
   import { createKeyStore } from './keys/keyStore.ts';
   import type { KeyStorage } from './keys/keyStore.ts';
@@ -176,7 +176,7 @@
       const model = chosenModels[activeProvider] ?? DEFAULT_MODEL[activeProvider];
       // Unconstrained JSON mode: a model remembered as rejecting the schema, or the debug flag `?unconstrained`.
       const unconstrained = forceUnconstrained || unconstrainedModels.includes(`${activeProvider}/${model}`);
-      return adapter ? { adapter, provider: activeProvider, model, unconstrained } : null;
+      return { adapter, provider: activeProvider, model, unconstrained };
     },
     onSchemaRejected: (provider, model) => {
       const key = `${provider}/${model}`;
@@ -645,8 +645,7 @@
     onmorphcapture={() => void captureMorph()}
     onmorphleave={() => void leaveMorph()}
     thread={generatorState}
-    generationOff={!keyState.entries[activeProvider] ? 'nokey' : !hasAdapter(activeProvider) ? 'unsupported' : null}
-    providerName={PROVIDER_NAMES[activeProvider]}
+    generationOff={!keyState.entries[activeProvider] ? 'nokey' : null}
     refineName={morphState.engaged ? (morphState.b?.name ?? null) : (currentItem?.name ?? patchState.patch.name)}
     ongenerate={(prompt, count) => void generator.generate(prompt, count)}
     onrefine={(instruction, count) => {

@@ -4,12 +4,9 @@
 // the spike measured (`.scratch/llm-synth/research/structured-output-spike.md`). The key goes in a header only.
 import { LlmError, NO_USAGE } from './adapter.ts';
 import type { Adapter, AdapterConfig, LlmEvent, LlmRequest, StopReason, StreamFetch, Usage } from './adapter.ts';
-import { sseData } from './sse.ts';
+import { asNumber, isObject, postEvents, retryAfter } from './http.ts';
 
 export const OPENAI_BASE_URL = 'https://api.openai.com/v1';
-
-const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
-const asNumber = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
 function usageOf(response: unknown): Usage {
   const usage = isObject(response) ? response.usage : undefined;
@@ -36,15 +33,6 @@ function bodyOf(request: LlmRequest): string {
     store: false,
     stream: true,
   });
-}
-
-/** Seconds (or an HTTP date) to milliseconds. */
-function retryAfter(value: string | null): number | undefined {
-  if (value === null) return undefined;
-  const seconds = Number(value);
-  if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
-  const date = Date.parse(value);
-  return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
 }
 
 function errorFromStatus(status: number, text: string, headers: { get(n: string): string | null }): LlmError {
@@ -77,53 +65,33 @@ export function createOpenAiAdapter(config: AdapterConfig, fetchFn: StreamFetch)
   const url = `${config.baseUrl.replace(/\/+$/, '')}/responses`;
   return {
     shape: 'arrays',
+    capabilities: { rangesEnforced: true, caching: 'automatic', effort: 'reasoning.effort' },
     async *generate(request, signal): AsyncGenerator<LlmEvent> {
       const headers: Record<string, string> = { 'content-type': 'application/json' };
       if (config.apiKey) headers.authorization = `Bearer ${config.apiKey}`;
-      let response;
-      try {
-        response = await fetchFn(url, { method: 'POST', headers, body: bodyOf(request), signal });
-      } catch (e) {
-        if (signal.aborted) throw e;
-        throw new LlmError('network', 'The request to OpenAI failed (network or CORS)');
-      }
-      if (response.status < 200 || response.status >= 300) throw errorFromStatus(response.status, await response.text().catch(() => ''), response.headers);
-      if (!response.body) throw new LlmError('network', 'OpenAI sent no stream');
-
       let refused = false;
-      try {
-        for await (const payload of sseData(response.body)) {
-          let event: unknown;
-          try {
-            event = JSON.parse(payload);
-          } catch {
-            continue; // `[DONE]` and anything else that is not an event
+      const post = { provider: 'OpenAI', fetchFn, url, headers, body: bodyOf(request), signal, errorFromStatus };
+      for await (const event of postEvents(post)) {
+        switch (event.type) {
+          case 'response.output_text.delta':
+            if (typeof event.delta === 'string' && event.delta !== '') yield { type: 'text', text: event.delta };
+            break;
+          case 'response.refusal.delta':
+          case 'response.refusal.done':
+            refused = true;
+            break;
+          case 'response.completed':
+          case 'response.incomplete': {
+            const details = isObject(event.response) && isObject(event.response.incomplete_details) ? event.response.incomplete_details : {};
+            const stopReason: StopReason = refused || details.reason === 'content_filter' ? 'refusal' : event.type === 'response.incomplete' ? 'max_tokens' : 'end';
+            yield { type: 'done', stopReason, usage: usageOf(event.response) };
+            return;
           }
-          if (!isObject(event)) continue;
-          switch (event.type) {
-            case 'response.output_text.delta':
-              if (typeof event.delta === 'string' && event.delta !== '') yield { type: 'text', text: event.delta };
-              break;
-            case 'response.refusal.delta':
-            case 'response.refusal.done':
-              refused = true;
-              break;
-            case 'response.completed':
-            case 'response.incomplete': {
-              const details = isObject(event.response) && isObject(event.response.incomplete_details) ? event.response.incomplete_details : {};
-              const stopReason: StopReason = refused || details.reason === 'content_filter' ? 'refusal' : event.type === 'response.incomplete' ? 'max_tokens' : 'end';
-              yield { type: 'done', stopReason, usage: usageOf(event.response) };
-              return;
-            }
-            case 'response.failed':
-              throw errorFromEvent(isObject(event.response) ? event.response.error : undefined);
-            case 'error':
-              throw errorFromEvent(event);
-          }
+          case 'response.failed':
+            throw errorFromEvent(isObject(event.response) ? event.response.error : undefined);
+          case 'error':
+            throw errorFromEvent(event);
         }
-      } catch (e) {
-        if (e instanceof LlmError || signal.aborted) throw e;
-        throw new LlmError('network', 'The stream from OpenAI broke off');
       }
       throw new LlmError('network', 'The stream from OpenAI ended without a result');
     },

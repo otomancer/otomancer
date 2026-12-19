@@ -12,13 +12,12 @@
     onrefine,
     oncancel,
     onaddkey,
-    provider,
     refineName,
     morph,
   }: {
     running: boolean;
     /** Why Generation is unavailable, or null. */
-    off: 'nokey' | 'unsupported' | null;
+    off: 'nokey' | null;
     ongenerate: (prompt: string, count: number) => void;
     onrefine: (instruction: string, count: number) => void;
     /** The label name of the Patch Refine would start from (B while Morph is engaged); null when there is none yet. */
@@ -27,8 +26,6 @@
     morph: boolean;
     oncancel: () => void;
     onaddkey: () => void;
-    /** The active provider's name, for the "not available yet" note. */
-    provider: string;
   } = $props();
 
   let text = $state('');
@@ -71,11 +68,6 @@
     <p class="note" data-testid="composer-nokey">
       {t(m.composer_nokey)}
       <button type="button" onclick={onaddkey}>{t(m.nokey_add)}</button>
-    </p>
-  {:else if off === 'unsupported'}
-    <p class="note" data-testid="composer-unsupported">
-      {t(m.composer_unsupported, { provider })}
-      <button type="button" onclick={onaddkey}>{t(m.settings_title)}</button>
     </p>
   {:else if morph}
     <p class="note" data-testid="composer-morph">{refining && refineName === null ? t(m.composer_morph_no_b) : t(m.composer_morph)}</p>

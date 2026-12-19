@@ -41,6 +41,7 @@ export function createMockAdapter(scripts: readonly (readonly MockStep[])[], sha
   const requests: Parameters<Adapter['generate']>[0][] = [];
   return {
     shape,
+    capabilities: { rangesEnforced: true, caching: 'automatic', effort: 'none' },
     requests,
     async *generate(request, signal): AsyncGenerator<LlmEvent> {
       requests.push(request);

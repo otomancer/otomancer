@@ -321,7 +321,6 @@
   "failure_schema_rejected": "The provider rejected the Patch schema.",
   "failure_timeout": "The provider took too long.",
   "failure_open_settings": "Open Settings",
-  "composer_unsupported": "Generation with {provider} is not available yet. Choose OpenAI in Settings.",
   "composer_variations": "Variations",
   "direction_faithful": "Faithful",
   "direction_timbre": "Timbre",

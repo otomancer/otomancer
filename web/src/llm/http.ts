@@ -1,0 +1,62 @@
+// What the adapters share: one streamed POST, the provider's events as objects, and the typed errors of the transport.
+// The status and error bodies differ per provider, so each adapter maps them itself.
+import { LlmError } from './adapter.ts';
+import type { StreamFetch, StreamResponse } from './adapter.ts';
+import { sseData } from './sse.ts';
+
+export const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+export const asNumber = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+export const asString = (v: unknown): string => (typeof v === 'string' ? v : '');
+
+/** Seconds (or an HTTP date) to milliseconds. */
+export function retryAfter(value: string | null): number | undefined {
+  if (value === null) return undefined;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+  const date = Date.parse(value);
+  return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
+}
+
+export interface StreamedPost {
+  /** The provider's name, for messages. Nothing from the request is ever put in a message: it holds the key. */
+  readonly provider: string;
+  readonly fetchFn: StreamFetch;
+  readonly url: string;
+  readonly headers: Record<string, string>;
+  readonly body: string;
+  readonly signal: AbortSignal;
+  /** The typed error of a non-2xx answer. */
+  readonly errorFromStatus: (status: number, text: string, headers: StreamResponse['headers']) => LlmError;
+}
+
+/**
+ * The events of one streamed call, as parsed JSON objects (`[DONE]` and other non-events are skipped). A broken or
+ * refused connection is a `network` error; an abort through `signal` stays the platform's `AbortError`. A consumer that
+ * reaches the final event returns; running out of events is for it to report.
+ */
+export async function* postEvents(post: StreamedPost): AsyncGenerator<Record<string, unknown>> {
+  const { provider, signal } = post;
+  let response: StreamResponse;
+  try {
+    response = await post.fetchFn(post.url, { method: 'POST', headers: post.headers, body: post.body, signal });
+  } catch (e) {
+    if (signal.aborted) throw e;
+    throw new LlmError('network', `The request to ${provider} failed (network or CORS)`);
+  }
+  if (response.status < 200 || response.status >= 300) throw post.errorFromStatus(response.status, await response.text().catch(() => ''), response.headers);
+  if (!response.body) throw new LlmError('network', `${provider} sent no stream`);
+  try {
+    for await (const payload of sseData(response.body)) {
+      let event: unknown;
+      try {
+        event = JSON.parse(payload);
+      } catch {
+        continue;
+      }
+      if (isObject(event)) yield event;
+    }
+  } catch (e) {
+    if (signal.aborted) throw e;
+    throw new LlmError('network', `The stream from ${provider} broke off`);
+  }
+}

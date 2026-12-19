@@ -59,9 +59,20 @@ export class LlmError extends Error {
   }
 }
 
+/** What a provider does for the call, besides its `shape` (Generation contract v1, Provider adapters). */
+export interface Capabilities {
+  /** The structured output holds numbers within the schema's `minimum`/`maximum`. */
+  readonly rangesEnforced: boolean;
+  /** The prefix is cached with markers in the request, or by the provider on its own. */
+  readonly caching: 'markers' | 'automatic';
+  /** The request field that controls effort. */
+  readonly effort: string;
+}
+
 export interface Adapter {
   /** The LLM-facing shape this provider needs. */
   readonly shape: LlmShape;
+  readonly capabilities: Capabilities;
   /** Streams the answer. Throws an `LlmError`; an abort through `signal` throws the platform's `AbortError`. */
   generate(request: LlmRequest, signal: AbortSignal): AsyncIterable<LlmEvent>;
 }
