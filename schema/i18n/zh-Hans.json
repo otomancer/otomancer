@@ -19,7 +19,7 @@
     "fx.chorus": "合唱",
     "fx.delay": "延迟",
     "fx.reverb": "混响",
-    "fx.tone": "音色均衡"
+    "fx.tone": "均衡"
   },
   "params": {
     "voice.mode": "复音、单音重触发，或重叠音符时不重触发的单音。",
@@ -34,7 +34,7 @@
     "oscA.semitone": "半音偏移。",
     "oscA.fine": "微调；A 与 B 上方向相反的小偏移会让声音更厚。",
     "oscA.level": "进入滤波器的电平。0 = 关闭。",
-    "oscA.fm": "振荡器 B 对振荡器 A 进行相位调制的强度：钟声、金属音和 FM 音色。",
+    "oscA.fm": "振荡器 B 对振荡器 A 进行相位调制的强度：钟声、金属音和 FM 声音。",
     "oscB.table": "振荡器读取的波表。",
     "oscB.position": "波表内的位置。",
     "oscB.octave": "八度偏移（−1 得到低八度副振荡器）。",

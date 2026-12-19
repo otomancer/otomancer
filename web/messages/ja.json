@@ -1,7 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "engine_ready": "エンジン準備完了",
-  "engine_failed": "エンジンの起動に失敗しました: {error}",
+  "engine_failed": "エンジンエラー: {error}",
   "engine_loading": "エンジンを読み込み中...",
   "engine_unknown_error": "不明なエラー",
   "engine_overlay_loading": "ウェーブテーブルを生成中です。エンジンの準備ができるまでノートは鳴りません。",
@@ -259,7 +259,7 @@
   "providers_save": "保存してテスト",
   "providers_test": "もう一度テスト",
   "providers_testing": "テスト中...",
-  "providers_forget": "削除",
+  "providers_forget": "消去",
   "providers_forget_label": "{provider} のキーを削除",
   "providers_forget_all": "すべてのキーを削除",
   "providers_forget_note": "キーを削除してもライブラリーには影響せず、ライブラリーを消去してもキーには影響しません。",

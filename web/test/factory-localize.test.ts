@@ -1,10 +1,11 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
 import { initPatch, definition } from '@llm-synth/schema';
 import type { PatchJson } from '@llm-synth/schema';
 import { loadFactory } from '../src/factory/factory.ts';
-import { localizeFactory, localizedFactory } from '../src/factory/localize.ts';
+import { factoryOverlays, localizeFactory, localizedFactory } from '../src/factory/localize.ts';
 import type { FactoryOverlay } from '../src/factory/localize.ts';
 import { createLibrary } from '../src/library/library.ts';
 import { refinementInput } from '../src/llm/refine.ts';
@@ -93,4 +94,9 @@ test('Refinement of a factory Patch sends the Prompt and Macro names the user se
   assert.equal(sent.name, 'Pioggia di vetro');
   assert.deepEqual(sent.patch.macros.map((m) => m.name), ['Luccichio', 'Pioggerella', 'Gelo', 'Quiete']);
   assert.deepEqual(sent.chain, { prompt: 'pioggia su un tetto di vetro', refinements: [] });
+});
+
+test('the bundled overlays are exactly the translated locales of the inlang project', () => {
+  const { locales, baseLocale } = JSON.parse(readFileSync(new URL('../project.inlang/settings.json', import.meta.url), 'utf8')) as { locales: string[]; baseLocale: string };
+  assert.deepEqual(Object.keys(factoryOverlays).sort(), locales.filter((l) => l !== baseLocale).sort());
 });

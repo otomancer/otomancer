@@ -137,7 +137,13 @@
   }
   // Factory text follows the UI language: the same Patches, shown (and sent out) with their translated texts.
   const library = createLibrary(libraryEnvironment(), localizedFactory(i18n.language));
-  $effect(() => library.setFactory(localizedFactory(i18n.language)));
+  let factoryLanguage = i18n.language;
+  $effect(() => {
+    const language = i18n.language;
+    if (language === factoryLanguage) return; // the Library was created in this language
+    factoryLanguage = language;
+    library.setFactory(localizedFactory(language));
+  });
   let libraryState = $state(library.state);
   let filter = $state<Filter>('all');
   let query = $state('');

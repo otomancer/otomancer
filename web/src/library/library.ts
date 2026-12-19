@@ -92,7 +92,7 @@ export interface Library {
   /** Clear history: deletes non-favourite `variation` entries and all Generation records. */
   clearHistory(): Promise<void>;
   /** Shows the factory Patches in another UI language: the same Patches with other texts, so favourites stay. */
-  setFactory(entries: readonly FactoryEntry[]): void;
+  setFactory(localized: readonly FactoryEntry[]): void;
   /** The Patch as it leaves the Library: migrated, validated, and carrying the label's name. */
   read(id: string): ReadResult;
   /** Imports a file's text, whichever of the three shapes it is ([Export and import](../../../docs/library.md#export-and-import)). */
@@ -425,8 +425,8 @@ export function createLibrary(env: LibraryEnvironment, initialFactory: readonly 
       markNonEmpty();
       publish();
     },
-    setFactory(entries) {
-      factory = entries;
+    setFactory(localized) {
+      factory = localized;
       publish();
     },
     read(id) {

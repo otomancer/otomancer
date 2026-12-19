@@ -77,6 +77,8 @@
     draft.describeB = '';
     pickerOpen = false;
   }
+  // The pad truncates its text with an ellipsis, so the full text is also its tooltip: the Patch's name once B is chosen, the label until then.
+  const padBLabel = $derived(morph.b ? t(m.morph_b, { name: morph.b.name }) : morph.engaged ? t(m.morph_pad_b_choose) : t(m.morph_b_none));
 </script>
 
 <section class="block" data-testid="morph-block">
@@ -132,10 +134,10 @@
       data-testid="morph-pad-b"
       disabled={!morph.engaged}
       aria-expanded={pickerOpen}
-      title={morph.b?.name}
+      title={morph.b?.name ?? padBLabel}
       onclick={() => (pickerOpen = !pickerOpen)}
     >
-      <span>{morph.b ? t(m.morph_b, { name: morph.b.name }) : morph.engaged ? t(m.morph_pad_b_choose) : t(m.morph_b_none)}</span>
+      <span>{padBLabel}</span>
     </button>
   </div>
   {#if morph.engaged && bTurn && bTurn.status !== 'done'}

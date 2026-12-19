@@ -26,8 +26,7 @@
     "factory:sync": "node eval/src/factoryCli.ts sync",
     "eval:listen": "node eval/src/listenCli.ts",
     "test:eval": "node --test eval/test/*.test.ts",
-    "test:listen": "node --test eval/test/browser/*.test.ts",
-    "check:factory-i18n": "node scripts/check-factory-overlays.ts"
+    "test:listen": "node --test eval/test/browser/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

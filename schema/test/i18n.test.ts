@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { definition } from '../src/index.ts';
 import { loadOverlays, writeGenerated } from '../src/cli.ts';
 import { checkOverlay, emitMessages, groupIds, groupKey, paramKey } from '../src/emit/messages.ts';
@@ -11,7 +12,8 @@ import type { Overlay } from '../src/emit/messages.ts';
 // The parameter meanings and group names of the editor are Paraglide messages (docs/localization.md, Message
 // mechanism). English comes from the schema itself; every other language from `schema/i18n/<tag>.json`.
 
-const UI_TAGS = ['en', 'it', 'fr', 'es', 'de', 'ja', 'zh-Hans'];
+// The UI languages are the locales of the inlang project: the one list.
+const UI_TAGS: string[] = JSON.parse(readFileSync(fileURLToPath(new URL('../../web/project.inlang/settings.json', import.meta.url)), 'utf8')).locales;
 
 const complete = (suffix: string): Overlay => ({
   groups: Object.fromEntries(groupIds(definition).map((id) => [id, `${id}${suffix}`])),

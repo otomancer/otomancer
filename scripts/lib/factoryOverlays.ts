@@ -9,8 +9,11 @@ import { join } from 'node:path';
 import { definition } from '../../schema/src/index.ts';
 import { root } from './render.ts';
 
-/** The six translated UI languages; English is the source. */
-export const OVERLAY_LANGUAGES = ['it', 'fr', 'es', 'de', 'ja', 'zh-Hans'] as const;
+/** The translated UI languages: the locales of the inlang project, the one list, without its source language. */
+export function overlayLanguages(): string[] {
+  const settings = JSON.parse(readFileSync(join(root, 'web/project.inlang/settings.json'), 'utf8')) as { baseLocale: string; locales: string[] };
+  return settings.locales.filter((l) => l !== settings.baseLocale);
+}
 
 /** What an overlay has to match: the English texts of one factory Patch. */
 export interface SlugTexts {
@@ -99,12 +102,13 @@ export function loadFactoryInputs(contentDir: string = join(root, 'content')): F
     };
   }
   const overlays: Record<string, Record<string, unknown>> = {};
-  for (const language of OVERLAY_LANGUAGES) {
+  const languages = overlayLanguages();
+  for (const language of languages) {
     const path = join(factoryDir, 'i18n', `${language}.json`);
     if (existsSync(path)) overlays[language] = read(path) as Record<string, unknown>;
   }
   return {
-    languages: OVERLAY_LANGUAGES,
+    languages,
     macroNameLength: definition.macros.nameLength,
     fewShot: read(join(contentDir, 'few-shot.json')) as string[],
     slugs,
