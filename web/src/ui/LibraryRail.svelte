@@ -18,6 +18,8 @@
     onfavourite,
     ondelete,
     onclearhistory,
+    onimport,
+    onexport,
   }: {
     /** The visible rows, already filtered, searched and ordered. */
     items: readonly RailItem[];
@@ -32,7 +34,11 @@
     onfavourite: (id: string, favourite: boolean) => void;
     ondelete: (id: string) => void;
     onclearhistory: () => void;
+    onimport: (files: File[]) => void;
+    onexport: () => void;
   } = $props();
+
+  let fileInput: HTMLInputElement;
 
   const filterLabels = {
     all: m.filter_all,
@@ -134,7 +140,24 @@
       {/each}
     </ul>
   {/if}
-  <button type="button" class="clear" data-testid="rail-clear-history" onclick={clearHistory}>{t(m.rail_clear_history)}</button>
+  <div class="bottom">
+    <button type="button" class="clear" data-testid="rail-clear-history" onclick={clearHistory}>{t(m.rail_clear_history)}</button>
+    <button type="button" class="clear" data-testid="rail-import" title={t(m.rail_import_title)} onclick={() => fileInput.click()}>{t(m.rail_import)}</button>
+    <button type="button" class="clear" data-testid="rail-export" title={t(m.rail_export_title)} onclick={onexport}>{t(m.rail_export)}</button>
+    <input
+      bind:this={fileInput}
+      type="file"
+      hidden
+      multiple
+      accept=".json,application/json"
+      data-testid="rail-import-file"
+      onchange={(e) => {
+        const files = [...(e.currentTarget.files ?? [])];
+        e.currentTarget.value = '';
+        if (files.length > 0) onimport(files);
+      }}
+    />
+  </div>
 </aside>
 
 <style>
@@ -221,8 +244,12 @@
     font-size: 0.9rem;
     margin: 0;
   }
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
   .clear {
-    align-self: flex-start;
     font-size: 0.8rem;
   }
 </style>

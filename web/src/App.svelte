@@ -35,6 +35,14 @@
   import LibraryRail from './ui/LibraryRail.svelte';
   import LibraryBanner from './ui/LibraryBanner.svelte';
   import SettingsPanel from './ui/SettingsPanel.svelte';
+  import ShareDialog from './ui/ShareDialog.svelte';
+  import SharedBanner from './ui/SharedBanner.svelte';
+  import ImportSummaryBanner from './ui/ImportSummaryBanner.svelte';
+  import { download } from './ui/download.ts';
+  import { decodeShare, SHARE_PREFIX } from './library/transfer.ts';
+  import type { ImportSummary } from './library/library.ts';
+  import type { PatchJson } from '@llm-synth/schema';
+  import type { Provenance } from './library/entry.ts';
 
   // The UI reaches the engine only through EngineHost.
   let { host }: { host: EngineHost } = $props();
@@ -129,13 +137,67 @@
     void library.remove(id);
     if (id === currentId) currentId = null; // the sound stays loaded; it just has no entry any more
   }
+  /** Downloads the whole Library as a backup (also what "Export now" offers after a failed write). */
   async function exportNow() {
-    const url = URL.createObjectURL(new Blob([await library.backup()], { type: 'application/json' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'llm-synth-library.json';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    download('llm-synth-library.json', await library.backup());
+  }
+
+  // Sharing and import (docs/library.md, Export and import and Share via URL).
+  let shareOpen = $state(false);
+  let shared = $state<{ patch: PatchJson; provenance: Provenance | undefined } | null>(null);
+  let importSummary = $state<ImportSummary | null>(null);
+  /** The Patch as it leaves the app: the current Library label's name is written into the outgoing copy. */
+  const outgoing = $derived(currentItem ? { ...patchState.patch, name: currentItem.name } : patchState.patch);
+
+  /** Reads the fragment, clears it at once, then decodes, validates and loads the Patch. A bad link changes nothing. */
+  async function openShareLink() {
+    const fragment = window.location.hash;
+    if (!fragment.startsWith(`#${SHARE_PREFIX}`)) return;
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    const result = await decodeShare(fragment);
+    if (!result.ok) {
+      toasts.show(t(m.shared_invalid, { reason: result.reason }));
+      return;
+    }
+    store.loadPatch(result.patch);
+    currentId = null;
+    shared = { patch: result.patch, provenance: result.provenance };
+  }
+  async function saveShared() {
+    if (!shared) return;
+    const { patch, provenance } = shared;
+    const result = await library.importPatch(patch, provenance);
+    shared = null;
+    const item = libraryState.items.find((i) => i.id === result.selectedId);
+    if (!item) return;
+    if (result.imported > 0) toasts.show(t(m.shared_saved, { name: item.name }));
+    else toasts.show(t(m.shared_present, { name: item.name }));
+    // The loaded Patch is still the shared one unless it was edited since.
+    if (!store.state.edited) {
+      currentId = item.id;
+    }
+  }
+  async function importFiles(files: File[]) {
+    let total: ImportSummary = { imported: 0, alreadyPresent: 0, rejected: [], selectedId: null };
+    for (const file of files) {
+      let text: string;
+      try {
+        text = await file.text();
+      } catch {
+        total = { ...total, rejected: [...total.rejected, { name: file.name, reason: t(m.import_unreadable, { name: file.name }) }] };
+        continue;
+      }
+      const r = await library.importText(text, file.name);
+      total = {
+        imported: total.imported + r.imported,
+        alreadyPresent: total.alreadyPresent + r.alreadyPresent,
+        rejected: [...total.rejected, ...r.rejected],
+        selectedId: r.selectedId ?? total.selectedId,
+      };
+    }
+    importSummary = total;
+    // A single Patch is loaded: the new entry, or the existing one with the same sound.
+    if (files.length === 1 && total.selectedId !== null) loadFromLibrary(total.selectedId);
   }
 
   const controller = createKeyboardController({
@@ -231,6 +293,9 @@
     const unsubscribeStore = store.subscribe((s) => (patchState = s));
     const unsubscribeLibrary = library.subscribe((s) => (libraryState = s));
     void library.open();
+    void openShareLink();
+    const onHashChange = () => void openShareLink();
+    window.addEventListener('hashchange', onHashChange);
     const unsubscribe = host.subscribe((s) => (snapshot = s));
     // Every new engine (first start or restart) is loaded from the app's current Patch, edits made meanwhile included.
     const unbindEngine = bindEngineToStore(host, store);
@@ -288,6 +353,7 @@
       unbindEngine();
       unsubscribeStore();
       unsubscribeLibrary();
+      window.removeEventListener('hashchange', onHashChange);
       library.close();
       unsubscribeInput();
       unsubscribeMidi();
@@ -325,10 +391,14 @@
   favourite={currentItem?.favourite ?? null}
   onfavourite={() => currentItem && void library.setFavourite(currentItem.id, !currentItem.favourite)}
   onsave={() => void saveToLibrary()}
+  onshare={() => (shareOpen = !shareOpen)}
   onsettings={() => (settingsOpen = !settingsOpen)}
 />
 {#if settingsOpen}
   <SettingsPanel status={() => library.storageStatus()} onclose={() => (settingsOpen = false)} />
+{/if}
+{#if shareOpen}
+  <ShareDialog patch={outgoing} provenance={currentItem?.provenance ?? null} base={window.location.origin + window.location.pathname} onclose={() => (shareOpen = false)} />
 {/if}
 {#if midiPanelOpen && connState.available}
   <MidiSettings
@@ -346,6 +416,12 @@
 <main>
   <EngineBanner {host} {snapshot} />
   <LibraryBanner writeFailed={libraryState.writeFailed} evicted={libraryState.evicted && !evictedDismissed} onexport={() => void exportNow()} ondismissevicted={() => (evictedDismissed = true)} />
+  {#if shared}
+    <SharedBanner name={shared.patch.name} provenance={shared.provenance} onsave={() => void saveShared()} ondismiss={() => (shared = null)} />
+  {/if}
+  {#if importSummary}
+    <ImportSummaryBanner summary={importSummary} ondismiss={() => (importSummary = null)} />
+  {/if}
   <p
     class="status"
     data-testid="engine-status"
@@ -376,6 +452,8 @@
         onfavourite={(id, on) => void library.setFavourite(id, on)}
         ondelete={deleteEntry}
         onclearhistory={() => void library.clearHistory()}
+        onimport={(files) => void importFiles(files)}
+        onexport={() => void exportNow()}
       />
     {/snippet}
   </GenerateMode>

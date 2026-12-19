@@ -15,6 +15,7 @@
     favourite = null,
     onfavourite = () => {},
     onsave = () => {},
+    onshare = () => {},
     onsettings = () => {},
   }: {
     store: PatchStore;
@@ -28,6 +29,7 @@
     favourite?: boolean | null;
     onfavourite?: () => void;
     onsave?: () => void;
+    onshare?: () => void;
     onsettings?: () => void;
   } = $props();
 
@@ -69,6 +71,7 @@
   <button type="button" data-testid="redo" disabled={!patchState.canRedo} onclick={() => store.redo()}>{t(m.topbar_redo)}</button>
   <button type="button" data-testid="favourite" aria-pressed={favourite === true} disabled={favourite === null} title={favourite ? t(m.rail_unfavourite) : t(m.rail_favourite)} onclick={onfavourite}>{favourite ? '★' : '☆'}</button>
   <button type="button" data-testid="save" title={t(m.topbar_save_title)} onclick={onsave}>{t(m.topbar_save)}</button>
+  <button type="button" data-testid="share" title={t(m.topbar_share_title)} onclick={onshare}>{t(m.topbar_share)}</button>
   <button type="button" data-testid="settings" onclick={onsettings}>{t(m.topbar_settings)}</button>
   <LanguageSelect />
 </header>

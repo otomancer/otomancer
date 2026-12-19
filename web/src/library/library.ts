@@ -9,6 +9,8 @@ import { openDb } from './idb.ts';
 import type { Db } from './idb.ts';
 import type { LibraryEntry, Provenance, RailItem } from './entry.ts';
 import { migratePatch } from './migrate.ts';
+import { contentHash } from './hash.ts';
+import { checkPatch, parseTransfer, textProvenance } from './transfer.ts';
 
 export const FACTORY_FAVOURITES_KEY = 'llm-synth.factory-favourites';
 export const NONEMPTY_MARKER_KEY = 'llm-synth.library-nonempty';
@@ -65,6 +67,15 @@ export interface NewEntry {
   readonly name?: string;
 }
 
+/** What an import did: "N imported, M already present, K rejected" with the reasons. */
+export interface ImportSummary {
+  readonly imported: number;
+  readonly alreadyPresent: number;
+  readonly rejected: readonly { readonly name: string; readonly reason: string }[];
+  /** The entry to select: the one a single Patch created, or the existing one with the same content hash. */
+  readonly selectedId: string | null;
+}
+
 export interface Library {
   readonly state: LibraryState;
   subscribe(listener: (state: LibraryState) => void): () => void;
@@ -80,6 +91,10 @@ export interface Library {
   clearHistory(): Promise<void>;
   /** The Patch as it leaves the Library: migrated, validated, and carrying the label's name. */
   read(id: string): ReadResult;
+  /** Imports a file's text, whichever of the three shapes it is ([Export and import](../../../docs/library.md#export-and-import)). */
+  importText(text: string, name?: string): Promise<ImportSummary>;
+  /** A Patch that already passed `validation` (a share link): a new `imported` entry, or the existing one with the same content hash. */
+  importPatch(patch: PatchJson, provenance?: Provenance): Promise<ImportSummary>;
   /** The whole Library as a backup file's content ([Export and import](../../../docs/library.md#export-and-import)). */
   backup(): Promise<string>;
   storageStatus(): Promise<StorageStatus>;
@@ -224,6 +239,67 @@ export function createLibrary(env: LibraryEnvironment, factory: readonly Factory
 
   const lookup = (id: string): RailItem | undefined => state.items.find((i) => i.id === id);
 
+  const summary = (imported: number, alreadyPresent: number, rejected: { name: string; reason: string }[], selectedId: string | null): ImportSummary => ({ imported, alreadyPresent, rejected, selectedId });
+
+  // Patches are immutable, so an item's hash is computed once.
+  const hashes = new WeakMap<object, Promise<string | null>>();
+  const hashOf = (item: RailItem): Promise<string | null> => {
+    let h = hashes.get(item.patch);
+    if (!h) hashes.set(item.patch, (h = contentHash(item.patch)));
+    return h;
+  };
+
+  /** Backup merge: an entry or record whose id exists is skipped; every Patch is checked with the import rules. */
+  async function importBackup(rawEntries: readonly unknown[], generations: readonly unknown[], favourites: readonly string[]): Promise<ImportSummary> {
+    let imported = 0;
+    let present = 0;
+    const rejected: { name: string; reason: string }[] = [];
+    for (const raw of rawEntries) {
+      const e = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>;
+      const label = (typeof e.label === 'object' && e.label !== null ? e.label : {}) as Record<string, unknown>;
+      const name = typeof label.name === 'string' && label.name !== '' ? label.name : typeof e.id === 'string' ? e.id : '(unnamed entry)';
+      if (!isEntry(raw) || raw.id === '' || raw.id.startsWith('factory:')) {
+        rejected.push({ name, reason: 'not a Library entry' });
+        continue;
+      }
+      if (entries.has(raw.id)) {
+        present++;
+        continue;
+      }
+      const checked = checkPatch(raw.patch, def);
+      if (!checked.ok) {
+        rejected.push({ name, reason: checked.reason });
+        continue;
+      }
+      const provenance: Provenance = {
+        ...textProvenance(raw.provenance),
+        ...(typeof raw.provenance === 'object' && raw.provenance !== null && typeof (raw.provenance as Provenance).links === 'object' ? { links: (raw.provenance as Provenance).links } : {}),
+      };
+      // Only the known fields are kept; the stored Patch stays at its own `schemaVersion`.
+      await commit({ id: raw.id, createdAt: raw.createdAt, origin: raw.origin, patch: raw.patch, provenance, label: { name: raw.label.name, favourite: raw.label.favourite === true } });
+      imported++;
+    }
+    if (imported > 0) askPersistence();
+    if (db) {
+      const have = new Set((await db.getAll<{ id?: unknown }>('generations').catch(() => [])).map((g) => g.id));
+      for (const g of generations) {
+        const id = (g as { id?: unknown } | null)?.id;
+        if (typeof id !== 'string' || have.has(id)) continue;
+        await write((d) => d.put('generations', g));
+      }
+    }
+    const known = new Set(factory.map((f) => f.id));
+    const before = factoryFavourites.size;
+    for (const f of favourites) if (known.has(f)) factoryFavourites.add(f);
+    if (factoryFavourites.size !== before) {
+      saveFavourites();
+      notifyOtherTabs();
+    }
+    markNonEmpty();
+    publish();
+    return summary(imported, present, rejected, null);
+  }
+
   const library: Library = {
     get state() {
       return state;
@@ -344,6 +420,20 @@ export function createLibrary(env: LibraryEnvironment, factory: readonly Factory
       // The label's name goes into the outgoing copy; the stored patch.name keeps the original.
       const validated = validatePatch(def, { ...migrated.patch, name: item.name }, 'import');
       return validated.ok ? { ok: true, patch: validated.patch } : { ok: false, reason: 'invalid' };
+    },
+    async importText(text, name = 'file') {
+      const parsed = parseTransfer(text, def);
+      if (!parsed.ok) return summary(0, 0, [{ name, reason: parsed.reason }], null);
+      if (parsed.kind === 'patch') return library.importPatch(parsed.patch, parsed.provenance);
+      return importBackup(parsed.entries, parsed.generations, parsed.favourites);
+    },
+    async importPatch(patch, provenance) {
+      const hash = await contentHash(patch);
+      for (const item of state.items) {
+        if ((await hashOf(item)) === hash) return summary(0, 1, [], item.id);
+      }
+      const item = await library.addEntry({ origin: 'imported', patch, provenance: provenance ?? {} });
+      return summary(1, 0, [], item.id);
     },
     async backup() {
       let generations: unknown[] = [];

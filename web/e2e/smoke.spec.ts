@@ -578,3 +578,57 @@ test('Library: a saved edit persists across a reload, loads from the rail, and â
   await page.getByTestId('settings').click();
   await expect(page.getByTestId('settings-persistence')).not.toBeEmpty();
 });
+
+// A share fragment built independently of the app's codec: deflate-raw plus base64url of the bare Patch JSON.
+async function shareFragment(name: string): Promise<string> {
+  const init = JSON.parse(readFileSync(fileURLToPath(new URL('../../content/factory/init.json', import.meta.url)), 'utf8')) as { patch: Record<string, unknown> };
+  const json = JSON.stringify({ ...init.patch, name, tempo: 97 });
+  const stream = new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return `p1.${Buffer.from(await new Response(stream).arrayBuffer()).toString('base64url')}`;
+}
+
+test('Share: a link clears its fragment, loads the Patch with a banner, stores nothing until Save, and a bad link changes nothing', async ({ page }) => {
+  await page.goto(`/#${await shareFragment('Moon squirrels')}`);
+  await expect(page.getByTestId('shared-banner')).toContainText('Moon squirrels');
+  await expect(page.getByTestId('patch-name')).toHaveText('Moon squirrels');
+  expect(await page.evaluate(() => window.location.hash)).toBe('');
+  await expect(page.getByTestId('rail-row')).toHaveCount(1); // nothing stored yet
+
+  await page.getByTestId('shared-save').click();
+  await expect(page.getByTestId('shared-banner')).toHaveCount(0);
+  await expect(page.getByTestId('rail-row')).toHaveCount(2);
+  await expect(page.getByTestId('rail-row').first()).toHaveAttribute('data-origin', 'imported');
+
+  // The same link again selects the existing entry instead of making a second one.
+  await page.goto('/');
+  await page.goto(`/#${await shareFragment('Moon squirrels')}`);
+  await page.getByTestId('shared-save').click();
+  await expect(page.getByTestId('rail-row')).toHaveCount(2);
+
+  // A malformed link shows a message and loads nothing.
+  const before = await page.getByTestId('patch-name').textContent();
+  await page.goto('/#p1.not-a-patch');
+  await expect(page.getByTestId('shared-banner')).toHaveCount(0);
+  await expect(page.getByTestId('toast').first()).toBeVisible();
+  await expect(page.getByTestId('patch-name')).toHaveText(before!);
+  expect(await page.evaluate(() => window.location.hash)).toBe('');
+});
+
+test('Import and export: a Patch file imports with a summary, the Share dialog offers one provenance toggle, and a backup downloads', async ({ page }) => {
+  await page.goto('/');
+  const init = JSON.parse(readFileSync(fileURLToPath(new URL('../../content/factory/init.json', import.meta.url)), 'utf8')) as { patch: Record<string, unknown> };
+  const file = (name: string, body: unknown) => ({ name, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(body)) });
+  await page.getByTestId('rail-import-file').setInputFiles([file('good.json', { ...init.patch, name: 'Imported one', tempo: 91 })]);
+  await expect(page.getByTestId('import-summary-text')).toHaveText('1 imported, 0 already present, 0 rejected');
+  await expect(page.getByTestId('patch-name')).toHaveText('Imported one');
+
+  await page.getByTestId('rail-import-file').setInputFiles([file('again.json', { ...init.patch, name: 'Other name', tempo: 91 }), file('bad.json', { nope: true })]);
+  await expect(page.getByTestId('import-summary-text')).toHaveText('0 imported, 1 already present, 1 rejected');
+  await expect(page.getByTestId('import-rejections')).toContainText('bad.json');
+
+  await page.getByTestId('share').click();
+  await expect(page.getByTestId('share-provenance')).not.toBeChecked();
+  await expect(page.getByTestId('share-link')).toHaveValue(/#p1\./);
+  const [backup] = await Promise.all([page.waitForEvent('download'), page.getByTestId('rail-export').click()]);
+  expect(backup.suggestedFilename()).toBe('llm-synth-library.json');
+});
