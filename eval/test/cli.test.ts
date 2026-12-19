@@ -56,6 +56,33 @@ test('a run against a custom endpoint: key from the environment, the preset name
   }
 });
 
+test('--factory-batch runs the batch Prompts as run 0, with no noise-floor repeat', async () => {
+  let calls = 0;
+  const server = createServer((request, response) => {
+    calls++;
+    request.resume();
+    request.on('end', () => {
+      response.writeHead(200, { 'content-type': 'text/event-stream' });
+      const events = [{ choices: [{ delta: { content: answer(patchFor(1), 'fixed') } }] }, { choices: [{ delta: {}, finish_reason: 'stop' }] }];
+      response.end(events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(''));
+    });
+  });
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  const url = `http://127.0.0.1:${(server.address() as { port: number }).port}/v1`;
+  const out = mkdtempSync(join(tmpdir(), 'llm-eval-cli-'));
+  try {
+    const r = await cli(['--provider', 'custom', '--base-url', url, '--model', 'local-model', '--factory-batch', '--only', 'slot-02', '--out', out], { LLM_SYNTH_ENDPOINT_API_KEY: KEY });
+    assert.equal(r.status, 0, r.output);
+    assert.equal(calls, 4);
+    const [dir] = readdirSync(out);
+    assert.match(dir!, /_run0$/);
+    assert.equal(JSON.parse(readFileSync(join(out, dir!, 'run.json'), 'utf8')).batch, 'factory');
+  } finally {
+    server.close();
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
 test('usage errors exit 2: no model for an endpoint, a bad price, an unknown option, a key on the command line', async () => {
   for (const args of [['--provider', 'custom'], ['--price', '1,2'], ['--bogus'], ['--api-key', 'x'], ['--effort', 'max']]) {
     const r = await cli(args);

@@ -18,6 +18,7 @@ const USAGE = `usage: pnpm eval --provider <name> [options]
   --base-url URL        ollama, llamacpp, lmstudio, custom only
   --unconstrained       force the provider's unconstrained JSON mode on every call
   --price IN,CACHED,OUT USD per million tokens, for the cost estimate
+  --factory-batch       run 0: the 20 factory-batch Prompts (content/factory-set.json), 4 Variations each, no noise floor
   --only ID,ID          only these Prompts (a partial run, judged against no bar)
   --no-noise-floor      skip the repeat of Variation 1
   --out DIR             where the run directory is made (default: eval/runs)
@@ -37,6 +38,7 @@ function options(argv: string[]): RunOptions {
       unconstrained: { type: 'boolean', default: false },
       price: { type: 'string' },
       only: { type: 'string' },
+      'factory-batch': { type: 'boolean', default: false },
       'no-noise-floor': { type: 'boolean', default: false },
       out: { type: 'string' },
     },
@@ -61,6 +63,7 @@ function options(argv: string[]): RunOptions {
     unconstrained: values.unconstrained,
     ...(price ? { price } : {}),
     ...(values.only !== undefined ? { only: values.only.split(',') } : {}),
+    ...(values['factory-batch'] ? { batch: 'factory' as const } : {}),
     noiseFloor: !values['no-noise-floor'],
     runsDir: values.out ?? fileURLToPath(new URL('../runs', import.meta.url)),
   };

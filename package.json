@@ -21,6 +21,9 @@
     "test:schema": "pnpm --filter @llm-synth/schema test",
     "check:i18n": "pnpm --filter @llm-synth/web check:i18n",
     "eval": "node eval/src/cli.ts",
+    "factory:add": "node eval/src/factoryCli.ts add",
+    "factory:check": "node eval/src/factoryCli.ts check",
+    "factory:sync": "node eval/src/factoryCli.ts sync",
     "eval:listen": "node eval/src/listenCli.ts",
     "test:eval": "node --test eval/test/*.test.ts",
     "test:listen": "node --test eval/test/browser/*.test.ts"

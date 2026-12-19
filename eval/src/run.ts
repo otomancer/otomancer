@@ -27,6 +27,7 @@ import { writeJson } from './files.ts';
 import { checkLanguage } from './language.ts';
 import { summarize } from './metrics.ts';
 import { KEY_VARIABLES, redactor } from './redact.ts';
+import { loadFactorySet } from './factorySet.ts';
 import { loadPromptSet } from './promptSet.ts';
 import type { EvalPrompt, PromptSet } from './promptSet.ts';
 import { renderReport } from './report.ts';
@@ -43,6 +44,8 @@ export interface RunOptions {
   readonly unconstrained?: boolean;
   /** USD per million tokens. Without it no cost is estimated. */
   readonly price?: Price;
+  /** `factory`: run 0 (docs/factory-patches.md, Production): the factory batch's 20 Prompts, no noise floor, judged against no bar. */
+  readonly batch?: 'factory';
   /** Only these Prompt ids: a partial run, which is judged against no bar. */
   readonly only?: readonly string[] | undefined;
   /** Repeat Variation 1 of each Prompt, for the noise floor (default). */
@@ -83,8 +86,8 @@ function connect(options: RunOptions, deps: RunDeps): Adapter {
 }
 
 /** `<date>_<model>`, safe as a file name, never one that exists. */
-function newRunDir(runsDir: string, date: Date, model: string, unconstrained: boolean): string {
-  const base = join(runsDir, `${date.toISOString().slice(0, 10)}_${model.replace(/[^A-Za-z0-9._-]+/g, '-')}${unconstrained ? '_unconstrained' : ''}`);
+function newRunDir(runsDir: string, date: Date, model: string, unconstrained: boolean, batch: boolean): string {
+  const base = join(runsDir, `${date.toISOString().slice(0, 10)}_${model.replace(/[^A-Za-z0-9._-]+/g, '-')}${unconstrained ? '_unconstrained' : ''}${batch ? '_run0' : ''}`);
   let dir = base;
   for (let n = 2; existsSync(dir); n++) dir = `${base}-${n}`;
   mkdirSync(join(dir, 'patches'), { recursive: true });
@@ -127,7 +130,7 @@ export function render(patch: PatchJson, wav: string): RenderResult {
 }
 
 export async function runEvaluation(options: RunOptions, deps: RunDeps): Promise<{ dir: string }> {
-  const set = deps.promptSet ?? loadPromptSet();
+  const set = deps.promptSet ?? (options.batch === 'factory' ? loadFactorySet().batchPromptSet() : loadPromptSet());
   const unknown = (options.only ?? []).filter((id) => !set.prompts.some((p) => p.id === id));
   if (unknown.length > 0) throw new Error(`no such Prompt: ${unknown.join(', ')}`);
   const prompts = options.only ? set.prompts.filter((p) => options.only!.includes(p.id)) : set.prompts;
@@ -145,12 +148,14 @@ export async function runEvaluation(options: RunOptions, deps: RunDeps): Promise
     identity: { promptSetVersion: set.promptSetVersion, contractVersion: CONTRACT_VERSION, schemaVersion: definition.schemaVersion, provider: options.provider, model: options.model, effort },
     unconstrained: forced,
     partial: prompts.length < set.prompts.length,
-    noiseFloor: options.noiseFloor !== false,
+    ...(options.batch ? { batch: options.batch } : {}),
+    // Run 0 needs no noise floor: choosing by ear is its listening.
+    noiseFloor: options.batch === undefined && options.noiseFloor !== false,
     price: options.price ?? null,
     startedAt: now().toISOString(),
     complete: false,
   };
-  const dir = newRunDir(options.runsDir, now(), options.model, forced);
+  const dir = newRunDir(options.runsDir, now(), options.model, forced, options.batch !== undefined);
   const write = (path: string, value: unknown) => writeJson(join(dir, path), value);
   const records: GenerationRecord[] = [];
   const results: PromptResult[] = [];

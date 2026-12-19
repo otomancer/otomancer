@@ -78,6 +78,26 @@ The few-shot set belongs to the Generation contract, and the contract is needed 
 - **Starting material**: the 6 hand-made prototype Patches (branch `prototype/engine-sound`) cover slots 1, 2, 10, 11, 15 and 20 as drafts. Every Patch is still re-levelled and re-checked on the real core.
 - **Acceptance**: every factory Patch passes `validation` with the factory rules (reject, never repair), renders with no NaN, no clipping and no silence, and lands inside the loudness reference.
 
+## Curator's workflow (the 20 batch slots)
+
+The slot table lives in `content/factory-set.json` (briefs, Patterns, the 20 batch Prompts, and the slug of each slot once it exists). The Prompts there are the **binding briefs written out under the [writing rules](#writing-rules)**; a test keeps them to 5–15 words, free of parameter names and jargon, unique, and apart from the few-shot and evaluation Prompts. The 4 few-shot slots keep their Prompts in their Patches, once.
+
+Needs `pnpm build:native` and one API key in the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`).
+
+1. **Run 0.** `pnpm eval --factory-batch --provider <name> [--model ID]` (the provider's default model if no `--model`). It makes 1 Generation × 4 Variations for each of the 20 batch slots (80 calls), with no noise-floor repeat, and writes `eval/runs/<date>_<model>_run0/`. Automatic metrics only: the report says "Run 0" and is judged against no bar. Commit `run.json`, `records.json`, `patches/`, `results.json`, `metrics.json`, `report.md`; the renders stay out of git. `--only slot-02,slot-03` repeats single slots.
+2. **Listen.** The renders are in `renders/slot-NN_v1..4.wav`; `slot-NN_vK.json` in `patches/` is the Variation. Pick one by ear for each slot.
+3. **Edit by hand.** Copy the chosen `patches/slot-NN_vK.json` somewhere (e.g. `/tmp/slot-02.json`) and edit the copy: the Patch (it can be opened in the app through import) and its name, 4 Macros with targets, and the Pattern the table asks for. Edit `provenance.explanation` so it describes the final Patch, edits included, in 2–4 sentences naming the Macros. Do not level by hand.
+4. **Add it.** `pnpm factory:add --slot N --from /tmp/slot-02.json --slug <slug>`. The tool:
+   - levels the Patch to −18 LUFS ± 1 changing `voice.level` only, with the render tool on the standard test signal;
+   - checks that all 4 Macros have a name and targets, that the Pattern mode is the table's (`off` where the table has none), that the name has 1–3 words and is unique in the set, and that the Explanation has 2–4 sentences;
+   - sets the provenance Prompt to the slot's Prompt;
+   - writes `content/factory/<slug>.json`, records the slug in `content/factory-set.json`, and rewrites the bundle in `web/src/factory/factory.ts` (Init first, then slot order).
+   It writes nothing if a check fails, and lists every problem. Fix the copy and run it again. A slot's slug cannot be changed without `--force`.
+5. **Check the set.** `pnpm factory:check` validates Init and the 24 slots: factory validation (reject, never repair), the checks above, the loudness reference, and that the bundle matches the files. It lists each slot as `ok`, `MISSING` or `INVALID` and exits 1 until all 24 + Init pass. `--no-render` skips the loudness renders. It is **not** part of `pnpm build`: CI (`pnpm build`) only needs what exists to be valid and bundled, so it stays green while slots are missing. `pnpm check:renders` and `pnpm check:parity` already cover every file in `content/factory/`.
+6. **Approve by ear**, then record the slugs as frozen on release.
+
+**Slugs.** A slug is recorded in `content/factory-set.json` when its slot is added and is **to be frozen on release** (see [Content files](#content-files), Stability): until then `--force` can replace it, after release it must not change. Choose it for the sound, not for a translation.
+
 ## Loudness reference
 
 The core does no loudness normalization ([Patch schema, Not in the Patch](patch-schema.md#not-in-the-patch-fixed-by-the-engine-or-the-app)), so the LLM learns a sensible level from the examples.
@@ -104,6 +124,7 @@ The core does no loudness normalization ([Patch schema, Not in the Patch](patch-
 | `content/factory/<slug>.json` | one Patch in the "Patch with provenance" shape ([Library, Export and import](library.md#export-and-import)): the Patch plus a provenance with the curated Prompt and Explanation (none for `init`) |
 | `content/factory/i18n/<lang>.json` | the translation overlay for one language, keyed by slug |
 | `content/few-shot.json` | the ordered list of the 4 few-shot slugs |
+| `content/factory-set.json` | the 24 slots: brief, Pattern, slug (once made), and the Prompts of the 20 batch slots; read by the harness (run 0) and the curator's tools |
 
 - Licence: **CC0**, like all factory content.
 - The build bundles `content/factory/` into the read-only factory asset ([Library, Factory Patches](library.md#factory-patches)) and renders the few-shot examples into the contract's prefix.

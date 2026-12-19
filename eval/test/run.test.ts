@@ -225,3 +225,25 @@ test('a short key is redacted too, from what the model wrote and from what is pr
     r.drop();
   }
 });
+
+test('run 0, the factory batch: 20 slot Prompts, 4 Variations each, no noise floor, records kept, no bar verdict', async () => {
+  const r = await run({ batch: 'factory', only: undefined });
+  try {
+    assert.equal(r.dir, join(r.root, '2026-12-19_vendor-model-7b_run0'));
+    assert.equal(r.calls.length, 80, '20 slots x 4 Variations, no repeat');
+    const meta = r.read<{ identity: { promptSetVersion: number }; batch: string; noiseFloor: boolean; partial: boolean; complete: boolean }>('run.json');
+    assert.equal(meta.batch, 'factory');
+    assert.equal(meta.noiseFloor, false);
+    assert.equal(meta.complete, true);
+    const records = r.read<GenerationRecord[]>('records.json');
+    assert.deepEqual(records.map((x) => x.id).slice(0, 3), ['slot-02', 'slot-03', 'slot-04']);
+    assert.equal(records.length, 20);
+    assert.ok(records.every((x) => x.variations.length === 4));
+    assert.ok(existsSync(join(r.dir, 'patches/slot-02_v1.json')));
+    const report = r.text('report.md');
+    assert.match(report, /run 0/i);
+    assert.doesNotMatch(report, /Default bar: (pass|fail)/);
+  } finally {
+    r.drop();
+  }
+});

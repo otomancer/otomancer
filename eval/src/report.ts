@@ -107,7 +107,7 @@ export function renderReport(run: RunInfo, m: Metrics): string {
     '',
     ...table(['promptSetVersion', 'contractVersion', 'schemaVersion', 'provider', 'model', 'effort'], [[String(id.promptSetVersion), id.contractVersion, String(id.schemaVersion), id.provider, id.model, id.effort]]),
     '',
-    `Started ${run.startedAt}.${run.unconstrained ? ' **Every call was forced into unconstrained JSON mode.**' : ''}${run.partial ? ' **Partial run: only some Prompts.**' : ''}${run.complete ? '' : ' **Incomplete: the run stopped early or is still going.**'}`,
+    `Started ${run.startedAt}.${run.unconstrained ? ' **Every call was forced into unconstrained JSON mode.**' : ''}${run.batch === 'factory' ? ' **Run 0: the factory batch, 20 slot Prompts, automatic metrics only; judged against no bar.**' : ''}${run.partial ? ' **Partial run: only some Prompts.**' : ''}${run.complete ? '' : ' **Incomplete: the run stopped early or is still going.**'}`,
     '',
     `## Default bar: ${m.bars.default.verdict}`,
     '',

@@ -27,6 +27,8 @@ export interface RunInfo {
   readonly unconstrained: boolean;
   /** Only some of the Prompt set was asked for. */
   readonly partial: boolean;
+  /** `factory`: run 0, the 20 Prompts of the factory batch instead of the Prompt set. It is judged against no bar. */
+  readonly batch?: 'factory';
   readonly noiseFloor: boolean;
   readonly price: Price | null;
   readonly startedAt: string;

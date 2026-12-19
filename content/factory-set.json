@@ -1,0 +1,198 @@
+{
+  "setVersion": 1,
+  "note": "Slots of docs/factory-patches.md. A slug is recorded by `pnpm factory:add` and is frozen on release.",
+  "slots": [
+    {
+      "slot": 1,
+      "family": "pad-texture",
+      "brief": "slow, shimmering glacier pad",
+      "pattern": null,
+      "fewShot": true,
+      "slug": "glacier-pad"
+    },
+    {
+      "slot": 2,
+      "family": "pad-texture",
+      "brief": "evolving wavetable texture",
+      "pattern": null,
+      "slug": null,
+      "prompt": "a shifting mosaic of colours slowly melting into new shapes"
+    },
+    {
+      "slot": 3,
+      "family": "pad-texture",
+      "brief": "warm analog string pad",
+      "pattern": null,
+      "slug": null,
+      "prompt": "soft strings swelling in a candle-lit old theatre"
+    },
+    {
+      "slot": 4,
+      "family": "pad-texture",
+      "brief": "dark cathedral drone",
+      "pattern": "drone",
+      "slug": null,
+      "prompt": "a dark cathedral at night, one endless low note humming in the stone"
+    },
+    {
+      "slot": 5,
+      "family": "pad-texture",
+      "brief": "breathing wind-and-noise texture",
+      "pattern": null,
+      "slug": null,
+      "prompt": "wind breathing through dry grass on an empty plain"
+    },
+    {
+      "slot": 6,
+      "family": "pad-texture",
+      "brief": "glassy FM pad with bell overtones",
+      "pattern": null,
+      "slug": null,
+      "prompt": "glass bells chiming softly inside a frozen crystal cave"
+    },
+    {
+      "slot": 7,
+      "family": "pad-texture",
+      "brief": "alien landscape, slow LFOs",
+      "pattern": null,
+      "slug": null,
+      "prompt": "a strange planet of drifting lights and slowly humming spores"
+    },
+    {
+      "slot": 8,
+      "family": "pad-texture",
+      "brief": "vocal pad, filter moving between vowels",
+      "pattern": null,
+      "slug": null,
+      "prompt": "a distant choir whispering changing vowels behind a curtain of mist"
+    },
+    {
+      "slot": 9,
+      "family": "pad-texture",
+      "brief": "cloud of delay and reverb",
+      "pattern": "drone",
+      "slug": null,
+      "prompt": "floating inside a cloud of echoes, everything dissolving into soft space"
+    },
+    {
+      "slot": 10,
+      "family": "bass-lead",
+      "brief": "fat, rubbery, funky bass",
+      "pattern": null,
+      "fewShot": true,
+      "slug": "rubber-bass"
+    },
+    {
+      "slot": 11,
+      "family": "bass-lead",
+      "brief": "aggressive sync lead",
+      "pattern": null,
+      "slug": null,
+      "prompt": "a sharp screaming lead that cuts through the night like a blade"
+    },
+    {
+      "slot": 12,
+      "family": "bass-lead",
+      "brief": "deep sub bass",
+      "pattern": null,
+      "slug": null,
+      "prompt": "a deep pure rumble that shakes the floor, felt more than heard"
+    },
+    {
+      "slot": 13,
+      "family": "bass-lead",
+      "brief": "acid bass sequence",
+      "pattern": "sequence",
+      "slug": null,
+      "prompt": "a squelchy hypnotic bassline winding through an empty warehouse at 3am"
+    },
+    {
+      "slot": 14,
+      "family": "bass-lead",
+      "brief": "mono lead with glide (`legato`)",
+      "pattern": null,
+      "slug": null,
+      "prompt": "a lonely whistle sliding from note to note like wind over water"
+    },
+    {
+      "slot": 15,
+      "family": "plucked-percussive",
+      "brief": "glassy pluck",
+      "pattern": null,
+      "slug": null,
+      "prompt": "tiny glass beads dropped one by one on a stone floor"
+    },
+    {
+      "slot": 16,
+      "family": "plucked-percussive",
+      "brief": "wooden kalimba arpeggio",
+      "pattern": "arp",
+      "fewShot": true,
+      "slug": "kalimba-ripples"
+    },
+    {
+      "slot": 17,
+      "family": "plucked-percussive",
+      "brief": "FM bell",
+      "pattern": null,
+      "slug": null,
+      "prompt": "a heavy temple bell struck once, its shimmer fading slowly"
+    },
+    {
+      "slot": 18,
+      "family": "plucked-percussive",
+      "brief": "percussive sequence of clicks and wood",
+      "pattern": "sequence",
+      "slug": null,
+      "prompt": "a woodpecker and clicking beetles drumming a rhythm on hollow logs"
+    },
+    {
+      "slot": 19,
+      "family": "plucked-percussive",
+      "brief": "harp arpeggio",
+      "pattern": "arp",
+      "slug": null,
+      "prompt": "a harp played by moonlight, notes climbing and falling in slow waves"
+    },
+    {
+      "slot": 20,
+      "family": "fx",
+      "brief": "broken radio searching for a station",
+      "pattern": null,
+      "fewShot": true,
+      "slug": "radio-static"
+    },
+    {
+      "slot": 21,
+      "family": "fx",
+      "brief": "riser / sweep",
+      "pattern": null,
+      "slug": null,
+      "prompt": "a huge whoosh sweeping upward, building tension until it breaks"
+    },
+    {
+      "slot": 22,
+      "family": "fx",
+      "brief": "underwater bubbles, steps with probability",
+      "pattern": "sequence",
+      "slug": null,
+      "prompt": "bubbles popping at random as they rise from the dark deep"
+    },
+    {
+      "slot": 23,
+      "family": "fx",
+      "brief": "sci-fi alarm",
+      "pattern": null,
+      "slug": null,
+      "prompt": "a spaceship alarm blaring red warnings through empty corridors"
+    },
+    {
+      "slot": 24,
+      "family": "fx",
+      "brief": "distant rain and thunder",
+      "pattern": "drone",
+      "slug": null,
+      "prompt": "distant thunder rolling over a rainy field at dusk"
+    }
+  ]
+}

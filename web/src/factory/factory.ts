@@ -3,11 +3,13 @@
 // correction is a bug in the asset, so it throws instead of loading.
 import { definition } from '@llm-synth/schema';
 import type { Definition, PatchJson } from '@llm-synth/schema';
+// factory-imports:start
 import initEntry from '../../../content/factory/init.json' with { type: 'json' };
 import glacierPad from '../../../content/factory/glacier-pad.json' with { type: 'json' };
 import rubberBass from '../../../content/factory/rubber-bass.json' with { type: 'json' };
 import kalimbaRipples from '../../../content/factory/kalimba-ripples.json' with { type: 'json' };
 import radioStatic from '../../../content/factory/radio-static.json' with { type: 'json' };
+// factory-imports:end
 import fewShotList from '../../../content/few-shot.json' with { type: 'json' };
 import { validatePatch } from '../validation/validate.ts';
 
@@ -27,8 +29,10 @@ interface AssetEntry {
   provenance?: { prompt?: string; explanation?: string };
 }
 
-/** The raw asset: one file per factory Patch in `content/factory/`, Init first. */
+/** The raw asset: one file per factory Patch in `content/factory/`, Init first, then the slots in order. Written by `pnpm factory:sync`. */
+// factory-asset:start
 export const factoryAsset: readonly AssetEntry[] = [initEntry, glacierPad, rubberBass, kalimbaRipples, radioStatic];
+// factory-asset:end
 
 /** The slugs of the few-shot examples, in order (`content/few-shot.json`). It belongs to the Generation contract. */
 export const fewShotSlugs: readonly string[] = fewShotList;

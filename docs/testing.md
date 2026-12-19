@@ -34,6 +34,8 @@ v1 is tested in two halves:
 
 `pnpm build:native`, then `pnpm eval --provider <name> [--model ID]` (run `pnpm eval --bogus` for every option). `<name>` is `anthropic`, `openai`, `gemini` or an OpenAI-compatible preset (`openrouter`, `ollama`, `llamacpp`, `lmstudio`, `custom`); a preset needs `--model`. Keys come only from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `LLM_SYNTH_ENDPOINT_API_KEY`); there is no option for them, and they are redacted from what a provider or a model wrote and from every printed error, however short. `--unconstrained` is the harness's form of `?unconstrained`. Such a run gets no default-bar verdict. The levers of a default model (loudness and schema-rejection fallback) are judged only when the run is on the provider's default model, and nothing is judged on a partial or interrupted run.
 
+`pnpm eval --factory-batch --provider <name>` is **run 0** ([When evaluation runs](#when-evaluation-runs)): the 20 batch Prompts of `content/factory-set.json` (ids `slot-NN`) instead of the Prompt set, 4 Variations each, no noise-floor repeat, in `eval/runs/<date>_<model>_run0/`. `run.json` has `"batch": "factory"`, and the run is judged against no bar. The curator's steps are in [Factory Patches, Curator's workflow](factory-patches.md#curators-workflow-the-20-batch-slots).
+
 Each Prompt costs one call more than its 4 Variations: the repeat of Variation 1 that gives the noise floor (`--no-noise-floor` skips it). `--price input,cached,output` (USD per million tokens) turns on the cost estimate; without it none is made, so no price table goes stale in the repo. `--only id,id` is a partial run, judged against no bar.
 
 #### Run directory

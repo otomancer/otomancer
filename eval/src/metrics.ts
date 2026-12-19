@@ -89,7 +89,7 @@ function listeningCriteria(listening: Listening | null): Criterion[] {
 export const score = (x: number | null): string => (x === null ? 'not measured' : x.toFixed(2));
 
 /** A bar or a lever is judged on a full run of the Prompt set only. */
-export const isFullRun = (run: RunInfo): boolean => run.complete && !run.partial;
+export const isFullRun = (run: RunInfo): boolean => run.complete && !run.partial && run.batch === undefined;
 
 export function summarize(run: RunInfo, prompts: readonly PromptResult[], listening: Listening | null = null) {
   const all = prompts.flatMap((p) => p.variations);
