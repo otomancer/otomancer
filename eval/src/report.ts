@@ -1,6 +1,6 @@
 // The committed Markdown report of a run.
 import { DEFAULT_MODEL, isProvider } from '../../web/src/providers/models.ts';
-import { BARS, LOUDNESS_FALLBACK_OUTSIDE, atLeast, isFullRun, percent } from './metrics.ts';
+import { BARS, LOUDNESS_FALLBACK_OUTSIDE, atLeast, isFullRun, percent, score } from './metrics.ts';
 import type { Metrics } from './metrics.ts';
 import type { RunInfo } from './types.ts';
 
@@ -10,6 +10,43 @@ const listed = (counts: Readonly<Record<string, number>>): string => Object.entr
 
 const seconds = (ms: number | null): string => (ms === null ? 'not measured' : `${(ms / 1000).toFixed(1)} s`);
 const distance = (d: number | null): string => (d === null ? 'not measured' : d.toFixed(4));
+
+/** The "clearly distinct" half of the Directions lever. */
+function distinctByEar({ listening: l }: Metrics, full: boolean): string {
+  if (!l) return '"Clearly distinct" needs blind listening (pnpm eval:listen).';
+  const measured = `Clearly distinct by ear: ${percent(l.distinct)} of Generations`;
+  if (!full) return `${measured}, not judged (partial or incomplete run).`;
+  if (l.distinct.total < l.distinctAsked) return `${measured}, not judged (${l.distinct.total} of ${l.distinctAsked} Generations answered).`;
+  return `${measured}, ${(l.distinct.share ?? 0) >= BARS.distinct ? 'pass' : 'fail'} (needs ${atLeast(BARS.distinct)}).`;
+}
+
+function keywordByEar({ listening: l }: Metrics): string {
+  if (!l) return 'The keyword baseline needs blind listening (pnpm eval:listen).';
+  const { model, baseline, generations } = l.refinementFit;
+  return `Mean fit ${score(model)} against ${score(baseline)} for the keyword baseline (${generations} Generations).`;
+}
+
+function listened({ listening: l }: Metrics): string[] {
+  if (!l) return [];
+  const { fit, refinementFit, baseline } = l;
+  return [
+    '## Blind listening',
+    '',
+    `${l.rated} of ${l.items} items scored. Stress Prompts are not listened to.`,
+    '',
+    ...table(
+      ['', 'model', 'baseline', 'Generations'],
+      [
+        ['mean fit, new Prompts (nearest-neighbour)', score(fit.model), score(fit.baseline), String(fit.generations)],
+        ['mean fit, Refinements (keyword rules)', score(refinementFit.model), score(refinementFit.baseline), String(refinementFit.generations)],
+      ],
+    ),
+    '',
+    `Usable: ${percent(l.usable)} of Variations. Clearly distinct: ${percent(l.distinct)} of Generations.`,
+    `Factory Patches with a curated Prompt for the nearest-neighbour baseline: ${baseline.candidates} of ${baseline.required} needed for a verdict.`,
+    '',
+  ];
+}
 
 /** The open levers of the Generation contract, as far as one run can judge them (docs/testing.md, Contract levers). */
 function levers(run: RunInfo, m: Metrics): string[] {
@@ -50,13 +87,13 @@ function levers(run: RunInfo, m: Metrics): string[] {
       : `${(m.successAfterRetry.share ?? 0) >= BARS.selectable.success ? 'pass' : 'fail'}: success after retry in forced unconstrained mode ${percent(m.successAfterRetry)}, needs ${needed}`;
 
   return [
-    `- Directions: Variations are ${distance(d.meanPairwise)} apart on average against a noise floor of ${distance(d.noiseFloor)}; ${percent(d.aboveNoise)} of Generations are above their own. "Clearly distinct" needs blind listening (ticket 28).`,
+    `- Directions: Variations are ${distance(d.meanPairwise)} apart on average against a noise floor of ${distance(d.noiseFloor)}; ${percent(d.aboveNoise)} of Generations are above their own. ${distinctByEar(m, full)}`,
     ...directions,
     `- Runaway aborts: ${m.attemptFailures.runaway ?? 0}. Attempts that reached the output cap: ${m.attemptFailures.max_tokens ?? 0} (a runaway the whitespace rule missed would be here). Whether an aborted answer would have been valid cannot be seen from a run.`,
     `- One automatic retry: ${retry}; ${retryWithheld !== null ? `not judged (${retryWithheld})` : `with one retry the model ${reaches ? 'reaches' : 'does not reach'} the bar of ${atLeast(BARS.default.success)}`}.`,
     `- Schema-rejection fallback: ${fallback}.`,
     `- Loudness fallback: ${loudness}.`,
-    `- Refinement: Variations with a restored (undeclared) Macro or Pattern change: ${percent(m.refinementRestores)}. The keyword baseline needs blind listening (ticket 28).`,
+    `- Refinement: Variations with a restored (undeclared) Macro or Pattern change: ${percent(m.refinementRestores)}. ${keywordByEar(m)}`,
     '- Leading design intent field: not judged, it needs an A/B of two contractVersions and blind listening.',
     '- Mid-tier vs cheap: not judged, it needs the runs of both tiers and blind listening.',
   ];
@@ -80,6 +117,7 @@ export function renderReport(run: RunInfo, m: Metrics): string {
     '',
     `Success after retry ${atLeast(BARS.selectable.success)}: ${percent(m.successAfterRetry)}.`,
     '',
+    ...listened(m),
     '## Automatic metrics',
     '',
     ...table(

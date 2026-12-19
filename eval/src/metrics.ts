@@ -1,9 +1,12 @@
 // The aggregates of a run and the verdicts on the model bars (docs/testing.md, Automatic metrics and Model bar).
+import type { Listening } from './listening.ts';
 import type { PromptResult, RunInfo, VariationMetrics } from './types.ts';
 
 /** The thresholds of the model bars (docs/testing.md, Model bar). */
 export const BARS = {
   default: { success: 0.98, inWindow: 0.9, language: 0.95, usable: 0.6, fitAboveBaseline: 0.5, medianLatencyMs: 20_000 },
+  /** Generations whose Variations the listener finds clearly distinct (Contract levers, Directions). */
+  distinct: 0.8,
   selectable: { success: 0.9 },
 } as const;
 
@@ -60,10 +63,34 @@ export const percent = (s: Share): string => (s.share === null ? 'not measured' 
 
 const judged = (s: Share, threshold: number): 'pass' | 'fail' => (s.share !== null && s.share >= threshold ? 'pass' : 'fail');
 
+/** The two criteria of the default bar that only an ear can measure. Pending until every item is scored. */
+function listeningCriteria(listening: Listening | null): Criterion[] {
+  const usable = { name: 'usable', target: atLeast(BARS.default.usable) };
+  const fit = { name: 'mean fit', target: `≥ nearest-neighbour baseline + ${BARS.default.fitAboveBaseline}` };
+  if (!listening) {
+    const waiting = { measured: 'needs blind listening (pnpm eval:listen)', status: 'pending' as const };
+    return [{ ...usable, ...waiting }, { ...fit, ...waiting }];
+  }
+  const unfinished = listening.complete ? '' : ` (listening incomplete: ${listening.rated} of ${listening.items} items)`;
+  const { model, baseline, generations } = listening.fit;
+  const { candidates, required } = listening.baseline;
+  const without = candidates < required ? `no baseline verdict: ${candidates} factory Patch${candidates === 1 ? '' : 'es'} with a curated Prompt, ${required} needed` : baseline === null ? 'no baseline verdict: no baseline output was scored' : null;
+  return [
+    { ...usable, measured: `${percent(listening.usable)}${unfinished}`, status: listening.complete ? judged(listening.usable, BARS.default.usable) : 'pending' },
+    {
+      ...fit,
+      measured: `${score(model)}${without ? `; ${without}` : ` against ${score(baseline)} (${generations} Generations)`}${unfinished}`,
+      status: without || unfinished || model === null || baseline === null ? 'pending' : model - baseline >= BARS.default.fitAboveBaseline - 1e-9 ? 'pass' : 'fail',
+    },
+  ];
+}
+
+export const score = (x: number | null): string => (x === null ? 'not measured' : x.toFixed(2));
+
 /** A bar or a lever is judged on a full run of the Prompt set only. */
 export const isFullRun = (run: RunInfo): boolean => run.complete && !run.partial;
 
-export function summarize(run: RunInfo, prompts: readonly PromptResult[]) {
+export function summarize(run: RunInfo, prompts: readonly PromptResult[], listening: Listening | null = null) {
   const all = prompts.flatMap((p) => p.variations);
   const ok = all.filter((v): v is Ok => v.outcome === 'ok');
   const repeats = prompts.flatMap((p) => (p.repeat ? [p.repeat] : []));
@@ -109,8 +136,7 @@ export function summarize(run: RunInfo, prompts: readonly PromptResult[]) {
       measured: Object.entries(language).map(([code, s]) => `${code} ${percent(s)}`).join(', '),
       status: languageShares.every((s) => judged(s, bar.language) === 'pass') ? 'pass' : 'fail',
     },
-    { name: 'usable', target: atLeast(bar.usable), measured: 'needs blind listening (ticket 28)', status: 'pending' },
-    { name: 'mean fit', target: `≥ nearest-neighbour baseline + ${bar.fitAboveBaseline}`, measured: 'needs blind listening (ticket 28)', status: 'pending' },
+    ...listeningCriteria(listening),
     {
       name: 'median latency per Variation',
       target: `≤ ${bar.medianLatencyMs / 1000} s`,
@@ -141,6 +167,7 @@ export function summarize(run: RunInfo, prompts: readonly PromptResult[]) {
     tokens: tokens(all),
     repeatTokens: tokens(repeats),
     cost: { total: run.price !== null && costs.every((c) => c !== null) ? costs.reduce((a, c) => a + c!, 0) : null },
+    listening,
     unconstrainedCalls: all.filter((v) => v.unconstrained).length,
     refinementRestores: share(prompts.filter((p) => p.category === 'refinement').flatMap((p) => p.variations.filter((v): v is Ok => v.outcome === 'ok')), (v) => v.corrections.includes('restored')),
     bars: { default: { verdict, criteria: rows }, selectable: (isFullRun(run) ? judged(successAfterRetry, BARS.selectable.success) : 'not judged') as Verdict },

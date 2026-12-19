@@ -6,5 +6,8 @@
   "dependencies": {
     "@llm-synth/schema": "workspace:*",
     "franc": "^6.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1"
   }
 }

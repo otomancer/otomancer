@@ -12,7 +12,7 @@
     "check:renders": "node scripts/check-renders.ts",
     "check:parity": "node scripts/check-parity.ts",
     "render": "node scripts/render.ts",
-    "build": "pnpm check:schema && pnpm typecheck && pnpm check:i18n && pnpm build:wasm && pnpm test:ts && pnpm test:core && pnpm test:scripts && pnpm check:renders && pnpm check:parity && pnpm test:eval && pnpm build:web && pnpm test:e2e",
+    "build": "pnpm check:schema && pnpm typecheck && pnpm check:i18n && pnpm build:wasm && pnpm test:ts && pnpm test:core && pnpm test:scripts && pnpm check:renders && pnpm check:parity && pnpm test:eval && pnpm build:web && pnpm test:e2e && pnpm test:listen",
     "test": "pnpm build",
     "build:wasm": "bash scripts/build-wasm.sh",
     "build:web": "pnpm --filter @llm-synth/web build",
@@ -21,7 +21,9 @@
     "test:schema": "pnpm --filter @llm-synth/schema test",
     "check:i18n": "pnpm --filter @llm-synth/web check:i18n",
     "eval": "node eval/src/cli.ts",
-    "test:eval": "node --test eval/test/*.test.ts"
+    "eval:listen": "node eval/src/listenCli.ts",
+    "test:eval": "node --test eval/test/*.test.ts",
+    "test:listen": "node --test eval/test/browser/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

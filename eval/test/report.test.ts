@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_MODEL } from '../../web/src/providers/models.ts';
+import type { Listening } from '../src/listening.ts';
 import { summarize } from '../src/metrics.ts';
 import { renderReport } from '../src/report.ts';
 import type { PromptResult, RunInfo, VariationMetrics } from '../src/types.ts';
@@ -73,6 +74,32 @@ test('a run that meets every automatic bar is still pending on listening; the se
   assert.equal(m.bars.selectable, 'pass');
 });
 
+const heard = (over: Partial<Listening> = {}): Listening => ({
+  rated: 35,
+  items: 35,
+  complete: true,
+  usable: { ok: 20, total: 28, share: 20 / 28 },
+  fit: { model: 4, baseline: 3, generations: 7 },
+  refinementFit: { model: null, baseline: null, generations: 0 },
+  distinct: { ok: 6, total: 7, share: 6 / 7 },
+  distinctAsked: 7,
+  baseline: { candidates: 24, required: 24 },
+  ...over,
+});
+
+test('with the listening scores the default bar is decided, and never passed without a baseline or with items unscored', () => {
+  const verdict = (over: Partial<Listening> = {}) => summarize(run, results(), heard(over)).bars.default.verdict;
+  assert.equal(verdict(), 'pass');
+  // Exactly half a point above the baseline is enough; less is not.
+  assert.equal(verdict({ fit: { model: 3.5, baseline: 3, generations: 7 } }), 'pass');
+  assert.equal(verdict({ fit: { model: 3.4, baseline: 3, generations: 7 } }), 'fail');
+  assert.equal(verdict({ usable: { ok: 16, total: 28, share: 16 / 28 } }), 'fail');
+  assert.equal(verdict({ baseline: { candidates: 23, required: 24 } }), 'pending');
+  assert.equal(verdict({ rated: 34, complete: false }), 'pending');
+  assert.match(renderReport(run, summarize(run, results(), heard())), /Clearly distinct by ear: 85\.7 % \(6\/7\) of Generations, pass/);
+  assert.match(renderReport(run, summarize(run, results(), heard({ distinct: { ok: 5, total: 7, share: 5 / 7 } }))), /Clearly distinct by ear.*fail/);
+});
+
 test('one missed automatic criterion fails the default bar; one language below 95 % is enough', () => {
   const m = summarize(run, results([{ languageOk: false }]));
   assert.equal(m.bars.default.verdict, 'fail');
@@ -111,7 +138,7 @@ test('contract levers: directions against the noise floor, runaway, the retry, f
 
 test('the report names the run identity, shows both bars, and marks listening as pending', () => {
   const report = renderReport(run, summarize(run, results()));
-  for (const part of ['some-model', 'c1-abc', 'Default bar', 'Selectable bar', 'blind listening (ticket 28)', 'not estimated']) assert.ok(report.includes(part), part);
+  for (const part of ['some-model', 'c1-abc', 'Default bar', 'Selectable bar', 'blind listening (pnpm eval:listen)', 'not estimated']) assert.ok(report.includes(part), part);
 });
 
 test('the loudness and fallback levers are the default model\'s alone', () => {

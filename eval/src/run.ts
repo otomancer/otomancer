@@ -107,7 +107,7 @@ function scrubbed(result: CallResult, redact: (text: string) => string): CallRes
 }
 
 /** Renders the Patch with the standard loudness test signal and applies the render checks. */
-function render(patch: PatchJson, wav: string): RenderResult {
+export function render(patch: PatchJson, wav: string): RenderResult {
   const native = runNative(patch, ['--out', wav]);
   const report = native.report;
   if (!report) throw new Error(`the render tool failed: ${native.stderr}`);

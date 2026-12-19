@@ -48,9 +48,13 @@ Each Prompt costs one call more than its 4 Variations: the repeat of Variation 1
 | `results.json` | `prompts[]`: id, `category` (`english`, `language`, `refinement`, `stress`), language, text, per Variation its metrics, the noise-floor repeat, distinctness | yes |
 | `metrics.json` | the aggregates and bar verdicts behind the report | yes |
 | `report.md` | the report | yes |
+| `baselines.json`, `baselines/<prompt id>.json` | per Prompt, the baseline's render checks and how it was made (factory slug and similarity, or keyword rules), the embedding model, and how many curated factory Prompts there were; then each baseline's Patch with provenance | yes |
+| `listen-key.json` | which listening item is which: its Prompt, origin (model, nearest-neighbour, keyword) and render | yes |
+| `listening.json` | the scores exported by the listening page | yes |
+| `listen/` | what the page reads: `listen.json` and copies of the renders under random names | no (gitignored) |
 | `renders/<entryId>.wav` | the standard loudness test signal at 48 kHz, seed 0; `pnpm render patches/<entryId>.json --out x.wav` makes it again | no (gitignored) |
 
-A listening page takes its items from `results.json` (drop `category: stress`), its audio from `renders/`, and a Refinement's starting Patch from the Prompt's `source` in `eval/prompts.json`.
+The last five rows are added by [blind listening](#blind-listening). Baseline renders are `renders/<prompt id>_baseline.wav`.
 
 ### Automatic metrics
 
@@ -80,14 +84,34 @@ Per Variation, and aggregated per model:
 - For each item:
   - **fit to the Prompt**, 1–5;
   - **usable**, yes/no ("I would keep it as a starting point").
-- For each Generation: **clearly distinct Variations**, yes/no.
-- Listener: the project owner. Two or three more listeners are optional and never block a release.
+- For each Generation: **clearly distinct Variations**, yes/no. This is asked in a second round, once the ratings are locked, over the Variations only: asking it earlier would show which sound is the baseline.
+- A Refinement shows its starting sound as a labelled reference.
+- Listener: the project owner. Two or three more listeners are optional and never block a release; the report takes one listener's scores.
 - Scope: the Prompt set without the stress Prompts.
+
+#### Listening to a run
+
+1. `pnpm build:native`, then `pnpm eval:listen prepare <run dir>`. It makes the baselines, renders them with the same test signal as the Variations and writes `<run dir>/listen/`.
+2. Open `eval/listen/index.html` in a browser (from disk, no server) and choose that `listen` folder. Choices are kept in the browser, so listening can be split over several sittings.
+3. **Export scores**, then `pnpm eval:listen scores <run dir> <downloaded listening.json>`. It writes the scores into the run and the report again.
+
+Preparing again starts a new session with new names, so earlier exports no longer apply; it is refused once `listening.json` is in the run.
+
+The report then has:
+
+- **usable %** over the model's items, against the default bar;
+- **mean fit** of the model and of the nearest-neighbour baseline on the new Prompts: the mean over Generations of each one's mean, both over the same Generations;
+- the same for Refinements against the keyword baseline, reported and not judged;
+- **clearly distinct %**, against the Directions lever.
+
+Usable and mean fit stay `pending` until every item is scored; distinctness is judged once every Generation is answered.
 
 ### Baselines
 
-- **Nearest-neighbour**, for new Prompts: the factory Patch whose curated Prompt is nearest to the Prompt by text embedding. The embedding is used only in the evaluation and never ships. Its output is mixed into the blind listening.
-- **Keyword**, for Refinements: a small rule table (e.g. darker → lower `filter.cutoff`) applied to the starting Patch. Also mixed into the blind listening.
+- **Nearest-neighbour**, for new Prompts: the factory Patch whose curated Prompt is nearest to the Prompt by text embedding (cosine similarity). The embedding is used only in the evaluation and never ships. Its output is mixed into the blind listening.
+  - The embedding is any OpenAI-compatible `/embeddings` endpoint: `text-embedding-3-small` at OpenAI by default (`OPENAI_API_KEY`), or `--embed-url` and `--embed-model` for another server, a local one included (`LLM_SYNTH_ENDPOINT_API_KEY`). The model must be multilingual: the Prompt set has seven languages and the factory Prompts are English.
+  - The baseline is made from whatever factory Patches have a curated Prompt. With **fewer than 24** (the [factory set](factory-patches.md#the-set)) there is **no verdict** on mean fit, and the report says how many there were; with none there is no baseline sound and no embedding call.
+- **Keyword**, for Refinements: a small rule table (`eval/src/baseline.ts`, e.g. darker → half the `filter.cutoff` and a lower tilt) applied to the starting Patch. An instruction no rule knows ("more squirrels") gives the starting Patch unchanged. Also mixed into the blind listening.
 - **CLAP is not used in v1.** It would add a Python dependency and a model, and as a smoke test it tells little that the render checks do not.
 
 ### Language rule
@@ -194,7 +218,7 @@ Indicative cost: about $5–10 per mid-tier model per full run.
 - schema codegen, and a check that `docs/patch-schema.md` matches the definition;
 - native C++ unit tests, including the Pattern golden files and the Morph and Capture tests;
 - the WASM build and the native ↔ WASM parity test;
-- the evaluation harness tests (`pnpm test:eval`): a scripted provider and a local server, no key, with the native render tool;
+- the evaluation harness tests (`pnpm test:eval`): a scripted provider and a local server, no key, with the native render tool; and the listening page in Chromium on a throwaway run (`pnpm test:listen`);
 - TS unit tests:
   - `validation`: both rule sets, LLM path and import path;
   - `input`: pickup, the hold state machine (key, sustain pedal, Latch, Panic, focus-loss release), the code-to-note mapping;

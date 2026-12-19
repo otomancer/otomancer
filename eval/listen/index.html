@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LLM Synth — blind listening</title>
+    <style>
+      :root { color-scheme: light dark; --line: color-mix(in srgb, currentColor 20%, transparent); }
+      body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem 8rem; }
+      section { border-top: 1px solid var(--line); padding: 1rem 0; }
+      h2 { font-size: 1.1rem; margin: 0 0 0.75rem; }
+      .item, .sound { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.5rem 0; }
+      .name { min-width: 6.5rem; font-weight: 600; }
+      audio { height: 2rem; max-width: 100%; }
+      fieldset { border: 0; margin: 0; padding: 0; display: flex; gap: 0.6rem; }
+      legend { float: left; margin-right: 0.5rem; }
+      footer { position: fixed; inset: auto 0 0; background: Canvas; border-top: 1px solid var(--line); padding: 0.75rem 1rem; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; align-items: center; }
+      button { font: inherit; padding: 0.3rem 0.8rem; }
+      [hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <h1>Blind listening</h1>
+    <p>
+      Choose the <code>listen</code> folder of a run, made by <code>pnpm eval:listen prepare</code>. Listen at one volume.
+      First round: for each sound, how well it fits the text (1–5) and whether you would keep it as a starting point.
+      Second round, after the ratings are locked: whether the sounds of each group are clearly distinct.
+    </p>
+    <label>Listening folder <input id="folder" type="file" webkitdirectory /></label>
+    <p id="problem" role="alert"></p>
+    <main id="session"></main>
+    <footer id="bar" hidden>
+      <span id="progress" aria-live="polite"></span>
+      <button id="lock" type="button">Lock ratings and go to round 2</button>
+      <button id="export" type="button">Export scores</button>
+    </footer>
+    <script src="app.js"></script>
+  </body>
+</html>

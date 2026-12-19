@@ -86,6 +86,8 @@ jobs:
         run: pnpm --filter @llm-synth/web exec playwright install --with-deps chromium
       - name: Playwright smoke test (production CSP enforced; language switch while a note sounds)
         run: pnpm test:e2e
+      - name: Listening page test (a throwaway run, opened from disk)
+        run: pnpm test:listen
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
