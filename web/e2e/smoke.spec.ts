@@ -752,7 +752,7 @@ test('Providers: a rejected key is reported, the model field takes any id and la
   await page.getByTestId('key-save-openai').click();
   await expect(page.getByTestId('key-result-openai')).toHaveAttribute('data-kind', 'rejected');
 
-  await expect(page.getByTestId('model-tag-openai')).toHaveText('Tested');
+  await expect(page.getByTestId('model-tag-openai')).toHaveText('Curated');
   await page.getByTestId('model-openai').fill('some-new-model');
   await page.getByTestId('model-openai').blur();
   await expect(page.getByTestId('model-tag-openai')).toHaveText('untested');

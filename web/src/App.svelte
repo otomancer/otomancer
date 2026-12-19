@@ -145,8 +145,9 @@
   }
   const providerFetch: FetchLike = (url, init) => fetch(url, init);
   async function saveKey(provider: Provider, key: string, remember: boolean) {
-    keyStore.set(provider, key, { remember });
-    return testKey(provider, key, providerFetch);
+    const trimmed = key.trim();
+    keyStore.set(provider, trimmed, { remember });
+    return testKey(provider, trimmed, providerFetch);
   }
   async function retestKey(provider: Provider) {
     const key = keyStore.get(provider);

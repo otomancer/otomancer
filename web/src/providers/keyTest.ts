@@ -1,7 +1,7 @@
 // Test on save (docs/privacy.md, Connecting a provider): one authenticated call per provider that spends no tokens.
 // The result is typed; the same call says which curated models the key can use. The key travels in a header, never
 // in the URL. Browser access (CORS) of each call was checked on 2026-12-19 with a preflight from a foreign origin:
-// all three answered with the headers below allowed (see docs/privacy.md).
+// every test endpoint answered with the headers it sends allowed (see docs/privacy.md).
 
 import { CURATED_MODELS } from './models.ts';
 import type { Provider } from './models.ts';

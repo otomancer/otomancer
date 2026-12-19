@@ -36,10 +36,8 @@ export interface KeyStore {
   handleStorageEvent(event: StorageEventLike): void;
 }
 
-/** What a saved key looks like on screen: only its last 4 characters. */
-export function maskKey(key: string): string {
-  return key.length > 4 ? `••••${key.slice(-4)}` : '••••';
-}
+/** The last 4 characters shown next to a saved key; a key of 4 characters or fewer shows none, so it is never revealed whole. */
+const last4Of = (key: string): string => (key.length > 4 ? key.slice(-4) : '');
 
 type Keys = Record<string, string>;
 
@@ -79,8 +77,8 @@ export function createKeyStore(env: { local: KeyStorage | null; session: KeyStor
   }
   function derive(): KeyState {
     const entries: Record<string, KeyEntry> = {};
-    for (const [id, key] of Object.entries(held.session)) entries[id] = { last4: key.slice(-4), remember: false };
-    for (const [id, key] of Object.entries(held.local)) entries[id] = { last4: key.slice(-4), remember: true };
+    for (const [id, key] of Object.entries(held.session)) entries[id] = { last4: last4Of(key), remember: false };
+    for (const [id, key] of Object.entries(held.local)) entries[id] = { last4: last4Of(key), remember: true };
     return { entries };
   }
   function publish() {

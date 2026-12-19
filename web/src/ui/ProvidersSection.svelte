@@ -54,7 +54,7 @@
     results[p] = 'testing';
     results[p] = await ontest(p);
   }
-  function resultText(p: Provider, r: KeyTestResult): string {
+  function resultText(r: KeyTestResult): string {
     switch (r.kind) {
       case 'ok':
         return r.usable.length > 0 ? t(m.providers_result_ok_models, { models: r.usable.join(', ') }) : t(m.providers_result_ok_no_models);
@@ -102,7 +102,10 @@
         {#if entry}
           <span data-testid="key-mask-{p}">{t(m.providers_key_saved, { mask: `••••${entry.last4}` })}</span>
           <button type="button" data-testid="key-test-{p}" disabled={result === 'testing'} onclick={() => void retest(p)}>{t(m.providers_test)}</button>
-          <button type="button" data-testid="key-forget-{p}" aria-label={t(m.providers_forget_label, { provider: PROVIDER_NAMES[p] })} onclick={() => onforget(p)}>{t(m.providers_forget)}</button>
+          <button type="button" data-testid="key-forget-{p}" aria-label={t(m.providers_forget_label, { provider: PROVIDER_NAMES[p] })} onclick={() => {
+              delete results[p];
+              onforget(p);
+            }}>{t(m.providers_forget)}</button>
         {:else}
           <span>{t(m.providers_key_none)}</span>
         {/if}
@@ -128,7 +131,7 @@
         {result === 'testing' ? t(m.providers_testing) : t(m.providers_save)}
       </button>
       {#if result && result !== 'testing'}
-        <p class="result" data-testid="key-result-{p}" data-kind={result.kind}>{resultText(p, result)}</p>
+        <p class="result" data-testid="key-result-{p}" data-kind={result.kind}>{resultText(result)}</p>
       {/if}
 
       <!-- The disclosure, visible before saving (docs/privacy.md, Disclosure). -->
@@ -139,7 +142,10 @@
     </fieldset>
   {/each}
 
-  <button type="button" data-testid="keys-forget-all" disabled={Object.keys(keys.entries).length === 0} onclick={onforgetall}>{t(m.providers_forget_all)}</button>
+  <button type="button" data-testid="keys-forget-all" disabled={Object.keys(keys.entries).length === 0} onclick={() => {
+      results = {};
+      onforgetall();
+    }}>{t(m.providers_forget_all)}</button>
   <p class="hint">{t(m.providers_forget_note)}</p>
 </section>
 

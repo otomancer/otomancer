@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { KEYS_KEY, createKeyStore, maskKey } from '../src/keys/keyStore.ts';
+import { KEYS_KEY, createKeyStore } from '../src/keys/keyStore.ts';
 import type { KeyStorage } from '../src/keys/keyStore.ts';
 
 function memory(initial: Record<string, string> = {}): KeyStorage & { data: Record<string, string> } {
@@ -43,8 +43,9 @@ test('the public state never carries a key value: only the last 4 characters', (
   store.set('openai', 'sk-supersecret-5678');
   assert.equal(JSON.stringify(store.state).includes('supersecret'), false);
   assert.equal(store.state.entries.openai?.last4, '5678');
-  assert.equal(maskKey('sk-supersecret-5678'), '••••5678');
-  assert.equal(maskKey('abc'), '••••');
+  const short = createKeyStore({ local: memory(), session: memory() });
+  short.set('openai', 'abc');
+  assert.equal(short.state.entries.openai?.last4, '');
 });
 
 test('keys are read back at start, from both storages', () => {
