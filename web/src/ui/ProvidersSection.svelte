@@ -6,9 +6,12 @@
   import type { Provider } from '../providers/models.ts';
   import { PROVIDER_NAMES } from '../providers/info.ts';
   import type { KeyTestResult } from '../providers/keyTest.ts';
+  import { PRESETS } from '../providers/endpoints.ts';
+  import EndpointsSection from './EndpointsSection.svelte';
+  import type { EndpointsProps } from './EndpointsSection.svelte';
 
   // Settings › Providers (docs/privacy.md): the active provider and model, and one key per first-party provider, tested on
-  // save, with the disclosure next to the field. Key values never come back here: only the last 4 characters.
+  // save, with the disclosure next to the field; then the saved OpenAI-compatible endpoints. Key values never come back here: only the last 4 characters.
   let {
     keys,
     provider,
@@ -20,19 +23,22 @@
     onforget,
     onforgetall,
     ondetails,
+    endpoints,
   }: {
     keys: KeyState;
-    provider: Provider;
-    models: Partial<Record<Provider, string>>;
-    onprovider: (p: Provider) => void;
-    onmodel: (p: Provider, id: string) => void;
+    /** A first-party provider or a saved endpoint's id. */
+    provider: string;
+    models: Readonly<Record<string, string>>;
+    onprovider: (p: string) => void;
+    onmodel: (p: string, id: string) => void;
     /** Saves the key and runs the token-free test call. */
     onsave: (p: Provider, key: string, remember: boolean) => Promise<KeyTestResult>;
     /** Tests the key already saved. */
     ontest: (p: Provider) => Promise<KeyTestResult>;
-    onforget: (p: Provider) => void;
+    onforget: (p: string) => void;
     onforgetall: () => void;
     ondetails: () => void;
+    endpoints: EndpointsProps;
   } = $props();
 
   let drafts = $state<Record<string, string>>({});
@@ -71,8 +77,9 @@
 <section data-testid="providers-section">
   <label class="row">
     {t(m.providers_active)}
-    <select data-testid="provider-select" value={provider} onchange={(e) => onprovider(e.currentTarget.value as Provider)}>
+    <select data-testid="provider-select" value={provider} onchange={(e) => onprovider(e.currentTarget.value)}>
       {#each PROVIDERS as p (p)}<option value={p}>{PROVIDER_NAMES[p]}</option>{/each}
+      {#each endpoints.endpoints as e (e.id)}<option value={e.id}>{e.name || PRESETS[e.preset].name || t(m.endpoints_preset_custom)}</option>{/each}
     </select>
   </label>
 
@@ -141,6 +148,8 @@
       </p>
     </fieldset>
   {/each}
+
+  <EndpointsSection {...endpoints} {keys} {models} {onmodel} {onforget} {ondetails} />
 
   <button type="button" data-testid="keys-forget-all" disabled={Object.keys(keys.entries).length === 0} onclick={() => {
       results = {};

@@ -21,9 +21,11 @@ Status: decided by *API key handling and privacy* (`.scratch/llm-synth/issues/21
   |---|---|---|
   | OpenRouter | `https://openrouter.ai/api/v1` | required (pasted or [connected](#openrouter-connect)) |
   | Ollama | `http://localhost:11434/v1` | optional |
-  | llama.cpp | `http://localhost:8080/v1` | optional |
+  | llama.cpp | `http://localhost:9931/v1` | optional |
   | LM Studio | `http://localhost:1234/v1` | optional |
   | Custom | user-entered | optional |
+
+  llama.cpp's default port is 9931 in its server README and source (checked on 2026-12-19; its container examples and older releases use 8080, and the URL is editable). A base URL is `https://` to any host, or `http://` to `localhost` or `127.0.0.1` only, with no user name, password, query or fragment. A key stays with the origin it was saved for: changing an endpoint's URL to another origin forgets it.
 
 - **Where each part lives.** The endpoint list (preset, name, base URL) and the active provider are settings in the Settings object. Only key values go in the `keys` object. "Remember on this device" applies per key, so unticking it never loses an endpoint.
 - **Active provider.** The one chosen in Settings, as before. The model field accepts any id; models outside the curated list are labelled "untested" ([Test and evaluation strategy](testing.md#model-bar)).
@@ -42,7 +44,9 @@ Status: decided by *API key handling and privacy* (`.scratch/llm-synth/issues/21
   | OpenRouter | `GET /api/v1/key`; it also returns the key's limit and remaining credit, shown in Settings |
   | Local runtimes | `GET /v1/models`; the installed models fill a menu |
 
-  **Browser access (CORS), checked on 2026-12-19** with a preflight (`OPTIONS`) from a foreign origin, asking for the headers each call sends. All four answered 200/204 and allowed them: Anthropic (`x-api-key`, `anthropic-version`, `anthropic-dangerous-direct-browser-access`; any origin), OpenAI (`authorization`; any origin), Gemini (`x-goog-api-key`, which is why the Gemini key travels in that header and never in the URL; the requesting origin is echoed) and OpenRouter (`Authorization`; any origin). Only Anthropic documents browser-direct access, so this is a fact about today's behaviour, not a promise; the typed `network` result is the fallback if a provider changes it. The Generation calls were checked the same way on the same day: Anthropic's `POST /v1/messages` allows `x-api-key`, `anthropic-version`, `anthropic-dangerous-direct-browser-access` and `content-type`; Gemini's `POST /v1beta/interactions` allows `x-goog-api-key` and `content-type` but answers 403 to a preflight that also asks for `api-revision`, so the adapter does not send it. Real error shapes, seen with an invalid key: Anthropic and OpenAI answer 401, Gemini answers 400 with reason `API_KEY_INVALID`. The "organization blocks browser calls" result is not reproducible without such an organization: Anthropic documents it as a 401 whose message begins `CORS requests are not allowed for this Organization` (checked on 2026-12-19); a 401 or 403 with that message counts, and any other 401/403 is "key rejected".
+  A local endpoint with no model yet takes the first one listed. OpenRouter's menu comes from its public `GET /api/v1/models`, and it starts on `openai/gpt-6.2-sol`; every model of a saved endpoint is labelled "untested".
+
+  **Browser access (CORS), checked on 2026-12-19** with a preflight (`OPTIONS`) from a foreign origin, asking for the headers each call sends. All four answered 200/204 and allowed them: Anthropic (`x-api-key`, `anthropic-version`, `anthropic-dangerous-direct-browser-access`; any origin), OpenAI (`authorization`; any origin), Gemini (`x-goog-api-key`, which is why the Gemini key travels in that header and never in the URL; the requesting origin is echoed) and OpenRouter (`Authorization`; any origin). Only Anthropic documents browser-direct access, so this is a fact about today's behaviour, not a promise; the typed `network` result is the fallback if a provider changes it. The Generation calls were checked the same way on the same day: Anthropic's `POST /v1/messages` allows `x-api-key`, `anthropic-version`, `anthropic-dangerous-direct-browser-access` and `content-type`; Gemini's `POST /v1beta/interactions` allows `x-goog-api-key` and `content-type` but answers 403 to a preflight that also asks for `api-revision`, so the adapter does not send it. OpenRouter's `POST /api/v1/auth/keys` and `POST /api/v1/chat/completions` answered the same preflight with any origin allowed. Real error shapes, seen with an invalid key: Anthropic and OpenAI answer 401, Gemini answers 400 with reason `API_KEY_INVALID`. The "organization blocks browser calls" result is not reproducible without such an organization: Anthropic documents it as a 401 whose message begins `CORS requests are not allowed for this Organization` (checked on 2026-12-19); a 401 or 403 with that message counts, and any other 401/403 is "key rejected".
 - **Typed result.** The test reports one of:
   - ok;
   - key rejected;
@@ -57,25 +61,25 @@ Status: decided by *API key handling and privacy* (`.scratch/llm-synth/issues/21
 
 v1 ships **"Connect with OpenRouter"** (OAuth PKCE), so the user gets a user-owned, revocable key without pasting one.
 
-1. The app opens `https://openrouter.ai/auth?callback_url=…&code_challenge=…&code_challenge_method=S256&limit=5` in a **popup or new tab**. `limit` pre-fills a 5 USD spending limit, which the user can change.
-2. The `callback_url` is a small static page on the app's own origin (e.g. `/oauth/openrouter`). It reads `code`, passes it to the main tab over a `BroadcastChannel`, and closes itself.
+1. The app opens `https://openrouter.ai/auth?callback_url=…&code_challenge=…&code_challenge_method=S256&state=…&limit=5` in a **popup or new tab**. `limit` pre-fills a 5 USD spending limit, which the user can change; `state` comes back on the callback, so another tab's answer is ignored ([OpenRouter's PKCE guide](https://openrouter.ai/docs/guides/overview/auth/oauth), checked on 2026-12-19).
+2. The `callback_url` is a small page of its own on the app's origin, `oauth/openrouter.html`, with the same CSP and `referrer: no-referrer`. It reads `code`, passes it to the main tab over a `BroadcastChannel`, and closes itself. The popup is opened empty inside the click and its `opener` is cut before it navigates.
 3. The main tab exchanges `code` and `code_verifier` at `POST https://openrouter.ai/api/v1/auth/keys` and stores the key under the rules of [Key storage](#key-storage).
-4. If the popup is blocked, the app falls back to a same-tab redirect and warns first that sound and runtime state (Morph position, Latch, an unsaved thread) will be lost.
+4. If the popup is blocked, the app falls back to a same-tab redirect and warns first that sound and runtime state (Morph position, Latch, an unsaved thread) will be lost. The verifier then waits in `sessionStorage`; the callback page leaves the code there too and returns to the app, which finishes the exchange and removes both.
 
 The flow never reloads the main tab otherwise, so sound and runtime state survive.
 
 ## Local runtimes
 
 - **Loopback only.** v1 reaches local runtimes over HTTP only on `localhost` and `127.0.0.1`. A server elsewhere on the LAN, or remote, is reached over HTTPS (for example through a reverse proxy). LAN addresses over plain HTTP are not supported in v1: they would need `http:` in `connect-src` and Chrome's `local-network` permission.
-- **Chrome's loopback permission.** Since Chrome 142, a public HTTPS page calling `localhost` triggers a permission prompt (`loopback-network` since Chrome 145).
-  - For a loopback base URL, the adapter passes `targetAddressSpace: 'loopback'` to `fetch`.
+- **Chrome's loopback permission.** Since Chrome 142, a public HTTPS page calling `localhost` triggers a permission prompt. The specification and MDN name the permission for loopback addresses `loopback-network`, and `local-network-access` is its older combined alias (checked on 2026-12-19).
+  - For a loopback base URL (`localhost`, `127.0.0.1` or `[::1]`, over HTTP or HTTPS), the adapter and the test on save pass `targetAddressSpace: 'loopback'` to `fetch`.
   - Before the first call (the test on save), Settings tells the user that Chrome will ask to access local devices and that they should allow it.
-  - If the permission is denied, the typed `network` error explains how to re-enable it in the site settings.
+  - If the permission is denied, the typed `network` error explains how to re-enable it in the site settings. A refused, stopped and CORS-blocked call look alike to the page, so the test on save also asks `navigator.permissions.query({ name: 'loopback-network' })` to tell a denial apart (never the older name, on which some Chrome versions crash), and a failed Variation of a local endpoint names all the causes.
   - Firefox (tier 2) has its own local-network prompt. It gets no dedicated handling beyond the typed error.
 - **Origin help.** When a local endpoint fails with a network or CORS error, a help panel specific to the preset shows the fix. The app's origin is already filled in, and each command has a "Copy" button:
   - **Ollama**: `OLLAMA_ORIGINS=<app origin>`, with the steps for Linux (`systemctl edit ollama`, `Environment="OLLAMA_ORIGINS=…"`), macOS (`launchctl setenv`) and Windows (a user environment variable);
   - **LM Studio**: turn on "Enable CORS" in the server settings, or run `lms server start --cors`;
-  - **llama.cpp**: it accepts any origin by default; the panel suggests `--cors-origins <app origin>` to restrict it.
+  - **llama.cpp**: it accepts any origin by default, except when started with tools or MCP servers, where the default is `localhost`; the panel suggests `--cors-origins <app origin>`, which covers both.
 
   All three OS variants are shown. The app does not detect the OS.
 
@@ -87,6 +91,8 @@ There is no first-run modal. The disclosure appears in two places, and is locali
 
 - For a cloud provider: "Your key stays in this browser and is sent only to ‹provider›. Each Generation sends ‹provider› your Prompt or instruction and, for a Refinement, the current Patch and your earlier Prompts." Then a "Details" link.
 - For a local endpoint: "Requests go to the server on your computer; nothing leaves your machine through the app."
+
+Which of the two a saved endpoint shows follows its URL, not its preset: a loopback address is local, and any other host is named as the recipient.
 
 **Settings › Privacy** says:
 
@@ -115,6 +121,8 @@ The disclosure does not claim that a Gemini key can be locked to the app's site:
   This string is the **minimum**. Anything the build turns out to need (`style-src` for inline styles, `img-src blob: data:` for generated covers, a script hash for an inline bootstrap) is added only with a justification in this document. `'unsafe-eval'` and third-party origins are never added.
 
   **Review at ticket 19 (Settings and keys):** the Settings screen, the key test calls (`fetch` to `https:` origins, covered by `connect-src https:`) and the provider links (plain `<a>` navigations, which CSP does not restrict) needed nothing beyond the minimum, so the string is unchanged.
+
+  **Review at ticket 24 (OpenAI-compatible endpoints):** the string is unchanged. Endpoint and OpenRouter calls are `fetch` to `https:` origins or to `http://localhost` / `http://127.0.0.1`, which `connect-src` already allows (and which is why plain HTTP to `[::1]` or a LAN address is refused when the URL is entered). Opening OpenRouter is a navigation, which CSP does not restrict. The callback page loads its own script and styles from the app's origin and carries the same policy. `targetAddressSpace` is a `fetch` option and needs no directive.
 
   The Vite **dev server** is the one exception: it injects component CSS as inline `<style>` elements and talks to its HMR websocket, so its copy of the page adds `style-src 'self' 'unsafe-inline'` and `ws://localhost:*` / `ws://127.0.0.1:*` to `connect-src`. Only `vite` in dev mode does this (`web/vite.config.ts`); `vite build`, `vite preview` and everything deployed carry the minimum above, and the Playwright smoke test runs against the preview.
 

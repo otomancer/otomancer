@@ -91,6 +91,9 @@ export interface StreamResponse {
   readonly body: ReadableStream<Uint8Array> | null;
   text(): Promise<string>;
 }
-export type StreamFetch = (url: string, init: { method: 'POST'; headers: Record<string, string>; body: string; signal: AbortSignal }) => Promise<StreamResponse>;
+export type StreamFetch = (
+  url: string,
+  init: { method: 'POST'; headers: Record<string, string>; body: string; signal: AbortSignal; targetAddressSpace?: 'loopback' },
+) => Promise<StreamResponse>;
 
 export const NO_USAGE: Usage = { inputTokens: 0, cachedInputTokens: 0, outputTokens: 0 };

@@ -21,6 +21,8 @@ export default defineConfig({
   plugins: [svelte(), relaxedCspForDevServer()],
   build: {
     target: 'es2023',
+    // Two pages: the app, and the one OpenRouter sends the user back to (docs/privacy.md, OpenRouter connect).
+    rollupOptions: { input: { main: 'index.html', openrouter: 'oauth/openrouter.html' } },
     // The preload polyfill is an inline-capable helper the CSP has no use for.
     modulePreload: { polyfill: false },
     // Keep every asset a file: the CSP has no data: source.

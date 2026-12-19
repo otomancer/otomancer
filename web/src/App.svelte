@@ -11,7 +11,7 @@
   import * as m from './paraglide/messages.js';
   import { t } from './i18n/i18n.svelte.ts';
   import { browserEnvironment } from './i18n/browser.ts';
-  import { loadSettings, updateSettings } from './settings/settings.ts';
+  import { SETTINGS_KEY, loadSettings, updateSettings } from './settings/settings.ts';
   import { bindEngineToStore } from './state/engineSync.ts';
   import { createPatchStore } from './state/patchStore.ts';
   import { createHoldState } from './state/holdState.ts';
@@ -35,8 +35,15 @@
   import type { StreamFetch } from './llm/adapter.ts';
   import { createKeyStore } from './keys/keyStore.ts';
   import type { KeyStorage } from './keys/keyStore.ts';
-  import { DEFAULT_MODEL, DEFAULT_PROVIDER } from './providers/models.ts';
+  import { DEFAULT_MODEL, DEFAULT_PROVIDER, isProvider } from './providers/models.ts';
   import type { Provider } from './providers/models.ts';
+  import { createCompatibleAdapter } from './llm/compatible.ts';
+  import { PRESETS, isLoopback, newEndpoint, sameOrigin } from './providers/endpoints.ts';
+  import type { Endpoint, PresetId } from './providers/endpoints.ts';
+  import { loopbackDenied, testEndpoint } from './providers/endpointTest.ts';
+  import { CHANNEL, createOpenRouterConnect } from './providers/openrouter.ts';
+  import type { ChannelLike as ConnectChannel, PopupLike } from './providers/openrouter.ts';
+  import type { ConnectStatus, EndpointStatus } from './ui/EndpointsSection.svelte';
   import { PROVIDER_NAMES } from './providers/info.ts';
   import { testKey } from './providers/keyTest.ts';
   import type { FetchLike } from './providers/keyTest.ts';
@@ -136,17 +143,121 @@
   const keyEnvironment = { local: browserKeyStorage('localStorage'), session: browserKeyStorage('sessionStorage') };
   const keyStore = createKeyStore(keyEnvironment);
   let keyState = $state(keyStore.state);
-  let activeProvider = $state<Provider>(saved?.provider ?? DEFAULT_PROVIDER);
-  let chosenModels = $state<Partial<Record<Provider, string>>>(saved?.models ?? {});
-  function chooseProvider(provider: Provider) {
+  // The active provider is a first-party one or a saved OpenAI-compatible endpoint, by id.
+  let endpoints = $state.raw<readonly Endpoint[]>(saved?.endpoints ?? []);
+  let activeProvider = $state<string>(saved?.provider ?? DEFAULT_PROVIDER);
+  let chosenModels = $state.raw<Readonly<Record<string, string>>>(saved?.models ?? {});
+  /** OpenRouter lists many models and has no obvious first one; it starts on the OpenAI default's id there. */
+  const OPENROUTER_MODEL = `openai/${DEFAULT_MODEL.openai}`;
+  const endpointOf = (id: string) => endpoints.find((e) => e.id === id);
+  const modelFor = (id: string): string => chosenModels[id] ?? (isProvider(id) ? DEFAULT_MODEL[id] : endpointOf(id)?.preset === 'openrouter' ? OPENROUTER_MODEL : '');
+  const shownModels = $derived<Readonly<Record<string, string>>>({
+    ...Object.fromEntries(endpoints.filter((e) => e.preset === 'openrouter').map((e) => [e.id, OPENROUTER_MODEL])),
+    ...chosenModels,
+  });
+  const providerName = (id: string): string => {
+    if (isProvider(id)) return PROVIDER_NAMES[id];
+    const target = endpointOf(id);
+    return target ? target.name || PRESETS[target.preset].name || t(m.endpoints_preset_custom) : id;
+  };
+  /** Why Generation is off for the active provider, or null. */
+  const generationOff = $derived.by((): 'nokey' | 'nomodel' | null => {
+    const target = endpoints.find((e) => e.id === activeProvider);
+    if (!keyState.entries[activeProvider] && (target === undefined || PRESETS[target.preset].keyRequired)) return 'nokey';
+    return target !== undefined && target.preset !== 'openrouter' && !chosenModels[target.id] ? 'nomodel' : null;
+  });
+  function chooseProvider(provider: string) {
     activeProvider = provider;
     if (settingsStorage !== null) updateSettings(settingsStorage, { provider });
   }
-  function chooseModel(provider: Provider, id: string) {
+  function chooseModel(provider: string, id: string) {
     const trimmed = id.trim();
     const { [provider]: _dropped, ...rest } = chosenModels;
     chosenModels = trimmed === '' ? rest : { ...rest, [provider]: trimmed };
     if (settingsStorage !== null) updateSettings(settingsStorage, { models: chosenModels });
+  }
+
+  // Saved endpoints (docs/privacy.md, Providers and endpoints). Test results, with the model lists, are not stored.
+  let endpointResults = $state.raw<Readonly<Record<string, EndpointStatus>>>({});
+  let connecting = $state.raw<ConnectStatus | null>(null);
+  function saveEndpoints(next: readonly Endpoint[]) {
+    endpoints = next;
+    if (settingsStorage !== null) updateSettings(settingsStorage, { endpoints });
+  }
+  function dropResult(id: string) {
+    const { [id]: _dropped, ...rest } = endpointResults;
+    endpointResults = rest;
+  }
+  function addEndpoint(preset: PresetId, baseUrl?: string) {
+    const added = newEndpoint(preset, crypto.randomUUID());
+    saveEndpoints([...endpoints, baseUrl === undefined ? added : { ...added, baseUrl }]);
+  }
+  function editEndpoint(id: string, changes: { name?: string; baseUrl?: string }): boolean {
+    const before = endpointOf(id);
+    if (!before) return false;
+    saveEndpoints(endpoints.map((e) => (e.id === id ? { ...e, ...changes } : e)));
+    if (changes.baseUrl === undefined) return false;
+    dropResult(id);
+    // A key is only ever sent to the server it was saved for.
+    if (sameOrigin(before.baseUrl, changes.baseUrl) || keyStore.get(id) === null) return false;
+    keyStore.forget(id);
+    return true;
+  }
+  function removeEndpoint(id: string) {
+    if (connecting?.id === id) cancelConnect();
+    keyStore.forget(id);
+    chooseModel(id, '');
+    dropResult(id);
+    saveEndpoints(endpoints.filter((e) => e.id !== id));
+    if (activeProvider === id) chooseProvider(DEFAULT_PROVIDER);
+  }
+  async function testSavedEndpoint(id: string, key: string, remember: boolean) {
+    const target = endpointOf(id);
+    if (!target) return;
+    if (key !== '') keyStore.set(id, key, { remember });
+    endpointResults = { ...endpointResults, [id]: 'testing' };
+    let result: EndpointStatus = await testEndpoint(target, keyStore.get(id), providerFetch);
+    if (result.kind === 'network' && isLoopback(target.baseUrl)) result = { ...result, denied: await loopbackDenied(navigator.permissions) };
+    // Edited or removed meanwhile: the answer is about another server.
+    if (endpointOf(id)?.baseUrl !== target.baseUrl) return;
+    endpointResults = { ...endpointResults, [id]: result };
+    // A local runtime has no default model: take the first installed one, which the menu can change.
+    if (result.kind === 'ok' && target.preset !== 'openrouter' && !chosenModels[id] && result.models[0]) chooseModel(id, result.models[0]);
+  }
+
+  // "Connect with OpenRouter" (docs/privacy.md, OpenRouter connect).
+  const connect = createOpenRouterConnect({
+    appUrl: new URL(import.meta.env.BASE_URL, window.location.origin).href,
+    // Not `noopener`, which would hide a blocked popup; the module cuts `opener` itself.
+    open: () => window.open('', '_blank', 'popup,width=600,height=760') as PopupLike | null,
+    navigate: (url) => window.location.assign(url),
+    openChannel: () => new BroadcastChannel(CHANNEL) as unknown as ConnectChannel,
+    session: {
+      getItem: (k) => keyEnvironment.session?.getItem(k) ?? null,
+      setItem: (k, v) => keyEnvironment.session?.setItem(k, v),
+      removeItem: (k) => keyEnvironment.session?.removeItem(k),
+    },
+    fetchFn: (url, init) => fetch(url, init),
+    onKey: (id, key, remember) => {
+      connecting = null;
+      // Only for an endpoint that still points at OpenRouter.
+      if (!sameOrigin(endpointOf(id)?.baseUrl ?? '', PRESETS.openrouter.baseUrl)) return;
+      openSettings('providers');
+      void testSavedEndpoint(id, key, remember);
+    },
+    onFailure: (reason) => {
+      const id = connecting?.id ?? endpoints.find((e) => e.preset === 'openrouter')?.id;
+      if (id === undefined) return;
+      connecting = { id, status: reason };
+      openSettings('providers');
+    },
+  });
+  function startConnect(id: string, remember: boolean) {
+    connecting = { id, status: connect.start(id, remember) };
+  }
+  function cancelConnect() {
+    connect.cancel();
+    connecting = null;
   }
   const providerFetch: FetchLike = (url, init) => fetch(url, init);
   async function saveKey(provider: Provider, key: string, remember: boolean) {
@@ -171,12 +282,18 @@
     morph: { engaged: () => morph.state.engaged, setB: (b) => morph.setB(b) },
     resolve: () => {
       const key = keyStore.get(activeProvider);
-      if (key === null) return null;
-      const adapter = createAdapter(activeProvider, { apiKey: key }, streamFetch);
-      const model = chosenModels[activeProvider] ?? DEFAULT_MODEL[activeProvider];
+      const target = endpointOf(activeProvider);
+      const model = modelFor(activeProvider);
       // Unconstrained JSON mode: a model remembered as rejecting the schema, or the debug flag `?unconstrained`.
       const unconstrained = forceUnconstrained || unconstrainedModels.includes(`${activeProvider}/${model}`);
-      return { adapter, provider: activeProvider, model, unconstrained };
+      if (target) {
+        if ((key === null && PRESETS[target.preset].keyRequired) || model === '') return null;
+        const adapter = createCompatibleAdapter({ baseUrl: target.baseUrl, ...(key !== null ? { apiKey: key } : {}) }, target.preset, streamFetch);
+        // The record names the preset, never the URL.
+        return { adapter, provider: target.preset, model, unconstrained, rememberAs: target.id, local: isLoopback(target.baseUrl) };
+      }
+      if (key === null || !isProvider(activeProvider)) return null;
+      return { adapter: createAdapter(activeProvider, { apiKey: key }, streamFetch), provider: activeProvider, model, unconstrained };
     },
     onSchemaRejected: (provider, model) => {
       const key = `${provider}/${model}`;
@@ -472,7 +589,18 @@
     const unsubscribeToasts = toasts.subscribe((l) => (toastList = l));
     // Several tabs: another tab saving or forgetting a key reaches this one through the `storage` event.
     const unsubscribeKeys = keyStore.subscribe((s) => (keyState = s));
-    const onStorage = (e: StorageEvent) => keyStore.handleStorageEvent(e);
+    // A same-tab OpenRouter connect comes back here with its code.
+    void connect.resume();
+    const onStorage = (e: StorageEvent) => {
+      // Another tab changed the endpoints: follow, so a key saved there is never sent to this tab's older URL.
+      if (e.key === SETTINGS_KEY && settingsStorage !== null) {
+        const stored = loadSettings(settingsStorage);
+        endpoints = stored.endpoints ?? [];
+        chosenModels = stored.models ?? {};
+        if (!isProvider(activeProvider) && !endpointOf(activeProvider)) activeProvider = DEFAULT_PROVIDER;
+      }
+      keyStore.handleStorageEvent(e);
+    };
     window.addEventListener('storage', onStorage);
     void connection.reconnectIfGranted();
     void loadLayoutMap(navigator as Navigator & { keyboard?: { getLayoutMap(): Promise<LayoutMapLike> } }).then((map) => (layout = map));
@@ -534,6 +662,7 @@
       unsubscribeConnection();
       unsubscribeToasts();
       unsubscribeKeys();
+      connect.cancel();
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onKeyUp);
@@ -581,13 +710,31 @@
     providers={{
       keys: keyState,
       provider: activeProvider,
-      models: chosenModels,
+      models: shownModels,
       onprovider: chooseProvider,
       onmodel: chooseModel,
       onsave: saveKey,
       ontest: retestKey,
-      onforget: (p) => keyStore.forget(p),
-      onforgetall: () => keyStore.forgetAll(),
+      onforget: (p) => {
+        keyStore.forget(p);
+        dropResult(p);
+      },
+      onforgetall: () => {
+        keyStore.forgetAll();
+        endpointResults = {};
+      },
+      endpoints: {
+        endpoints,
+        results: endpointResults,
+        connecting,
+        onadd: addEndpoint,
+        onedit: editEndpoint,
+        onremove: removeEndpoint,
+        onendpointtest: testSavedEndpoint,
+        onconnect: startConnect,
+        onredirect: (id, remember) => void connect.redirect(id, remember),
+        oncancelconnect: cancelConnect,
+      },
     }}
     midi={connState.available
       ? {
@@ -614,8 +761,8 @@
 <Toasts toasts={toastList} ondismiss={(id) => toasts.dismiss(id)} />
 <main>
   <EngineBanner {host} {snapshot} />
-  {#if !keyState.entries[activeProvider]}
-    <NoKeyBanner provider={PROVIDER_NAMES[activeProvider]} onadd={() => openSettings('providers')} />
+  {#if generationOff !== null}
+    <NoKeyBanner provider={providerName(activeProvider)} reason={generationOff} onadd={() => openSettings('providers')} />
   {/if}
   <LibraryBanner writeFailed={libraryState.writeFailed} evicted={libraryState.evicted && !evictedDismissed} onexport={() => void exportNow()} ondismissevicted={() => (evictedDismissed = true)} />
   {#if shared}
@@ -645,7 +792,7 @@
     onmorphcapture={() => void captureMorph()}
     onmorphleave={() => void leaveMorph()}
     thread={generatorState}
-    generationOff={!keyState.entries[activeProvider] ? 'nokey' : null}
+    {generationOff}
     refineName={morphState.engaged ? (morphState.b?.name ?? null) : (currentItem?.name ?? patchState.patch.name)}
     ongenerate={(prompt, count) => void generator.generate(prompt, count)}
     onrefine={(instruction, count) => {

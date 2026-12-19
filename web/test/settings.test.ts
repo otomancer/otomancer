@@ -114,3 +114,18 @@ test('models remembered as rejecting the schema are stored, de-duplicated, and s
   const messy = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ version: 1, unconstrainedModels: ['a/b', 'a/b', 3, ''] }) });
   assert.deepEqual(loadSettings(messy).unconstrainedModels, ['a/b']);
 });
+
+test('saved endpoints persist; the active provider and the models may be an endpoint', () => {
+  const storage = memoryStorage();
+  const local = { id: 'endpoint:1', preset: 'ollama' as const, name: 'Ollama', baseUrl: 'http://localhost:11434/v1' };
+  updateSettings(storage, { endpoints: [local], provider: 'endpoint:1', models: { 'endpoint:1': 'qwen3', openai: 'x' } });
+  const loaded = loadSettings(storage);
+  assert.deepEqual(loaded.endpoints, [local]);
+  assert.equal(loaded.provider, 'endpoint:1');
+  assert.deepEqual(loaded.models, { openai: 'x', 'endpoint:1': 'qwen3' });
+});
+
+test('an endpoint that is gone is not the active provider, and keeps no model', () => {
+  const storage = memoryStorage({ [SETTINGS_KEY]: JSON.stringify({ version: 1, provider: 'endpoint:9', models: { 'endpoint:9': 'x' }, endpoints: [{ id: 'endpoint:9', preset: 'custom', name: 'n', baseUrl: 'http://10.0.0.2' }] }) });
+  assert.deepEqual(loadSettings(storage), { version: SETTINGS_VERSION });
+});

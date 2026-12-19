@@ -3,12 +3,13 @@
   import { t } from '../i18n/i18n.svelte.ts';
 
   // "No API key" (docs/ui.md, Engine and provider states): the app works without a key; this only says Generation is off.
-  let { provider, onadd }: { provider: string; onadd: () => void } = $props();
+  // A saved endpoint can also be off for want of a model.
+  let { provider, reason, onadd }: { provider: string; reason: 'nokey' | 'nomodel'; onadd: () => void } = $props();
 </script>
 
 <div class="banner" role="status" data-testid="no-key-banner">
-  <span>{t(m.nokey_banner, { provider })}</span>
-  <button type="button" data-testid="add-key" onclick={onadd}>{t(m.nokey_add)}</button>
+  <span>{reason === 'nokey' ? t(m.nokey_banner, { provider }) : t(m.nomodel_banner, { provider })}</span>
+  <button type="button" data-testid="add-key" onclick={onadd}>{reason === 'nokey' ? t(m.nokey_add) : t(m.nomodel_choose)}</button>
 </div>
 
 <style>

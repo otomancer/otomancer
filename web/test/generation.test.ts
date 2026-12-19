@@ -310,6 +310,19 @@ test('a schema rejection is remembered for the model, reported on the card and i
   assert.equal((await records())[0]!.variations[0]!.unconstrained, true);
 });
 
+test('a saved endpoint: the record names the preset, the rejection is remembered for the endpoint, and the turn says it is local', async () => {
+  const remembered: string[][] = [];
+  const adapter = createMockAdapter([[{ error: 'schema_rejected' }], streamScript(GLASS_RAIN)]);
+  const { generator, records } = await setup([], {
+    resolve: () => ({ adapter, provider: 'ollama', model: 'qwen3', rememberAs: 'endpoint:1', local: true }),
+    onSchemaRejected: (p, m) => void remembered.push([p, m]),
+  });
+  await generator.generate('x');
+  assert.deepEqual(remembered, [['endpoint:1', 'qwen3']]);
+  assert.equal(generator.state.turns[0]!.local, true);
+  assert.equal((await records())[0]!.provider, 'ollama');
+});
+
 test('a model already known to reject the schema (or the debug flag) starts unconstrained', async () => {
   const idb = await setup([streamScript(GLASS_RAIN)], {});
   const adapter = idb.adapter;

@@ -20,9 +20,9 @@ function streamOf(text: string, size: number): ReadableStream<Uint8Array> {
 }
 
 export function respond(status: number, body: string, headers: Record<string, string> = {}, chunk = 7) {
-  const calls: { url: string; headers: Record<string, string>; body: string }[] = [];
+  const calls: { url: string; headers: Record<string, string>; body: string; targetAddressSpace?: string }[] = [];
   const fetchFn: StreamFetch = async (url, init) => {
-    calls.push({ url, headers: init.headers, body: init.body });
+    calls.push({ url, headers: init.headers, body: init.body, ...(init.targetAddressSpace ? { targetAddressSpace: init.targetAddressSpace } : {}) });
     return { status, headers: { get: (n) => headers[n.toLowerCase()] ?? null }, body: streamOf(body, chunk), text: async () => body };
   };
   return { fetchFn, calls };

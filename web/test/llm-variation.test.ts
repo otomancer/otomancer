@@ -143,3 +143,11 @@ test('the request can ask for unconstrained output and the schema then rides in 
   assert.ok(free.system.startsWith(constrained.system));
   assert.ok(free.system.includes('"additionalProperties"'));
 });
+
+test('an answer wrapped in a Markdown code fence is read (no response format could be asked for)', async () => {
+  for (const wrapped of ['```json\n' + GLASS_RAIN + '\n```', '\n```\n' + GLASS_RAIN + '\n```\n']) {
+    const result = await runVariation({ adapter: createMockAdapter([streamScript(wrapped, { size: 9 })]), request, signal: signal() });
+    assert.ok(result.ok, JSON.stringify(result));
+    assert.equal(result.patch.name, 'Glass Rain');
+  }
+});

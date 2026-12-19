@@ -84,7 +84,12 @@
         <div class="error" role="alert" data-testid="variation-failed" data-index={i} data-failure={v.failure}>
           <p class="direction">{directionLabel(v.direction)}</p>
           <p>{t(m.variation_failed, { reason: t(FAILURES[v.failure]) })}{#if v.retries > 0} {t(m.variation_retried)}{/if}</p>
+          {#if v.failure === 'network' && v.message}<p class="muted" data-testid="failure-detail">{t(m.failure_detail, { message: v.message })}</p>{/if}
           {#if v.unconstrained}<p class="muted">{t(m.card_unconstrained)}</p>{/if}
+          {#if v.failure === 'network' && turn.local}
+            <p data-testid="local-failure">{t(m.failure_local_help)}</p>
+            <button type="button" onclick={onsettings}>{t(m.failure_open_settings)}</button>
+          {/if}
           {#if v.failure === 'auth'}
             <button type="button" onclick={onsettings}>{t(m.failure_open_settings)}</button>
           {/if}

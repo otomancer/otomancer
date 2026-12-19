@@ -1,4 +1,4 @@
-// Which adapter serves which first-party provider. OpenAI-compatible endpoints arrive with ticket 24.
+// Which adapter serves which first-party provider. Saved OpenAI-compatible endpoints use `compatible.ts`.
 import type { Provider } from '../providers/models.ts';
 import type { Adapter, AdapterConfig, StreamFetch } from './adapter.ts';
 import { ANTHROPIC_BASE_URL, createAnthropicAdapter } from './anthropic.ts';

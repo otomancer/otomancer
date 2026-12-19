@@ -17,7 +17,7 @@
   }: {
     running: boolean;
     /** Why Generation is unavailable, or null. */
-    off: 'nokey' | null;
+    off: 'nokey' | 'nomodel' | null;
     ongenerate: (prompt: string, count: number) => void;
     onrefine: (instruction: string, count: number) => void;
     /** The label name of the Patch Refine would start from (B while Morph is engaged); null when there is none yet. */
@@ -64,10 +64,10 @@
     bind:value={text}
     {onkeydown}
   ></textarea>
-  {#if off === 'nokey'}
+  {#if off !== null}
     <p class="note" data-testid="composer-nokey">
-      {t(m.composer_nokey)}
-      <button type="button" onclick={onaddkey}>{t(m.nokey_add)}</button>
+      {off === 'nokey' ? t(m.composer_nokey) : t(m.composer_nomodel)}
+      <button type="button" onclick={onaddkey}>{off === 'nokey' ? t(m.nokey_add) : t(m.nomodel_choose)}</button>
     </p>
   {:else if morph}
     <p class="note" data-testid="composer-morph">{refining && refineName === null ? t(m.composer_morph_no_b) : t(m.composer_morph)}</p>

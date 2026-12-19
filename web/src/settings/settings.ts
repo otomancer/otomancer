@@ -6,7 +6,8 @@ import { MAX_OCTAVE, MIN_OCTAVE } from '../state/keyMap.ts';
 import { sanitizeBindings } from '../state/midiBindings.ts';
 import type { MidiBindings } from '../state/midiBindings.ts';
 import { PROVIDERS, isProvider } from '../providers/models.ts';
-import type { Provider } from '../providers/models.ts';
+import { sanitizeEndpoints } from '../providers/endpoints.ts';
+import type { Endpoint } from '../providers/endpoints.ts';
 
 export interface KeyValueStorage {
   getItem(key: string): string | null;
@@ -32,10 +33,12 @@ export interface Settings {
   readonly midiBindings?: MidiBindings;
   /** The preferred MIDI input's id; absent means every device. */
   readonly midiDevice?: string;
-  /** The active first-party provider (docs/privacy.md); absent means the default. */
-  readonly provider?: Provider;
-  /** The model chosen per provider; any id is accepted. Absent means the provider's default. */
-  readonly models?: Partial<Record<Provider, string>>;
+  /** The active provider (docs/privacy.md): a first-party one or a saved endpoint's id; absent means the default. */
+  readonly provider?: string;
+  /** The model chosen per provider or endpoint id; any id is accepted. Absent means the provider's default, if it has one. */
+  readonly models?: Readonly<Record<string, string>>;
+  /** Saved OpenAI-compatible endpoints; their keys are in `keys`, under the endpoint's id. */
+  readonly endpoints?: readonly Endpoint[];
   /** `provider/model` pairs whose provider rejected the schema: they run in unconstrained JSON mode (docs/generation-contract.md, Schema-rejection fallback). */
   readonly unconstrainedModels?: readonly string[];
 }
@@ -67,7 +70,9 @@ export function loadSettings(storage: KeyValueStorage): Settings {
   const midiBindings = stored?.midiBindings;
   const midiDevice = stored?.midiDevice;
   const provider = stored?.provider;
-  const models = readModels(stored?.models);
+  const endpoints = sanitizeEndpoints(stored?.endpoints);
+  const providerIds = [...PROVIDERS, ...endpoints.map((e) => e.id)];
+  const models = readModels(stored?.models, providerIds);
   const unconstrainedModels = Array.isArray(stored?.unconstrainedModels) ? [...new Set((stored.unconstrainedModels as unknown[]).filter((x): x is string => typeof x === 'string' && x !== ''))] : [];
   return {
     version: SETTINGS_VERSION,
@@ -78,16 +83,17 @@ export function loadSettings(storage: KeyValueStorage): Settings {
     ...(typeof keyLabels === 'boolean' ? { keyLabels } : {}),
     ...(Array.isArray(midiBindings) ? { midiBindings: sanitizeBindings(midiBindings) } : {}),
     ...(typeof midiDevice === 'string' && midiDevice !== '' ? { midiDevice } : {}),
-    ...(isProvider(provider) ? { provider } : {}),
+    ...(isProvider(provider) || endpoints.some((e) => e.id === provider) ? { provider: provider as string } : {}),
     ...(models !== null ? { models } : {}),
+    ...(endpoints.length > 0 ? { endpoints } : {}),
     ...(unconstrainedModels.length > 0 ? { unconstrainedModels } : {}),
   };
 }
 
-function readModels(value: unknown): Partial<Record<Provider, string>> | null {
+function readModels(value: unknown, providers: readonly string[]): Record<string, string> | null {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
-  const models: Partial<Record<Provider, string>> = {};
-  for (const p of PROVIDERS) {
+  const models: Record<string, string> = {};
+  for (const p of providers) {
     const id = (value as Record<string, unknown>)[p];
     if (typeof id === 'string' && id.trim() !== '') models[p] = id.trim();
   }

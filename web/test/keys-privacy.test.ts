@@ -11,6 +11,8 @@ import { SETTINGS_KEY, updateSettings } from '../src/settings/settings.ts';
 import { createGenerator } from '../src/state/generation.ts';
 import { createPatchStore } from '../src/state/patchStore.ts';
 import { createOpenAiAdapter } from '../src/llm/openai.ts';
+import { createCompatibleAdapter } from '../src/llm/compatible.ts';
+import { newEndpoint } from '../src/providers/endpoints.ts';
 import { createMockAdapter, streamScript } from '../src/llm/mock.ts';
 import { openDb } from '../src/library/idb.ts';
 import { GLASS_RAIN } from './support/glassRain.ts';
@@ -38,12 +40,15 @@ test('no key reaches a Library backup, an export, a share link or the settings o
   const { local, keys, library } = await setup();
   const patch = { ...structuredClone(loadInit().patch), name: 'Glass' };
   await library.addEntry({ origin: 'variation', patch, provenance: { prompt: 'a glassy pad', model: 'gpt-6.2-sol' } });
-  updateSettings(local, { provider: 'openai', models: { openai: 'gpt-6.2-sol' } });
+  const endpoint = newEndpoint('openrouter', 'or');
+  keys.set(endpoint.id, 'sk-or-THIRD-5555');
+  updateSettings(local, { provider: endpoint.id, models: { openai: 'gpt-6.2-sol' }, endpoints: [endpoint] });
 
   const outputs = [await library.backup(), exportPatch(patch, { prompt: 'a glassy pad' }), await encodeShare(patch, { prompt: 'a glassy pad' }), local.data[SETTINGS_KEY]!];
   for (const out of outputs) {
     assert.equal(out.includes(SECRET), false);
     assert.equal(out.includes('SECOND'), false);
+    assert.equal(out.includes('THIRD'), false);
   }
   assert.ok(local.data[KEYS_KEY]!.includes(SECRET), 'the keys object itself does hold the key');
   keys.forgetAll();
@@ -82,6 +87,19 @@ test('a Generation run with a key in the adapter leaves the key out of the recor
     return { status: 200, headers: { get: () => null }, text: async () => '', body: new ReadableStream({ start: (c) => (c.enqueue(bytes), c.close()) }) };
   };
   const adapters = [createOpenAiAdapter({ baseUrl: 'https://api.openai.com/v1', apiKey: keys.get('openai')! }, fetchFn), createMockAdapter([streamScript(GLASS_RAIN)])];
+  // And a saved endpoint's adapter, whose own stream is in the Chat Completions format.
+  const chat = `data: ${JSON.stringify({ choices: [{ delta: { content: 'not a Patch' }, finish_reason: 'stop' }] })}\n\n`;
+  const sent: string[] = [];
+  const chatFetch: StreamFetch = async (url, init) => {
+    sent.push(url + init.body);
+    const bytes = new TextEncoder().encode(chat);
+    return { status: 200, headers: { get: () => null }, text: async () => '', body: new ReadableStream({ start: (c) => (c.enqueue(bytes), c.close()) }) };
+  };
+  const compatible = createCompatibleAdapter({ baseUrl: 'https://openrouter.ai/api/v1', apiKey: SECRET }, 'openrouter', chatFetch);
+  const failing = createGenerator({ library, store, resolve: () => ({ adapter: compatible, provider: 'openrouter', model: 'a/b' }), uuid: () => `gen-${++n}`, sleep: async () => {} });
+  await failing.generate('glassy rain');
+  assert.equal(sent.some((s) => s.includes(SECRET)), false);
+
   for (const adapter of adapters) {
     const generator = createGenerator({ library, store, resolve: () => ({ adapter, provider: 'openai', model: 'gpt-6.2-sol' }), uuid: () => `gen-${++n}` });
     await generator.generate('glassy rain');
@@ -93,7 +111,7 @@ test('a Generation run with a key in the adapter leaves the key out of the recor
 
   const db = await openDb(idb);
   const records = await db.getAll<unknown>('generations');
-  assert.equal(records.length, 2);
+  assert.equal(records.length, 3);
   const entries = library.state.items.filter((i) => i.origin === 'variation');
   assert.equal(entries.length, 2);
   for (const out of [JSON.stringify(records), JSON.stringify(entries), await library.backup()]) assert.equal(out.includes(SECRET), false);

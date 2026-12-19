@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
+import { definition, llmToPatch, patchToLlm } from '@llm-synth/schema';
 
 // Both projects of playwright.config.ts run this file. The production project covers the shipped bundle; the
 // development-build project adds the pseudo-locale, which stands in for the other languages until they exist.
@@ -55,6 +57,12 @@ test('the CSP meta tag is the documented minimum, and the browser enforces it', 
   expect(outcome.inlineRan).toBe(false);
   expect(outcome.violations.some((v) => v.startsWith('script-src') && v.includes('example.invalid'))).toBe(true);
   expect(outcome.violations.length).toBeGreaterThanOrEqual(2);
+
+  // The OpenRouter callback page is a document of its own, with the same policy, and runs under it.
+  await page.goto('/oauth/openrouter.html');
+  expect(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).toBe(cspFromPrivacyDoc());
+  await expect(page.getByTestId('oauth-message')).not.toBeEmpty();
+  expect(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)).toEqual([]);
 });
 
 test('the app starts, the engine reaches ready, and a note gives non-silent output', async ({ page }) => {
@@ -975,4 +983,138 @@ test('Anthropic: a Generation from the browser carries the browser-direct header
   expect(calls[0]!.url + calls[0]!.body).not.toContain(secret);
   expect(JSON.parse(calls[0]!.body).output_config.format.type).toBe('json_schema');
   expect(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)).toEqual([]);
+});
+
+// Saved endpoints (ticket 24), at the network seam: a local runtime, and OpenRouter's PKCE flow. Neither server exists
+// here; Chrome's permission prompt is not exercised, since the preview itself is served from loopback.
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+const json = (body: unknown) => ({ status: 200, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+
+test('a local endpoint: the notice and disclosure, origin help when it cannot be reached, the model menu, and a Generation', async ({ page }) => {
+  const arrays = JSON.parse(readFileSync(fileURLToPath(new URL('../test/fixtures/glass-rain.arrays.json', import.meta.url)), 'utf8'));
+  const mapped = llmToPatch(definition, arrays, 'arrays');
+  if (!mapped.ok) throw new Error('the fixture does not map');
+  const answer = JSON.stringify(patchToLlm(definition, mapped.patch, 'fixed', mapped.explanation));
+  const chunk = (delta: object, finish: string | null = null) => `data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason: finish }] })}\n\n`;
+  const sse = `${(answer.match(/[\s\S]{1,200}/g) ?? []).map((content) => chunk({ content })).join('')}${chunk({}, 'stop')}data: [DONE]\n\n`;
+  let up = false;
+  const bodies: { model: string; response_format: { type: string } }[] = [];
+  await page.route('http://localhost:11434/**', async (route) => {
+    if (!up) return route.abort('connectionrefused');
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    if (route.request().url().endsWith('/v1/models')) return route.fulfill(json({ data: [{ id: 'qwen3:8b' }, { id: 'gemma4' }] }));
+    bodies.push(JSON.parse(route.request().postData() ?? '{}'));
+    return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'text/event-stream' }, body: sse });
+  });
+
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('settings').click();
+  await page.getByTestId('endpoint-preset').selectOption('ollama');
+  await page.getByTestId('endpoint-add').click();
+  await expect(page.getByTestId('endpoint-url-ollama')).toHaveValue('http://localhost:11434/v1');
+  await expect(page.getByTestId('loopback-notice-ollama')).toContainText('Chrome will ask');
+  await expect(page.getByTestId('endpoint-disclosure-ollama')).toContainText('nothing leaves your machine');
+
+  await page.getByTestId('endpoint-test-ollama').click();
+  await expect(page.getByTestId('endpoint-result-ollama')).toHaveAttribute('data-kind', 'network');
+  const origin = new URL(page.url()).origin;
+  await expect(page.getByTestId('origin-help-ollama')).toContainText(`Environment="OLLAMA_ORIGINS=${origin}"`);
+  await expect(page.getByTestId('origin-help-ollama')).toContainText(`launchctl setenv OLLAMA_ORIGINS "${origin}"`);
+  await expect(page.getByTestId('copy-command').first()).toBeVisible();
+
+  up = true;
+  await page.getByTestId('endpoint-test-ollama').click();
+  await expect(page.getByTestId('endpoint-result-ollama')).toContainText('2 models');
+  await expect(page.getByTestId('endpoint-model-ollama')).toHaveValue('gemma4');
+  await page.getByTestId('endpoint-models-ollama').selectOption('qwen3:8b');
+  await page.getByTestId('provider-select').selectOption({ label: 'Ollama' });
+  await expect(page.getByTestId('no-key-banner')).toHaveCount(0);
+  await page.getByTestId('settings-close').click();
+
+  await page.getByTestId('prompt-composer').fill('glassy rain');
+  await page.getByTestId('prompt-composer').press('Enter');
+  await expect(page.getByTestId('patch-name')).toHaveText('Glass Rain');
+  expect(bodies.map((b) => [b.model, b.response_format.type])).toEqual([['qwen3:8b', 'json_schema']]);
+  expect(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)).toEqual([]);
+});
+
+test('a saved endpoint that refuses for want of credit: the card shows what it said', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { 'endpoint:or': 'sk-or-e2e-1' } }));
+    localStorage.setItem('llm-synth.settings', JSON.stringify({ version: 1, provider: 'endpoint:or', endpoints: [{ id: 'endpoint:or', preset: 'openrouter', name: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1' }] }));
+  });
+  await page.route('https://openrouter.ai/**', (route) =>
+    route.request().method() === 'OPTIONS'
+      ? route.fulfill({ status: 204, headers: CORS })
+      : route.fulfill({ status: 402, headers: CORS, body: JSON.stringify({ error: { message: 'Insufficient credits' } }) }),
+  );
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('prompt-composer').fill('glassy rain');
+  await page.getByTestId('prompt-composer').press('Enter');
+  await expect(page.getByTestId('failure-detail')).toContainText('Insufficient credits');
+});
+
+/** OpenRouter's auth page (which sends straight back with a code), key exchange, key test and model list. */
+async function stubOpenRouter(context: BrowserContext) {
+  const seen = { challenge: '', verifier: '' };
+  await context.route('https://openrouter.ai/**', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.pathname === '/auth') {
+      seen.challenge = url.searchParams.get('code_challenge')!;
+      const back = new URL(url.searchParams.get('callback_url')!);
+      back.searchParams.set('code', 'e2e-code');
+      back.searchParams.set('state', url.searchParams.get('state')!);
+      expect(url.searchParams.get('limit')).toBe('5');
+      return route.fulfill({ status: 200, contentType: 'text/html', body: `<meta http-equiv="refresh" content="0;url=${back.href.replaceAll('&', '&amp;')}">` });
+    }
+    if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    if (url.pathname === '/api/v1/auth/keys') {
+      seen.verifier = (request.postDataJSON() as { code_verifier: string }).code_verifier;
+      return route.fulfill(json({ key: 'sk-or-e2e-CONNECTED-7788' }));
+    }
+    if (url.pathname === '/api/v1/key') return route.fulfill(json({ data: { limit: 5, limit_remaining: 5 } }));
+    return route.fulfill(json({ data: [{ id: 'openai/gpt-6.2-sol' }] }));
+  });
+  return seen;
+}
+
+async function addOpenRouter(page: Page) {
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('settings').click();
+  await page.getByTestId('endpoint-add').click();
+}
+
+async function expectConnected(page: Page, seen: { challenge: string; verifier: string }) {
+  await expect(page.getByTestId('endpoint-key-mask-openrouter')).toContainText('••••7788');
+  await expect(page.getByTestId('endpoint-result-openrouter')).toContainText('$5.00');
+  expect(createHash('sha256').update(seen.verifier).digest('base64url')).toBe(seen.challenge);
+}
+
+test('Connect with OpenRouter: the popup comes back to the callback page, which hands over the code and closes', async ({ page, context }) => {
+  const seen = await stubOpenRouter(context);
+  await addOpenRouter(page);
+  await page.evaluate(() => ((window as unknown as { __stayed: boolean }).__stayed = true));
+  const popup = page.waitForEvent('popup');
+  await page.getByTestId('openrouter-connect').click();
+  const opened = await popup;
+  if (!opened.isClosed()) await opened.waitForEvent('close');
+  await expectConnected(page, seen);
+  // The main tab was never reloaded.
+  expect(await page.evaluate(() => (window as unknown as { __stayed?: boolean }).__stayed)).toBe(true);
+});
+
+test('Connect with OpenRouter with the popup blocked: a warning first, then the same tab there and back', async ({ page, context }) => {
+  const seen = await stubOpenRouter(context);
+  await page.addInitScript(() => (window.open = () => null));
+  await addOpenRouter(page);
+  await page.getByTestId('openrouter-connect').click();
+  await expect(page.getByTestId('openrouter-blocked')).toContainText('are lost');
+  expect(seen.challenge).toBe('');
+  await page.getByTestId('openrouter-redirect').click();
+  await expectConnected(page, seen);
+  expect(new URL(page.url()).pathname).toBe('/');
 });

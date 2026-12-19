@@ -78,7 +78,7 @@
     /** The Generations of this session (docs/ui.md, Thread). */
     thread: GeneratorState;
     /** Why the composer cannot send, or null. */
-    generationOff: 'nokey' | null;
+    generationOff: 'nokey' | 'nomodel' | null;
     /** The Patch Refine would start from (B while Morph is engaged), by label name; null when there is none. */
     refineName: string | null;
     ongenerate: (prompt: string, count: number) => void;

@@ -88,6 +88,7 @@ Note keys, shortcuts, MIDI, Panic, Latch and focus on non-text controls are spec
 - **Engine loading**: an overlay covers the instrument area while wavetables are generated. Prompt entry and the Library already work. Notes are refused with a message.
 - **Engine stopped**: a banner says the Patch is safe and offers "Restart engine".
 - **No API key**: a banner says Generation is off while factory Patches, editing and the Library still work, with "Add key", which opens Settings › Providers ([API keys and privacy v1](privacy.md#connecting-a-provider)).
+- **No model chosen**: the same banner for a saved endpoint that has no model yet, with "Choose a model", which opens Settings › Providers.
 
 ## Out of v1 UI
 

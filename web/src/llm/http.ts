@@ -37,6 +37,8 @@ export interface StreamedPost {
   readonly headers: Record<string, string>;
   readonly body: string;
   readonly signal: AbortSignal;
+  /** Set for a loopback URL (Chrome's Local Network Access). */
+  readonly targetAddressSpace?: 'loopback';
   /** The typed error of a non-2xx answer. */
   readonly errorFromStatus: (status: number, text: string, headers: StreamResponse['headers']) => LlmError;
 }
@@ -50,7 +52,7 @@ export async function* postEvents(post: StreamedPost): AsyncGenerator<Record<str
   const { provider, signal } = post;
   let response: StreamResponse;
   try {
-    response = await post.fetchFn(post.url, { method: 'POST', headers: post.headers, body: post.body, signal });
+    response = await post.fetchFn(post.url, { method: 'POST', headers: post.headers, body: post.body, signal, ...(post.targetAddressSpace ? { targetAddressSpace: post.targetAddressSpace } : {}) });
   } catch (e) {
     if (signal.aborted) throw e;
     throw new LlmError('network', `The request to ${provider} failed (network or CORS)`);

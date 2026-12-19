@@ -16,7 +16,7 @@ export interface FetchResponseLike {
   status: number;
   text(): Promise<string>;
 }
-export type FetchLike = (url: string, init?: { method?: string; headers?: Record<string, string> }) => Promise<FetchResponseLike>;
+export type FetchLike = (url: string, init?: { method?: string; headers?: Record<string, string>; targetAddressSpace?: 'loopback' }) => Promise<FetchResponseLike>;
 
 interface Call {
   url: string;

@@ -40,6 +40,9 @@ export type VariationResult =
   | { readonly ok: true; readonly patch: PatchJson; readonly explanation: string; readonly report: readonly Correction[]; readonly changesMacros?: boolean; readonly changesPattern?: boolean; readonly usage: Usage; readonly latencyMs: number }
   | { readonly ok: false; readonly failure: FailureClass; readonly message?: string; readonly retryAfterMs?: number; readonly usage: Usage; readonly latencyMs: number };
 
+/** A model asked for plain JSON may still wrap it in a Markdown code fence. */
+const unfenced = (text: string): string => /^\s*```(?:json)?[ \t]*\n([\s\S]*?)\n?```\s*$/.exec(text)?.[1] ?? text;
+
 /** An abort (Cancel) is thrown through, not reported as a failure. */
 export async function runVariation(input: VariationInput): Promise<VariationResult> {
   const { adapter, request, signal } = input;
@@ -98,7 +101,7 @@ export async function runVariation(input: VariationInput): Promise<VariationResu
 
   let answer: unknown;
   try {
-    answer = JSON.parse(parser.text);
+    answer = JSON.parse(unfenced(parser.text));
   } catch (e) {
     return failed('invalid_json', (e as Error).message);
   }

@@ -74,6 +74,8 @@ export interface Turn {
   readonly status: 'running' | 'done' | 'failed' | 'cancelled';
   readonly provider: string;
   readonly model: string;
+  /** It went to a server on this computer. */
+  readonly local: boolean;
   /** In direction order, whatever the arrival order. */
   readonly variations: readonly VariationView[];
   /** The card that is the current Patch, or null. */
@@ -92,6 +94,10 @@ export interface Resolved {
   readonly model: string;
   /** Start in unconstrained JSON mode: the model is remembered as rejecting the schema, or the debug flag is on. */
   readonly unconstrained?: boolean;
+  /** What a schema rejection is remembered under, when `provider` does not identify the server (a saved endpoint's id). */
+  readonly rememberAs?: string;
+  /** The server is on this computer: a failure to reach it has its own explanation. */
+  readonly local?: boolean;
 }
 
 export interface GeneratorDeps {
@@ -217,7 +223,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     });
     turns = [
       ...turns,
-      { id, kind: source ? 'refinement' : 'new', text, sourceName: source?.name ?? null, target: targetB ? 'b' : 'a', status: 'running', provider: resolved.provider, model: resolved.model, variations: DIRECTIONS.slice(0, n).map((d) => emptyCard(d.id)), selected: null },
+      { id, kind: source ? 'refinement' : 'new', text, sourceName: source?.name ?? null, target: targetB ? 'b' : 'a', status: 'running', provider: resolved.provider, model: resolved.model, local: resolved.local === true, variations: DIRECTIONS.slice(0, n).map((d) => emptyCard(d.id)), selected: null },
     ];
     await runBatch(id, resolved, Array.from({ length: n }, (_, i) => i));
   }
@@ -231,7 +237,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     controller = own;
     running = true;
     for (const i of indices) turns = turns.map((t) => (t.id === id ? { ...t, variations: t.variations.map((v, j) => (j === i ? emptyCard(v.direction) : v)) } : t));
-    patchTurn(id, (t) => ({ ...t, status: 'running', provider: resolved.provider, model: resolved.model }));
+    patchTurn(id, (t) => ({ ...t, status: 'running', provider: resolved.provider, model: resolved.model, local: resolved.local === true }));
     try {
       await Promise.all(indices.map((i) => runCard(id, i, resolved, own.signal)));
     } finally {
@@ -259,7 +265,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
         unconstrained: resolved.unconstrained === true || !resolved.adapter.capabilities.constrainedOutput(resolved.model),
         onProgress: (progress) => patchCard(id, index, (v) => ({ ...v, progress })),
         onFallback: () => {
-          deps.onSchemaRejected?.(resolved.provider, resolved.model);
+          deps.onSchemaRejected?.(resolved.rememberAs ?? resolved.provider, resolved.model);
           patchCard(id, index, (v) => ({ ...v, unconstrained: true }));
         },
         ...(deps.sleep ? { sleep: deps.sleep } : {}),

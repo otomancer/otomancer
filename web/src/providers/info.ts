@@ -16,5 +16,5 @@ export const PROVIDER_LINKS: Readonly<Record<Provider, ProviderLinks>> = {
   gemini: { policy: 'https://ai.google.dev/gemini-api/terms', keyPage: 'https://aistudio.google.com/apikey' },
 };
 
-/** OpenRouter joins the list with ticket 24; the advice already links its credit limits. */
+/** OpenRouter is a preset of the OpenAI-compatible endpoints, not a first-party provider; Privacy links it too. */
 export const OPENROUTER_LINKS: ProviderLinks = { policy: 'https://openrouter.ai/privacy', keyPage: 'https://openrouter.ai/settings/credits' };
