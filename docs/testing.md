@@ -30,6 +30,28 @@ v1 is tested in two halves:
   - a Markdown report with every metric, which is committed.
 - The flag (`?unconstrained` in the URL, or `unconstrained` on the resolved provider in tests) forces a provider's **unconstrained JSON mode**, so the [schema-rejection fallback](generation-contract.md#schema-rejection-fallback) is tested even if no provider rejects the schema.
 
+#### Running it
+
+`pnpm build:native`, then `pnpm eval --provider <name> [--model ID]` (run `pnpm eval --bogus` for every option). `<name>` is `anthropic`, `openai`, `gemini` or an OpenAI-compatible preset (`openrouter`, `ollama`, `llamacpp`, `lmstudio`, `custom`); a preset needs `--model`. Keys come only from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `LLM_SYNTH_ENDPOINT_API_KEY`); there is no option for them, and they are redacted from everything written or printed. `--unconstrained` is the harness's form of `?unconstrained`.
+
+Each Prompt costs one call more than its 4 Variations: the repeat of Variation 1 that gives the noise floor (`--no-noise-floor` skips it). `--price input,cached,output` (USD per million tokens) turns on the cost estimate; without it none is made, so no price table goes stale in the repo. `--only id,id` is a partial run, judged against no bar.
+
+#### Run directory
+
+`eval/runs/<date>_<model>[_unconstrained][-n]/`; characters outside `A-Za-z0-9._-` in the model id become `-`, and an existing directory is never written into. It is written after every Prompt. The shapes are typed in `eval/src/types.ts`; `runFormat` is 1.
+
+| path | content | committed |
+|---|---|---|
+| `run.json` | `identity` (the six fields above), `unconstrained`, `partial`, `noiseFloor`, `price`, `startedAt`, `finishedAt`, `complete` | yes |
+| `records.json` | the Generation records, in the app's format; a record's `id` is the Prompt id, an `ok` outcome's `entryId` is `<prompt id>_v<1-4>` | yes |
+| `patches/<entryId>.json` | the Variation's Patch with provenance, the shape the render tool and the app's import read | yes |
+| `results.json` | `prompts[]`: id, `category` (`english`, `language`, `refinement`, `stress`), language, text, per Variation its metrics, the noise-floor repeat, distinctness | yes |
+| `metrics.json` | the aggregates and bar verdicts behind the report | yes |
+| `report.md` | the report | yes |
+| `renders/<entryId>.wav` | the standard loudness test signal at 48 kHz, seed 0; `pnpm render patches/<entryId>.json --out x.wav` makes it again | no (gitignored) |
+
+A listening page takes its items from `results.json` (drop `category: stress`), its audio from `renders/`, and a Refinement's starting Patch from the Prompt's `source` in `eval/prompts.json`.
+
 ### Automatic metrics
 
 Per Variation, and aggregated per model:

@@ -29,6 +29,8 @@ export interface CallInput {
   /** The schema was rejected and the call switched to unconstrained mode. `lasting`: worth remembering for the model. */
   readonly onFallback?: (lasting: boolean) => void;
   readonly limits?: Limits;
+  /** Every attempt as it ends, including one that is then retried or falls back (the evaluation counts them). */
+  readonly onAttempt?: (result: VariationResult) => void;
   /** A Refinement: see `VariationInput.refinement`. */
   readonly refinement?: { readonly base: PatchJson };
   /** Waits `ms`, throwing the platform's `AbortError` when `signal` fires. */
@@ -70,6 +72,7 @@ export async function runCall(input: CallInput): Promise<CallResult> {
       ...(input.limits ? { limits: input.limits } : {}),
       ...(input.refinement ? { refinement: input.refinement } : {}),
     });
+    input.onAttempt?.(result);
     // Every attempt costs tokens, so the record's usage is the sum, like `latencyMs` which spans all attempts.
     usage = { inputTokens: usage.inputTokens + result.usage.inputTokens, cachedInputTokens: usage.cachedInputTokens + result.usage.cachedInputTokens, outputTokens: usage.outputTokens + result.usage.outputTokens };
     const done = (): CallResult => ({ ...result, usage, latencyMs: Date.now() - started, retries, unconstrained });

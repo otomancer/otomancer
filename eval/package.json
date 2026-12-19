@@ -1,0 +1,10 @@
+{
+  "name": "@llm-synth/eval",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@llm-synth/schema": "workspace:*",
+    "franc": "^6.2.0"
+  }
+}

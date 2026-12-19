@@ -50,6 +50,8 @@ jobs:
         run: pnpm test:scripts
       - name: Render checks on every Patch (Init, fixtures, the factory asset once it exists)
         run: pnpm check:renders
+      - name: Evaluation harness tests (scripted provider, no key, the native render tool)
+        run: pnpm test:eval
 
   web:
     name: WASM build, web tests, Playwright smoke test

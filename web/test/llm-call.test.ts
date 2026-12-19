@@ -112,3 +112,10 @@ test('usage is the sum over every attempt, so the record agrees with the spanned
   const { result } = run([[{ text: '{' }, { done: 'end', usage: u(10) }], streamScript(GLASS_RAIN, { usage: u(5) })]);
   assert.deepEqual((await result).usage, { inputTokens: 15, cachedInputTokens: 2, outputTokens: 30 });
 });
+
+test('onAttempt sees every attempt, the retried one included', async () => {
+  const seen: (string | true)[] = [];
+  const { result } = run([[{ error: 'network' }], ok], { onAttempt: (a) => void seen.push(a.ok || a.failure) });
+  await result;
+  assert.deepEqual(seen, ['network', true]);
+});

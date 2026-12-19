@@ -6,3 +6,4 @@ web/public/llm_synth_core.wasm
 test-results/
 playwright-report/
 dist-dev/
+eval/runs/*/renders/

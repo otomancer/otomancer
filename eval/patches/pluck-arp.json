@@ -1,0 +1,211 @@
+{
+  "name": "Pluck Steps",
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Pluck Steps",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -1.2,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 20
+      },
+      "oscA": {
+        "table": "pulse-width",
+        "position": 50,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 80,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 50,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 7,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2500,
+        "resonance": 10,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 50,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 250,
+        "sustain": 0,
+        "release": 250,
+        "velocity": 50
+      },
+      "modEnv": {
+        "attack": 5,
+        "decay": 500,
+        "sustain": 0,
+        "release": 500
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.1,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 100
+        },
+        "chorus": {
+          "rate": 0.5,
+          "depth": 40,
+          "mix": 0
+        },
+        "delay": {
+          "time": 375,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 35,
+          "damping": 30,
+          "pingPong": true,
+          "mix": 18
+        },
+        "reverb": {
+          "size": 50,
+          "decay": 2.5,
+          "damping": 40,
+          "preDelay": 10,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sparkle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 35
+          }
+        ]
+      },
+      {
+        "name": "Tail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 30
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 30
+          }
+        ]
+      },
+      {
+        "name": "Room",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 35
+          }
+        ]
+      },
+      {
+        "name": "Repeat",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 30
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 48,
+      "chord": [
+        0,
+        4,
+        7
+      ],
+      "order": "up",
+      "octaves": 2,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "small plucked notes climbing and falling"
+  }
+}
