@@ -552,7 +552,7 @@ test('MIDI: a granted permission reconnects silently at start-up, and without We
 test('Library: a saved edit persists across a reload, loads from the rail, and ← / → step through the filter', async ({ page }) => {
   await page.goto('/');
   await engineReady(page);
-  await expect(page.getByTestId('rail-row')).toHaveCount(1); // Init, the factory Patch
+  await expect(page.getByTestId('rail-row')).toHaveCount(5); // Init and the four few-shot factory Patches
   await expect(page.getByTestId('rail-row').first()).toHaveAttribute('data-id', 'factory:init');
 
   // Edit, then Save: a new `saved` entry appears and the edited marker clears.
@@ -561,14 +561,14 @@ test('Library: a saved edit persists across a reload, loads from the rail, and �
   await page.keyboard.press('Home');
   await expect(page.getByTestId('edited-marker')).toBeVisible();
   await page.getByTestId('save').click();
-  await expect(page.getByTestId('rail-row')).toHaveCount(2);
+  await expect(page.getByTestId('rail-row')).toHaveCount(6);
   await expect(page.getByTestId('rail-row').first()).toHaveAttribute('data-origin', 'saved');
   await expect(page.getByTestId('edited-marker')).toHaveCount(0);
 
   await page.reload();
-  await expect(page.getByTestId('rail-row')).toHaveCount(2);
+  await expect(page.getByTestId('rail-row')).toHaveCount(6);
 
-  // Filters: Saved shows the one entry; Factory shows Init.
+  // Filters: Saved shows the one entry.
   await page.getByTestId('rail-filter-saved').click();
   await expect(page.getByTestId('rail-row')).toHaveCount(1);
   await page.getByTestId('rail-filter-all').click();
@@ -609,18 +609,18 @@ test('Share: a link clears its fragment, loads the Patch with a banner, stores n
   await expect(page.getByTestId('shared-banner')).toContainText('Moon squirrels');
   await expect(page.getByTestId('patch-name')).toHaveText('Moon squirrels');
   expect(await page.evaluate(() => window.location.hash)).toBe('');
-  await expect(page.getByTestId('rail-row')).toHaveCount(1); // nothing stored yet
+  await expect(page.getByTestId('rail-row')).toHaveCount(5); // nothing stored yet
 
   await page.getByTestId('shared-save').click();
   await expect(page.getByTestId('shared-banner')).toHaveCount(0);
-  await expect(page.getByTestId('rail-row')).toHaveCount(2);
+  await expect(page.getByTestId('rail-row')).toHaveCount(6);
   await expect(page.getByTestId('rail-row').first()).toHaveAttribute('data-origin', 'imported');
 
   // The same link again selects the existing entry instead of making a second one.
   await page.goto('/');
   await page.goto(`/#${await shareFragment('Moon squirrels')}`);
   await page.getByTestId('shared-save').click();
-  await expect(page.getByTestId('rail-row')).toHaveCount(2);
+  await expect(page.getByTestId('rail-row')).toHaveCount(6);
 
   // A malformed link shows a message and loads nothing.
   const before = await page.getByTestId('patch-name').textContent();
@@ -658,7 +658,7 @@ test('Morph: engage, pick B from the rail, the editor is read-only with undo pau
   await cutoff.focus();
   await page.keyboard.press('Home');
   await page.getByTestId('save').click();
-  await expect(page.getByTestId('rail-row')).toHaveCount(2);
+  await expect(page.getByTestId('rail-row')).toHaveCount(6);
 
   await page.getByTestId('tab-morph').click();
   await expect(page.getByTestId('rail-use-b')).toHaveCount(0); // not while Morph is off
@@ -669,13 +669,13 @@ test('Morph: engage, pick B from the rail, the editor is read-only with undo pau
   await expect(page.getByTestId('morph-capture')).toBeDisabled(); // no B yet
 
   // B is the factory Init; the saved sound is A.
-  await page.locator('[data-testid="rail-row"][data-origin="factory"]').getByTestId('rail-use-b').click();
+  await page.locator('[data-testid="rail-row"][data-id="factory:init"]').getByTestId('rail-use-b').click();
   await expect(page.getByTestId('morph-b')).toContainText('Init');
   await expect(page.getByTestId('morph-glide')).toContainText('1'); // only the cutoff differs
   await expect(page.getByTestId('morph-pattern')).toContainText('same');
 
   // Loading another Patch is refused while Morph is engaged.
-  await page.locator('[data-testid="rail-row"][data-origin="factory"]').getByTestId('rail-load').click();
+  await page.locator('[data-testid="rail-row"][data-id="factory:init"]').getByTestId('rail-load').click();
   await expect(page.getByTestId('toast').filter({ hasText: 'Leave or Capture Morph first' })).toHaveCount(1);
 
   // The editor shows the blended value and cannot be edited.
@@ -1362,7 +1362,7 @@ test('Perform mode: Macros, large visualizations, Morph with its B picker, the P
   await page.getByTestId('previous-patch').click();
   await expect(page.getByTestId('patch-name')).toHaveText(saved!);
   await page.getByTestId('open-library').click();
-  await page.getByTestId('library-drawer').locator('[data-testid="rail-row"][data-origin="factory"]').getByTestId('rail-load').click();
+  await page.getByTestId('library-drawer').locator('[data-testid="rail-row"][data-id="factory:init"]').getByTestId('rail-load').click();
   await expect(page.getByTestId('patch-name')).toHaveText('Init');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('library-drawer')).toHaveCount(0);

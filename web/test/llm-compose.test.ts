@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { definition, initPatch, llmJsonSchema, llmToPatch } from '@llm-synth/schema';
 import { CONTRACT_VERSION, DIRECTIONS, composeRequest, systemPrompt } from '../src/llm/compose.ts';
-import { TEMPORARY_FEW_SHOT, fewShotPairs } from '../src/llm/fewShot.ts';
+import { fewShotPairs } from '../src/llm/fewShot.ts';
 import { validatePatch } from '../src/validation/validate.ts';
 import { DEFAULT_MODEL } from '../src/providers/models.ts';
 
@@ -49,24 +49,6 @@ test('the contractVersion changes when the prompt, the examples or the direction
 test('Variation 1 is the faithful direction, and the list has axes for the others', () => {
   assert.equal(DIRECTIONS[0]!.id, 'faithful');
   assert.deepEqual(DIRECTIONS.slice(1).map((d) => d.id), ['timbre', 'movement', 'space', 'register']);
-});
-
-test('the temporary few-shot examples are marked, and each maps and validates with no correction', () => {
-  assert.ok(TEMPORARY_FEW_SHOT.length >= 2);
-  for (const shape of ['arrays', 'fixed'] as const) {
-    for (const pair of fewShotPairs(shape)) {
-      const llm = JSON.parse(pair.assistant);
-      const mapped = llmToPatch(definition, llm, shape);
-      assert.ok(mapped.ok, pair.user);
-      const validated = validatePatch(definition, mapped.patch, 'llm');
-      assert.ok(validated.ok);
-      assert.deepEqual(validated.report, [], pair.user);
-      assert.ok(mapped.explanation.length > 20);
-      assert.ok(mapped.patch.macros.every((m) => m.name !== ''));
-    }
-  }
-  assert.ok(TEMPORARY_FEW_SHOT.every((e) => e.temporary === true));
-  assert.ok(TEMPORARY_FEW_SHOT.some((e) => e.patternMode === 'arp') && TEMPORARY_FEW_SHOT.some((e) => e.patternMode === null));
 });
 
 const base = () => ({ ...initPatch(definition), name: 'Stored name' });

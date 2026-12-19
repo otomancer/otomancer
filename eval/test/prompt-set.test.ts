@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { definition } from '@llm-synth/schema';
 import { validatePatch } from '../../web/src/validation/validate.ts';
-import { TEMPORARY_FEW_SHOT } from '../../web/src/llm/fewShot.ts';
+import { fewShotPairs } from '../../web/src/llm/fewShot.ts';
 import { loadPromptSet } from '../src/promptSet.ts';
 
 const set = loadPromptSet();
@@ -53,13 +53,13 @@ test('4 stress Prompts, one per kind', () => {
 
 test('no Prompt equals a few-shot Prompt', () => {
   const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
-  // The four curated Prompts, verbatim from docs/factory-patches.md (Few-shot set), and whatever ships today.
+  // The four curated Prompts, verbatim from docs/factory-patches.md (Few-shot set), and the ones the build renders.
   const fewShot = [
     'glacier at dawn — slow, shimmering, endless',
     'fat rubbery bass that bounces, funky and round',
     'wooden kalimba notes rippling up and down like water drops',
     'a broken radio hunting for a station in the middle of a storm',
-    ...TEMPORARY_FEW_SHOT.map((e) => e.prompt),
+    ...fewShotPairs('arrays').map((pair) => pair.user),
   ].map(norm);
   for (const p of set.prompts) assert.ok(!fewShot.includes(norm(p.text)), p.text);
 });

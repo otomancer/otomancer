@@ -6,7 +6,7 @@
 import { definition, llmJsonSchema, patchToLlm } from '@llm-synth/schema';
 import type { LlmShape, PatchJson } from '@llm-synth/schema';
 import type { LlmRequest } from './adapter.ts';
-import { TEMPORARY_FEW_SHOT, fewShotPairs } from './fewShot.ts';
+import { fewShotPairs } from './fewShot.ts';
 
 export interface Direction {
   readonly id: string;

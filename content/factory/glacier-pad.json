@@ -1,0 +1,234 @@
+{
+  "id": "factory:glacier-pad",
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Glacier Pad",
+    "tempo": 90,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15.5,
+        "bendRange": 2,
+        "drift": 6,
+        "panSpread": 60
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 30,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -4,
+        "level": 80,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "strings",
+        "position": 45,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 5,
+        "level": 45
+      },
+      "noise": {
+        "level": 4,
+        "color": -50
+      },
+      "filter": {
+        "cutoff": 1800,
+        "resonance": 15,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 40,
+        "envAmount": 1,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 1200,
+        "decay": 3000,
+        "sustain": 85,
+        "release": 4000,
+        "velocity": 30
+      },
+      "modEnv": {
+        "attack": 3000,
+        "decay": 4000,
+        "sustain": 40,
+        "release": 4000
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.3,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 1500
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.07,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 25
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.5
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 100
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 50,
+          "mix": 40
+        },
+        "delay": {
+          "time": 450,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 40,
+          "damping": 30,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 80,
+          "decay": 6,
+          "damping": 50,
+          "preDelay": 20,
+          "mix": 35
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Thaw",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 25
+          },
+          {
+            "param": "oscA.position",
+            "amount": 30
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Endless",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 30
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 25
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "name": "Shimmer",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 30
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 20
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 30
+          }
+        ]
+      },
+      {
+        "name": "Dawn",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 15
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": -20
+          },
+          {
+            "param": "filter.keytrack",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "glacier at dawn — slow, shimmering, endless",
+    "explanation": "Soft-pad and string tables are layered with a slow attack and a huge, long reverb, so chords swell in out of the cold like ice at first light. Two slow LFOs drift the wavetable position and the filter, which gives the shimmer without ever settling. Thaw opens the filter and brightens the tone, Endless stretches the reverb and echoes, Shimmer deepens the movement and the chorus, and Dawn adds a breath of air and a quicker attack."
+  }
+}

@@ -4,6 +4,11 @@
 import { definition } from '@llm-synth/schema';
 import type { Definition, PatchJson } from '@llm-synth/schema';
 import initEntry from '../../../content/factory/init.json' with { type: 'json' };
+import glacierPad from '../../../content/factory/glacier-pad.json' with { type: 'json' };
+import rubberBass from '../../../content/factory/rubber-bass.json' with { type: 'json' };
+import kalimbaRipples from '../../../content/factory/kalimba-ripples.json' with { type: 'json' };
+import radioStatic from '../../../content/factory/radio-static.json' with { type: 'json' };
+import fewShotList from '../../../content/few-shot.json' with { type: 'json' };
 import { validatePatch } from '../validation/validate.ts';
 
 export interface FactoryEntry {
@@ -15,27 +20,31 @@ export interface FactoryEntry {
   readonly explanation?: string;
 }
 
+/** A file of `content/factory/`: the "Patch with provenance" shape, with the slug's id. `factory:init` has no provenance. */
 interface AssetEntry {
   id: string;
   patch: unknown;
-  prompt?: string;
-  explanation?: string;
+  provenance?: { prompt?: string; explanation?: string };
 }
 
-/** The raw asset: one file per factory Patch in `content/factory/`. */
-export const factoryAsset: readonly AssetEntry[] = [initEntry];
+/** The raw asset: one file per factory Patch in `content/factory/`, Init first. */
+export const factoryAsset: readonly AssetEntry[] = [initEntry, glacierPad, rubberBass, kalimbaRipples, radioStatic];
+
+/** The slugs of the few-shot examples, in order (`content/few-shot.json`). It belongs to the Generation contract. */
+export const fewShotSlugs: readonly string[] = fewShotList;
 
 export function loadFactory(
   asset: readonly AssetEntry[] = factoryAsset,
   def: Definition = definition,
 ): FactoryEntry[] {
-  return asset.map(({ id, patch, prompt, explanation }) => {
+  return asset.map(({ id, patch, provenance }) => {
     const result = validatePatch(def, patch, 'import');
     if (!result.ok) {
       const why = result.errors.map((e) => `${e.path}: ${e.reason}`).join('; ');
       throw new Error(`factory Patch ${id} is invalid: ${why}`);
     }
     if (result.report.length > 0) throw new Error(`factory Patch ${id} needed ${result.report.length} correction(s)`);
+    const { prompt, explanation } = provenance ?? {};
     return { id, patch: result.patch, ...(prompt !== undefined ? { prompt } : {}), ...(explanation !== undefined ? { explanation } : {}) };
   });
 }
