@@ -1,3 +1,225 @@
 {
-  "init": { "name": "Init" }
+  "init": {
+    "name": "Init"
+  },
+  "breathing-temple-bell": {
+    "name": "Campana de templo que respira",
+    "macros": [
+      "Maza",
+      "Bronce",
+      "Destello",
+      "Templo"
+    ],
+    "prompt": "una pesada campana de templo golpeada una vez, con su destello apagándose despacio",
+    "explanation": "Un golpe grave de bronce desencadena una cola larga que vuelve a cobrar nitidez cada pocos segundos en lugar de apagarse de forma suave, sin un segundo golpe. Maza endurece el impacto, Bronce abrillanta los armónicos metálicos y Destello profundiza las oleadas recurrentes. Templo lleva el resonar más lejos por la sala."
+  },
+  "breathing-vault": {
+    "name": "Bóveda que respira",
+    "macros": [
+      "Bóveda",
+      "Medianoche",
+      "Aliento de piedra",
+      "Capilla lateral"
+    ],
+    "prompt": "una catedral oscura de noche, una nota grave zumbando sin fin bajo el techo abovedado",
+    "explanation": "Un Do grave mantiene su altura como un tubo de órgano lejano, pero en lugar de zumbar de forma constante, crece y se retira mientras su armónico de octava se hincha y sus reflejos vagan por la nave. Bóveda alarga la reverberación oscura, mientras Medianoche atenúa los armónicos agudos. Aliento de piedra profundiza las oleadas irregulares y Capilla lateral arrastra el sonido hacia los lados, en ecos tenues."
+  },
+  "candlelit-bow-pulses": {
+    "name": "Pulsos de arco a la luz de las velas",
+    "macros": [
+      "Parpadeo de vela",
+      "Telón de terciopelo",
+      "Candilejas",
+      "Balcón vacío"
+    ],
+    "prompt": "cuerdas suaves que crecen en un viejo teatro a la luz de las velas",
+    "explanation": "Unas cuerdas suaves y oscuras se asientan en una cálida reverberación de teatro, pero en lugar de un solo crescendo largo, los acordes sostenidos suben y bajan juntos en un pulso sincronizado con el tempo cada dos tiempos. Parpadeo de vela profundiza ese pulso, mientras Telón de terciopelo suaviza los armónicos agudos. Candilejas adelanta la segunda capa de cuerdas y Balcón vacío deja que la sala se prolongue más entre pulsos."
+  },
+  "cathedral-slash": {
+    "name": "Tajo de catedral",
+    "macros": [
+      "Filo de hoja",
+      "Bóveda del cielo",
+      "Estela",
+      "Viento cruzado"
+    ],
+    "prompt": "un lead agudo y chillón que corta el cielo como una cuchilla",
+    "explanation": "Un mordisco duro de sierra con sync y un vibrato retardado dan a este lead legato un ataque afilado y un grito sostenido. En lugar de un grito seco y en primer plano, cada nota se abre en una sala enorme y oscura con ecos estéreo; el largo pre-delay mantiene limpio el corte inicial. Filo de hoja afila el ataque, Bóveda del cielo agranda el resplandor posterior, Estela alarga los ecos y Viento cruzado añade un vaivén estéreo."
+  },
+  "choir-behind-mist": {
+    "name": "Coro tras la niebla",
+    "macros": [
+      "Sílabas",
+      "Susurro",
+      "Niebla",
+      "Cortina"
+    ],
+    "prompt": "un coro lejano que susurra vocales cambiantes tras una cortina de niebla",
+    "explanation": "Un coro aireado se hunde en una reverberación oscura, pero en lugar de fundirse despacio de vocal en vocal, cambia en sílabas cortantes sincronizadas con el tempo. Sílabas afila la articulación rítmica, mientras Susurro adelanta el ruido de aire y retrae el tono con voz. Niebla aleja más el coro y Cortina hace que las formas de las vocales y la posición estéreo cambien con más brusquedad entre frases."
+  },
+  "cloud-bells": {
+    "name": "Campanas de nube",
+    "macros": [
+      "Banco de nubes",
+      "Horizonte lejano",
+      "Borde plateado",
+      "Imagen residual"
+    ],
+    "prompt": "una nube suave que se traga todos los sonidos y los devuelve desde lejos",
+    "explanation": "En lugar de un pad aireado, el sonido lo aporta una campana con un ligero color de FM: su golpe se suaviza hasta convertirse en un crescendo y vuelve después como ecos oscuros desde lejos. Banco de nubes apaga y difumina la campana, mientras Horizonte lejano empuja los ecos y la reverberación más atrás. Borde plateado devuelve el destello metálico e Imagen residual deja que el sonido se prolongue. Una sola nota de campana se mantiene por sí sola, así que la nube sigue devolviéndola sin pulsar ninguna tecla."
+  },
+  "concrete-afterhours": {
+    "name": "Hormigón de madrugada",
+    "macros": [
+      "Hormigón mojado",
+      "Apagón",
+      "Pasillo trasero",
+      "Último estrobo"
+    ],
+    "prompt": "un groove grave, hipnótico y chillón que serpentea por un almacén oscuro a las 3 de la madrugada",
+    "explanation": "En lugar de un bajo de sierra resonante, una senoidal plegada y un modulador de fase silencioso crean el chillido: cada acento empuja brevemente la nota grave y redonda hacia un borde húmedo y zumbón. El bucle de semicorcheas con swing deja huecos para ecos oscuros y liga algunas notas para deslizamientos descendentes. Hormigón mojado exagera el chillido, Apagón suaviza los armónicos agudos, Pasillo trasero hace subir los reflejos del almacén y Último estrobo añade saturación y deslizamientos más largos mientras acorta el mordisco inicial."
+  },
+  "corridor-distress-code": {
+    "name": "Código de socorro en el pasillo",
+    "macros": [
+      "Alerta roja",
+      "Mamparo",
+      "Pasillo largo",
+      "Titileo de baliza"
+    ],
+    "prompt": "una alarma de nave espacial que lanza avisos rojos por pasillos larguísimos",
+    "explanation": "El timbre es el de una alarma de nave espacial, dura y metálica, pero en lugar de un barrido de sirena constante lanza un irregular código de socorro de dos toques cortos y uno largo, con el último bocinazo saltando un tritono. Los huecos dejan que los ecos respondan desde más lejos en el pasillo. Alerta roja añade mordiente, Mamparo amortigua la bocina, Pasillo largo extiende sus reflejos y Titileo de baliza hace que cada bocinazo parpadee más rápido y con más fuerza."
+  },
+  "deepwater-bubbles": {
+    "name": "Burbujas de aguas profundas",
+    "macros": [
+      "Ascenso",
+      "Pop en superficie",
+      "Tamaños de burbuja",
+      "Profundidad oscura"
+    ],
+    "prompt": "burbujas que estallan al azar mientras suben desde lo hondo y oscuro",
+    "explanation": "Cada burbuja empieza como un pitido grave y redondeado, se curva hacia arriba y termina en un breve soplo de ruido. El secuenciador salta pasos al azar y deja huecos desiguales entre estallidos en la reverberación oscura. Ascenso estira la subida de altura, Pop en superficie afila la ráfaga, Tamaños de burbuja aumenta la variación de altura y de estéreo y añade peso en los graves, y Profundidad oscura suaviza el timbre y alarga la cola."
+  },
+  "distant-thunder": {
+    "name": "Trueno lejano",
+    "macros": [
+      "Nubarrón",
+      "Llovizna",
+      "Campo lejano",
+      "Anochecer"
+    ],
+    "prompt": "un trueno lejano que rueda sobre un campo lluvioso al anochecer",
+    "explanation": "Un zumbido grave de ruido filtrado crece y se retira en rodadas irregulares, con un manto constante de lluvia debajo. Nubarrón profundiza el estruendo, mientras Llovizna adelanta el siseo de la lluvia. Campo lejano empuja el sonido hacia una cola más larga y distante, y Anochecer oscurece tanto el estruendo como sus reflejos."
+  },
+  "dry-grass-wind": {
+    "name": "Viento en la hierba seca",
+    "macros": [
+      "Ráfaga",
+      "Hierba seca",
+      "Llanura abierta",
+      "Horizonte lejano"
+    ],
+    "prompt": "viento que respira entre la hierba seca de una llanura abierta",
+    "explanation": "Una cama de ruido sin altura sube y baja en ráfagas irregulares, con un aleteo más rápido que suena a hierba seca que roza. Ráfaga profundiza las oleadas y Hierba seca saca a relucir el rasgueo quebradizo. Llanura abierta reparte el viento por el campo estéreo sin un eco marcado, mientras Horizonte lejano lo suaviza y lo oscurece como si soplara más lejos."
+  },
+  "foundation-rumble": {
+    "name": "Rumor de cimientos",
+    "macros": [
+      "Cimientos",
+      "Muro que cede",
+      "Crujido del suelo",
+      "Réplica"
+    ],
+    "prompt": "un rumor profundo y puro que sacude las paredes, más sentido que oído",
+    "explanation": "En lugar de una senoidal solitaria, una wavetable de FM 1:1 y una capa de sub dedicada alimentan un paso bajo muy pronunciado que elimina casi todos los armónicos y deja un rumor centrado que se siente más que se oye. Cimientos desplaza el peso hacia la capa de sub y Muro que cede añade un pulso lento. Crujido del suelo deja pasar un poco de aspereza armónica, mientras Réplica suaviza el inicio y deja que el rumor se prolongue."
+  },
+  "glass-on-stone": {
+    "name": "Vidrio sobre piedra",
+    "macros": [
+      "Vidrio",
+      "Piedra",
+      "Rebote",
+      "Cuentas diminutas"
+    ],
+    "prompt": "diminutas cuentas de vidrio que caen una a una sobre un suelo de piedra",
+    "explanation": "Cada cuenta cae con un tic seco y un breve tintineo vítreo, con huecos desiguales para que las gotas se distingan. Vidrio abrillanta el tintineo, Piedra resalta el impacto áspero, Rebote añade un leve rebote y Cuentas diminutas acorta y adelgaza el sonido."
+  },
+  "hollow-log-drummers": {
+    "name": "Tamborileros del tronco hueco",
+    "macros": [
+      "Pájaro carpintero",
+      "Escarabajos",
+      "Tronco hueco",
+      "Suelo del bosque"
+    ],
+    "prompt": "un pájaro carpintero y escarabajos que chasquean tocando un ritmo en troncos huecos",
+    "explanation": "Unos golpes graves y rápidos tienen un resonar corto y hueco, y los chasquidos más agudos de los escarabajos responden en los huecos. Pájaro carpintero afila y acorta los golpes, mientras Escarabajos adelanta los tics más agudos. Tronco hueco hace que el cuerpo resuene más tiempo, y Suelo del bosque reparte los insectos y añade algo de espacio a su alrededor."
+  },
+  "lone-valley-whistle": {
+    "name": "Silbido solitario del valle",
+    "macros": [
+      "Al otro lado del valle",
+      "Aire frío",
+      "Llamada solitaria",
+      "Cresta lejana"
+    ],
+    "prompt": "un único silbido solitario que se desliza de nota en nota por un valle tranquilo",
+    "explanation": "Un silbido casi puro, con un rastro de aliento, se mantiene centrado mientras un eco tenue se pierde por el valle. Solapa las notas para deslizarte entre ellas sin reiniciar el ataque del aliento. Al otro lado del valle alarga el glide, Aire frío añade aliento, Llamada solitaria hace entrar antes un vibrato más profundo y Cresta lejana hace subir el eco distante y alarga la reverberación."
+  },
+  "melting-mosaic": {
+    "name": "Mosaico que se derrite",
+    "macros": [
+      "Pigmento",
+      "Teselas de vidrio",
+      "Derretir",
+      "Formas nuevas"
+    ],
+    "prompt": "un mosaico cambiante de colores que se derrite despacio hasta formar figuras nuevas",
+    "explanation": "Un acorde sostenido da a cada nota un matiz ligeramente distinto, mientras lentos barridos de wavetable adelantan motas vítreas y dejan que se disuelvan de nuevo en el acorde. Pigmento abrillanta la paleta y Teselas de vidrio hace destacar la capa de vidrio. Derretir suaviza los bordes con fundidos más largos y más reverberación, mientras Formas nuevas hace más amplios los cambios de timbre."
+  },
+  "midnight-chandelier": {
+    "name": "Lámpara de araña a medianoche",
+    "macros": [
+      "Cristal",
+      "Lámpara de araña",
+      "Salón de baile",
+      "Medianoche"
+    ],
+    "prompt": "una lámpara de araña de cristal que suena suave en un salón de baile vacío a medianoche",
+    "explanation": "Un golpe suave de vidrio desprende un armónico agudo de campanilla y deja un tintineo claro que se apaga en el salón de baile vacío. Cristal saca a relucir las facetas brillantes, mientras Lámpara de araña deja que las notas suenen más tiempo y las abre más. Salón de baile profundiza los reflejos, y Medianoche oscurece y suaviza tanto el golpe como su cola."
+  },
+  "moonlit-harp": {
+    "name": "Arpa a la luz de la luna",
+    "macros": [
+      "Rayo de luna",
+      "Yemas de los dedos",
+      "Marea lenta",
+      "Aire nocturno"
+    ],
+    "prompt": "un arpa tocada a la luz de la luna, con notas que suben y bajan en olas lentas",
+    "explanation": "Una pulsación limpia de cuerda con un leve armónico de octava resuena en la nota siguiente mientras el arpegio sube y baja en olas suaves. Rayo de luna abrillanta los armónicos, mientras Yemas de los dedos resalta el toque inicial y hace que el arpa responda más a la velocity. Marea lenta añade un suave vaivén estéreo y ecos delicados, y Aire nocturno deja que las cuerdas suenen hasta una cola de reverberación más larga."
+  },
+  "pressure-break": {
+    "name": "Rotura de presión",
+    "macros": [
+      "Corriente ascendente",
+      "Presión",
+      "Punto de ruptura",
+      "Ola posterior"
+    ],
+    "prompt": "un enorme zumbido que barre hacia arriba y acumula tensión hasta romperse",
+    "explanation": "En lugar de ruido filtrado, este zumbido nace de una senoidal plegada que sube de altura y gana bandas laterales metálicas de FM a medida que se abre el filtro. Mantén una nota poco más de cuatro segundos: el sonido seco crece hasta una cresta, luego se corta y deja una amplia cola de reverberación. Corriente ascendente hace más empinada la subida, Presión espesa el borde metálico, Punto de ruptura añade aleteo y afila el corte, y Ola posterior extiende la oleada."
+  },
+  "sporelight-planet": {
+    "name": "Planeta de luz de esporas",
+    "macros": [
+      "Luces a la deriva",
+      "Giro de esporas",
+      "Nube de esporas",
+      "Horizonte lejano"
+    ],
+    "prompt": "un extraño planeta de luces a la deriva y esporas que giran despacio",
+    "explanation": "Un suave crecimiento espectral lleva tonos de vidrio una octava más agudos que emergen despacio, como puntos de luz que atraviesan una nube de esporas. El vidrio cambia de color a medida que cada voz viaja suavemente de lado a lado, mientras el fondo va a la deriva sin un pulso constante. Luces a la deriva adelanta el vidrio, Giro de esporas acelera y ensancha su órbita, Nube de esporas espesa la bruma aireada y Horizonte lejano envía el sonido más hondo hacia los ecos y la reverberación."
+  }
 }

@@ -1,3 +1,225 @@
 {
-  "init": { "name": "Init" }
+  "init": {
+    "name": "Init"
+  },
+  "breathing-temple-bell": {
+    "name": "Cloche de temple qui respire",
+    "macros": [
+      "Maillet",
+      "Bronze",
+      "Scintillement",
+      "Temple"
+    ],
+    "prompt": "une lourde cloche de temple frappée une seule fois, son scintillement s’éteignant lentement",
+    "explanation": "Un seul coup grave sur le bronze déclenche une longue traîne qui revient en force toutes les quelques secondes au lieu de s’éteindre en douceur, sans second coup. Maillet durcit l’impact, Bronze éclaircit les harmoniques métalliques et Scintillement approfondit les gonflements récurrents. Temple porte la résonance plus loin dans la salle."
+  },
+  "breathing-vault": {
+    "name": "Voûte qui respire",
+    "macros": [
+      "Voûte",
+      "Minuit",
+      "Souffle de pierre",
+      "Chapelle latérale"
+    ],
+    "prompt": "une cathédrale sombre la nuit, une note grave bourdonnant sans fin sous les voûtes",
+    "explanation": "Un do grave tient sa hauteur comme un tuyau d’orgue lointain, mais au lieu de bourdonner de façon régulière, il monte et reflue tandis que son harmonique d’octave gonfle et que ses réflexions errent dans la nef. Voûte allonge la réverbération sombre, tandis que Minuit assombrit les harmoniques aiguës. Souffle de pierre approfondit les gonflements irréguliers, et Chapelle latérale attire le son sur le côté en échos diffus."
+  },
+  "candlelit-bow-pulses": {
+    "name": "Pulsations d’archet à la bougie",
+    "macros": [
+      "Flamme vacillante",
+      "Rideau de velours",
+      "Rampe",
+      "Balcon vide"
+    ],
+    "prompt": "des cordes douces qui gonflent dans un vieux théâtre éclairé à la bougie",
+    "explanation": "Des cordes douces et sombres baignent dans une chaude réverbération de théâtre, mais au lieu d’un long crescendo, des accords tenus montent et refluent ensemble en une pulsation calée sur le tempo, toutes les deux noires. Flamme vacillante approfondit cette pulsation, tandis que Rideau de velours adoucit les harmoniques aiguës. Rampe fait avancer la seconde couche de cordes, et Balcon vide laisse la salle s’attarder plus longtemps entre les pulsations."
+  },
+  "cathedral-slash": {
+    "name": "Entaille de cathédrale",
+    "macros": [
+      "Tranchant",
+      "Voûte céleste",
+      "Traînée de condensation",
+      "Vent de travers"
+    ],
+    "prompt": "un lead strident et tranchant qui fend le ciel comme une lame",
+    "explanation": "Une morsure de sync-saw dure et un vibrato retardé donnent à ce lead legato une attaque nette et un cri soutenu. Au lieu d’un cri sec et frontal, chaque note s’ouvre sur une immense salle sombre avec des échos stéréo ; le long pré-délai garde la coupe initiale nette. Tranchant aiguise l’attaque, Voûte céleste agrandit la rémanence, Traînée de condensation prolonge les échos et Vent de travers ajoute un balancement stéréo."
+  },
+  "choir-behind-mist": {
+    "name": "Chœur derrière la brume",
+    "macros": [
+      "Syllabes",
+      "Murmure",
+      "Brume",
+      "Rideau"
+    ],
+    "prompt": "un chœur lointain murmurant des voyelles changeantes derrière un rideau de brume",
+    "explanation": "Un chœur soufflé baigne dans une réverbération sombre, mais au lieu de passer lentement d’une voyelle à l’autre, il change par syllabes brèves, calées sur le tempo. Syllabes affûte l’articulation rythmique, tandis que Murmure avance le bruit de souffle et recule le timbre voisé. Brume éloigne le chœur, et Rideau rend les formes des voyelles et la position stéréo plus tranchées d’une phrase à l’autre."
+  },
+  "cloud-bells": {
+    "name": "Cloches des nuages",
+    "macros": [
+      "Banc de nuages",
+      "Horizon lointain",
+      "Frange argentée",
+      "Image rémanente"
+    ],
+    "prompt": "un doux nuage qui engloutit chaque son et le rend de très loin",
+    "explanation": "Au lieu d’un pad aérien, c’est une cloche légèrement colorée en FM qui fournit le son : sa frappe est adoucie en un gonflement, puis rendue sous forme d’échos sombres venus de loin. Banc de nuages étouffe et brouille la cloche, tandis qu’Horizon lointain repousse les échos et la réverbération derrière elle. Frange argentée ramène l’éclat métallique, et Image rémanente laisse le son s’attarder. Une seule note de cloche est tenue d’elle-même, si bien que le nuage la rend sans cesse sans qu’aucune touche ne soit pressée."
+  },
+  "concrete-afterhours": {
+    "name": "Béton après la fermeture",
+    "macros": [
+      "Béton humide",
+      "Black-out",
+      "Couloir de service",
+      "Dernier stroboscope"
+    ],
+    "prompt": "un groove grave, hypnotique et tout en gargouillis, serpentant dans un entrepôt sombre à 3 h du matin",
+    "explanation": "Au lieu d’une basse en dent de scie résonante, un sinus replié et un modulateur de phase silencieux créent le gargouillis : chaque accent pousse brièvement la note grave et ronde vers un bord humide et bourdonnant. La boucle de doubles croches swinguées laisse des vides pour des échos sombres et lie quelques notes pour des glissandos descendants. Béton humide exagère le gargouillis, Black-out adoucit les harmoniques aiguës, Couloir de service fait ressortir les réflexions de l’entrepôt, et Dernier stroboscope ajoute de la saturation et des glissandos plus longs tout en raccourcissant la morsure initiale."
+  },
+  "corridor-distress-code": {
+    "name": "Code de détresse dans le couloir",
+    "macros": [
+      "Alerte rouge",
+      "Cloison étanche",
+      "Long couloir",
+      "Vacillement du phare"
+    ],
+    "prompt": "une alarme de vaisseau spatial hurlant des alertes rouges dans de longs couloirs",
+    "explanation": "Le timbre est celui d’une alarme de vaisseau spatial, dure et métallique, mais au lieu d’un balayage de sirène régulier, elle émet un code de détresse irrégulier, deux brefs et un long, le dernier éclat sautant d’un triton. Les silences laissent les échos répondre depuis le fond du couloir. Alerte rouge ajoute du mordant, Cloison étanche étouffe la corne, Long couloir prolonge ses réflexions et Vacillement du phare fait trembler chaque éclat plus vite et plus fort."
+  },
+  "deepwater-bubbles": {
+    "name": "Bulles des grands fonds",
+    "macros": [
+      "Remontée",
+      "Éclatement",
+      "Taille des bulles",
+      "Profondeurs sombres"
+    ],
+    "prompt": "des bulles qui éclatent au hasard en remontant des profondeurs sombres",
+    "explanation": "Chaque bulle commence par un bip grave et rond, se courbe vers le haut et finit en un bref souffle de bruit. Le séquenceur saute des pas au hasard, laissant des silences inégaux entre les éclatements dans la réverbération sombre. Remontée étire la montée de hauteur, Éclatement aiguise la bouffée, Taille des bulles augmente la variation de hauteur et de stéréo tout en ajoutant du poids dans le grave, et Profondeurs sombres adoucit le timbre et allonge la traîne."
+  },
+  "distant-thunder": {
+    "name": "Tonnerre lointain",
+    "macros": [
+      "Cumulonimbus",
+      "Bruine",
+      "Champ lointain",
+      "Crépuscule"
+    ],
+    "prompt": "un tonnerre lointain roulant sur un champ pluvieux au crépuscule",
+    "explanation": "Un bourdon grave de bruit filtré gonfle et reflue en roulements irréguliers, sur un voile constant de pluie. Cumulonimbus approfondit le grondement, tandis que Bruine avance le sifflement de la pluie. Champ lointain pousse le son vers une traîne plus longue et plus distante, et Crépuscule assombrit à la fois le grondement et ses réflexions."
+  },
+  "dry-grass-wind": {
+    "name": "Vent dans l’herbe sèche",
+    "macros": [
+      "Rafale",
+      "Herbe sèche",
+      "Vaste plaine",
+      "Horizon lointain"
+    ],
+    "prompt": "le vent soufflant dans l’herbe sèche d’une vaste plaine",
+    "explanation": "Un lit de bruit sans hauteur monte et descend en rafales irrégulières, avec un frémissement plus rapide qui évoque le froissement de l’herbe sèche. Rafale approfondit les gonflements, et Herbe sèche fait ressortir le raclement cassant. Vaste plaine étale le vent dans le champ stéréo sans écho marqué, tandis qu’Horizon lointain l’adoucit et l’assombrit comme s’il soufflait plus loin."
+  },
+  "foundation-rumble": {
+    "name": "Grondement des fondations",
+    "macros": [
+      "Fondations",
+      "Flexion du mur",
+      "Craquement du sol",
+      "Réplique"
+    ],
+    "prompt": "un grondement profond et pur qui fait trembler les murs, ressenti plus qu’entendu",
+    "explanation": "Au lieu d’un sinus isolé, une table d’ondes FM 1:1 et une couche sub dédiée alimentent un passe-bas abrupt qui retire presque tous les harmoniques, laissant un grondement centré que l’on ressent plus qu’on ne l’entend. Fondations déplace le poids vers la couche sub, et Flexion du mur ajoute une lente pulsation. Craquement du sol laisse passer un peu de grain harmonique, tandis que Réplique adoucit le début du son et laisse le grondement s’attarder."
+  },
+  "glass-on-stone": {
+    "name": "Verre sur la pierre",
+    "macros": [
+      "Verre",
+      "Pierre",
+      "Ricochet",
+      "Minuscules perles"
+    ],
+    "prompt": "de minuscules perles de verre jetées une à une sur un sol de pierre",
+    "explanation": "Chaque perle tombe avec un tic sec et un bref tintement vitreux, avec des silences inégaux pour que les chutes restent distinctes. Verre éclaircit le tintement, Pierre fait ressortir l’impact rugueux, Ricochet ajoute un faible rebond et Minuscules perles raccourcit et amincit le son."
+  },
+  "hollow-log-drummers": {
+    "name": "Tambours de troncs creux",
+    "macros": [
+      "Pivert",
+      "Scarabées",
+      "Tronc creux",
+      "Sol de la forêt"
+    ],
+    "prompt": "un pivert et des scarabées cliquetants jouant un rythme sur des troncs creux",
+    "explanation": "De rapides coups graves ont une brève résonance creuse, et les claquements plus aigus des scarabées répondent dans les silences. Pivert aiguise et raccourcit les frappes, tandis que Scarabées avance les tics plus aigus. Tronc creux fait résonner le corps plus longtemps, et Sol de la forêt disperse les insectes et ajoute un peu d’espace autour d’eux."
+  },
+  "lone-valley-whistle": {
+    "name": "Sifflement solitaire de la vallée",
+    "macros": [
+      "Par-delà la vallée",
+      "Air froid",
+      "Appel solitaire",
+      "Crête lointaine"
+    ],
+    "prompt": "un unique sifflement solitaire glissant de note en note à travers une vallée tranquille",
+    "explanation": "Un sifflement presque pur, avec une trace de souffle, reste centré tandis qu’un faible écho traîne à travers la vallée. Chevauchez les notes pour glisser de l’une à l’autre sans relancer l’attaque du souffle. Par-delà la vallée allonge le glissando, Air froid ajoute du souffle, Appel solitaire fait venir plus tôt un vibrato plus profond, et Crête lointaine fait ressortir l’écho distant et allonge la réverbération."
+  },
+  "melting-mosaic": {
+    "name": "Mosaïque qui fond",
+    "macros": [
+      "Pigment",
+      "Tesselles de verre",
+      "Fonte",
+      "Formes nouvelles"
+    ],
+    "prompt": "une mosaïque de couleurs changeantes fondant lentement en formes nouvelles",
+    "explanation": "Un accord tenu donne à chaque note une teinte légèrement différente, tandis que de lents balayages de table d’ondes font ressortir des éclats vitreux et les laissent se dissoudre à nouveau dans l’accord. Pigment éclaircit la palette, et Tesselles de verre fait ressortir la couche de verre. Fonte adoucit les contours par des fondus plus longs et plus de réverbération, tandis que Formes nouvelles élargit les changements de timbre."
+  },
+  "midnight-chandelier": {
+    "name": "Lustre de minuit",
+    "macros": [
+      "Cristal",
+      "Lustre",
+      "Salle de bal",
+      "Minuit"
+    ],
+    "prompt": "un lustre de cristal tintant doucement dans une salle de bal vide à minuit",
+    "explanation": "Une douce frappe de verre libère un harmonique de carillon aigu, laissant une résonance claire qui s’éteint dans la salle de bal vide. Cristal fait ressortir les facettes brillantes, tandis que Lustre laisse les notes résonner plus longtemps et les étale plus largement. Salle de bal approfondit les réflexions, et Minuit assombrit et adoucit à la fois la frappe et sa traîne."
+  },
+  "moonlit-harp": {
+    "name": "Harpe au clair de lune",
+    "macros": [
+      "Rayon de lune",
+      "Bouts des doigts",
+      "Marée lente",
+      "Air de la nuit"
+    ],
+    "prompt": "une harpe jouée au clair de lune, des notes montant et descendant en lentes vagues",
+    "explanation": "Un pincement net de corde, avec un faible harmonique d’octave, résonne jusque dans la note suivante tandis que l’arpège monte et descend en douces vagues. Rayon de lune éclaircit les harmoniques, tandis que Bouts des doigts fait ressortir le toucher initial et rend la harpe plus sensible à la vélocité. Marée lente ajoute un doux balancement stéréo et de légers échos, et Air de la nuit laisse les cordes résonner dans une traîne de réverbération plus longue."
+  },
+  "pressure-break": {
+    "name": "Rupture de pression",
+    "macros": [
+      "Courant ascendant",
+      "Pression",
+      "Point de rupture",
+      "Onde de retour"
+    ],
+    "prompt": "un immense souffle qui monte en balayage, accumulant la tension jusqu’à la rupture",
+    "explanation": "Au lieu d’un bruit filtré, ce souffle vient d’un sinus replié dont la hauteur grimpe et qui gagne des bandes latérales FM métalliques à mesure que le filtre s’ouvre. Maintenez une note un peu plus de quatre secondes : le son sec gonfle jusqu’à un sommet, puis se coupe net et laisse une large traîne de réverbération. Courant ascendant raidit la montée, Pression épaissit le tranchant métallique, Point de rupture ajoute du frémissement et durcit la coupure, et Onde de retour prolonge la nappe."
+  },
+  "sporelight-planet": {
+    "name": "Planète Sporelumière",
+    "macros": [
+      "Lumières à la dérive",
+      "Rotation des spores",
+      "Nuage de spores",
+      "Horizon lointain"
+    ],
+    "prompt": "une étrange planète de lumières à la dérive et de spores tournant lentement",
+    "explanation": "Un doux gonflement spectral porte des sons de verre à l’octave supérieure qui émergent lentement, comme des points de lumière traversant un nuage de spores. Le verre change de couleur tandis que chaque voix voyage doucement d’un côté à l’autre, pendant que l’arrière-plan dérive sans pulsation régulière. Lumières à la dérive avance le verre, Rotation des spores accélère et élargit son orbite, Nuage de spores épaissit la brume aérienne, et Horizon lointain envoie le son plus profondément dans les échos et la réverbération."
+  }
 }

@@ -1,3 +1,225 @@
 {
-  "init": { "name": "Init" }
+  "init": {
+    "name": "Init"
+  },
+  "breathing-temple-bell": {
+    "name": "Campana di tempio che respira",
+    "macros": [
+      "Mazzuolo",
+      "Bronzo",
+      "Scintillio",
+      "Tempio"
+    ],
+    "prompt": "una pesante campana di tempio colpita una sola volta, con lo scintillio che svanisce lentamente",
+    "explanation": "Un solo colpo grave di bronzo avvia una lunga coda che torna a mettersi a fuoco ogni pochi secondi invece di svanire in modo uniforme, senza un secondo colpo. Mazzuolo indurisce l’impatto, Bronzo illumina gli armonici metallici e Scintillio approfondisce le ondate ricorrenti. Tempio porta il suono più lontano nella sala."
+  },
+  "breathing-vault": {
+    "name": "Volta che respira",
+    "macros": [
+      "Volta",
+      "Mezzanotte",
+      "Respiro di pietra",
+      "Cappella laterale"
+    ],
+    "prompt": "una cattedrale buia di notte, una nota grave che risuona per sempre sotto il soffitto a volta",
+    "explanation": "Un Do grave mantiene la sua altezza come una canna d’organo lontana, ma invece di risuonare in modo costante sale e si ritira mentre il suo armonico d’ottava si gonfia e i riflessi vagano per la navata. Volta allunga il buio riverbero, mentre Mezzanotte attenua gli armonici acuti. Respiro di pietra approfondisce le ondate irregolari e Cappella laterale attira il suono di lato in echi tenui."
+  },
+  "candlelit-bow-pulses": {
+    "name": "Pulsazioni d’arco a lume di candela",
+    "macros": [
+      "Tremolio di candela",
+      "Sipario di velluto",
+      "Luci della ribalta",
+      "Balconata vuota"
+    ],
+    "prompt": "archi morbidi che si gonfiano in un vecchio teatro illuminato dalle candele",
+    "explanation": "Archi morbidi e scuri si adagiano in un caldo riverbero da teatro, ma invece di un’unica lunga ondata, gli accordi tenuti salgono e si ritirano insieme in una pulsazione agganciata al tempo, ogni due movimenti. Tremolio di candela approfondisce quella pulsazione, mentre Sipario di velluto ammorbidisce gli armonici acuti. Luci della ribalta porta in primo piano il secondo strato di archi e Balconata vuota lascia che la sala indugi più a lungo tra le pulsazioni."
+  },
+  "cathedral-slash": {
+    "name": "Fendente di cattedrale",
+    "macros": [
+      "Filo di lama",
+      "Volta celeste",
+      "Scia di condensazione",
+      "Vento di traverso"
+    ],
+    "prompt": "un lead tagliente e urlante che fende il cielo come una lama",
+    "explanation": "Un duro morso di sync-saw e un vibrato ritardato danno a questo lead legato un attacco tagliente e un urlo sostenuto. Invece di un urlo secco e in primo piano, ogni nota si apre in una sala enorme e scura con echi stereo; il lungo pre-delay mantiene limpido il taglio iniziale. Filo di lama affila l’attacco, Volta celeste ingrandisce il bagliore residuo, Scia di condensazione allunga gli echi e Vento di traverso aggiunge un’oscillazione stereo."
+  },
+  "choir-behind-mist": {
+    "name": "Coro dietro la nebbia",
+    "macros": [
+      "Sillabe",
+      "Sussurro",
+      "Nebbia",
+      "Tendaggio"
+    ],
+    "prompt": "un coro lontano che sussurra vocali che cambiano dietro una cortina di nebbia",
+    "explanation": "Un coro soffiato si trova in profondità in un riverbero scuro, ma invece di sfumare lentamente da una vocale all’altra, passa da una all’altra con sillabe nette, agganciate al tempo. Sillabe affila l’articolazione ritmica, mentre Sussurro porta in primo piano il rumore del fiato e fa arretrare il tono vocale. Nebbia allontana il coro e Tendaggio rende più netto, tra una frase e l’altra, il cambio delle forme delle vocali e della posizione stereo."
+  },
+  "cloud-bells": {
+    "name": "Campane di nuvole",
+    "macros": [
+      "Banco di nubi",
+      "Orizzonte lontano",
+      "Orlo d’argento",
+      "Immagine residua"
+    ],
+    "prompt": "una soffice nuvola che inghiotte ogni suono e lo restituisce da lontano",
+    "explanation": "Invece di un pad arioso, il suono nasce da una campana appena colorata di FM: il suo colpo è ammorbidito in un’ondata, poi restituito come echi scuri da lontano. Banco di nubi attutisce e sfoca la campana, mentre Orizzonte lontano spinge echi e riverbero più lontano dietro di lei. Orlo d’argento riporta il luccichio metallico e Immagine residua lascia che il suono indugi. Una singola nota di campana viene tenuta da sola, così la nuvola continua a restituirla senza che venga premuto un tasto."
+  },
+  "concrete-afterhours": {
+    "name": "Dopo l’orario nel cemento",
+    "macros": [
+      "Cemento bagnato",
+      "Blackout",
+      "Corridoio sul retro",
+      "Ultimo stroboscopio"
+    ],
+    "prompt": "un groove grave, ipnotico e sguazzante che serpeggia in un magazzino buio alle 3 di notte",
+    "explanation": "Invece di un basso a dente di sega risonante, a creare lo sguazzare sono una sinusoide ripiegata e un modulatore di fase silenzioso: ogni accento spinge per un attimo la nota grave e rotonda verso un bordo umido e ronzante. Il loop di sedicesimi swingati lascia spazi per echi scuri e lega alcune note per scivolate verso il basso. Cemento bagnato esagera lo sguazzare, Blackout ammorbidisce gli armonici acuti, Corridoio sul retro fa emergere i riflessi del magazzino e Ultimo stroboscopio aggiunge saturazione e scivolate più lunghe, accorciando il morso iniziale."
+  },
+  "corridor-distress-code": {
+    "name": "Codice di emergenza nel corridoio",
+    "macros": [
+      "Allarme rosso",
+      "Paratia",
+      "Corridoio lungo",
+      "Lampeggio del faro"
+    ],
+    "prompt": "l’allarme di un’astronave che urla avvisi rossi lungo corridoi interminabili",
+    "explanation": "Il timbro è quello di un duro allarme metallico d’astronave, ma invece di un’uniforme spazzata di sirena emette un irregolare codice di emergenza, due brevi e una lunga, con l’ultimo squillo che salta di un tritono. Le pause lasciano che gli echi rispondano da più in fondo al corridoio. Allarme rosso aggiunge mordente, Paratia attutisce il corno, Corridoio lungo allunga i suoi riflessi e Lampeggio del faro fa tremolare ogni squillo più veloce e più forte."
+  },
+  "deepwater-bubbles": {
+    "name": "Bolle d’acque profonde",
+    "macros": [
+      "Risalita",
+      "Scoppio in superficie",
+      "Dimensioni delle bolle",
+      "Profondità buia"
+    ],
+    "prompt": "bolle che scoppiano a caso mentre risalgono dalle profondità buie",
+    "explanation": "Ogni bolla comincia come un breve suono grave e rotondo, si piega verso l’alto e termina in un breve soffio di rumore. Il sequencer salta passi a caso, lasciando pause irregolari tra uno scoppio e l’altro nel riverbero scuro. Risalita allunga la salita dell’altezza, Scoppio in superficie rende più netto lo scoppio, Dimensioni delle bolle aumenta la variazione di altezza e di stereo aggiungendo peso sulle basse, e Profondità buia ammorbidisce il timbro e allunga la coda."
+  },
+  "distant-thunder": {
+    "name": "Tuono lontano",
+    "macros": [
+      "Nube temporalesca",
+      "Pioggerella",
+      "Campo lontano",
+      "Crepuscolo"
+    ],
+    "prompt": "un tuono lontano che rotola su un campo sotto la pioggia al crepuscolo",
+    "explanation": "Un basso drone di rumore filtrato si gonfia e si ritira in rotolii irregolari, con un costante velo di pioggia sotto. Nube temporalesca approfondisce il rombo, mentre Pioggerella porta in primo piano il sibilo della pioggia. Campo lontano spinge il suono verso una coda più lunga e distante, e Crepuscolo scurisce sia il rombo sia i suoi riflessi."
+  },
+  "dry-grass-wind": {
+    "name": "Vento nell’erba secca",
+    "macros": [
+      "Raffica",
+      "Erba secca",
+      "Ampia pianura",
+      "Orizzonte lontano"
+    ],
+    "prompt": "il vento che respira tra l’erba secca su un’ampia pianura",
+    "explanation": "Un letto di rumore senza altezza sale e scende in raffiche irregolari, con un tremolio più rapido che suona come il fruscio dell’erba secca. Raffica approfondisce le ondate, ed Erba secca fa emergere l’asprezza fragile. Ampia pianura distende il vento nel campo stereo senza un forte eco, mentre Orizzonte lontano lo ammorbidisce e lo scurisce come se soffiasse più lontano."
+  },
+  "foundation-rumble": {
+    "name": "Rombo delle fondamenta",
+    "macros": [
+      "Fondamenta",
+      "Flessione del muro",
+      "Scricchio del pavimento",
+      "Scossa di assestamento"
+    ],
+    "prompt": "un rombo profondo e puro che fa tremare i muri, sentito più che udito",
+    "explanation": "Invece di una sinusoide isolata, una wavetable FM 1:1 e uno strato sub dedicato alimentano un ripido passa-basso che elimina la maggior parte degli armonici, lasciando un rombo centrato che si sente più che si ode. Fondamenta sposta il peso verso lo strato sub e Flessione del muro aggiunge una lenta pulsazione. Scricchio del pavimento lascia passare un po’ di grana armonica, mentre Scossa di assestamento ammorbidisce l’attacco e lascia indugiare il rombo."
+  },
+  "glass-on-stone": {
+    "name": "Vetro sulla pietra",
+    "macros": [
+      "Vetro",
+      "Pietra",
+      "Rimbalzo",
+      "Perline minuscole"
+    ],
+    "prompt": "minuscole perline di vetro lasciate cadere una a una su un pavimento di pietra",
+    "explanation": "Ogni perlina cade con un tic secco e un breve suono vitreo, con pause irregolari che mantengono distinte le cadute. Vetro illumina il suono, Pietra fa emergere l’impatto ruvido, Rimbalzo aggiunge un lieve rimbalzo e Perline minuscole accorcia e assottiglia il suono."
+  },
+  "hollow-log-drummers": {
+    "name": "Tamburini del tronco cavo",
+    "macros": [
+      "Picchio",
+      "Coleotteri",
+      "Tronco cavo",
+      "Suolo del bosco"
+    ],
+    "prompt": "un picchio e coleotteri scoppiettanti che suonano un ritmo su tronchi cavi",
+    "explanation": "Rapidi colpi gravi hanno un breve suono cavo, e clic più acuti di coleotteri rispondono nelle pause. Picchio rende i colpi più netti e più brevi, mentre Coleotteri porta in primo piano i tic più acuti. Tronco cavo fa risuonare più a lungo il corpo e Suolo del bosco sparpaglia gli insetti e aggiunge un po’ di spazio intorno a loro."
+  },
+  "lone-valley-whistle": {
+    "name": "Fischio solitario nella valle",
+    "macros": [
+      "Attraverso la valle",
+      "Aria fredda",
+      "Richiamo solitario",
+      "Crinale lontano"
+    ],
+    "prompt": "un solo fischio solitario che scivola da una nota all’altra attraverso una valle silenziosa",
+    "explanation": "Un fischio quasi puro con una traccia di fiato resta al centro mentre un debole eco si snoda attraverso la valle. Sovrapponi le note per scivolare dall’una all’altra senza far ripartire l’attacco del fiato. Attraverso la valle allunga il glissando, Aria fredda aggiunge fiato, Richiamo solitario introduce prima un vibrato più profondo e Crinale lontano fa emergere l’eco distante e allunga il riverbero."
+  },
+  "melting-mosaic": {
+    "name": "Mosaico che si scioglie",
+    "macros": [
+      "Pigmento",
+      "Tessere di vetro",
+      "Scioglimento",
+      "Forme nuove"
+    ],
+    "prompt": "un mosaico mutevole di colori che si scioglie lentamente in forme nuove",
+    "explanation": "Un accordo tenuto dà a ogni nota una sfumatura leggermente diversa, mentre lente spazzate di wavetable portano in primo piano scaglie vitree e le lasciano dissolvere di nuovo nell’accordo. Pigmento illumina la tavolozza e Tessere di vetro fa risaltare lo strato di vetro. Scioglimento ammorbidisce i bordi con dissolvenze più lunghe e più riverbero, mentre Forme nuove rende più ampi i cambiamenti di timbro."
+  },
+  "midnight-chandelier": {
+    "name": "Lampadario di mezzanotte",
+    "macros": [
+      "Cristallo",
+      "Lampadario",
+      "Sala da ballo",
+      "Mezzanotte"
+    ],
+    "prompt": "un lampadario di cristallo che risuona piano in una sala da ballo vuota a mezzanotte",
+    "explanation": "Un morbido colpo di vetro rilascia un acuto armonico tintinnante, lasciando un suono limpido che svanisce nella sala da ballo vuota. Cristallo fa emergere le sfaccettature brillanti, mentre Lampadario lascia risuonare le note più a lungo e le allarga. Sala da ballo approfondisce i riflessi, e Mezzanotte scurisce e ammorbidisce sia il colpo sia la sua coda."
+  },
+  "moonlit-harp": {
+    "name": "Arpa al chiaro di luna",
+    "macros": [
+      "Raggio di luna",
+      "Polpastrelli",
+      "Marea lenta",
+      "Aria notturna"
+    ],
+    "prompt": "un’arpa suonata al chiaro di luna, con note che salgono e scendono in onde lente",
+    "explanation": "Un pizzico pulito di corda con un lieve armonico d’ottava risuona nella nota successiva mentre l’arpeggio sale e scende in onde morbide. Raggio di luna illumina gli armonici, mentre Polpastrelli fa emergere il tocco iniziale e rende l’arpa più reattiva alla dinamica. Marea lenta aggiunge un dolce ondeggiare stereo ed echi morbidi, e Aria notturna lascia risuonare le corde in una coda di riverbero più lunga."
+  },
+  "pressure-break": {
+    "name": "Rottura della pressione",
+    "macros": [
+      "Corrente ascensionale",
+      "Pressione",
+      "Punto di rottura",
+      "Onda residua"
+    ],
+    "prompt": "un enorme whoosh che sale in un’ampia spazzata, accumulando tensione fino a spezzarsi",
+    "explanation": "Invece di rumore filtrato, questo whoosh nasce da una sinusoide ripiegata che sale d’altezza e acquista bande laterali FM metalliche man mano che il filtro si apre. Tieni una nota per poco più di quattro secondi: il suono secco si gonfia fino a una cresta, poi si interrompe e lascia un’ampia coda di riverbero. Corrente ascensionale rende più ripida la salita, Pressione ispessisce il bordo metallico, Punto di rottura aggiunge tremolio e rende più netto il taglio, e Onda residua estende l’ondata."
+  },
+  "sporelight-planet": {
+    "name": "Pianeta di luce di spore",
+    "macros": [
+      "Luci alla deriva",
+      "Giro di spore",
+      "Nube di spore",
+      "Orizzonte lontano"
+    ],
+    "prompt": "uno strano pianeta di luci alla deriva e spore che girano lentamente",
+    "explanation": "Una morbida ondata spettrale porta toni vitrei un’ottava più su che emergono lentamente, come punti di luce che attraversano una nube di spore. Il vetro cambia colore mentre ogni voce viaggia dolcemente da un lato all’altro, e lo sfondo scivola via senza un battito regolare. Luci alla deriva porta il vetro in primo piano, Giro di spore ne accelera e ne allarga l’orbita, Nube di spore ispessisce la foschia leggera, e Orizzonte lontano manda il suono più a fondo negli echi e nel riverbero."
+  }
 }

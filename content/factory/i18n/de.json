@@ -1,3 +1,225 @@
 {
-  "init": { "name": "Init" }
+  "init": {
+    "name": "Init"
+  },
+  "breathing-temple-bell": {
+    "name": "Atmende Tempelglocke",
+    "macros": [
+      "Klöppel",
+      "Bronze",
+      "Schimmer",
+      "Tempel"
+    ],
+    "prompt": "eine schwere Tempelglocke, einmal angeschlagen, ihr Schimmer verklingt langsam",
+    "explanation": "Ein einziger tiefer Bronzeschlag löst einen langen Nachklang aus, der alle paar Sekunden wieder anschwillt und ins Zentrum rückt, statt gleichmäßig zu verblassen, ohne zweiten Schlag. Klöppel härtet den Anschlag, Bronze hellt die metallischen Obertöne auf, und Schimmer vertieft die wiederkehrenden Schwellungen. Tempel trägt den Klang weiter in die Halle."
+  },
+  "breathing-vault": {
+    "name": "Atmendes Gewölbe",
+    "macros": [
+      "Gewölbe",
+      "Mitternacht",
+      "Steinatem",
+      "Seitenkapelle"
+    ],
+    "prompt": "eine dunkle Kathedrale bei Nacht, ein tiefer Ton summt ewig unter der Gewölbedecke",
+    "explanation": "Ein tiefes C hält seine Tonhöhe wie eine ferne Orgelpfeife, doch statt gleichmäßig zu summen, schwillt es an und ebbt ab, während sein Oktav-Oberton anwächst und die Reflexionen durch das Kirchenschiff wandern. Gewölbe verlängert den dunklen Nachhall, während Mitternacht die oberen Harmonischen dämpft. Steinatem vertieft die unregelmäßigen Schwellungen, und Seitenkapelle zieht den Klang zur Seite in leise Echos."
+  },
+  "candlelit-bow-pulses": {
+    "name": "Bogenpulse im Kerzenschein",
+    "macros": [
+      "Kerzenflackern",
+      "Samtvorhang",
+      "Rampenlicht",
+      "Leerer Balkon"
+    ],
+    "prompt": "sanfte Streicher, die in einem kerzenerleuchteten alten Theater anschwellen",
+    "explanation": "Weiche, dunkle Streicher stehen in einem warmen Theaterhall, doch statt einer langen Schwellung steigen und fallen gehaltene Akkorde gemeinsam in einem tempogebundenen Puls alle zwei Schläge. Kerzenflackern vertieft diesen Puls, während Samtvorhang die oberen Harmonischen weicher macht. Rampenlicht holt die zweite Streicherschicht nach vorn, und Leerer Balkon lässt den Saal zwischen den Pulsen länger nachklingen."
+  },
+  "cathedral-slash": {
+    "name": "Kathedralenhieb",
+    "macros": [
+      "Klingenschneide",
+      "Himmelsgewölbe",
+      "Kondensstreifen",
+      "Seitenwind"
+    ],
+    "prompt": "ein scharfer, schreiender Lead, der wie eine Klinge durch den Himmel schneidet",
+    "explanation": "Ein harter Sync-Saw-Biss und verzögertes Vibrato geben diesem Legato-Lead einen scharfen Anschlag und einen anhaltenden Schrei. Statt eines trockenen Schreis im Vordergrund öffnet sich jede Note in eine riesige, dunkle Halle mit Stereo-Echos; das lange Pre-Delay hält den ersten Schnitt klar. Klingenschneide schärft den Anschlag, Himmelsgewölbe vergrößert das Nachglühen, Kondensstreifen verlängert die Echos, und Seitenwind fügt ein Stereo-Schwanken hinzu."
+  },
+  "choir-behind-mist": {
+    "name": "Chor hinter dem Nebel",
+    "macros": [
+      "Silben",
+      "Flüstern",
+      "Nebel",
+      "Vorhang"
+    ],
+    "prompt": "ein ferner Chor, der wechselnde Vokale hinter einem Nebelvorhang flüstert",
+    "explanation": "Ein hauchiger Chor sitzt tief in einem dunklen Hall, doch statt langsam von Vokal zu Vokal zu verschmelzen, wechselt er in abgehackten, tempogebundenen Silben. Silben schärft die rhythmische Artikulation, während Flüstern das Atemrauschen nach vorn holt und den stimmhaften Ton zurücknimmt. Nebel rückt den Chor weiter weg, und Vorhang lässt die Vokalformen und die Stereoposition zwischen den Phrasen schärfer wechseln."
+  },
+  "cloud-bells": {
+    "name": "Wolkenglocken",
+    "macros": [
+      "Wolkenbank",
+      "Ferner Horizont",
+      "Silberstreif",
+      "Nachbild"
+    ],
+    "prompt": "eine weiche Wolke, die jeden Klang verschluckt und aus der Ferne zurückgibt",
+    "explanation": "Statt eines luftigen Pads liefert eine leicht FM-gefärbte Glocke den Klang: Ihr Anschlag wird zu einer Schwellung aufgeweicht und dann als dunkle Echos aus der Ferne zurückgegeben. Wolkenbank dämpft und verwischt die Glocke, während Ferner Horizont die Echos und den Hall weiter hinter sie schiebt. Silberstreif bringt den metallischen Glanz zurück, und Nachbild lässt den Klang nachwirken. Ein einzelner Glockenton wird für sich gehalten, sodass die Wolke ihn immer wieder zurückgibt, ohne dass eine Taste gedrückt wird."
+  },
+  "concrete-afterhours": {
+    "name": "Beton nach Feierabend",
+    "macros": [
+      "Nasser Beton",
+      "Blackout",
+      "Hinterer Gang",
+      "Letztes Stroboskop"
+    ],
+    "prompt": "ein quäkender, hypnotischer, tiefer Groove, der sich um 3 Uhr morgens durch ein dunkles Lagerhaus windet",
+    "explanation": "Statt eines resonanten Saw-Basses erzeugen ein gefalteter Sinus und ein stummer Phasenmodulator das Quäken: Jeder Akzent drückt den runden tiefen Ton kurz in eine nasse, schnarrende Kante. Der geswingte Sechzehntel-Loop lässt Lücken für dunkle Echos und bindet einige Noten für abwärts gleitende Slides zusammen. Nasser Beton übertreibt das Quäken, Blackout macht die oberen Harmonischen weicher, Hinterer Gang holt die Reflexionen des Lagerhauses hervor, und Letztes Stroboskop fügt Sättigung und längere Slides hinzu, während es den anfänglichen Biss verkürzt."
+  },
+  "corridor-distress-code": {
+    "name": "Notsignal im Korridor",
+    "macros": [
+      "Roter Alarm",
+      "Schott",
+      "Langer Korridor",
+      "Leuchtfeuer-Flattern"
+    ],
+    "prompt": "ein Raumschiff-Alarm, der rote Warnungen durch lange Korridore schmettert",
+    "explanation": "Der Ton ist ein harter, metallischer Raumschiff-Alarm, doch statt eines gleichmäßigen Sirenen-Sweeps feuert er einen ungleichmäßigen Notruf aus zwei kurzen und einem langen Signal ab, wobei der letzte Stoß einen Tritonus springt. In den Pausen antworten die Echos von weiter hinten im Korridor. Roter Alarm fügt Biss hinzu, Schott dämpft das Horn, Langer Korridor verlängert seine Reflexionen, und Leuchtfeuer-Flattern lässt jeden Stoß schneller und härter flackern."
+  },
+  "deepwater-bubbles": {
+    "name": "Tiefseeblasen",
+    "macros": [
+      "Aufstieg",
+      "Oberflächenplopp",
+      "Blasengrößen",
+      "Dunkle Tiefe"
+    ],
+    "prompt": "Blasen, die zufällig platzen, während sie aus der dunklen Tiefe aufsteigen",
+    "explanation": "Jede Blase beginnt als tiefer, runder Blip, biegt sich nach oben und endet in einem kurzen Rauschhauch. Der Sequencer überspringt zufällig Schritte und lässt ungleichmäßige Lücken zwischen den Plopps im dunklen Hall. Aufstieg streckt den Tonhöhenanstieg, Oberflächenplopp schärft den Ausbruch, Blasengrößen vergrößert die Variation in Tonhöhe und Stereo und fügt Gewicht im Bass hinzu, und Dunkle Tiefe macht den Ton weicher und verlängert den Nachklang."
+  },
+  "distant-thunder": {
+    "name": "Ferner Donner",
+    "macros": [
+      "Gewitterfront",
+      "Nieselregen",
+      "Weites Feld",
+      "Abenddämmerung"
+    ],
+    "prompt": "ferner Donner, der in der Dämmerung über ein verregnetes Feld rollt",
+    "explanation": "Ein tiefer Drone aus gefiltertem Rauschen schwillt in ungleichmäßigen Wellen an und ab, mit einem steten Regenrauschen darunter. Gewitterfront vertieft das Grollen, während Nieselregen das Regenzischen nach vorn holt. Weites Feld schiebt den Klang in einen längeren, entfernteren Nachklang, und Abenddämmerung verdunkelt sowohl das Grollen als auch seine Reflexionen."
+  },
+  "dry-grass-wind": {
+    "name": "Wind im dürren Gras",
+    "macros": [
+      "Böe",
+      "Dürres Gras",
+      "Weite Ebene",
+      "Ferner Horizont"
+    ],
+    "prompt": "Wind, der durch dürres Gras auf einer weiten Ebene atmet",
+    "explanation": "Ein tonloses Rauschbett steigt und fällt in unregelmäßigen Böen, mit einem schnelleren Flattern, das wie raschelndes dürres Gras klingt. Böe vertieft die Schwellungen, und Dürres Gras bringt das spröde Kratzen hervor. Weite Ebene verteilt den Wind über das Stereofeld, ohne starkes Echo, während Ferner Horizont ihn weicher und dunkler macht, als wehte er von weiter weg."
+  },
+  "foundation-rumble": {
+    "name": "Fundamentgrollen",
+    "macros": [
+      "Fundament",
+      "Wandbeben",
+      "Bodenknarren",
+      "Nachbeben"
+    ],
+    "prompt": "ein tiefes, reines Grollen, das die Wände erschüttert, mehr gespürt als gehört",
+    "explanation": "Statt eines einzelnen Sinus speisen ein 1:1-FM-Wavetable und eine eigene Sub-Schicht einen steilen Tiefpass, der die meisten Obertöne entfernt und ein zentriertes Grollen hinterlässt, das man mehr spürt als hört. Fundament verlagert das Gewicht auf die Sub-Schicht, und Wandbeben fügt einen langsamen Puls hinzu. Bodenknarren lässt etwas harmonischen Schmutz durch, während Nachbeben den Einsatz weicher macht und das Grollen nachklingen lässt."
+  },
+  "glass-on-stone": {
+    "name": "Glas auf Stein",
+    "macros": [
+      "Glas",
+      "Stein",
+      "Hüpfer",
+      "Winzige Perlen"
+    ],
+    "prompt": "winzige Glasperlen, einzeln auf einen Steinboden fallen gelassen",
+    "explanation": "Jede Perle landet mit einem trockenen Ticken und einem kurzen gläsernen Klingen, mit ungleichmäßigen Lücken, damit die Tropfen einzeln hörbar bleiben. Glas hellt das Klingen auf, Stein bringt den rauen Aufprall hervor, Hüpfer fügt einen leisen Rückprall hinzu, und Winzige Perlen verkürzt und verdünnt den Klang."
+  },
+  "hollow-log-drummers": {
+    "name": "Trommler im hohlen Stamm",
+    "macros": [
+      "Specht",
+      "Käfer",
+      "Hohler Stamm",
+      "Waldboden"
+    ],
+    "prompt": "ein Specht und klickende Käfer, die auf hohlen Baumstämmen einen Rhythmus trommeln",
+    "explanation": "Schnelle tiefe Klopfer haben einen kurzen, hohlen Nachklang, und höhere Käferklicks antworten in den Lücken. Specht schärft und verkürzt die Schläge, während Käfer die höheren Ticks nach vorn holt. Hohler Stamm lässt den Korpus länger klingen, und Waldboden verteilt die Insekten und fügt etwas Raum um sie herum hinzu."
+  },
+  "lone-valley-whistle": {
+    "name": "Einsamer Talpfiff",
+    "macros": [
+      "Übers Tal",
+      "Kalte Luft",
+      "Einsamer Ruf",
+      "Ferner Grat"
+    ],
+    "prompt": "ein einzelner einsamer Pfiff, der in einem stillen Tal von Ton zu Ton gleitet",
+    "explanation": "Ein fast reiner Pfiff mit einem Hauch Atem bleibt zentriert, während ein leises Echo durch das Tal zieht. Überlappe Noten, um zwischen ihnen zu gleiten, ohne den Atemansatz neu zu starten. Übers Tal verlängert das Gleiten, Kalte Luft fügt Atem hinzu, Einsamer Ruf holt ein tieferes Vibrato früher herein, und Ferner Grat holt das ferne Echo hervor und verlängert den Hall."
+  },
+  "melting-mosaic": {
+    "name": "Schmelzendes Mosaik",
+    "macros": [
+      "Pigment",
+      "Glasfliesen",
+      "Schmelze",
+      "Neue Formen"
+    ],
+    "prompt": "ein wechselndes Mosaik aus Farben, das langsam in neue Formen schmilzt",
+    "explanation": "Ein gehaltener Akkord gibt jeder Note einen leicht anderen Farbton, während langsame Wavetable-Sweeps gläserne Sprenkel nach vorn bringen und sie wieder im Akkord auflösen. Pigment hellt die Palette auf, und Glasfliesen lässt die Glasschicht hervortreten. Schmelze macht die Kanten mit längeren Ausblendungen und mehr Hall weicher, während Neue Formen die Klangfarbenwechsel weiter macht."
+  },
+  "midnight-chandelier": {
+    "name": "Mitternachtskronleuchter",
+    "macros": [
+      "Kristall",
+      "Kronleuchter",
+      "Ballsaal",
+      "Mitternacht"
+    ],
+    "prompt": "ein Kristallkronleuchter, der um Mitternacht leise in einem leeren Ballsaal klingt",
+    "explanation": "Ein sanfter Glasanschlag wirft einen hohen, glockenhellen Oberton ab und hinterlässt ein klares Klingen, das im leeren Ballsaal verblasst. Kristall bringt die hellen Facetten hervor, während Kronleuchter die Noten länger klingen lässt und breiter verteilt. Ballsaal vertieft die Reflexionen, und Mitternacht verdunkelt und mildert sowohl den Anschlag als auch seinen Nachklang."
+  },
+  "moonlit-harp": {
+    "name": "Harfe im Mondlicht",
+    "macros": [
+      "Mondstrahl",
+      "Fingerspitzen",
+      "Langsame Flut",
+      "Nachtluft"
+    ],
+    "prompt": "eine Harfe, im Mondlicht gespielt, Töne steigen und fallen in langsamen Wellen",
+    "explanation": "Ein sauberes Saitenzupfen mit einem leisen Oktav-Oberton klingt in die nächste Note hinein, während das Arpeggio in sanften Wellen steigt und fällt. Mondstrahl hellt die Obertöne auf, während Fingerspitzen die erste Berührung hervorhebt und die Harfe anschlagdynamischer macht. Langsame Flut fügt ein sanftes Stereo-Schwanken und weiche Echos hinzu, und Nachtluft lässt die Saiten in einen längeren Hallnachklang ausklingen."
+  },
+  "pressure-break": {
+    "name": "Druckbruch",
+    "macros": [
+      "Aufwind",
+      "Druck",
+      "Bruchpunkt",
+      "Nachwelle"
+    ],
+    "prompt": "ein gewaltiges Rauschen, das aufwärts fegt und Spannung aufbaut, bis sie bricht",
+    "explanation": "Statt gefilterten Rauschens entsteht dieses Rauschen aus einem gefalteten Sinus, der in der Tonhöhe steigt und metallische FM-Seitenbänder gewinnt, während sich der Filter öffnet. Halte eine Note knapp über vier Sekunden: Der trockene Klang schwillt zu einem Höhepunkt an, bricht dann ab und hinterlässt einen weiten Hallnachklang. Aufwind macht den Anstieg steiler, Druck verdickt die metallische Kante, Bruchpunkt fügt Flattern hinzu und schärft den Abschnitt, und Nachwelle verlängert den Hallschleier."
+  },
+  "sporelight-planet": {
+    "name": "Sporenlicht-Planet",
+    "macros": [
+      "Treibende Lichter",
+      "Sporenwirbel",
+      "Sporenwolke",
+      "Ferner Horizont"
+    ],
+    "prompt": "ein fremder Planet aus treibenden Lichtern und langsam kreisenden Sporen",
+    "explanation": "Eine weiche Spektralschwellung trägt gläserne Töne eine Oktave höher, die langsam hervortreten wie Lichtpunkte, die durch eine Sporenwolke ziehen. Das Glas wechselt die Farbe, während jede Stimme sanft von Seite zu Seite wandert und der Hintergrund ohne festen Beat treibt. Treibende Lichter holt das Glas nach vorn, Sporenwirbel beschleunigt und weitet seine Umlaufbahn, Sporenwolke verdickt den luftigen Dunst, und Ferner Horizont schickt den Klang tiefer in Echos und Hall."
+  }
 }
