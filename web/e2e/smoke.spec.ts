@@ -1307,6 +1307,8 @@ test('Perform mode: the Prompt sheet generates pads A-D with the Explanation, ke
   const padName = page.getByTestId('card-name').first();
   await expect(padName).toHaveAttribute('title', longName);
   expect(await padName.evaluate(truncated)).toBe(true);
+  // The second pad may still be streaming: while running it is not a button, and a click on it does nothing.
+  await expect(page.locator('[data-testid="variation-card"]').nth(1)).toHaveAttribute('data-status', 'ok');
   await page.locator('[data-testid="variation-card"]').nth(1).click();
   await expect(page.locator('[data-testid="variation-card"]').nth(1)).toHaveAttribute('aria-pressed', 'true');
 
