@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createAnthropicAdapter } from '../src/llm/anthropic.ts';
 import type { LlmRequest, StreamFetch } from '../src/llm/adapter.ts';
 import { DEFAULT_MODEL } from '../src/providers/models.ts';
-import { definition, llmJsonSchema } from '@llm-synth/schema';
+import { definition, llmJsonSchema } from '@otomancer/schema';
 import { collect, failure, respond, sse } from './support/sseFetch.ts';
 
 const KEY = 'sk-ant-test-KEY-123456';

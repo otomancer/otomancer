@@ -1,5 +1,5 @@
 {
-  "name": "@llm-synth/web",
+  "name": "@otomancer/web",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
     "generate:schema": "node ../schema/src/cli.ts --out ../schema/generated"
   },
   "dependencies": {
-    "@llm-synth/schema": "workspace:*"
+    "@otomancer/schema": "workspace:*"
   },
   "devDependencies": {
     "@inlang/cli": "^3.9.1",

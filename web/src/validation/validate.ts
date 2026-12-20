@@ -1,8 +1,8 @@
 // The one validate-and-clamp path every incoming Patch takes (LLM, JSON import, share URL, factory, Capture).
 // It is driven entirely by the schema definition: the field set, ranges, enums and array limits are read from
 // `definition`, never listed here, so a schema change cannot leave validation behind.
-import { encodePatchJson } from '@llm-synth/schema';
-import type { Definition, FieldSpec, NumberSpec, PatchJson } from '@llm-synth/schema';
+import { encodePatchJson } from '@otomancer/schema';
+import type { Definition, FieldSpec, NumberSpec, PatchJson } from '@otomancer/schema';
 
 /**
  * - `llm`: repairs. Over-long arrays are truncated, duplicates dropped, and the report lists every correction.

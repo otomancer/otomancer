@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition } from '@llm-synth/schema';
-import { uiGroups, uiParams } from '@llm-synth/schema/generated/ui-metadata.ts';
+import { definition } from '@otomancer/schema';
+import { uiGroups, uiParams } from '@otomancer/schema/generated/ui-metadata.ts';
 import { filterParams, macrosTargeting } from '../src/state/paramTable.ts';
 import { withParam } from '../src/state/params.ts';
 import { loadInit } from '../src/factory/factory.ts';

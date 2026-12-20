@@ -1,5 +1,5 @@
-import { normalizedToReal } from '@llm-synth/schema';
-import { uiParams } from '@llm-synth/schema/generated/ui-metadata.ts';
+import { normalizedToReal } from '@otomancer/schema';
+import { uiParams } from '@otomancer/schema/generated/ui-metadata.ts';
 
 // Proves the schema wiring from the web package (the app itself starts at main.ts).
 export function cutoffAtHalf(): number {

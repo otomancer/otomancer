@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { definition } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
 import { validatePatch } from '../../web/src/validation/validate.ts';
 import { fewShotPairs } from '../../web/src/llm/fewShot.ts';
 import { loadPromptSet } from '../src/promptSet.ts';

@@ -18,7 +18,7 @@ const USAGE = `usage: pnpm eval:listen prepare <run dir> [--embed-url URL] [--em
        pnpm eval:listen scores <run dir> <scores.json>
   --embed-url URL     an OpenAI-compatible base URL with /embeddings (default ${EMBED_URL})
   --embed-model ID    a multilingual embedding model (default ${EMBED_MODEL})
-keys: OPENAI_API_KEY for the default URL, LLM_SYNTH_ENDPOINT_API_KEY for any other
+keys: OPENAI_API_KEY for the default URL, OTOMANCER_ENDPOINT_API_KEY for any other
 `;
 
 const redact = redactor(process.env);

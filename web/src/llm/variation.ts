@@ -1,8 +1,8 @@
 // One Variation: stream the answer, count progress, and only when the stream is complete map it to the Patch JSON and
 // validate it on the LLM path. Nothing partial is ever applied. The call's own limits live here (the runaway abort and
 // the two time limits); retries, fan-out and the schema fallback wrap it in `call.ts` and `state/generation.ts`.
-import { definition, llmToPatch } from '@llm-synth/schema';
-import type { PatchJson } from '@llm-synth/schema';
+import { definition, llmToPatch } from '@otomancer/schema';
+import type { PatchJson } from '@otomancer/schema';
 import { LlmError, NO_USAGE } from './adapter.ts';
 import type { Adapter, LlmErrorKind, LlmRequest, Usage } from './adapter.ts';
 import { createProgressParser } from './parser.ts';

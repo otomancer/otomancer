@@ -2,8 +2,8 @@
 // The app owns the Morph state (A, B, engaged, position); the core only blends and freezes. While Morph is engaged the
 // store is locked (read-only editor, undo suspended) and Patch A is the store's Patch, untouched. Leaving or Capturing
 // asks the core for the frozen blend, leaves, and loads it as an ordinary Patch: one undo step.
-import { decodePatchBlob } from '@llm-synth/schema';
-import type { Definition, PatchJson } from '@llm-synth/schema';
+import { decodePatchBlob } from '@otomancer/schema';
+import type { Definition, PatchJson } from '@otomancer/schema';
 import type { EngineHost } from '../engine/engineHost.ts';
 import { patchToBlob, validatePatch } from '../validation/validate.ts';
 import type { ParentProvenance, Provenance, RailItem } from '../library/entry.ts';

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition, encodePatchJson } from '@llm-synth/schema';
-import type { PatchJson } from '@llm-synth/schema';
+import { definition, encodePatchJson } from '@otomancer/schema';
+import type { PatchJson } from '@otomancer/schema';
 import { loadInit } from '../src/factory/factory.ts';
 import { createMorph } from '../src/state/morph.ts';
 import type { MorphDeps, MorphSource } from '../src/state/morph.ts';

@@ -30,7 +30,7 @@ export class WorkletEngine {
     module: WebAssembly.Module,
     sampleRate: number,
     port: MessagePortLike,
-    log: (message: string) => void = (message) => console.info(`[llm-synth] ${message}`),
+    log: (message: string) => void = (message) => console.info(`[otomancer] ${message}`),
     createCore: (module: WebAssembly.Module, sampleRate: number) => Core = (m, sr) => new Core(m, sr),
   ) {
     this.#port = port;

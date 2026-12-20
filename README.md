@@ -1,8 +1,6 @@
-# LLM Synth
+# Otomancer
 
-> "LLM Synth" is a working name; the project may be renamed.
-
-LLM Synth is a browser synthesizer you program with words. Describe a sound ("fat rubbery bass that bounces", "lunar landscape with alien squirrels"), and a language model returns a **Patch** for a real synth engine: oscillators, filter, envelopes, effects, four **Macros** and an optional arpeggio or sequence. You then play it from a MIDI controller or the computer keyboard, refine it in words ("darker"), compare **Variations**, **Morph** between two Patches, and keep the result in a local Library.
+Otomancer is a browser synthesizer you program with words. Describe a sound ("fat rubbery bass that bounces", "lunar landscape with alien squirrels"), and a language model returns a **Patch** for a real synth engine: oscillators, filter, envelopes, effects, four **Macros** and an optional arpeggio or sequence. You then play it from a MIDI controller or the computer keyboard, refine it in words ("darker"), compare **Variations**, **Morph** between two Patches, and keep the result in a local Library.
 
 The output is an instrument, not a recording. There is no account, no subscription and no server of ours in the middle.
 
@@ -18,8 +16,8 @@ Requirements: Node 26, pnpm 10, CMake and a C++20 compiler (native tests), and E
 
 ```sh
 pnpm install
-pnpm build:wasm          # DSP core to web/public/llm_synth_core.wasm
-pnpm --filter @llm-synth/web dev    # dev server (runs the Paraglide and schema steps first)
+pnpm build:wasm          # DSP core to web/public/otomancer_core.wasm
+pnpm --filter @otomancer/web dev    # dev server (runs the Paraglide and schema steps first)
 ```
 
 The scripts in the root `package.json`:

@@ -8,7 +8,7 @@ import { definition, encodePatchJson, initPatch } from '../../schema/src/index.t
 
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 export const nativeRender = join(root, 'build/core/llm_render');
-export const wasmPath = join(root, 'build/wasm/llm_synth_core.wasm');
+export const wasmPath = join(root, 'build/wasm/otomancer_core.wasm');
 
 /** The loudness reference of the factory ([Factory Patches, Loudness reference](../../docs/factory-patches.md#loudness-reference)). */
 export const LOUDNESS_TARGET_LUFS = -18;

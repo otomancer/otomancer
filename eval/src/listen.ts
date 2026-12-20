@@ -2,7 +2,7 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { PatchJson } from '@llm-synth/schema';
+import type { PatchJson } from '@otomancer/schema';
 import { loadFactory } from '../../web/src/factory/factory.ts';
 import type { FactoryEntry } from '../../web/src/factory/factory.ts';
 import { chainAfter } from '../../web/src/llm/refine.ts';

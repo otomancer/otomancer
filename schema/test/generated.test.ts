@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { definition, llmJsonSchema } from '../src/index.ts';
 import { writeGenerated } from '../src/cli.ts';
 
-const outDir = mkdtempSync(join(tmpdir(), 'llm-synth-gen-'));
+const outDir = mkdtempSync(join(tmpdir(), 'otomancer-gen-'));
 const written = writeGenerated(definition, outDir);
 
 test('the generator writes the C++ header, TS types, UI metadata, both LLM-facing schemas and the mapping fixture', () => {
@@ -17,7 +17,7 @@ test('the generator writes the C++ header, TS types, UI metadata, both LLM-facin
 });
 
 test('generation is deterministic', () => {
-  const again = mkdtempSync(join(tmpdir(), 'llm-synth-gen-'));
+  const again = mkdtempSync(join(tmpdir(), 'otomancer-gen-'));
   writeGenerated(definition, again);
   for (const name of written) {
     assert.equal(readFileSync(join(again, name), 'utf8'), readFileSync(join(outDir, name), 'utf8'), name);

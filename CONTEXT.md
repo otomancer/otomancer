@@ -1,4 +1,4 @@
-# LLM Synth
+# Otomancer
 
 A playable synthesizer whose sound is generated from a free-text description: a language model translates the description into settings for a fixed synthesis engine.
 

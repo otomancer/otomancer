@@ -83,7 +83,7 @@ jobs:
       - name: Web build (production, plus the development build the pseudo-locale test uses)
         run: pnpm build:web
       - name: Install Chromium for Playwright
-        run: pnpm --filter @llm-synth/web exec playwright install --with-deps chromium
+        run: pnpm --filter @otomancer/web exec playwright install --with-deps chromium
       - name: Playwright smoke test (production CSP enforced; language switch while a note sounds)
         run: pnpm test:e2e
       - name: Listening page test (a throwaway run, opened from disk)

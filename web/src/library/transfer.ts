@@ -1,14 +1,14 @@
 // Patches leaving and entering the app: single-sound export, the three import shapes and the share-link codec
 // ([Library v1, Export and import](../../../docs/library.md#export-and-import) and [Share via URL](../../../docs/library.md#share-via-url)).
 // Pure functions: no storage, no DOM. Provenance outside a backup travels as text only, never as local ids.
-import { definition } from '@llm-synth/schema';
-import type { Definition, PatchJson } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
+import type { Definition, PatchJson } from '@otomancer/schema';
 import { validatePatch } from '../validation/validate.ts';
 import type { Correction } from '../validation/validate.ts';
 import type { Provenance } from './entry.ts';
 import { migratePatch } from './migrate.ts';
 
-export const BACKUP_FORMAT = 'llm-synth-library';
+export const BACKUP_FORMAT = 'otomancer-library';
 export const BACKUP_VERSION = 1;
 export const SHARE_PREFIX = 'p1.';
 /** A link that inflates beyond this is not a Patch (the worst case is about 4 KB of JSON). */

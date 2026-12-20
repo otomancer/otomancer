@@ -14,7 +14,7 @@ export interface KeyValueStorage {
   setItem(key: string, value: string): void;
 }
 
-export const SETTINGS_KEY = 'llm-synth.settings';
+export const SETTINGS_KEY = 'otomancer.settings';
 export const SETTINGS_VERSION = 1;
 
 export interface Settings {

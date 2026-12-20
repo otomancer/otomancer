@@ -1,6 +1,6 @@
 // Keeps the engine loaded with the app's current Patch (docs/architecture.md, Engine startup and Engine failure).
 // The app owns the state, so every new engine (the first start, or a restart after a failure) is brought up from it.
-import { definition } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
 import type { EngineHost } from '../engine/engineHost.ts';
 import { patchToBlob } from '../validation/validate.ts';
 import type { PatchStore } from './patchStore.ts';

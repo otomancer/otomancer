@@ -1,7 +1,7 @@
 // A scripted provider at the network seam: answers `fetch` with a Responses API or Chat Completions stream built from
 // what the request asked for. No network, no key.
-import { definition, initPatch, patchToLlm } from '@llm-synth/schema';
-import type { LlmShape, PatchJson } from '@llm-synth/schema';
+import { definition, initPatch, patchToLlm } from '@otomancer/schema';
+import type { LlmShape, PatchJson } from '@otomancer/schema';
 import type { StreamFetch } from '../../../web/src/llm/adapter.ts';
 import { DIRECTIONS } from '../../../web/src/llm/compose.ts';
 import { withParam } from '../../../web/src/state/params.ts';

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { realToNormalized, normalizedToReal } from '@llm-synth/schema';
-  import type { uiParams } from '@llm-synth/schema/generated/ui-metadata.ts';
+  import { realToNormalized, normalizedToReal } from '@otomancer/schema';
+  import type { uiParams } from '@otomancer/schema/generated/ui-metadata.ts';
   import type { ParamValue } from '../state/params.ts';
 
   type UiParam = (typeof uiParams)[number];

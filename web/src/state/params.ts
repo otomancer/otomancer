@@ -1,5 +1,5 @@
 // Reading and writing Engine parameters by dotted id on an immutable Patch, and converting values for the core.
-import type { ParamSpec, PatchJson } from '@llm-synth/schema';
+import type { ParamSpec, PatchJson } from '@otomancer/schema';
 
 /** A parameter's value in the JSON Patch: a number, an enum name or a boolean. */
 export type ParamValue = number | string | boolean;

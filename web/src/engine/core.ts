@@ -1,4 +1,4 @@
-// A typed view of the compiled core: its C ABI (core/include/llm_synth.h) over a WebAssembly instance.
+// A typed view of the compiled core: its C ABI (core/include/otomancer.h) over a WebAssembly instance.
 // Runs inside the AudioWorklet and in Node tests; no browser API is used.
 
 interface CoreExports {

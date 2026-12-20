@@ -3,7 +3,7 @@
   import { t } from '../i18n/i18n.svelte.ts';
   import { encodeShare, exportPatch } from '../library/transfer.ts';
   import type { Provenance } from '../library/entry.ts';
-  import type { PatchJson } from '@llm-synth/schema';
+  import type { PatchJson } from '@otomancer/schema';
   import { download, fileNameFor } from './download.ts';
 
   let { patch, provenance, onclose, base = '' }: { patch: PatchJson; provenance: Provenance | null; onclose: () => void; base?: string } = $props();

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
-import { definition } from '@llm-synth/schema';
-import type { PatchJson } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
+import type { PatchJson } from '@otomancer/schema';
 import { createLibrary } from '../src/library/library.ts';
 import type { ChannelLike, LibraryEnvironment, StorageManagerLike } from '../src/library/library.ts';
 import { loadFactory, loadInit } from '../src/factory/factory.ts';
@@ -94,9 +94,9 @@ test('a factory Patch cannot be renamed or deleted; its favourite is stored as a
   assert.equal(lib.state.items.find((i) => i.id === 'factory:init')!.name, 'Init');
   await lib.setFavourite('factory:init', true);
   assert.equal(lib.state.items.find((i) => i.id === 'factory:init')!.favourite, true);
-  assert.deepEqual(JSON.parse(local.data['llm-synth.factory-favourites']!), ['factory:init']);
+  assert.deepEqual(JSON.parse(local.data['otomancer.factory-favourites']!), ['factory:init']);
 
-  local.data['llm-synth.factory-favourites'] = JSON.stringify(['factory:init', 'factory:gone']);
+  local.data['otomancer.factory-favourites'] = JSON.stringify(['factory:init', 'factory:gone']);
   const next = createLibrary(envOn(new IDBFactory(), { local }), factory());
   await next.open();
   assert.equal(next.state.items.find((i) => i.id === 'factory:init')!.favourite, true);
@@ -183,7 +183,7 @@ test('a failed write keeps the sound in memory and raises writeFailed; the next 
   await lib.addEntry({ origin: 'saved', patch: patchNamed('ok'), provenance: {} });
   assert.equal(lib.state.writeFailed, false);
   const backup = JSON.parse(await lib.backup());
-  assert.equal(backup.format, 'llm-synth-library');
+  assert.equal(backup.format, 'otomancer-library');
   assert.equal(backup.version, 1);
   assert.ok(lib.state.items.some((i) => i.id === kept.id)); // still in memory
 });
@@ -204,13 +204,13 @@ test('eviction: an empty Library that was not empty, with persistence not grante
   await first.open();
   await first.addEntry({ origin: 'saved', patch: patchNamed('a'), provenance: {} });
   first.close();
-  assert.equal(local.data['llm-synth.library-nonempty'], '1');
+  assert.equal(local.data['otomancer.library-nonempty'], '1');
 
   const cleared = createLibrary(envOn(new IDBFactory(), { local, storageManager: fakeStorageManager(false) }), factory());
   await cleared.open();
   assert.equal(cleared.state.evicted, true);
 
-  const granted = createLibrary(envOn(new IDBFactory(), { local: memoryLocal({ 'llm-synth.library-nonempty': '1' }), storageManager: fakeStorageManager(true) }), factory());
+  const granted = createLibrary(envOn(new IDBFactory(), { local: memoryLocal({ 'otomancer.library-nonempty': '1' }), storageManager: fakeStorageManager(true) }), factory());
   await granted.open();
   assert.equal(granted.state.evicted, false);
 
@@ -226,7 +226,7 @@ test('deleting the last entry on purpose is not eviction', async () => {
   await lib.open();
   const e = await lib.addEntry({ origin: 'saved', patch: patchNamed('a'), provenance: {} });
   await lib.remove(e.id);
-  assert.equal(local.data['llm-synth.library-nonempty'], '0');
+  assert.equal(local.data['otomancer.library-nonempty'], '0');
 });
 
 test('a write tells other tabs over the channel, and a message from another tab refreshes the rail', async () => {

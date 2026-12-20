@@ -2,7 +2,7 @@
 // an archive of what was asked and what it cost. An `ok` Variation's Patch lives in its own Library entry; the record
 // holds that entry's id. Never recorded: the raw model output, the system prompt text (`contractVersion` identifies it)
 // and the API key.
-import { definition } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
 import type { Usage } from './adapter.ts';
 import type { CallResult } from './call.ts';
 import { CONTRACT_VERSION, DIRECTIONS } from './compose.ts';

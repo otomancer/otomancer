@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
-import { definition } from '@llm-synth/schema';
-import type { PatchJson } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
+import type { PatchJson } from '@otomancer/schema';
 import { createLibrary } from '../src/library/library.ts';
 import type { LibraryEnvironment } from '../src/library/library.ts';
 import { loadFactory, loadInit } from '../src/factory/factory.ts';
@@ -96,7 +96,7 @@ test('backup entries are validated one by one: a bad or newer entry is rejected,
   const lib = await opened();
   const mk = (id: string, patch: unknown) => ({ id, createdAt: 5, origin: 'saved', patch, provenance: {}, label: { name: id, favourite: false } });
   const file = JSON.stringify({
-    format: 'llm-synth-library',
+    format: 'otomancer-library',
     version: 1,
     exportedAt: 'x',
     entries: [mk('good', patchNamed('Good')), mk('newer', { ...patchNamed('N'), schemaVersion: definition.schemaVersion + 1 }), mk('broken', { nope: true }), { id: 5 }],
@@ -137,8 +137,8 @@ test('saving a shared Patch makes an imported entry once, and selects it the sec
 test('no API key or setting reaches a backup, a single-sound export or a share link', async () => {
   const secret = 'sk-ant-SECRET-1234567890';
   const local = memoryLocal({
-    'llm-synth.keys': JSON.stringify({ version: 1, anthropic: secret }),
-    'llm-synth.settings': JSON.stringify({ version: 1, tempoLock: true, midiDevice: 'SETTING-SENTINEL' }),
+    'otomancer.keys': JSON.stringify({ version: 1, anthropic: secret }),
+    'otomancer.settings': JSON.stringify({ version: 1, tempoLock: true, midiDevice: 'SETTING-SENTINEL' }),
   });
   const lib = createLibrary({ ...envOn(new IDBFactory()), local }, loadFactory());
   await lib.open();
@@ -152,14 +152,14 @@ test('no API key or setting reaches a backup, a single-sound export or a share l
   })();
   for (const out of [...outputs, inflated]) {
     assert.ok(!out.includes(secret), 'the key text must not appear');
-    assert.ok(!/llm-synth\.(keys|settings)|SETTING-SENTINEL|tempoLock/.test(out), 'settings must not appear');
+    assert.ok(!/otomancer\.(keys|settings)|SETTING-SENTINEL|tempoLock/.test(out), 'settings must not appear');
   }
 });
 
 test('a backup entry at the current version is stored clamped, like every imported Patch', async () => {
   const lib = await opened();
   const entry = { id: 'wild', createdAt: 5, origin: 'saved', patch: { ...patchNamed('Wild'), tempo: 9999 }, provenance: {}, label: { name: 'Wild', favourite: false } };
-  const r = await lib.importText(JSON.stringify({ format: 'llm-synth-library', version: 1, entries: [entry], generations: [], favourites: [] }));
+  const r = await lib.importText(JSON.stringify({ format: 'otomancer-library', version: 1, entries: [entry], generations: [], favourites: [] }));
   assert.equal(r.imported, 1);
   assert.equal((lib.state.items.find((i) => i.id === 'wild')!.patch as { tempo: number }).tempo, definition.tempo.max);
 });

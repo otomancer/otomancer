@@ -16,7 +16,7 @@ import { newEndpoint } from '../src/providers/endpoints.ts';
 import { createMockAdapter, streamScript } from '../src/llm/mock.ts';
 import { openDb } from '../src/library/idb.ts';
 import { GLASS_RAIN } from './support/glassRain.ts';
-import { definition } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
 import type { StreamFetch } from '../src/llm/adapter.ts';
 
 const SECRET = 'sk-SECRET-VALUE-0042';

@@ -1,6 +1,6 @@
 // What a Morph between two Patches will do, for the summary line of the Morph tab (docs/ui.md, Morph tab): how many
 // parameters glide, which ones switch at 50 %, and whether the Pattern switches (docs/patch-schema.md, Morph).
-import type { Definition, PatchJson } from '@llm-synth/schema';
+import type { Definition, PatchJson } from '@otomancer/schema';
 import { paramValue } from './params.ts';
 
 export interface MorphSummary {

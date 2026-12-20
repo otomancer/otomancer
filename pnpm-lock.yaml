@@ -17,7 +17,7 @@ importers:
 
   eval:
     dependencies:
-      '@llm-synth/schema':
+      '@otomancer/schema':
         specifier: workspace:*
         version: link:../schema
       franc:
@@ -32,7 +32,7 @@ importers:
 
   web:
     dependencies:
-      '@llm-synth/schema':
+      '@otomancer/schema':
         specifier: workspace:*
         version: link:../schema
     devDependencies:

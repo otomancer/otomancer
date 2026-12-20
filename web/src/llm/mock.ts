@@ -2,7 +2,7 @@
 // The script says what the "provider" does, step by step.
 import { LlmError, NO_USAGE } from './adapter.ts';
 import type { Adapter, LlmErrorKind, LlmEvent, StopReason, Usage } from './adapter.ts';
-import type { LlmShape } from '@llm-synth/schema';
+import type { LlmShape } from '@otomancer/schema';
 
 export type MockStep =
   /** A text delta. */

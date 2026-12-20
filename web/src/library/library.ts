@@ -1,8 +1,8 @@
 // The Library: stored entries in IndexedDB merged with the bundled factory Patches ([Library v1](../../../docs/library.md)).
 // The app, not the engine, owns it. Everything environmental (IndexedDB, localStorage, the storage manager, the
 // cross-tab channel) is injected, so the logic is tested without a browser.
-import { definition } from '@llm-synth/schema';
-import type { Definition, PatchJson } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
+import type { Definition, PatchJson } from '@otomancer/schema';
 import type { FactoryEntry } from '../factory/factory.ts';
 import { validatePatch } from '../validation/validate.ts';
 import { openDb } from './idb.ts';
@@ -12,8 +12,8 @@ import { migratePatch } from './migrate.ts';
 import { contentHash } from './hash.ts';
 import { REASONS, checkPatch, parseTransfer, textProvenance } from './transfer.ts';
 
-export const FACTORY_FAVOURITES_KEY = 'llm-synth.factory-favourites';
-export const NONEMPTY_MARKER_KEY = 'llm-synth.library-nonempty';
+export const FACTORY_FAVOURITES_KEY = 'otomancer.factory-favourites';
+export const NONEMPTY_MARKER_KEY = 'otomancer.library-nonempty';
 
 export interface LocalStore {
   getItem(key: string): string | null;
@@ -460,7 +460,7 @@ export function createLibrary(env: LibraryEnvironment, initialFactory: readonly 
         // records are an archive; the entries matter most
       }
       return JSON.stringify({
-        format: 'llm-synth-library',
+        format: 'otomancer-library',
         version: 1,
         exportedAt: new Date(now()).toISOString(),
         entries: [...entries.values()],

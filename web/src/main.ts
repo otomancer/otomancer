@@ -5,7 +5,7 @@ import { WebEngineHost } from './engine/webEngineHost.ts';
 import workletUrl from './engine/processor.ts?worker&url';
 
 const host = new WebEngineHost({
-  wasmUrl: `${import.meta.env.BASE_URL}llm_synth_core.wasm`,
+  wasmUrl: `${import.meta.env.BASE_URL}otomancer_core.wasm`,
   workletUrl,
 });
 

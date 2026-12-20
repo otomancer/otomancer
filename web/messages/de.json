@@ -395,7 +395,7 @@
   "openrouter_failed_rejected": "OpenRouter hat die Autorisierung abgelehnt. Starte neu.",
   "openrouter_failed_network": "OpenRouter war nicht erreichbar. Starte neu.",
   "oauth_title": "OpenRouter-Verbindung",
-  "oauth_done": "An LLM Synth gesendet. Du kannst dieses Fenster schließen.",
+  "oauth_done": "An Otomancer gesendet. Du kannst dieses Fenster schließen.",
   "oauth_nocode": "OpenRouter hat die Verbindung nicht autorisiert. Du kannst dieses Fenster schließen.",
   "origin_help_title": "Die App erreicht den Server nicht? Diesen Origin erlauben",
   "origin_help_copy": "Kopieren",

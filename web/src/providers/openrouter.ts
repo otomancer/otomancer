@@ -9,11 +9,11 @@ import type { FetchResponseLike } from './keyTest.ts';
 export const AUTH_URL = 'https://openrouter.ai/auth';
 export const EXCHANGE_URL = 'https://openrouter.ai/api/v1/auth/keys';
 export const CALLBACK_PATH = 'oauth/openrouter.html';
-export const CHANNEL = 'llm-synth.openrouter';
+export const CHANNEL = 'otomancer.openrouter';
 /** The spending limit, in USD, pre-filled on OpenRouter; the user can change it there. */
 export const SPENDING_LIMIT = 5;
-const PENDING = 'llm-synth.openrouter.pending';
-const CODE = 'llm-synth.openrouter.code';
+const PENDING = 'otomancer.openrouter.pending';
+const CODE = 'otomancer.openrouter.code';
 
 export interface SessionLike {
   getItem(key: string): string | null;

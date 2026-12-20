@@ -9,7 +9,7 @@ export interface KeyStorage {
   removeItem(key: string): void;
 }
 
-export const KEYS_KEY = 'llm-synth.keys';
+export const KEYS_KEY = 'otomancer.keys';
 export const KEYS_VERSION = 1;
 
 export interface KeyEntry {

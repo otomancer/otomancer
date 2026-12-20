@@ -1,8 +1,8 @@
 // Editing a Patch's Macros: pure functions on immutable Patches (docs/patch-schema.md, Macros; docs/ui.md, Assigning a
 // Macro target). The rules live here: a target is a `float` parameter, unique within its Macro, at most 8 per Macro,
 // with a bipolar amount of -100..+100 % of the parameter's normalized range.
-import { definition, realToNormalized } from '@llm-synth/schema';
-import type { PatchJson } from '@llm-synth/schema';
+import { definition, realToNormalized } from '@otomancer/schema';
+import type { PatchJson } from '@otomancer/schema';
 import type { ParamValue } from './params.ts';
 
 export const MACRO_MAX_TARGETS = definition.macros.maxTargets;

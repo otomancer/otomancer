@@ -4,7 +4,7 @@
 #include <cstdio>
 #include <cstring>
 
-#include "llm_synth.h"
+#include "otomancer.h"
 #include "patch_schema.h"
 
 namespace llmsynth::bench {

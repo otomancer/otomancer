@@ -60,7 +60,7 @@ test('an empty overlay text is a problem', () => {
 });
 
 test('the generator writes one message file per language, from the schema and every schema/i18n overlay', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'llm-synth-msgs-'));
+  const dir = mkdtempSync(join(tmpdir(), 'otomancer-msgs-'));
   const written = writeGenerated(definition, dir, { fr: complete('-fr') });
   assert.deepEqual(written.filter((n) => n.startsWith('messages/')).sort(), ['messages/en.json', 'messages/fr.json']);
   assert.equal(JSON.parse(readFileSync(join(dir, 'messages/fr.json'), 'utf8')).param_filter_cutoff, 'filter.cutoff-fr');

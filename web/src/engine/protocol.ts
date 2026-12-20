@@ -64,7 +64,7 @@ export interface EngineProcessorOptions {
   readonly module: WebAssembly.Module;
 }
 
-export const processorName = 'llm-synth-engine';
+export const processorName = 'otomancer-engine';
 
 /** The slice of MessagePort both sides use, so tests can substitute a fake. */
 export interface MessagePortLike {

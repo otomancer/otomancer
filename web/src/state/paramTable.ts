@@ -1,5 +1,5 @@
 // Which rows the Edit table shows: search over id and meaning, a group filter, and "changed only".
-import type { Definition, PatchJson } from '@llm-synth/schema';
+import type { Definition, PatchJson } from '@otomancer/schema';
 import { paramValue } from './params.ts';
 
 export interface TableParam {

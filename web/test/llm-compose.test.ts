@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition, initPatch, llmJsonSchema, llmToPatch } from '@llm-synth/schema';
+import { definition, initPatch, llmJsonSchema, llmToPatch } from '@otomancer/schema';
 import { CONTRACT_VERSION, DIRECTIONS, composeRequest, systemPrompt } from '../src/llm/compose.ts';
 import { fewShotPairs } from '../src/llm/fewShot.ts';
 import { validatePatch } from '../src/validation/validate.ts';

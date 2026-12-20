@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizedToReal } from '@llm-synth/schema';
-import { uiGroups, uiParams } from '@llm-synth/schema/generated/ui-metadata.ts';
-import { paramNum } from '@llm-synth/schema/generated/patch-types.ts';
-import type { Patch } from '@llm-synth/schema/generated/patch-types.ts';
+import { normalizedToReal } from '@otomancer/schema';
+import { uiGroups, uiParams } from '@otomancer/schema/generated/ui-metadata.ts';
+import { paramNum } from '@otomancer/schema/generated/patch-types.ts';
+import type { Patch } from '@otomancer/schema/generated/patch-types.ts';
 import { cutoffAtHalf } from '../src/index.ts';
 
 test('the web app consumes the generated schema outputs', () => {

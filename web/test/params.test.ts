@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
 import { effectiveDiffers, fromEngineValue, normalizeValue, paramValue, toEngineValue, withParam } from '../src/state/params.ts';
 import { loadInit } from '../src/factory/factory.ts';
 

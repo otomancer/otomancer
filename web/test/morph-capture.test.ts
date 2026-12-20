@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { definition, encodePatchJson } from '@llm-synth/schema';
+import { definition, encodePatchJson } from '@otomancer/schema';
 import { Core } from '../src/engine/core.ts';
 import { loadFactory } from '../src/factory/factory.ts';
 import { compileCore } from './support/wasm.ts';

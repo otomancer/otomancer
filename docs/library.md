@@ -78,7 +78,7 @@ There are three file shapes, and import recognises all of them.
 |---|---|---|
 | **bare Patch** | the canonical Patch JSON, with the label's name | single-sound export, provenance toggle off (default) |
 | **Patch with provenance** | `{ "patch": {…}, "provenance": {…} }` | single-sound export, provenance toggle on |
-| **Library backup** | `{ "format": "llm-synth-library", "version": 1, "exportedAt", "entries": [...], "generations": [...], "favourites": [...] }` | Export of the whole Library |
+| **Library backup** | `{ "format": "otomancer-library", "version": 1, "exportedAt", "entries": [...], "generations": [...], "favourites": [...] }` | Export of the whole Library |
 
 - A backup always includes provenance and Generation records, with Prompts, usage and costs. It keeps local ids, because they are valid there. It never includes settings or API keys.
 - Outside a backup, provenance travels only as text, never as local ids.

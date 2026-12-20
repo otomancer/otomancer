@@ -1,5 +1,5 @@
-// The C ABI (include/llm_synth.h) over a single static Engine: no heap anywhere.
-#include "llm_synth.h"
+// The C ABI (include/otomancer.h) over a single static Engine: no heap anywhere.
+#include "otomancer.h"
 
 #include <cmath>
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition, llmJsonSchema } from '@llm-synth/schema';
+import { definition, llmJsonSchema } from '@otomancer/schema';
 import { createGeminiAdapter } from '../src/llm/gemini.ts';
 import type { LlmRequest, StreamFetch } from '../src/llm/adapter.ts';
 import { DEFAULT_MODEL } from '../src/providers/models.ts';

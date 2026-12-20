@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { definition, initPatch, llmToPatch } from '@llm-synth/schema';
+import { definition, initPatch, llmToPatch } from '@otomancer/schema';
 import { loadFactory } from '../src/factory/factory.ts';
 import type { FactoryEntry } from '../src/factory/factory.ts';
 import { fewShotPairs } from '../src/llm/fewShot.ts';

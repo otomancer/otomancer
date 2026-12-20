@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
 import { coverOf } from '../src/state/cover.ts';
-import { definition } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
 import { createGenerator } from '../src/state/generation.ts';
 import type { GeneratorDeps, GeneratorState } from '../src/state/generation.ts';
 import { createLibrary } from '../src/library/library.ts';

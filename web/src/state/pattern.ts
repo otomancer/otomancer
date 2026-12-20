@@ -1,7 +1,7 @@
 // Editing a Patch's Tempo and Pattern: pure functions on immutable Patches (docs/patch-schema.md, Tempo and Pattern).
 // The ranges come from the schema definition, so the rules cannot drift from the core's clamping.
-import { definition } from '@llm-synth/schema';
-import type { PatchJson } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
+import type { PatchJson } from '@otomancer/schema';
 
 export type PatternField = 'mode' | 'root' | 'order' | 'octaves' | 'division' | 'swing';
 /** The four lanes of the step editor. */

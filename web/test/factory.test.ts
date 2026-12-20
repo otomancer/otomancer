@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition, encodePatchBlob, initPatch } from '@llm-synth/schema';
+import { definition, encodePatchBlob, initPatch } from '@otomancer/schema';
 import { loadFactory, loadInit } from '../src/factory/factory.ts';
 import { patchToBlob, validatePatch } from '../src/validation/validate.ts';
 

@@ -1,7 +1,7 @@
 // Seams: the nearest-neighbour baseline with the embedding injected, and the keyword rule table. Both pure.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition, initPatch } from '@llm-synth/schema';
+import { definition, initPatch } from '@otomancer/schema';
 import { validatePatch } from '../../web/src/validation/validate.ts';
 import { withParam } from '../../web/src/state/params.ts';
 import { keywordRefine, nearestNeighbour } from '../src/baseline.ts';

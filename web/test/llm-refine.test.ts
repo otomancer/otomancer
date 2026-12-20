@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition, llmToPatch, patchToLlm } from '@llm-synth/schema';
-import type { PatchJson } from '@llm-synth/schema';
+import { definition, llmToPatch, patchToLlm } from '@otomancer/schema';
+import type { PatchJson } from '@otomancer/schema';
 import { createMockAdapter, streamScript } from '../src/llm/mock.ts';
 import { composeRequest, DIRECTIONS } from '../src/llm/compose.ts';
 import { runVariation } from '../src/llm/variation.ts';

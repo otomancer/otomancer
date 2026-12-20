@@ -3,7 +3,7 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { definition, initPatch } from '@llm-synth/schema';
+import { definition, initPatch } from '@otomancer/schema';
 import { runEvaluation } from '../../src/run.ts';
 import { scriptedProvider } from './provider.ts';
 

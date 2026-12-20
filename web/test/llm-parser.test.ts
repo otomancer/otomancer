@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition, initPatch, patchToLlm } from '@llm-synth/schema';
-import type { LlmShape } from '@llm-synth/schema';
+import { definition, initPatch, patchToLlm } from '@otomancer/schema';
+import type { LlmShape } from '@otomancer/schema';
 import { createProgressParser } from '../src/llm/parser.ts';
 import type { Progress } from '../src/llm/parser.ts';
 

@@ -14,7 +14,7 @@
   /** @type {Map<string, string>} file name -> object URL, so that no name reaches the page */ let audio;
   /** @type {State} */ let state;
 
-  const storageKey = () => `llm-synth-listen:${manifest.session}`;
+  const storageKey = () => `otomancer-listen:${manifest.session}`;
   const save = () => localStorage.setItem(storageKey(), JSON.stringify(state));
 
   /**

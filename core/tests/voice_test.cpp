@@ -4,7 +4,7 @@
 #include <vector>
 
 #include "check.h"
-#include "llm_synth.h"
+#include "otomancer.h"
 #include "patch_schema.h"
 
 using namespace llmsynth::schema;

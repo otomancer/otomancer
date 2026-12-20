@@ -1,8 +1,8 @@
 // The app's single source of truth for the current Patch (docs/architecture.md, State ownership and Undo / redo).
 // The Patch is an immutable value; edits make new ones and tell the engine, which never owns state.
 // The undo stack holds one step per gesture, as before/after Patch snapshots.
-import { findParam } from '@llm-synth/schema';
-import type { Definition, PatchJson } from '@llm-synth/schema';
+import { findParam } from '@otomancer/schema';
+import type { Definition, PatchJson } from '@otomancer/schema';
 import { patchToBlob } from '../validation/validate.ts';
 import { assignOffset, removeTarget, renameMacro, setTargetAmount } from './macros.ts';
 import type { MacroRefusal } from './macros.ts';

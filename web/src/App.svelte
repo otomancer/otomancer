@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { definition } from '@llm-synth/schema';
+  import { definition } from '@otomancer/schema';
   import { loadInit } from './factory/factory.ts';
   import { createLibrary } from './library/library.ts';
   import type { ChannelLike, LibraryEnvironment } from './library/library.ts';
@@ -70,7 +70,7 @@
   import { reasonText } from './ui/reasons.ts';
   import { decodeShare, SHARE_PREFIX } from './library/transfer.ts';
   import type { ImportSummary } from './library/library.ts';
-  import type { PatchJson } from '@llm-synth/schema';
+  import type { PatchJson } from '@otomancer/schema';
   import type { Provenance } from './library/entry.ts';
   import type { RefineSource } from './llm/refine.ts';
 
@@ -132,7 +132,7 @@
       indexedDB: guard(() => (typeof indexedDB === 'undefined' ? undefined : indexedDB)),
       local: settingsStorage,
       storageManager: guard(() => (typeof navigator === 'undefined' ? undefined : navigator.storage)),
-      openChannel: typeof BroadcastChannel === 'undefined' ? null : () => new BroadcastChannel('llm-synth-library') as unknown as ChannelLike,
+      openChannel: typeof BroadcastChannel === 'undefined' ? null : () => new BroadcastChannel('otomancer-library') as unknown as ChannelLike,
     };
   }
   // Factory text follows the UI language: the same Patches, shown (and sent out) with their translated texts.
@@ -355,7 +355,7 @@
   }
   /** Downloads the whole Library as a backup (also what "Export now" offers after a failed write). */
   async function exportNow() {
-    download('llm-synth-library.json', await library.backup());
+    download('otomancer-library.json', await library.backup());
   }
 
   // An edited, unsaved sound is not the Library entry it came from: it takes neither its id nor its provenance as a parent.

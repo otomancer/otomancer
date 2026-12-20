@@ -4,8 +4,8 @@
 // Each run gets its own directory, written after every Prompt, so an interrupted run keeps what it paid for.
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { definition } from '@llm-synth/schema';
-import type { PatchJson } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
+import type { PatchJson } from '@otomancer/schema';
 import type { Adapter, AdapterConfig, LlmRequest, StreamFetch, Usage } from '../../web/src/llm/adapter.ts';
 import { createAdapter } from '../../web/src/llm/adapters.ts';
 import { createCompatibleAdapter } from '../../web/src/llm/compatible.ts';

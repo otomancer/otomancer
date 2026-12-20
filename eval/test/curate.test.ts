@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { PatchJson } from '@llm-synth/schema';
+import type { PatchJson } from '@otomancer/schema';
 import { add, check, formatReport, readFactoryFiles, renderLufs, sync } from '../src/curate.ts';
 import type { Locations } from '../src/curate.ts';
 import { bundledSlugs, levelPatch, sentenceCount, syncBundle } from '../src/factorySet.ts';

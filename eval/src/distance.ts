@@ -1,6 +1,6 @@
 // How far apart two Patches are, in normalized space (docs/testing.md, Contract levers, Directions).
-import { definition, realToNormalized } from '@llm-synth/schema';
-import type { PatchJson } from '@llm-synth/schema';
+import { definition, realToNormalized } from '@otomancer/schema';
+import type { PatchJson } from '@otomancer/schema';
 import { paramValue } from '../../web/src/state/params.ts';
 
 /** The mean absolute difference over the normalized `float` parameters, plus the fraction of differing enum values. */

@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeLayout, definition, encodePatchBlob, encodePatchJson, initPatch } from '@llm-synth/schema';
+import { computeLayout, definition, encodePatchBlob, encodePatchJson, initPatch } from '@otomancer/schema';
 import { loadInit } from '../src/factory/factory.ts';
-import { uiParams } from '@llm-synth/schema/generated/ui-metadata.ts';
+import { uiParams } from '@otomancer/schema/generated/ui-metadata.ts';
 import { Core } from '../src/engine/core.ts';
 import { WorkletEngine } from '../src/engine/workletEngine.ts';
 import { FakePort } from './support/fakePort.ts';

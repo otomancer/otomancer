@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { definition, llmToPatch, patchToLlm } from '@llm-synth/schema';
+import { definition, llmToPatch, patchToLlm } from '@otomancer/schema';
 import { createAdapter } from '../src/llm/adapters.ts';
 import { DIRECTIONS, composeRequest } from '../src/llm/compose.ts';
 import { refinementInput } from '../src/llm/refine.ts';

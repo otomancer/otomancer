@@ -12,9 +12,9 @@
 // the request carries it and its text chain, undeclared Macro and Pattern changes are restored, and the card lists what
 // changed. While Morph is engaged the composer targets B ([Generation during Morph](../../../docs/generation-contract.md#generation-during-morph)):
 // the first Variation replaces B, clicking a card makes it B, a Refinement refines B, and none of it is an undo step.
-import { definition } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
 import type { Adapter } from '../llm/adapter.ts';
-import type { PatchJson } from '@llm-synth/schema';
+import type { PatchJson } from '@otomancer/schema';
 import { DIRECTIONS, MAX_VARIATIONS } from '../llm/compose.ts';
 import { fanOut } from '../llm/fanOut.ts';
 import type { Progress } from '../llm/parser.ts';

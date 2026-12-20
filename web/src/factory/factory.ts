@@ -1,8 +1,8 @@
 // The bundled, read-only factory asset ([Library v1, Factory Patches](../../../docs/library.md#factory-patches)).
 // Every entry goes through `validation` with the import rules (clamp, never repair): a factory Patch that needs
 // correction is a bug in the asset, so it throws instead of loading.
-import { definition } from '@llm-synth/schema';
-import type { Definition, PatchJson } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
+import type { Definition, PatchJson } from '@otomancer/schema';
 // factory-imports:start
 import initEntry from '../../../content/factory/init.json' with { type: 'json' };
 import entry1 from '../../../content/factory/glacier-pad.json' with { type: 'json' };

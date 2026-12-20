@@ -65,7 +65,7 @@
 </script>
 
 <header class="topbar">
-  <h1>LLM Synth</h1>
+  <h1>Otomancer</h1>
   <span class="views" role="group" aria-label={t(m.view_label)} title={t(m.view_title)}>
     <button type="button" data-testid="view-generate" aria-pressed={mode === 'generate'} onclick={() => onmode('generate')}>{t(m.view_generate)}</button>
     <button type="button" data-testid="view-perform" aria-pressed={mode === 'perform'} onclick={() => onmode('perform')}>{t(m.view_perform)}</button>

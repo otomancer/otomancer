@@ -100,19 +100,19 @@ test('the chosen language is saved in the versioned settings object and read bac
   assert.equal(loadSavedLanguage(storage), null);
   saveLanguage(storage, 'it');
   assert.equal(loadSavedLanguage(storage), 'it');
-  assert.equal(JSON.parse(storage.data['llm-synth.settings']!).version, 1);
+  assert.equal(JSON.parse(storage.data['otomancer.settings']!).version, 1);
 });
 
 test('saving the language keeps the other settings', () => {
-  const storage = memoryStorage({ 'llm-synth.settings': JSON.stringify({ version: 1, tempoLock: true }) });
+  const storage = memoryStorage({ 'otomancer.settings': JSON.stringify({ version: 1, tempoLock: true }) });
   saveLanguage(storage, 'fr');
-  assert.deepEqual(JSON.parse(storage.data['llm-synth.settings']!), { version: 1, tempoLock: true, language: 'fr' });
+  assert.deepEqual(JSON.parse(storage.data['otomancer.settings']!), { version: 1, tempoLock: true, language: 'fr' });
 });
 
 test('corrupt or unavailable storage means no saved language, not an error', () => {
-  assert.equal(loadSavedLanguage(memoryStorage({ 'llm-synth.settings': '{nope' })), null);
-  assert.equal(loadSavedLanguage(memoryStorage({ 'llm-synth.settings': '[1]' })), null);
-  assert.equal(loadSavedLanguage(memoryStorage({ 'llm-synth.settings': '{"language":7}' })), null);
+  assert.equal(loadSavedLanguage(memoryStorage({ 'otomancer.settings': '{nope' })), null);
+  assert.equal(loadSavedLanguage(memoryStorage({ 'otomancer.settings': '[1]' })), null);
+  assert.equal(loadSavedLanguage(memoryStorage({ 'otomancer.settings': '{"language":7}' })), null);
   const broken: KeyValueStorage = {
     getItem: () => {
       throw new Error('denied');

@@ -6,7 +6,7 @@
 // - A rejected schema is not a failure yet: the call is made again in unconstrained JSON mode (free, not the retry) and
 //   the caller is told so it can remember the model. A rejection in that mode too is final.
 import { NO_USAGE } from './adapter.ts';
-import type { PatchJson } from '@llm-synth/schema';
+import type { PatchJson } from '@otomancer/schema';
 import type { Adapter, LlmRequest, Usage } from './adapter.ts';
 import { runVariation } from './variation.ts';
 import type { FailureClass, Limits, VariationResult } from './variation.ts';

@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
 import { bindEngineToStore } from '../src/state/engineSync.ts';
 import { createPatchStore } from '../src/state/patchStore.ts';
 import { paramValue } from '../src/state/params.ts';
 import { loadInit } from '../src/factory/factory.ts';
 import { noPattern } from '../src/engine/protocol.ts';
 import type { EngineHost, EngineSnapshot, EngineStatus } from '../src/engine/engineHost.ts';
-import { encodePatchJson } from '@llm-synth/schema';
+import { encodePatchJson } from '@otomancer/schema';
 
 /** An EngineHost that records what the app sent and whose status a test drives. A restart goes failed -> loading. */
 class FakeHost implements EngineHost {

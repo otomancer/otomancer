@@ -1,5 +1,5 @@
 {
-  "name": "@llm-synth/schema",
+  "name": "@otomancer/schema",
   "version": "0.0.0",
   "private": true,
   "type": "module",

@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { PatchJson } from '@llm-synth/schema';
+import type { PatchJson } from '@otomancer/schema';
 import { runNative } from '../../scripts/lib/render.ts';
 import { bundleOrder, bundledSlugs, checkEntry, formatReport, isSlug, levelPatch, loadFactorySet, loudnessProblem, parseFactorySet, setReport, syncBundle } from './factorySet.ts';
 import type { FactoryFile, FactorySet, Measure, SetReport } from './factorySet.ts';

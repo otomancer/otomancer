@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
 import { contentHash } from '../src/library/hash.ts';
 import { migratePatch, MIGRATIONS } from '../src/library/migrate.ts';
 import { loadInit } from '../src/factory/factory.ts';

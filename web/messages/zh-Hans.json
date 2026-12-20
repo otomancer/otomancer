@@ -395,7 +395,7 @@
   "openrouter_failed_rejected": "OpenRouter 拒绝了授权。请重新开始。",
   "openrouter_failed_network": "无法连接 OpenRouter。请重新开始。",
   "oauth_title": "OpenRouter 连接",
-  "oauth_done": "已发送到 LLM Synth。你可以关闭此窗口。",
+  "oauth_done": "已发送到 Otomancer。你可以关闭此窗口。",
   "oauth_nocode": "OpenRouter 未授权此连接。你可以关闭此窗口。",
   "origin_help_title": "应用无法连接服务器？请允许此来源",
   "origin_help_copy": "复制",

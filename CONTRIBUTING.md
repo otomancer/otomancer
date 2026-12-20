@@ -1,6 +1,6 @@
-# Contributing to LLM Synth
+# Contributing to Otomancer
 
-"LLM Synth" is a working name. The project is pre-release, so the most useful contributions are small and concrete.
+The project is pre-release, so the most useful contributions are small and concrete.
 
 ## Translation corrections
 

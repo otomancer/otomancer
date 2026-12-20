@@ -3,8 +3,8 @@
 // Variation's direction). The schema goes into the provider's structured-output field, which the adapter translates.
 // A Refinement uses the same prefix; its variable part adds the current Patch and the text chain, and its schema starts
 // with `changesMacros` / `changesPattern` ([Refinement](../../../docs/generation-contract.md#refinement)).
-import { definition, llmJsonSchema, patchToLlm } from '@llm-synth/schema';
-import type { LlmShape, PatchJson } from '@llm-synth/schema';
+import { definition, llmJsonSchema, patchToLlm } from '@otomancer/schema';
+import type { LlmShape, PatchJson } from '@otomancer/schema';
 import type { LlmRequest } from './adapter.ts';
 import { fewShotPairs } from './fewShot.ts';
 
@@ -170,7 +170,7 @@ export function composeRequest(input: ComposeInput): ComposedRequest {
     schemaName: SCHEMA_NAME,
     unconstrained,
     maxOutputTokens: MAX_OUTPUT_TOKENS,
-    cacheKey: `llm-synth-${CONTRACT_VERSION}-${input.shape}${refining ? '-refine' : ''}${unconstrained ? '-free' : ''}`,
+    cacheKey: `otomancer-${CONTRACT_VERSION}-${input.shape}${refining ? '-refine' : ''}${unconstrained ? '-free' : ''}`,
     contractVersion: CONTRACT_VERSION,
   };
 }

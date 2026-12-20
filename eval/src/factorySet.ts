@@ -2,8 +2,8 @@
 // of the factory batch, which the harness runs as evaluation run 0.
 import { readFileSync } from 'node:fs';
 import { LOUDNESS_TARGET_LUFS, LOUDNESS_TOLERANCE_LU } from '../../scripts/lib/render.ts';
-import { definition } from '@llm-synth/schema';
-import type { PatchJson } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
+import type { PatchJson } from '@otomancer/schema';
 import { validatePatch } from '../../web/src/validation/validate.ts';
 import type { EvalPrompt, PromptSet } from './promptSet.ts';
 

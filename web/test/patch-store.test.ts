@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition, initPatch } from '@llm-synth/schema';
-import type { PatchJson } from '@llm-synth/schema';
+import { definition, initPatch } from '@otomancer/schema';
+import type { PatchJson } from '@otomancer/schema';
 import { createPatchStore } from '../src/state/patchStore.ts';
 import { paramValue } from '../src/state/params.ts';
 import { loadInit } from '../src/factory/factory.ts';

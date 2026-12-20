@@ -1,5 +1,5 @@
 // Native <-> WASM parity on every Patch the render checks cover (Init, fixtures, and the factory asset once it
-// exists): residual <= -80 dB relative to the signal, over the whole render and over its worst 4096-frame window. Needs build/core/llm_render and build/wasm/llm_synth_core.wasm.
+// exists): residual <= -80 dB relative to the signal, over the whole render and over its worst 4096-frame window. Needs build/core/llm_render and build/wasm/otomancer_core.wasm.
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

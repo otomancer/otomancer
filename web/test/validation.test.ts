@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition, initPatch } from '@llm-synth/schema';
-import type { PatchJson } from '@llm-synth/schema';
+import { definition, initPatch } from '@otomancer/schema';
+import type { PatchJson } from '@otomancer/schema';
 import { validatePatch } from '../src/validation/validate.ts';
 
 // Hand-written fixtures: a Patch is a plain JSON value, edited here through small helpers.

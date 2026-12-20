@@ -9,6 +9,6 @@ const WEB = fileURLToPath(new URL('../../web/', import.meta.url));
 test('no app source imports the harness, and the app has no dependency on it', () => {
   const sources = readdirSync(`${WEB}src`, { recursive: true, encoding: 'utf8' }).filter((f) => /\.(ts|js|svelte)$/.test(f));
   assert.ok(sources.length > 20);
-  for (const f of sources) assert.doesNotMatch(readFileSync(`${WEB}src/${f}`, 'utf8'), /(?:from|import\()\s*['"][^'"]*(?:\beval\/|@llm-synth\/eval)|\/embeddings\b/, f);
-  assert.ok(!readFileSync(`${WEB}package.json`, 'utf8').includes('@llm-synth/eval'));
+  for (const f of sources) assert.doesNotMatch(readFileSync(`${WEB}src/${f}`, 'utf8'), /(?:from|import\()\s*['"][^'"]*(?:\beval\/|@otomancer\/eval)|\/embeddings\b/, f);
+  assert.ok(!readFileSync(`${WEB}package.json`, 'utf8').includes('@otomancer/eval'));
 });

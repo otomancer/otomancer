@@ -6,7 +6,7 @@
 #include <new>
 
 #include "check.h"
-#include "llm_synth.h"
+#include "otomancer.h"
 #include "patch_schema.h"
 
 static long g_allocations = 0;

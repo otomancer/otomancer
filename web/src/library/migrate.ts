@@ -1,7 +1,7 @@
 // Lazy migrations on read ([Library v1, Migrations](../../../docs/library.md#migrations)). Entries store the Patch at the
 // `schemaVersion` it was created with; this chain of pure N -> N+1 steps runs on every load and never rewrites the
 // stored original, so a faulty migration can be fixed later.
-import { definition } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
 
 export type RawPatch = Record<string, unknown>;
 /** Step N upgrades a Patch at `schemaVersion` N to N+1. */

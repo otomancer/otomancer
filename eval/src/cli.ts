@@ -22,7 +22,7 @@ const USAGE = `usage: pnpm eval --provider <name> [options]
   --only ID,ID          only these Prompts (a partial run, judged against no bar)
   --no-noise-floor      skip the repeat of Variation 1
   --out DIR             where the run directory is made (default: eval/runs)
-keys: ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY, LLM_SYNTH_ENDPOINT_API_KEY
+keys: ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, OPENROUTER_API_KEY, OTOMANCER_ENDPOINT_API_KEY
 `;
 
 const EFFORTS = ['low', 'medium', 'high'] as const;

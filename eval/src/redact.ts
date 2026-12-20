@@ -7,10 +7,10 @@ export const KEY_VARIABLES = {
   openai: 'OPENAI_API_KEY',
   gemini: 'GEMINI_API_KEY',
   openrouter: 'OPENROUTER_API_KEY',
-  ollama: 'LLM_SYNTH_ENDPOINT_API_KEY',
-  llamacpp: 'LLM_SYNTH_ENDPOINT_API_KEY',
-  lmstudio: 'LLM_SYNTH_ENDPOINT_API_KEY',
-  custom: 'LLM_SYNTH_ENDPOINT_API_KEY',
+  ollama: 'OTOMANCER_ENDPOINT_API_KEY',
+  llamacpp: 'OTOMANCER_ENDPOINT_API_KEY',
+  lmstudio: 'OTOMANCER_ENDPOINT_API_KEY',
+  custom: 'OTOMANCER_ENDPOINT_API_KEY',
 } as const;
 
 /**

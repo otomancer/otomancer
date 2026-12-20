@@ -2,7 +2,7 @@
 // the normalized `float` parameters, plus the fraction of differing enum values. Expected values are worked by hand.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition, initPatch } from '@llm-synth/schema';
+import { definition, initPatch } from '@otomancer/schema';
 import { patchDistance } from '../src/distance.ts';
 import { withParam } from '../../web/src/state/params.ts';
 

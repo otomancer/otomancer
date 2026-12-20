@@ -59,12 +59,12 @@ async function embeddings() {
 }
 
 test('the endpoint key never goes to OpenAI, however its URL is spelled; the OpenAI key goes nowhere else', () => {
-  const env = { OPENAI_API_KEY: 'openai-key', LLM_SYNTH_ENDPOINT_API_KEY: 'endpoint-key' };
+  const env = { OPENAI_API_KEY: 'openai-key', OTOMANCER_ENDPOINT_API_KEY: 'endpoint-key' };
   for (const url of ['https://api.openai.com/v1', 'https://api.openai.com/v1/', 'HTTPS://API.OpenAI.com:443/v1', 'https://api.openai.com./v1//', 'https://api.openai.com/V1', 'https://api.openai.com']) {
     assert.deepEqual(embeddingKey(url, env), { variable: 'OPENAI_API_KEY', key: 'openai-key', required: true }, url);
   }
   for (const url of ['http://127.0.0.1:11434/v1', 'https://api.openai.com.example.org/v1', 'https://example.org/api.openai.com/v1']) {
-    assert.deepEqual(embeddingKey(url, env), { variable: 'LLM_SYNTH_ENDPOINT_API_KEY', key: 'endpoint-key', required: false }, url);
+    assert.deepEqual(embeddingKey(url, env), { variable: 'OTOMANCER_ENDPOINT_API_KEY', key: 'endpoint-key', required: false }, url);
   }
 });
 
@@ -111,7 +111,7 @@ test('usage errors exit 2; a base URL that is not safe is refused without printi
     assert.equal(r.status, 2, `${args.join(' ')}: ${r.output}`);
     assert.match(r.output, /usage:/);
   }
-  const r = await cli(['prepare', 'nowhere', '--embed-url', 'http://example.com/v1'], { LLM_SYNTH_ENDPOINT_API_KEY: 'endpoint-SENTINEL' });
+  const r = await cli(['prepare', 'nowhere', '--embed-url', 'http://example.com/v1'], { OTOMANCER_ENDPOINT_API_KEY: 'endpoint-SENTINEL' });
   assert.equal(r.status, 1);
   assert.match(r.output, /base URL/);
   assert.ok(!r.output.includes('SENTINEL'));

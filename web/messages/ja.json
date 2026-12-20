@@ -395,7 +395,7 @@
   "openrouter_failed_rejected": "OpenRouterが認可を拒否しました。最初からやり直してください。",
   "openrouter_failed_network": "OpenRouterに接続できませんでした。最初からやり直してください。",
   "oauth_title": "OpenRouter接続",
-  "oauth_done": "LLM Synth に送信しました。このウィンドウは閉じて構いません。",
+  "oauth_done": "Otomancer に送信しました。このウィンドウは閉じて構いません。",
   "oauth_nocode": "OpenRouterが接続を認可しませんでした。このウィンドウは閉じて構いません。",
   "origin_help_title": "アプリがサーバーに接続できませんか? このオリジンを許可してください",
   "origin_help_copy": "コピー",

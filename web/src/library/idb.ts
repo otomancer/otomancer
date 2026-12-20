@@ -1,7 +1,7 @@
 // A thin promise wrapper over IndexedDB, in the spirit of `idb` (no ORM). The database version tracks only the store
 // layout and is independent of the Patch `schemaVersion` ([Library v1, Storage](../../../docs/library.md#storage)).
 
-export const DB_NAME = 'llm-synth-library';
+export const DB_NAME = 'otomancer-library';
 /** Bumped only when the set of object stores changes. */
 export const DB_VERSION = 1;
 export const STORES = ['entries', 'generations'] as const;

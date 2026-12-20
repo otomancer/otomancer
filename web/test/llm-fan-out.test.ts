@@ -1,7 +1,7 @@
 // The fan-out of a Generation and its record, shared by the app (`state/generation.ts`) and the evaluation harness.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
 import { CONTRACT_VERSION, DIRECTIONS } from '../src/llm/compose.ts';
 import { fanOut } from '../src/llm/fanOut.ts';
 import type { FanOutInput } from '../src/llm/fanOut.ts';

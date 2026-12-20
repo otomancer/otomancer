@@ -1,8 +1,8 @@
 // The procedural cover of a Patch (docs/ui.md, Visualizations): a small drawing computed from the Engine values alone,
 // so the same sound always has the same picture. It is data; ui/Cover.svelte draws it as inline SVG. The names, Macros,
 // Pattern and Tempo do not take part. No image model is involved.
-import { findParam } from '@llm-synth/schema';
-import type { NumberSpec } from '@llm-synth/schema';
+import { findParam } from '@otomancer/schema';
+import type { NumberSpec } from '@otomancer/schema';
 
 /** Coordinates are in a 100 x 40 box, the shape of a card cover. */
 export interface Cover {

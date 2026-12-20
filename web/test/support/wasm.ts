@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const wasmPath = fileURLToPath(new URL('../../../build/wasm/llm_synth_core.wasm', import.meta.url));
+const wasmPath = fileURLToPath(new URL('../../../build/wasm/otomancer_core.wasm', import.meta.url));
 
 /** The real core, compiled from the WASM build. The tests need `pnpm build:wasm` first. */
 export function compileCore(): WebAssembly.Module {

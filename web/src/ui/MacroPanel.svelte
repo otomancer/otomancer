@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { PatchJson } from '@llm-synth/schema';
+  import type { PatchJson } from '@otomancer/schema';
   import type { PatchStore } from '../state/patchStore.ts';
   import { MACRO_MAX_TARGETS } from '../state/macros.ts';
   import * as m from '../paraglide/messages.js';

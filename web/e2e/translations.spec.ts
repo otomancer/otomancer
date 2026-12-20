@@ -66,7 +66,7 @@ for (const [tag, locale] of [['de', 'de-DE'], ['ja', 'ja-JP']] as const) {
   test.describe(`smoke in ${tag}`, () => {
     test.use({ locale, viewport: { width: 1280, height: 800 } });
     test.beforeEach(async ({ page }) => {
-      await page.addInitScript(() => localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { openai: 'sk-e2e-OVERFLOW-1' } })));
+      await page.addInitScript(() => localStorage.setItem('otomancer.keys', JSON.stringify({ version: 1, keys: { openai: 'sk-e2e-OVERFLOW-1' } })));
     });
 
     test(`smoke: no text overflows its control in ${tag}, and switching the language once keeps a note sounding`, async ({ page }) => {

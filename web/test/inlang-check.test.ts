@@ -18,7 +18,7 @@ function check(project: string): { status: number | null; output: string } {
 }
 
 function withItalian(messages: Record<string, string>, run: (project: string) => void) {
-  const dir = mkdtempSync(join(tmpdir(), 'llm-synth-inlang-'));
+  const dir = mkdtempSync(join(tmpdir(), 'otomancer-inlang-'));
   try {
     cpSync(join(web, 'messages'), join(dir, 'messages'), { recursive: true });
     cpSync(join(web, 'project.inlang/settings.json'), join(dir, 'project.inlang/settings.json'));

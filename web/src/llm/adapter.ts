@@ -1,7 +1,7 @@
 // The adapter interface of the `llm` module ([Generation contract v1, Provider adapters](../../../docs/generation-contract.md#provider-adapters)).
 // An adapter is thin: HTTP and auth, the provider's schema dialect, its streaming protocol, cache markers, and the
 // mapping of stop reasons and errors. Everything else (composition, fan-out, parsing, validation) is shared code above.
-import type { LlmShape } from '@llm-synth/schema';
+import type { LlmShape } from '@otomancer/schema';
 
 export interface AdapterConfig {
   /** The API root, for example `https://api.openai.com/v1`. */

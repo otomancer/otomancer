@@ -1,7 +1,7 @@
 // The two baselines model outputs are listened against (docs/testing.md, Baselines): the nearest factory Patch for a
 // new Prompt, and a small keyword rule table for a Refinement. Evaluation only.
-import { definition, findParam } from '@llm-synth/schema';
-import type { PatchJson } from '@llm-synth/schema';
+import { definition, findParam } from '@otomancer/schema';
+import type { PatchJson } from '@otomancer/schema';
 import type { FactoryEntry } from '../../web/src/factory/factory.ts';
 import { normalizeValue, paramValue, withParam } from '../../web/src/state/params.ts';
 import type { Embedder } from './embed.ts';

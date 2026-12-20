@@ -1,7 +1,7 @@
 # Daisy Seed3 benchmark firmware, libDaisy conventions (the Makefile of libDaisy's examples). NOT BUILT YET: written without
 # the ARM toolchain or a libDaisy checkout at hand. Use build.sh (it checks the toolchain, builds libDaisy, refuses
 # fast-math, prints the size) or call make directly after `pnpm bench:prepare`. README.md has the whole procedure.
-TARGET = llm_synth_bench
+TARGET = otomancer_bench
 
 # Where libDaisy is checked out and built (make -C $(LIBDAISY_DIR)).
 LIBDAISY_DIR ?= ../../../libDaisy

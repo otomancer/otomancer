@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { PatchJson } from '@llm-synth/schema';
+  import type { PatchJson } from '@otomancer/schema';
   import type { EngineHost, EngineSnapshot } from '../engine/engineHost.ts';
   import type { PatchStore } from '../state/patchStore.ts';
   import {

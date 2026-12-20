@@ -1,6 +1,6 @@
 // The frozen Prompt set, `eval/prompts.json`, with the starting Patch of each Refinement read in.
 import { readFileSync } from 'node:fs';
-import type { PatchJson } from '@llm-synth/schema';
+import type { PatchJson } from '@otomancer/schema';
 
 export type Category = 'english' | 'language' | 'refinement' | 'stress';
 

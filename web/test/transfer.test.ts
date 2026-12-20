@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition } from '@llm-synth/schema';
-import type { PatchJson } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
+import type { PatchJson } from '@otomancer/schema';
 import { loadInit } from '../src/factory/factory.ts';
 import { decodeShare, encodeShare, exportPatch, parseTransfer } from '../src/library/transfer.ts';
 import type { Provenance } from '../src/library/entry.ts';
@@ -99,7 +99,7 @@ test('import rejects unknown keys, newer versions and nonsense, with reasons', (
   assert.ok(!newer.ok && /newer version/.test(newer.reason));
   assert.ok(!parseTransfer('{').ok);
   assert.ok(!parseTransfer('[1]').ok);
-  assert.ok(!parseTransfer('{"format":"llm-synth-library","version":2,"entries":[]}').ok);
+  assert.ok(!parseTransfer('{"format":"otomancer-library","version":2,"entries":[]}').ok);
 });
 
 test('a Capture\'s provenance travels as text: both parents with their Prompts, and the Morph position', () => {

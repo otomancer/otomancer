@@ -30,5 +30,5 @@ esac
 echo "APP_TYPE=$app_type, linker script $lds: the default BOOT_NONE image must fit the 128 KB internal flash (README, first-flash risks)"
 
 make -j"$(nproc)" "${MAKE_ARGS[@]}"
-arm-none-eabi-size build/llm_synth_bench.elf | tee /dev/stderr | bash check-size.sh "$lds"
-echo "built build/llm_synth_bench.bin. Also check that .llm_core_bss (about 19 MB) is in SDRAM: arm-none-eabi-objdump -h build/llm_synth_bench.elf"
+arm-none-eabi-size build/otomancer_bench.elf | tee /dev/stderr | bash check-size.sh "$lds"
+echo "built build/otomancer_bench.bin. Also check that .llm_core_bss (about 19 MB) is in SDRAM: arm-none-eabi-objdump -h build/otomancer_bench.elf"

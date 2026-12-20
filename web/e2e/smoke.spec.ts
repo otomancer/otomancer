@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { BrowserContext, Page } from '@playwright/test';
-import { definition, llmToPatch, patchToLlm } from '@llm-synth/schema';
+import { definition, llmToPatch, patchToLlm } from '@otomancer/schema';
 
 // Init and every other factory Patch: the rail's baseline row count on a fresh profile.
 const FACTORY_ROWS = readdirSync(fileURLToPath(new URL('../../content/factory', import.meta.url))).filter((f) => f.endsWith('.json')).length;
@@ -78,7 +78,7 @@ test('the app starts, the engine reaches ready, and a note gives non-silent outp
   });
 
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'LLM Synth' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Otomancer' })).toBeVisible();
 
   // A first gesture resumes the AudioContext; the engine then reports ready.
   await engineReady(page);
@@ -255,7 +255,7 @@ test.describe('language switching', () => {
 test('a failed engine start shows the banner, and Restart engine brings it back with the Patch loaded', async ({ page }) => {
   // The core's .wasm cannot be fetched at first: the same state as a trap, reached from outside.
   let blocked = true;
-  await page.route('**/llm_synth_core.wasm', (route) => (blocked ? route.abort() : route.continue()));
+  await page.route('**/otomancer_core.wasm', (route) => (blocked ? route.abort() : route.continue()));
   await page.goto('/');
   await expect(page.getByTestId('engine-banner')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('engine-banner')).toContainText('Your Patch is safe');
@@ -653,7 +653,7 @@ test('Import and export: a Patch file imports with a summary, the Share dialog o
   await expect(page.getByTestId('share-provenance')).not.toBeChecked();
   await expect(page.getByTestId('share-link')).toHaveValue(/#p1\./);
   const [backup] = await Promise.all([page.waitForEvent('download'), page.getByTestId('rail-export').click()]);
-  expect(backup.suggestedFilename()).toBe('llm-synth-library.json');
+  expect(backup.suggestedFilename()).toBe('otomancer-library.json');
 });
 
 test('Morph: engage, pick B from the rail, the editor is read-only with undo paused, move the position, Capture to the Library, and undo the Capture', async ({ page }) => {
@@ -735,7 +735,7 @@ test('Providers: without a key a banner offers Add key; a key is tested on save,
   await expect(page.getByTestId('key-mask-openai')).not.toContainText('SECRET');
   await expect(page.getByTestId('no-key-banner')).toHaveCount(0);
   // Remembered on this device by default: localStorage, in its own object, never in the settings object.
-  const stored = await page.evaluate(() => ({ keys: localStorage.getItem('llm-synth.keys'), settings: localStorage.getItem('llm-synth.settings'), session: sessionStorage.getItem('llm-synth.keys') }));
+  const stored = await page.evaluate(() => ({ keys: localStorage.getItem('otomancer.keys'), settings: localStorage.getItem('otomancer.settings'), session: sessionStorage.getItem('otomancer.keys') }));
   expect(stored.keys).toContain(secret);
   expect(stored.settings ?? '').not.toContain(secret);
   expect(stored.session).toBeNull();
@@ -751,7 +751,7 @@ test('Providers: without a key a banner offers Add key; a key is tested on save,
   await page.getByTestId('key-input-openai').fill(secret);
   await page.getByTestId('key-save-openai').click();
   await expect(page.getByTestId('key-mask-openai')).toBeVisible();
-  const session = await page.evaluate(() => ({ local: localStorage.getItem('llm-synth.keys'), session: sessionStorage.getItem('llm-synth.keys') }));
+  const session = await page.evaluate(() => ({ local: localStorage.getItem('otomancer.keys'), session: sessionStorage.getItem('otomancer.keys') }));
   expect(session.local).toBeNull();
   expect(session.session).toContain(secret);
   await page.getByTestId('key-forget-openai').click();
@@ -796,7 +796,7 @@ test('a Generation: the Prompt streams into a card, the sound loads as one undo 
   const sse = events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
   const secret = 'sk-e2e-GENERATION-4321';
   const calls: { url: string; authorization: string | undefined; body: string }[] = [];
-  await page.addInitScript((key) => localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { openai: key } })), secret);
+  await page.addInitScript((key) => localStorage.setItem('otomancer.keys', JSON.stringify({ version: 1, keys: { openai: key } })), secret);
   await page.route('https://api.openai.com/**', async (route) => {
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
@@ -894,7 +894,7 @@ test('Variations: three cards in direction order, one failed with its class (aut
     ];
     return events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
   };
-  await page.addInitScript(() => localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { openai: 'sk-e2e-VARIATIONS-1' } })));
+  await page.addInitScript(() => localStorage.setItem('otomancer.keys', JSON.stringify({ version: 1, keys: { openai: 'sk-e2e-VARIATIONS-1' } })));
   await page.route('https://api.openai.com/**', async (route) => {
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
@@ -939,7 +939,7 @@ test('Refine: the toggle names the current Patch, the Patch and its chain go out
     return events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
   };
   const bodies: string[] = [];
-  await page.addInitScript(() => localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { openai: 'sk-e2e-REFINE-1' } })));
+  await page.addInitScript(() => localStorage.setItem('otomancer.keys', JSON.stringify({ version: 1, keys: { openai: 'sk-e2e-REFINE-1' } })));
   await page.route('https://api.openai.com/**', async (route) => {
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
@@ -994,8 +994,8 @@ test('Anthropic: a Generation from the browser carries the browser-direct header
   const secret = 'sk-ant-e2e-SECRET-1234';
   const calls: { url: string; headers: Record<string, string>; body: string }[] = [];
   await page.addInitScript((key) => {
-    localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { anthropic: key } }));
-    localStorage.setItem('llm-synth.settings', JSON.stringify({ version: 1, provider: 'anthropic' }));
+    localStorage.setItem('otomancer.keys', JSON.stringify({ version: 1, keys: { anthropic: key } }));
+    localStorage.setItem('otomancer.settings', JSON.stringify({ version: 1, provider: 'anthropic' }));
     const violations: string[] = [];
     (window as unknown as { __csp: string[] }).__csp = violations;
     document.addEventListener('securitypolicyviolation', (e) => violations.push(e.violatedDirective));
@@ -1077,8 +1077,8 @@ test('a local endpoint: the notice and disclosure, origin help when it cannot be
 
 test('a saved endpoint that refuses for want of credit: the card shows what it said', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { 'endpoint:or@https://openrouter.ai': 'sk-or-e2e-1' } }));
-    localStorage.setItem('llm-synth.settings', JSON.stringify({ version: 1, provider: 'endpoint:or', endpoints: [{ id: 'endpoint:or', preset: 'openrouter', name: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1' }] }));
+    localStorage.setItem('otomancer.keys', JSON.stringify({ version: 1, keys: { 'endpoint:or@https://openrouter.ai': 'sk-or-e2e-1' } }));
+    localStorage.setItem('otomancer.settings', JSON.stringify({ version: 1, provider: 'endpoint:or', endpoints: [{ id: 'endpoint:or', preset: 'openrouter', name: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1' }] }));
   });
   await page.route('https://openrouter.ai/**', (route) =>
     route.request().method() === 'OPTIONS'
@@ -1268,7 +1268,7 @@ test('Perform mode: the Prompt sheet generates pads A-D with the Explanation, ke
     { type: 'response.completed', response: { status: 'completed', usage: { input_tokens: 10, output_tokens: 10, input_tokens_details: { cached_tokens: 0 } } } },
   ];
   const sse = events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
-  await page.addInitScript(() => localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { openai: 'sk-e2e-PERFORM-1' } })));
+  await page.addInitScript(() => localStorage.setItem('otomancer.keys', JSON.stringify({ version: 1, keys: { openai: 'sk-e2e-PERFORM-1' } })));
   await page.route('https://api.openai.com/**', async (route) => {
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
@@ -1455,7 +1455,7 @@ async function stubSlowVariations(page: Page, release: Promise<void>) {
     { type: 'response.completed', response: { status: 'completed', usage: { input_tokens: 10, output_tokens: 10, input_tokens_details: { cached_tokens: 0 } } } },
   ];
   const sse = events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
-  await page.addInitScript(() => localStorage.setItem('llm-synth.keys', JSON.stringify({ version: 1, keys: { openai: 'sk-e2e-PADS-1' } })));
+  await page.addInitScript(() => localStorage.setItem('otomancer.keys', JSON.stringify({ version: 1, keys: { openai: 'sk-e2e-PADS-1' } })));
   await page.route('https://api.openai.com/**', async (route) => {
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });

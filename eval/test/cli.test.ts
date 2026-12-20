@@ -39,7 +39,7 @@ test('a run against a custom endpoint: key from the environment, the preset name
   const out = mkdtempSync(join(tmpdir(), 'llm-eval-cli-'));
   try {
     const args = ['--provider', 'custom', '--base-url', url, '--model', 'local-model', '--only', 'lang-it-1', '--no-noise-floor', '--price', '1,0.1,2', '--out', out];
-    const r = await cli(args, { LLM_SYNTH_ENDPOINT_API_KEY: KEY });
+    const r = await cli(args, { OTOMANCER_ENDPOINT_API_KEY: KEY });
     assert.equal(r.status, 0, r.output);
     assert.deepEqual(seen, Array(4).fill(`Bearer ${KEY}`));
     const [dir] = readdirSync(out);
@@ -71,7 +71,7 @@ test('--factory-batch runs the batch Prompts as run 0, with no noise-floor repea
   const url = `http://127.0.0.1:${(server.address() as { port: number }).port}/v1`;
   const out = mkdtempSync(join(tmpdir(), 'llm-eval-cli-'));
   try {
-    const r = await cli(['--provider', 'custom', '--base-url', url, '--model', 'local-model', '--factory-batch', '--only', 'slot-02', '--out', out], { LLM_SYNTH_ENDPOINT_API_KEY: KEY });
+    const r = await cli(['--provider', 'custom', '--base-url', url, '--model', 'local-model', '--factory-batch', '--only', 'slot-02', '--out', out], { OTOMANCER_ENDPOINT_API_KEY: KEY });
     assert.equal(r.status, 0, r.output);
     assert.equal(calls, 4);
     const [dir] = readdirSync(out);

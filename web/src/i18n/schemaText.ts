@@ -1,6 +1,6 @@
 // The editor's parameter meanings and group names: Paraglide messages generated from the schema (English) and the
 // `schema/i18n` overlays (the other languages), under the keys the schema generator derives from the ids.
-import { groupKey, paramKey } from '@llm-synth/schema';
+import { groupKey, paramKey } from '@otomancer/schema';
 import * as messages from '../paraglide/messages.js';
 import type { MessageFunction } from './languages.ts';
 

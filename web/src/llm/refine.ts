@@ -1,7 +1,7 @@
 // Refinement, app side ([Generation contract v1, Refinement](../../../docs/generation-contract.md#refinement)): what is
 // sent for a Patch, what is restored when the LLM changed Macros or the Pattern without saying so, and what changed
 // (before -> after) for the card.
-import type { Definition, PatchJson } from '@llm-synth/schema';
+import type { Definition, PatchJson } from '@otomancer/schema';
 import type { Provenance } from '../library/entry.ts';
 import { paramValue } from '../state/params.ts';
 import type { ParamValue } from '../state/params.ts';

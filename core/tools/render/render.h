@@ -10,7 +10,7 @@
 #include <vector>
 
 #include "event_script.h"
-#include "llm_synth.h"
+#include "otomancer.h"
 #include "loudness.h"
 
 namespace llmsynth::render {

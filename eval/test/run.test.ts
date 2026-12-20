@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { definition } from '@llm-synth/schema';
+import { definition } from '@otomancer/schema';
 import { CONTRACT_VERSION } from '../../web/src/llm/compose.ts';
 import type { GenerationRecord } from '../../web/src/llm/record.ts';
 import { loadPromptSet } from '../src/promptSet.ts';

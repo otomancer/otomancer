@@ -32,7 +32,7 @@ v1 is tested in two halves:
 
 #### Running it
 
-`pnpm build:native`, then `pnpm eval --provider <name> [--model ID]` (run `pnpm eval --bogus` for every option). `<name>` is `anthropic`, `openai`, `gemini` or an OpenAI-compatible preset (`openrouter`, `ollama`, `llamacpp`, `lmstudio`, `custom`); a preset needs `--model`. Keys come only from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `LLM_SYNTH_ENDPOINT_API_KEY`); there is no option for them, and they are redacted from what a provider or a model wrote and from every printed error, however short. `--unconstrained` is the harness's form of `?unconstrained`. Such a run gets no default-bar verdict. The levers of a default model (loudness and schema-rejection fallback) are judged only when the run is on the provider's default model, and nothing is judged on a partial or interrupted run.
+`pnpm build:native`, then `pnpm eval --provider <name> [--model ID]` (run `pnpm eval --bogus` for every option). `<name>` is `anthropic`, `openai`, `gemini` or an OpenAI-compatible preset (`openrouter`, `ollama`, `llamacpp`, `lmstudio`, `custom`); a preset needs `--model`. Keys come only from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `OTOMANCER_ENDPOINT_API_KEY`); there is no option for them, and they are redacted from what a provider or a model wrote and from every printed error, however short. `--unconstrained` is the harness's form of `?unconstrained`. Such a run gets no default-bar verdict. The levers of a default model (loudness and schema-rejection fallback) are judged only when the run is on the provider's default model, and nothing is judged on a partial or interrupted run.
 
 `pnpm eval --factory-batch --provider <name>` is **run 0** ([When evaluation runs](#when-evaluation-runs)): the 20 batch Prompts of `content/factory-set.json` (ids `slot-NN`) instead of the Prompt set, 4 Variations each, no noise-floor repeat, in `eval/runs/<date>_<model>_run0/`. `run.json` has `"batch": "factory"`, and the run is judged against no bar. The curator's steps are in [Factory Patches, Curator's workflow](factory-patches.md#curators-workflow-the-20-batch-slots).
 
@@ -112,7 +112,7 @@ Usable and mean fit stay `pending` until every item is scored; distinctness is j
 ### Baselines
 
 - **Nearest-neighbour**, for new Prompts: the factory Patch whose curated Prompt is nearest to the Prompt by text embedding (cosine similarity). The embedding is used only in the evaluation and never ships. Its output is mixed into the blind listening.
-  - The embedding is any OpenAI-compatible `/embeddings` endpoint: `text-embedding-3-small` at OpenAI by default (`OPENAI_API_KEY`), or `--embed-url` and `--embed-model` for another server, a local one included (`LLM_SYNTH_ENDPOINT_API_KEY`). The model must be multilingual: the Prompt set has seven languages and the factory Prompts are English.
+  - The embedding is any OpenAI-compatible `/embeddings` endpoint: `text-embedding-3-small` at OpenAI by default (`OPENAI_API_KEY`), or `--embed-url` and `--embed-model` for another server, a local one included (`OTOMANCER_ENDPOINT_API_KEY`). The model must be multilingual: the Prompt set has seven languages and the factory Prompts are English.
   - The baseline is made from whatever factory Patches have a curated Prompt. With **fewer than 24** (the [factory set](factory-patches.md#the-set)) there is **no verdict** on mean fit, and the report says how many there were; with none there is no baseline sound and no embedding call.
 - **Keyword**, for Refinements: a small rule table (`eval/src/baseline.ts`, e.g. darker → half the `filter.cutoff` and a lower tilt) applied to the starting Patch. An instruction no rule knows ("more squirrels") gives the starting Patch unchanged. Also mixed into the blind listening.
 - **CLAP is not used in v1.** It would add a Python dependency and a model, and as a smoke test it tells little that the render checks do not.
@@ -193,7 +193,7 @@ Indicative cost: about $5–10 per mid-tier model per full run.
 ### Boot time in the browser
 
 - Wavetable generation inside `init(sampleRate)` must take **≤ 500 ms** in the worklet (Chromium, mid-range machine).
-- The worklet logs the time of `init` (`[llm-synth] core init (wavetable generation included): N ms`). Measured with the 32 procedural tables: about 135 ms when the WASM core runs in Node (V8, the same engine as Chromium), and about 320 ms for the unoptimized native test build.
+- The worklet logs the time of `init` (`[otomancer] core init (wavetable generation included): N ms`). Measured with the 32 procedural tables: about 135 ms when the WASM core runs in Node (V8, the same engine as Chromium), and about 320 ms for the unoptimized native test build.
 - If it is slower, the fallback from [Application architecture, Engine startup](architecture.md#engine-startup) applies: precomputed tables shipped as an asset.
 
 ### Pattern

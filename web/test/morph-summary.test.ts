@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { definition, initPatch } from '@llm-synth/schema';
+import { definition, initPatch } from '@otomancer/schema';
 import { summarizeMorph } from '../src/state/morphSummary.ts';
 
 const base = () => structuredClone(initPatch(definition));

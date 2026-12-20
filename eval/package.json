@@ -1,10 +1,10 @@
 {
-  "name": "@llm-synth/eval",
+  "name": "@otomancer/eval",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "dependencies": {
-    "@llm-synth/schema": "workspace:*",
+    "@otomancer/schema": "workspace:*",
     "franc": "^6.2.0"
   },
   "devDependencies": {

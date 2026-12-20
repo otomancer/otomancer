@@ -2,8 +2,8 @@
 // Patches, listed in `content/few-shot.json`, rendered here into (Prompt, LLM-facing JSON) pairs in either shape from the
 // same Patch JSON. The set is always English, so the cached prefix is identical for every user. Changing a Patch, its
 // Prompt, its Explanation or the list changes `contractVersion` (it is derived from these pairs).
-import { definition, patchToLlm } from '@llm-synth/schema';
-import type { LlmShape } from '@llm-synth/schema';
+import { definition, patchToLlm } from '@otomancer/schema';
+import type { LlmShape } from '@otomancer/schema';
 import { fewShotSlugs, loadFactory } from '../factory/factory.ts';
 
 /** The user message of a few-shot pair is the same template as a real request, in the faithful direction. */

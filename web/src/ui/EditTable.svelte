@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { definition } from '@llm-synth/schema';
-  import { uiGroups, uiParams } from '@llm-synth/schema/generated/ui-metadata.ts';
-  import type { PatchJson } from '@llm-synth/schema';
+  import { definition } from '@otomancer/schema';
+  import { uiGroups, uiParams } from '@otomancer/schema/generated/ui-metadata.ts';
+  import type { PatchJson } from '@otomancer/schema';
   import type { EngineSnapshot } from '../engine/engineHost.ts';
   import { effectiveDiffers, fromEngineValue, paramValue } from '../state/params.ts';
   import type { ParamValue } from '../state/params.ts';

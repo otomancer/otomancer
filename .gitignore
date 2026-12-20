@@ -2,7 +2,7 @@ node_modules/
 build/
 schema/generated/
 dist/
-web/public/llm_synth_core.wasm
+web/public/otomancer_core.wasm
 test-results/
 playwright-report/
 dist-dev/
