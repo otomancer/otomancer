@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Showcase site in `site/`: one static English page with a clip for each Factory Patch (rendered by the core), screenshots made by a script, and no third-party requests. Published by `deploy-site.yml` to its own Pages project.
+
 ## 1.0.0 — web app
 
 First release. Otomancer v1 is the **web app only**: no plugin and no hardware build.

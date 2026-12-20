@@ -1,0 +1,4 @@
+# hollow-log-drummers: percussion: its own sequence Pattern (116 BPM), bars 5 to 40
+8.275862068965518 play
+82.75862068965517 stop
+until 82.75862068965517

@@ -1,0 +1,6 @@
+# pressure-break: risers into bars 17 and 41
+28.9655 on 48 100
+33.1034 off 48
+78.6207 on 48 100
+82.7586 off 48
+until 99.31034482758622

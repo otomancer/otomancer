@@ -24,6 +24,10 @@ The Anthropic and Gemini adapters have only been verified against mock streams, 
 - The DSP core stays plain C++20, float32, allocation-free after init, with no exceptions or RTTI, and is built without `-ffast-math`.
 - Terms follow `CONTEXT.md`; design decisions are in `docs/`.
 
+## Showcase site
+
+The one-page site is in `site/` (English only). `pnpm site:build` writes `site/dist/`. The clips (`site/assets/clips/`, one per Factory Patch, rendered with the native core and compressed with `ffmpeg`) are redone with `pnpm build:native && pnpm site:clips`; the screenshots (`site/assets/shots/`, Playwright on the production build, the language model stubbed) with `pnpm build:wasm && pnpm build:web && pnpm site:shots`. Both are committed, so changing the page text needs neither. A push to `main` that touches `site/` or `content/factory/` publishes it (`.github/workflows/deploy-site.yml`).
+
 ## New Factory Patches
 
 Use `pnpm factory:add` and `pnpm factory:check`. Factory content is CC0.
