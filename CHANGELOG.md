@@ -21,4 +21,4 @@ Run `2026-12-20_gpt-6.2-sol` (`contractVersion` `c1-e7a4fab0`), `eval/runs/`: 10
 - The blind listening had **a single listener**.
 - **Daisy Seed3**: the benchmark firmware was never built against libDaisy or run on a board. No hardware figure exists, and v1 makes no hardware claim.
 - French, Spanish, German, Japanese and Simplified Chinese texts have not been reviewed by native speakers.
-- Browsers: the results of the manual check on the deployed URL are listed here when it is done (TODO before the tag).
+- Browsers: after the deploy the owner tried the app by hand on https://otomancer.app and found it working. The check was not itemised per browser, so no browser or version is certified here; Chromium is the first tier, Firefox the second, Safari the third (no Web MIDI).
