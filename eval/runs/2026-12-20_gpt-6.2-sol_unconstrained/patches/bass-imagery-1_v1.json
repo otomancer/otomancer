@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Cellar Ahem",
+    "tempo": 84,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 85,
+        "level": 3.1,
+        "bendRange": 2,
+        "drift": 5,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "vowels",
+        "position": 34,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 13
+      },
+      "oscB": {
+        "table": "metallic",
+        "position": 25,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -8,
+        "level": 14
+      },
+      "noise": {
+        "level": 12,
+        "color": -36
+      },
+      "filter": {
+        "cutoff": 720,
+        "resonance": 36,
+        "morph": 31,
+        "slope": "12db",
+        "keytrack": 22,
+        "envAmount": 1.25,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 32,
+        "decay": 490,
+        "sustain": 37,
+        "release": 260,
+        "velocity": 40
+      },
+      "modEnv": {
+        "attack": 105,
+        "decay": 290,
+        "sustain": 8,
+        "release": 180
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 17,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 2.4,
+        "sync": false,
+        "division": "1/4"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 41
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 23
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 15
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 22
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-pitch",
+          "amount": 0.8
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2.6
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 34,
+          "mix": 58
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 16,
+          "mix": 0
+        },
+        "delay": {
+          "time": 74,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 12,
+          "damping": 63,
+          "pingPong": false,
+          "mix": 10
+        },
+        "reverb": {
+          "size": 37,
+          "decay": 1.7,
+          "damping": 68,
+          "preDelay": 9,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -1.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Grumble",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": -14
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 24
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Rust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 13
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Ahem",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 19
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 14
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": -26
+          }
+        ]
+      },
+      {
+        "name": "Cellar",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 5
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a grumpy old robot clearing its throat in a cellar",
+    "explanation": "Each keypress starts with a low vowel grunt, swells into a burst of scratchy noise and metallic buzz, then slumps back into a mutter. A short slap and dark reverb put the robot in a cramped cellar. Grumble roughens the voice, Rust brings out the rattling metal, Ahem makes the throat-clear more pronounced, and Cellar brings up the room reflections.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "終電の残像",
+    "tempo": 76,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 0.6,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 28
+      },
+      "oscA": {
+        "table": "metallic",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 65,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 1,
+        "level": 43
+      },
+      "noise": {
+        "level": 20,
+        "color": -32
+      },
+      "filter": {
+        "cutoff": 1050,
+        "resonance": 24,
+        "morph": 9,
+        "slope": "12db",
+        "keytrack": 22,
+        "envAmount": 1.1,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 28,
+        "decay": 760,
+        "sustain": 28,
+        "release": 1350,
+        "velocity": 48
+      },
+      "modEnv": {
+        "attack": 24,
+        "decay": 890,
+        "sustain": 4,
+        "release": 1300
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5.4,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 120
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.23,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 11
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 1.1
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 8
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 19,
+          "mix": 32
+        },
+        "chorus": {
+          "rate": 0.27,
+          "depth": 22,
+          "mix": 11
+        },
+        "delay": {
+          "time": 530,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 29,
+          "damping": 77,
+          "pingPong": true,
+          "mix": 17
+        },
+        "reverb": {
+          "size": 79,
+          "decay": 6.1,
+          "damping": 68,
+          "preDelay": 42,
+          "mix": 29
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "車輪",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 20
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": 5
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "鉄路",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 21
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 16
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "夜のホーム",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 13
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "遠い灯",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -3.5
+          },
+          {
+            "param": "voice.level",
+            "amount": -18
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 13,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 63,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": -1,
+          "velocity": 49,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 33,
+          "gate": 83,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 21,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "深夜の駅で遠ざかっていく最終電車のような音",
+    "explanation": "低い唸りに金属の軋みと車輪の細かな震えを重ねました。終電が一度きり遠ざかる代わりに、音程と打音が段々と落ち、静けさを挟んではまた近くから始まります。「車輪」は震えを速く深くし、「鉄路」は軋みを強めます。「夜のホーム」は反響を広げ、「遠い灯」は高域と音量を落として残響を前に出します。",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

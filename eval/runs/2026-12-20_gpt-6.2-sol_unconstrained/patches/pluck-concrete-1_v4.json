@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Nylon in a Vault",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -4.7,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 83,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "harmonics",
+        "position": 20,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 19
+      },
+      "noise": {
+        "level": 3,
+        "color": 26
+      },
+      "filter": {
+        "cutoff": 4600,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 54,
+        "envAmount": 1.1,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 1.7,
+        "decay": 810,
+        "sustain": 0,
+        "release": 170,
+        "velocity": 64
+      },
+      "modEnv": {
+        "attack": 0.6,
+        "decay": 70,
+        "sustain": 0,
+        "release": 90
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 6
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 15
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 28,
+          "mix": 0
+        },
+        "delay": {
+          "time": 540,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 35,
+          "damping": 62,
+          "pingPong": true,
+          "mix": 17
+        },
+        "reverb": {
+          "size": 96,
+          "decay": 14,
+          "damping": 44,
+          "preDelay": 66,
+          "mix": 47
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Fingertip",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 7
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Sunlit Nylon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 11
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Soundboard",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 14
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 3
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -7
+          }
+        ]
+      },
+      {
+        "name": "Far Wall",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 24
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a bright nylon-string pluck with a small room reverb",
+    "explanation": "A bright nylon-like pluck has a quick fingertip tick and a rounded decay. Instead of a small room, a long pre-delay lets the string speak clearly before a cavernous tail and soft stereo echoes bloom. Fingertip brings out the attack, Sunlit Nylon brightens the string, and Soundboard adds body and ring. Far Wall deepens the space without changing the pluck.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Pluie sous la verrière",
+    "tempo": 93,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 3,
+        "bendRange": 2,
+        "drift": 0.8,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 7
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 19,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 28
+      },
+      "noise": {
+        "level": 2,
+        "color": 38
+      },
+      "filter": {
+        "cutoff": 3500,
+        "resonance": 18,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 52,
+        "envAmount": 1.1,
+        "velocity": 0.7
+      },
+      "ampEnv": {
+        "attack": 1.2,
+        "decay": 310,
+        "sustain": 0,
+        "release": 145,
+        "velocity": 64
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 82,
+        "sustain": 0,
+        "release": 65
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.8,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.19,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 10
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 9
+        },
+        {
+          "source": "velocity",
+          "destination": "noise-level",
+          "amount": 3
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 1.6
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 16
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 45,
+          "mix": 21
+        },
+        "delay": {
+          "time": 485,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 49,
+          "damping": 43,
+          "pingPong": true,
+          "mix": 27
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 9.6,
+          "damping": 42,
+          "preDelay": 48,
+          "mix": 36
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Perles",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 8
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 11
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.9
+          }
+        ]
+      },
+      {
+        "name": "Buée",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -10
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 28
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -16
+          }
+        ]
+      },
+      {
+        "name": "Ruisselets",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 24
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 18
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Verrière",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 27
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 60,
+      "chord": [
+        0,
+        3,
+        7,
+        10,
+        14
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 28,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 46,
+          "gate": 33,
+          "probability": 82
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 38,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 39,
+          "gate": 29,
+          "probability": 74
+        },
+        {
+          "offset": 0,
+          "velocity": 58,
+          "gate": 40,
+          "probability": 91
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "des gouttes de pluie qui dansent sur les vitres d'un vieux café",
+    "explanation": "Des notes vitreuses et brèves dansent sur un arpège irrégulier, avec des accents et des silences qui évoquent les gouttes sur la vitre. Au lieu de résonner dans un petit café, elles se répondent d’un côté à l’autre sous une verrière immense, dans une longue réverbération. Perles rend l’impact plus net, Buée adoucit les aigus, Ruisselets prolonge les échos et Verrière allonge et élargit la traîne.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

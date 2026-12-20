@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sonar in the Headphones",
+    "tempo": 66,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 0.6,
+        "bendRange": 12,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 12,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 6
+      },
+      "oscB": {
+        "table": "vowels",
+        "position": 36,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 24
+      },
+      "noise": {
+        "level": 2,
+        "color": -70
+      },
+      "filter": {
+        "cutoff": 2700,
+        "resonance": 24,
+        "morph": 12,
+        "slope": "12db",
+        "keytrack": 25,
+        "envAmount": 0.4,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 760,
+        "sustain": 0,
+        "release": 470,
+        "velocity": 48
+      },
+      "modEnv": {
+        "attack": 240,
+        "decay": 620,
+        "sustain": 10,
+        "release": 470
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1.15,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 170
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.48,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 43
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 15
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 27
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-level",
+          "amount": 18
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-level",
+          "amount": -45
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 350,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 70,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 10,
+          "decay": 0.25,
+          "damping": 85,
+          "preDelay": 0,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Beacon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 20
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Curious Pod",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 5
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Dive",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -8
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": -26
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -20
+          }
+        ]
+      },
+      {
+        "name": "Hull",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 24
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 40
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 57,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 95,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 60,
+          "gate": 90,
+          "probability": 90
+        },
+        {
+          "offset": -9,
+          "velocity": 47,
+          "gate": 85,
+          "probability": 65
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 87,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": -3,
+          "velocity": 58,
+          "gate": 90,
+          "probability": 80
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a submarine sonar lost among curious whales",
+    "explanation": "A bright sonar ping gives way to a low, bending vowel, with irregular replies from the whales between steady beacon pulses. Instead of echoing through a vast ocean, everything is dry and centered, as if you’re listening through a single earpiece. Beacon sharpens the ping, Curious Pod brings the whales forward, Dive darkens the sound and bends the calls downward, and Hull adds a gritty resonance without adding distance.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

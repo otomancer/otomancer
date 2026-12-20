@@ -1,0 +1,317 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Pressure Valve Acid",
+    "tempo": 132,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 58,
+        "level": -11,
+        "bendRange": 2,
+        "drift": 0.8,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 68,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 86,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "pulse-width",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 14
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 420,
+        "resonance": 73,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 24,
+        "envAmount": 2.7,
+        "velocity": 0.8
+      },
+      "ampEnv": {
+        "attack": 1.5,
+        "decay": 145,
+        "sustain": 73,
+        "release": 24,
+        "velocity": 40
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 105,
+        "sustain": 4,
+        "release": 28
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.2,
+        "sync": true,
+        "division": "2/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sample-hold",
+        "rate": 0.5,
+        "sync": true,
+        "division": "1/4"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 15
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-resonance",
+          "amount": -9
+        },
+        {
+          "source": "velocity",
+          "destination": "filter-resonance",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 15
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 33,
+          "mix": 72
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 225,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 18,
+          "damping": 70,
+          "pingPong": false,
+          "mix": 5
+        },
+        "reverb": {
+          "size": 16,
+          "decay": 0.5,
+          "damping": 72,
+          "preDelay": 4,
+          "mix": 3
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Valve",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 5
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Pressure",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 9
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 11
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.45
+          }
+        ]
+      },
+      {
+        "name": "Skid",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 3
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.12
+          }
+        ]
+      },
+      {
+        "name": "Corrosion",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 33
+          },
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 70,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 70,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 85,
+          "gate": 115,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 76,
+          "gate": 65,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 95,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 67,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 80,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 72,
+          "gate": 52,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 65,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 76,
+          "gate": 115,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 88,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 73,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 82,
+          "gate": 116,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 75,
+          "gate": 72,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a driving sixteenth-note acid bassline that keeps opening up",
+    "explanation": "A gritty mono acid bass drives in straight sixteenths, with accented stabs and tied slides. Instead of opening steadily, the filter opens and closes over two bars, with small cutoff jumps on each beat that make the sweep lurch against the clock. Valve raises and widens the sweep, Pressure sharpens the resonant accents, Skid lengthens the slides, and Corrosion adds grit and more abrupt cutoff jumps.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Beyond the Dial",
+    "tempo": 240,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -6.8,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 24
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sine-fold",
+        "position": 12,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 20
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 20000,
+        "resonance": 100,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 20000,
+        "decay": 1000,
+        "sustain": 100,
+        "release": 1800,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 10,
+        "decay": 1000,
+        "sustain": 0,
+        "release": 500
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 10,
+          "mix": 8
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 38,
+          "mix": 22
+        },
+        "delay": {
+          "time": 1100,
+          "sync": false,
+          "division": "1/2",
+          "feedback": 49,
+          "damping": 65,
+          "pingPong": true,
+          "mix": 23
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 19,
+          "damping": 74,
+          "preDelay": 85,
+          "mix": 56
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ten-Minute Hall",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 30
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Ultrasonic Haze",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.chorus.depth",
+            "amount": 25
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Redline",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 34
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 27
+          }
+        ]
+      },
+      {
+        "name": "999 Reflections",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.time",
+            "amount": 26
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 21
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 11
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "filter cutoff 90000 Hz, resonance 400 percent, attack of ten minutes, tempo 999",
+    "explanation": "Cutoff, resonance, attack, and tempo are capped at the engine limits: 20 kHz, 100%, 20 seconds, and 240 BPM. Instead of letting the tempo dictate the space, long unsynced echoes and a dark hall carry the slow swell. Ten-Minute Hall extends the tail, Ultrasonic Haze thickens the chorus, Redline adds saturation, and 999 Reflections stretches the echoes and adds repeats.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

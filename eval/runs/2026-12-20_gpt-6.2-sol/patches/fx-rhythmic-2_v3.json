@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Skipping Thruster",
+    "tempo": 84,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "growl",
+        "position": 28,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 16,
+        "octave": -2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 52
+      },
+      "noise": {
+        "level": 9,
+        "color": -64
+      },
+      "filter": {
+        "cutoff": 480,
+        "resonance": 24,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 22,
+        "envAmount": 0.7,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 24,
+        "decay": 520,
+        "sustain": 88,
+        "release": 430,
+        "velocity": 15
+      },
+      "modEnv": {
+        "attack": 70,
+        "decay": 420,
+        "sustain": 18,
+        "release": 350
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4.5,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 160
+      },
+      "lfo2": {
+        "shape": "sample-hold",
+        "rate": 0.65,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "lfo1-rate",
+          "amount": 52
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 34
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 4
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 25,
+          "mix": 42
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 16,
+          "mix": 8
+        },
+        "delay": {
+          "time": 190,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 17,
+          "damping": 72,
+          "pingPong": false,
+          "mix": 5
+        },
+        "reverb": {
+          "size": 34,
+          "decay": 1.5,
+          "damping": 74,
+          "preDelay": 13,
+          "mix": 10
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Gear Skip",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 15
+          },
+          {
+            "param": "lfo2.rate",
+            "amount": 1.5
+          }
+        ]
+      },
+      {
+        "name": "Afterburner",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 16
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 23
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Hull Shake",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 13
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Exhaust Trail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a spaceship engine throbbing faster and slower",
+    "explanation": "A deep engine drone throbs at one speed for a moment, then lurches into another instead of smoothly speeding up and slowing down. Gear Skip makes those jumps wider and more frequent, while Afterburner adds a brighter, rougher edge. Hull Shake deepens the bass pulse, and Exhaust Trail adds a wash of noise and space behind it.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

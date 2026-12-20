@@ -1,0 +1,294 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Glass on Stone",
+    "tempo": 92,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 5.6,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 41,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 100,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 22,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 3,
+        "level": 40
+      },
+      "noise": {
+        "level": 16,
+        "color": -12
+      },
+      "filter": {
+        "cutoff": 5600,
+        "resonance": 11,
+        "morph": 7,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 1.2,
+        "velocity": 0.7
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 220,
+        "sustain": 0,
+        "release": 95,
+        "velocity": 74
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 13,
+        "sustain": 0,
+        "release": 9
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 24
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 11
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-pitch",
+          "amount": 0.4
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 57,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 12,
+          "damping": 74,
+          "pingPong": false,
+          "mix": 6
+        },
+        "reverb": {
+          "size": 18,
+          "decay": 0.42,
+          "damping": 39,
+          "preDelay": 4,
+          "mix": 14
+        },
+        "tone": {
+          "tilt": 0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Glass",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 15
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 9
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Stone",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 18
+          },
+          {
+            "param": "noise.color",
+            "amount": -20
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -8
+          }
+        ]
+      },
+      {
+        "name": "Skip",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Tiny Beads",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.35
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.16
+          },
+          {
+            "param": "oscB.level",
+            "amount": -8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 69,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 79,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 65,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": -1,
+          "velocity": 85,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 1,
+          "velocity": 71,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 55,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "tiny glass beads dropped one by one on a stone floor"
+  }
+}

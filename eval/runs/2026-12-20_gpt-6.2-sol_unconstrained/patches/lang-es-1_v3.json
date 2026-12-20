@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Faro inmóvil",
+    "tempo": 60,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -18.2,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 31,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 73,
+        "fm": 6
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 24,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 20
+      },
+      "noise": {
+        "level": 29,
+        "color": -18
+      },
+      "filter": {
+        "cutoff": 1850,
+        "resonance": 23,
+        "morph": 16,
+        "slope": "12db",
+        "keytrack": 22,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 115,
+        "decay": 500,
+        "sustain": 100,
+        "release": 950,
+        "velocity": 15
+      },
+      "modEnv": {
+        "attack": 120,
+        "decay": 500,
+        "sustain": 100,
+        "release": 950
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.08,
+        "sync": false,
+        "division": "4/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.13,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 23
+        },
+        "chorus": {
+          "rate": 0.15,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 420,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 15,
+          "damping": 70,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 84,
+          "decay": 7.2,
+          "damping": 59,
+          "preDelay": 37,
+          "mix": 36
+        },
+        "tone": {
+          "tilt": -1.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Haz fijo",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 20
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Ventisca",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 30
+          },
+          {
+            "param": "noise.color",
+            "amount": 15
+          },
+          {
+            "param": "oscA.level",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Costa desierta",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Hielo negro",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -5
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 22
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -17
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "un faro solitario en medio de una tormenta de invierno",
+    "explanation": "En vez de girar entre ráfagas, el faro mantiene un haz fijo: una nota hueca con un filo de cristal sobre un siseo constante. Haz fijo realza ese filo y Ventisca levanta el ruido hasta velar la nota. Costa desierta alarga la reverberación y Hielo negro oscurece tanto el haz como su cola.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

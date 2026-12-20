@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Music Box Beneath the Ice",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -2.2,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 24
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 26,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 77,
+        "fm": 7
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 20,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 4,
+        "level": 16
+      },
+      "noise": {
+        "level": 3,
+        "color": -62
+      },
+      "filter": {
+        "cutoff": 1350,
+        "resonance": 11,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 1.45,
+        "velocity": 0.48
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 920,
+        "sustain": 0,
+        "release": 1150,
+        "velocity": 63
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 130,
+        "sustain": 0,
+        "release": 160
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.48,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 110
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 12
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.16
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 1.8
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 16
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 15,
+          "mix": 9
+        },
+        "delay": {
+          "time": 680,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 27,
+          "damping": 77,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 89,
+          "decay": 8.4,
+          "damping": 77,
+          "preDelay": 28,
+          "mix": 39
+        },
+        "tone": {
+          "tilt": -2.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ice",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 20
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Lakebed",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Winding Key",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 8
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 0.36
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Under the Ice",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 72,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 4,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 83,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 64,
+          "gate": 41,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 73,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 59,
+          "gate": 42,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 68,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 63,
+          "gate": 51,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 76,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 61,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 8,
+          "velocity": 67,
+          "gate": 46,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 56,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 65,
+          "gate": 46,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 53,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 61,
+          "gate": 57,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a music box found at the bottom of a frozen lake",
+    "explanation": "A slow, repeating music-box tune starts each note with a tiny mechanical tick and a glassy ring, then leaves it hanging in a dark, muffled tail. Ice brings out the upper chime, while Lakebed dulls the notes and pushes them farther into the reverberant space. Winding Key adds a rougher tick and a slight pitch wobble; Under the Ice lengthens the echoes and the tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Squirrel Chatter",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -5.4,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 55
+      },
+      "oscA": {
+        "table": "vowels",
+        "position": 45,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 80,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 50,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 7,
+        "level": 0
+      },
+      "noise": {
+        "level": 8,
+        "color": 25
+      },
+      "filter": {
+        "cutoff": 2850,
+        "resonance": 35,
+        "morph": 20,
+        "slope": "12db",
+        "keytrack": 50,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 180,
+        "sustain": 35,
+        "release": 95,
+        "velocity": 50
+      },
+      "modEnv": {
+        "attack": 5,
+        "decay": 150,
+        "sustain": 0,
+        "release": 95
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 18,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.1,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 65
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 22
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 13
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-pitch",
+          "amount": 5
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 100
+        },
+        "chorus": {
+          "rate": 0.5,
+          "depth": 40,
+          "mix": 0
+        },
+        "delay": {
+          "time": 375,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 35,
+          "damping": 30,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 50,
+          "decay": 2.5,
+          "damping": 40,
+          "preDelay": 10,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "One",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 40
+          }
+        ]
+      },
+      {
+        "name": "Two",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 30
+          }
+        ]
+      },
+      {
+        "name": "Three",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 30
+          }
+        ]
+      },
+      {
+        "name": "Four",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.drift",
+            "amount": 40
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "refinements": [
+      "more squirrels"
+    ],
+    "explanation": "The vowel tone jumps up an octave and starts each note with a sharp, falling squeak. Fast, uneven bursts and a touch of noise turn held notes into dry squirrel chatter; play a few notes together for calls from different sides. One changes the shape of the squeak, Two brightens it, Three adds space, and Four makes the pitches wander.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

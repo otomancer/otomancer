@@ -1,0 +1,301 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Hail on Tin",
+    "tempo": 134,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 6,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 52
+      },
+      "oscA": {
+        "table": "metallic",
+        "position": 44,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 16
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 27,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 5,
+        "level": 18
+      },
+      "noise": {
+        "level": 5,
+        "color": 48
+      },
+      "filter": {
+        "cutoff": 3400,
+        "resonance": 42,
+        "morph": 35,
+        "slope": "12db",
+        "keytrack": 24,
+        "envAmount": 0.7,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 94,
+        "sustain": 0,
+        "release": 68,
+        "velocity": 74
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 17,
+        "sustain": 0,
+        "release": 15
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.8,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 26
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 18
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 14
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 23
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-level",
+          "amount": 7
+        },
+        {
+          "source": "velocity",
+          "destination": "filter-resonance",
+          "amount": 8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 13,
+          "mix": 27
+        },
+        "chorus": {
+          "rate": 0.6,
+          "depth": 14,
+          "mix": 0
+        },
+        "delay": {
+          "time": 57,
+          "sync": false,
+          "division": "1/32",
+          "feedback": 24,
+          "damping": 53,
+          "pingPong": true,
+          "mix": 18
+        },
+        "reverb": {
+          "size": 19,
+          "decay": 0.62,
+          "damping": 46,
+          "preDelay": 7,
+          "mix": 14
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ice Pellets",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 18
+          },
+          {
+            "param": "filter.velocity",
+            "amount": 10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Tin Roof",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": 25
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 19
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 0.65
+          }
+        ]
+      },
+      {
+        "name": "Ricochet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.time",
+            "amount": 1.5
+          }
+        ]
+      },
+      {
+        "name": "Toy Town",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 65,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 9,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 95,
+          "gate": 65,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 46,
+          "gate": 36,
+          "probability": 77
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 74,
+          "gate": 56,
+          "probability": 83
+        },
+        {
+          "offset": 3,
+          "velocity": 55,
+          "gate": 43,
+          "probability": 70
+        },
+        {
+          "offset": 0,
+          "velocity": 38,
+          "gate": 32,
+          "probability": 56
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 1,
+          "velocity": 84,
+          "gate": 60,
+          "probability": 91
+        },
+        {
+          "offset": -1,
+          "velocity": 48,
+          "gate": 39,
+          "probability": 76
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 68,
+          "gate": 50,
+          "probability": 69
+        },
+        {
+          "offset": 0,
+          "velocity": 44,
+          "gate": 34,
+          "probability": 60
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "hailstones bouncing on a tin roof in a toy town",
+    "explanation": "Sharp ticks give way to short, hollow metallic pings, with tiny pitch shifts that suggest hail striking different spots on a tin roof. Uneven clusters and quick stereo echoes make the stones seem to skip and bounce. Ice Pellets sharpens each impact, Tin Roof makes the metal ring longer, Ricochet brings out the rebounds, and Toy Town adds a tiny bell tone and a little more room.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Porcelain Nylon",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -3.1,
+        "bendRange": 2,
+        "drift": 0.5,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 4
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 4600,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 56,
+        "envAmount": 0.55,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 1.8,
+        "decay": 530,
+        "sustain": 0,
+        "release": 135,
+        "velocity": 62
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 62,
+        "sustain": 0,
+        "release": 55
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.3,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 18
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 8
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 250,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 50,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 19,
+          "decay": 0.62,
+          "damping": 49,
+          "preDelay": 6,
+          "mix": 15
+        },
+        "tone": {
+          "tilt": 1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Fingernail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 18
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Nylon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": -4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -17
+          }
+        ]
+      },
+      {
+        "name": "String Ring",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 2.5
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.6
+          }
+        ]
+      },
+      {
+        "name": "Close Walls",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 11
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 0.9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a bright nylon-string pluck with a small room reverb",
+    "explanation": "Instead of a string wavetable, a bell table and a brief burst of FM give the bright, nylon-like pluck a porcelain edge. The note falls away quickly into a small room. Fingernail sharpens the attack, Nylon softens the tone, String Ring lets the note linger, and Close Walls brings up the room reflections.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sunlit Stacks",
+    "tempo": 116,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 24
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 3,
+        "level": 24
+      },
+      "noise": {
+        "level": 2,
+        "color": -52
+      },
+      "filter": {
+        "cutoff": 1550,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 33,
+        "envAmount": 1.3,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 17,
+        "decay": 330,
+        "sustain": 28,
+        "release": 230,
+        "velocity": 50
+      },
+      "modEnv": {
+        "attack": 5,
+        "decay": 175,
+        "sustain": 10,
+        "release": 180
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 2.6,
+        "sync": true,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 16
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 25
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 19,
+          "mix": 11
+        },
+        "delay": {
+          "time": 300,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 19,
+          "damping": 65,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 63,
+          "decay": 2.7,
+          "damping": 61,
+          "preDelay": 21,
+          "mix": 22
+        },
+        "tone": {
+          "tilt": -1.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sunbeams",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 7
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Windowpanes",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 22
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Paper Dust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 7
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 10
+          },
+          {
+            "param": "oscB.level",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Empty Aisles",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 53,
+      "chord": [
+        0,
+        7,
+        11,
+        16,
+        21
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 27,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 66,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 61,
+          "gate": 41,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 75,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 38,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 81,
+          "gate": 63,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 56,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 70,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 48,
+          "gate": 38,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "warm sunlight through the windows of an empty library",
+    "explanation": "Warm, soft-edged notes keep the library quiet in tone, but instead of hanging still, they skip up and down in swung sixteenths with a gap that lets the room ring. Sunbeams brightens each attack, and Windowpanes deepens the rhythmic pulse and side-to-side sway. Paper Dust adds a soft grain and hollow body, while Empty Aisles lets the echoes travel farther.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

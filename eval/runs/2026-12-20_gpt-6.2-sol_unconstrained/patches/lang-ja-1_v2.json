@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "ガラス越しの竹林",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 64
+      },
+      "oscA": {
+        "table": "fm-1-2",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 77,
+        "fm": 13
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 21,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 17
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2450,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.75,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 630,
+        "decay": 3100,
+        "sustain": 78,
+        "release": 4200,
+        "velocity": 32
+      },
+      "modEnv": {
+        "attack": 1400,
+        "decay": 2700,
+        "sustain": 38,
+        "release": 4100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.19,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 1800
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-level",
+          "amount": 5
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 5,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.21,
+          "depth": 24,
+          "mix": 17
+        },
+        "delay": {
+          "time": 480,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 20,
+          "damping": 67,
+          "pingPong": true,
+          "mix": 7
+        },
+        "reverb": {
+          "size": 67,
+          "decay": 4.6,
+          "damping": 52,
+          "preDelay": 24,
+          "mix": 29
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "木漏れ日",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 11
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "露",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 8
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "青竹",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": -10
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -5
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "雨上がり",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "雨上がりの竹林に差し込むやわらかな光",
+    "explanation": "竹笛や雨粒の音は使わず、丸いFM音にガラスの倍音を重ね、雨上がりの光がゆっくり差し込むようなパッドにしました。「木漏れ日」は倍音を明るくし、「露」はガラスのきらめきと淡い反響を足します。「青竹」は高域を抑えて揺らぎを深め、「雨上がり」は残響を広げます。",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

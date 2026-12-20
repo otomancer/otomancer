@@ -1,0 +1,295 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Toy Town Hail",
+    "tempo": 124,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 6,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 46
+      },
+      "oscA": {
+        "table": "metallic",
+        "position": 36,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 13
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 24,
+        "octave": 2,
+        "semitone": 7,
+        "fine": 0,
+        "level": 14
+      },
+      "noise": {
+        "level": 5,
+        "color": 36
+      },
+      "filter": {
+        "cutoff": 3650,
+        "resonance": 28,
+        "morph": 36,
+        "slope": "12db",
+        "keytrack": 22,
+        "envAmount": 0.6,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 88,
+        "sustain": 0,
+        "release": 44,
+        "velocity": 72
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 16,
+        "sustain": 0,
+        "release": 12
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 34
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 13
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 23
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 10,
+          "mix": 0
+        },
+        "delay": {
+          "time": 61,
+          "sync": false,
+          "division": "1/32",
+          "feedback": 21,
+          "damping": 54,
+          "pingPong": true,
+          "mix": 18
+        },
+        "reverb": {
+          "size": 18,
+          "decay": 0.48,
+          "damping": 42,
+          "preDelay": 6,
+          "mix": 13
+        },
+        "tone": {
+          "tilt": 0.9
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Hailstones",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 22
+          },
+          {
+            "param": "ampEnv.velocity",
+            "amount": 14
+          },
+          {
+            "param": "filter.velocity",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Tin Roof",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 16
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 19
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 0.45
+          }
+        ]
+      },
+      {
+        "name": "Ricochet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.time",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "name": "Toy Town",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 12
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 26
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 65,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 12,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 36,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 48,
+          "gate": 24,
+          "probability": 79
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 24,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 80,
+          "gate": 34,
+          "probability": 89
+        },
+        {
+          "offset": 5,
+          "velocity": 42,
+          "gate": 21,
+          "probability": 70
+        },
+        {
+          "offset": 2,
+          "velocity": 63,
+          "gate": 29,
+          "probability": 86
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 24,
+          "probability": 100
+        },
+        {
+          "offset": -3,
+          "velocity": 93,
+          "gate": 38,
+          "probability": 98
+        },
+        {
+          "offset": 0,
+          "velocity": 44,
+          "gate": 23,
+          "probability": 80
+        },
+        {
+          "offset": 8,
+          "velocity": 71,
+          "gate": 31,
+          "probability": 82
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 24,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "hailstones bouncing on a tin roof in a toy town",
+    "explanation": "Tiny bursts of noise strike a short metallic ring, and uneven clusters of taps skip across the stereo field like hail on a miniature tin roof. Hailstones sharpens the impacts, while Tin Roof makes the metal ring longer and more brightly. Ricochet brings out the little rebounds, and Toy Town adds bright bell overtones and spreads the clatter across a small space.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

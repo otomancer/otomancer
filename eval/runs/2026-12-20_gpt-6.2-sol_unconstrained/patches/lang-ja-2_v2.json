@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "終電のハミング",
+    "tempo": 58,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 28
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 35,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "vowels",
+        "position": 48,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 32
+      },
+      "noise": {
+        "level": 0,
+        "color": -65
+      },
+      "filter": {
+        "cutoff": 420,
+        "resonance": 18,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 24,
+        "envAmount": 2.8,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 320,
+        "decay": 8200,
+        "sustain": 0,
+        "release": 4900,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 150,
+        "decay": 6800,
+        "sustain": 0,
+        "release": 4100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1.8,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 950
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.18,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 1.9
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 1.9
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 24
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 4
+        },
+        {
+          "source": "mod-env",
+          "destination": "pan",
+          "amount": 19
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 9
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 23,
+          "mix": 16
+        },
+        "delay": {
+          "time": 580,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 24,
+          "damping": 77,
+          "pingPong": false,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 79,
+          "decay": 6.2,
+          "damping": 72,
+          "preDelay": 32,
+          "mix": 33
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "終電",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 2.2
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 2.2
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "夜霧",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -1.2
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 19
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -16
+          }
+        ]
+      },
+      {
+        "name": "残り灯",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "oscB.position",
+            "amount": 11
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "無人ホーム",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 11
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "深夜の駅で遠ざかっていく最終電車のような音",
+    "explanation": "車輪やモーターの音を使わず、合唱と母音の波形を重ねたハミングで、深夜のホームから遠ざかる終電を描きます。鍵盤を押し続けると、音程がゆるく下がり、明るさと音量が薄れて、ホームの残響だけが残ります。「終電」は音程と明るさの移ろいを強め、「夜霧」は高域を覆い、「残り灯」は母音の層を浮かび上がらせ、「無人ホーム」は残響と反射音を増やします。",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

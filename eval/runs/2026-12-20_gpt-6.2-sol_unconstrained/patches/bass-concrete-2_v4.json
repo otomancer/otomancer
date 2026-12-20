@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Saw in a Hangar",
+    "tempo": 120,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 82,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 1.2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 67,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 87,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 8200,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 32,
+        "envAmount": 0.3,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 240,
+        "sustain": 87,
+        "release": 110,
+        "velocity": 22
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 155,
+        "sustain": 0,
+        "release": 105
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5.2,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 400
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-wheel",
+          "destination": "lfo1-rate",
+          "amount": 0
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.24
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.28,
+          "depth": 38,
+          "mix": 23
+        },
+        "delay": {
+          "time": 375,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 23,
+          "damping": 48,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 10.5,
+          "damping": 38,
+          "preDelay": 72,
+          "mix": 43
+        },
+        "tone": {
+          "tilt": 1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sunbeam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 17
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Skate",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 9
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 0.25
+          }
+        ]
+      },
+      {
+        "name": "Afterimage",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "Hangar",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 24
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a bright mono saw lead with glide and a little delay",
+    "explanation": "A bright mono saw slides between notes, with just a little dotted echo. Instead of a mostly dry lead, the long, wide reverb lets each phrase hang in the air while the pre-delay keeps the attack clear. Sunbeam brightens the edge, Skate stretches the glide and adds a touch of vibrato, Afterimage brings up the repeats, and Hangar widens and lengthens the tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Something Nice",
+    "tempo": 90,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 30
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 19,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 13
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2200,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 0.65,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 95,
+        "decay": 1100,
+        "sustain": 74,
+        "release": 780,
+        "velocity": 38
+      },
+      "modEnv": {
+        "attack": 65,
+        "decay": 680,
+        "sustain": 24,
+        "release": 650
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.32,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 450
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 4
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 24,
+          "mix": 14
+        },
+        "delay": {
+          "time": 330,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 17,
+          "damping": 66,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 37,
+          "decay": 1.9,
+          "damping": 59,
+          "preDelay": 18,
+          "mix": 16
+        },
+        "tone": {
+          "tilt": -0.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Warmth",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -9
+          }
+        ]
+      },
+      {
+        "name": "Smile",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 11
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Soft Touch",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 1.3
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 2.5
+          }
+        ]
+      },
+      {
+        "name": "Breathing Room",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 6
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "something nice",
+    "explanation": "A mellow polyphonic pad with a hint of glass at the start of each note, equally at home playing a simple melody or held chords. Warmth softens the highs, while Smile brings out the glass and adds brightness. Soft Touch rounds off the attack and lengthens the fade, and Breathing Room adds width and a longer reverb tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

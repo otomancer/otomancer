@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Clockwork in the Vault",
+    "tempo": 116,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 3.1,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 38
+      },
+      "oscA": {
+        "table": "metallic",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 68,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 26,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 34
+      },
+      "noise": {
+        "level": 7,
+        "color": 35
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 21,
+        "morph": 7,
+        "slope": "12db",
+        "keytrack": 63,
+        "envAmount": 1.2,
+        "velocity": 0.5
+      },
+      "ampEnv": {
+        "attack": 0.6,
+        "decay": 155,
+        "sustain": 0,
+        "release": 145,
+        "velocity": 72
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 38,
+        "sustain": 0,
+        "release": 48
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 19
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 16
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-a-position",
+          "amount": 24
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": -17
+        },
+        {
+          "source": "note",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 10,
+          "mix": 16
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 27,
+          "mix": 16
+        },
+        "delay": {
+          "time": 390,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 49,
+          "damping": 44,
+          "pingPong": true,
+          "mix": 31
+        },
+        "reverb": {
+          "size": 97,
+          "decay": 11.5,
+          "damping": 42,
+          "preDelay": 72,
+          "mix": 48
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ratchet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 25
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.5
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Wooden Cam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 28
+          },
+          {
+            "param": "oscA.fm",
+            "amount": -10
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -8
+          }
+        ]
+      },
+      {
+        "name": "Brass Discs",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 20
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 22
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 1.2
+          }
+        ]
+      },
+      {
+        "name": "Clock Tower",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 28
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 22
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": -7,
+          "velocity": 88,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 49,
+          "gate": 17,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 67,
+          "gate": 22,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 77,
+          "gate": 54,
+          "probability": 100
+        },
+        {
+          "offset": 15,
+          "velocity": 53,
+          "gate": 18,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 100,
+          "gate": 95,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 45,
+          "gate": 16,
+          "probability": 100
+        },
+        {
+          "offset": -7,
+          "velocity": 85,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 52,
+          "gate": 17,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 17,
+          "velocity": 63,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 79,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 14,
+          "velocity": 48,
+          "gate": 16,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 96,
+          "gate": 92,
+          "probability": 100
+        },
+        {
+          "offset": 21,
+          "velocity": 55,
+          "gate": 18,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a clockwork percussion loop of clicks, knocks and tiny gongs",
+    "explanation": "A straight sixteenth-note loop alternates sharp clicks, hollow knocks, and accented little gongs. Instead of sounding like a close-up mechanism, it ticks inside a huge vault: the attacks land clearly before the long reverb blooms, and dotted echoes bounce across the stereo field. Ratchet sharpens the clicks, Wooden Cam brings out the knocks, Brass Discs makes the gongs ring, and Clock Tower stretches the echoes and the tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

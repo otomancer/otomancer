@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Pulsing String Pad",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "strings",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -7,
+        "level": 74,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "strings",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 7,
+        "level": 66
+      },
+      "noise": {
+        "level": 2,
+        "color": -48
+      },
+      "filter": {
+        "cutoff": 2400,
+        "resonance": 10,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 0.55,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 720,
+        "decay": 2600,
+        "sustain": 84,
+        "release": 7200,
+        "velocity": 23
+      },
+      "modEnv": {
+        "attack": 1700,
+        "decay": 2800,
+        "sustain": 45,
+        "release": 6000
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 1,
+        "sync": true,
+        "division": "1/8D",
+        "retrigger": false,
+        "fadeIn": 650
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": true,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-level",
+          "amount": 22
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": -22
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 11
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 32,
+          "mix": 22
+        },
+        "delay": {
+          "time": 360,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 12,
+          "damping": 65,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 66,
+          "decay": 4.6,
+          "damping": 62,
+          "preDelay": 23,
+          "mix": 23
+        },
+        "tone": {
+          "tilt": -1.25
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Bowing",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 5
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Twin Strings",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fine",
+            "amount": -7
+          },
+          {
+            "param": "oscB.fine",
+            "amount": 7
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Velvet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -16
+          }
+        ]
+      },
+      {
+        "name": "Afterglow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a soft detuned string pad with a long release",
+    "explanation": "Two softly filtered, detuned string layers fade in and linger after each chord. Instead of holding still, the layers trade emphasis on a dotted-eighth pulse, so the color keeps shifting even as the notes fade. Bowing deepens the pulse, Twin Strings widens the detuning and chorus, Velvet softens the top end, and Afterglow stretches the release and reverb tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

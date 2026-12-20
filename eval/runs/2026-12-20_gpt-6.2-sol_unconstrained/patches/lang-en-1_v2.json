@@ -1,0 +1,239 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sunlit Stacks",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 12,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 17
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 3100,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 0.45,
+        "velocity": 0.24
+      },
+      "ampEnv": {
+        "attack": 430,
+        "decay": 3800,
+        "sustain": 77,
+        "release": 2900,
+        "velocity": 36
+      },
+      "modEnv": {
+        "attack": 210,
+        "decay": 2400,
+        "sustain": 18,
+        "release": 2300
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.21,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 1200
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.064,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 11
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 7
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 11,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.27,
+          "depth": 18,
+          "mix": 12
+        },
+        "delay": {
+          "time": 115,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 9,
+          "damping": 73,
+          "pingPong": false,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 63,
+          "decay": 3.6,
+          "damping": 66,
+          "preDelay": 25,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -0.9
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sunbeam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 13
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Window Glass",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": -19
+          }
+        ]
+      },
+      {
+        "name": "Book Spines",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 19
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -13
+          }
+        ]
+      },
+      {
+        "name": "Empty Aisles",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 10
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 22
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "warm sunlight through the windows of an empty library",
+    "explanation": "Instead of soft strings or room noise, a gently folded sine takes on a warm, glassy bloom from an inaudible FM modulator. A short reflection and a dark reverb tail suggest the empty library without crowding the held chords. Sunbeam brightens the steady tone, Window Glass brings out the initial glint and its reflection, Book Spines adds mellow saturation, and Empty Aisles opens up the room.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

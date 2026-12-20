@@ -1,0 +1,280 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Campane a Volo Basso",
+    "tempo": 88,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -6.2,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 42
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 8
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2600,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 52,
+        "envAmount": 0.9,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 7,
+        "decay": 950,
+        "sustain": 12,
+        "release": 920,
+        "velocity": 47
+      },
+      "modEnv": {
+        "attack": 2,
+        "decay": 230,
+        "sustain": 0,
+        "release": 260
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 5.2,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 80
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.21,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 16
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.32
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 29
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": -1.8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.33,
+          "depth": 18,
+          "mix": 9
+        },
+        "delay": {
+          "time": 360,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 24,
+          "damping": 66,
+          "pingPong": true,
+          "mix": 16
+        },
+        "reverb": {
+          "size": 62,
+          "decay": 2.7,
+          "damping": 57,
+          "preDelay": 36,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -1.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rondini",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[4].amount",
+            "amount": -2.7
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 1.1
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 23
+          }
+        ]
+      },
+      {
+        "name": "Ultimo Sole",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 11
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Portici",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Pietra Calda",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 22
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 62,
+      "chord": [
+        0,
+        5,
+        9,
+        16
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 12,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 55,
+          "gate": 47,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 66,
+          "gate": 56,
+          "probability": 90
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 62,
+          "gate": 54,
+          "probability": 85
+        },
+        {
+          "offset": 0,
+          "velocity": 45,
+          "gate": 46,
+          "probability": 76
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "una piazza d'estate al tramonto, con le rondini che volano basse",
+    "explanation": "Al posto dei richiami e del brusio della piazza, piccole campane FM disegnano il volo radente delle rondini: salgono di tono all’attacco e attraversano lo stereo a gruppi, con pause fra un passaggio e l’altro. Rondini accentua le impennate e il movimento laterale, mentre Ultimo Sole rende più luminosi i rintocchi. Portici avvicina e moltiplica i riflessi, e Pietra Calda aggiunge una lieve saturazione e smorza gli acuti della coda.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Rimbalzo nel Vuoto",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 28,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "pulse-width",
+        "position": 43,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 49
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 300,
+        "resonance": 37,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 38,
+        "envAmount": 2.6,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 225,
+        "sustain": 38,
+        "release": 75,
+        "velocity": 28
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 155,
+        "sustain": 6,
+        "release": 90
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.42,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.17,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "velocity",
+          "destination": "filter-resonance",
+          "amount": 7
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 21,
+          "mix": 37
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 37,
+          "mix": 12
+        },
+        "delay": {
+          "time": 680,
+          "sync": false,
+          "division": "1/4D",
+          "feedback": 46,
+          "damping": 72,
+          "pingPong": true,
+          "mix": 23
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 8.4,
+          "damping": 68,
+          "preDelay": 115,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Gomma",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 21
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Rimbalzo",
+        "value": 0,
+        "targets": [
+          {
+            "param": "modEnv.decay",
+            "amount": -0.55
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 19
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Pareti",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.chorus.depth",
+            "amount": 24
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": -26
+          }
+        ]
+      },
+      {
+        "name": "Fondo del corridoio",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 30
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "un basso gommoso che rimbalza come una palla in un corridoio",
+    "explanation": "Il basso resta rotondo e gommoso: il sub dà peso al colpo e il filtro si richiude in fretta, come una palla che schizza via dal pavimento. Invece delle riflessioni ravvicinate di un corridoio reale, ogni colpo lascia echi alternati e una lunga coda scura, come se il corridoio si aprisse su una caverna. Gomma rinforza il corpo e la flessione del timbro, mentre Rimbalzo rende lo scatto più secco e prolunga gli echi. Pareti allarga il suono e schiarisce le ripetizioni; Fondo del corridoio allontana e allunga la coda.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

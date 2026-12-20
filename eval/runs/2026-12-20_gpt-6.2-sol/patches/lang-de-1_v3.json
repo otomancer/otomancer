@@ -1,0 +1,287 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Karussell nach Sperrstunde",
+    "tempo": 91,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -7.3,
+        "bendRange": 2,
+        "drift": 5,
+        "panSpread": 24
+      },
+      "oscA": {
+        "table": "drawbar",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 24,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 4,
+        "level": 19
+      },
+      "noise": {
+        "level": 3,
+        "color": -30
+      },
+      "filter": {
+        "cutoff": 2400,
+        "resonance": 21,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 43,
+        "envAmount": 0.8,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 38,
+        "decay": 480,
+        "sustain": 66,
+        "release": 680,
+        "velocity": 35
+      },
+      "modEnv": {
+        "attack": 8,
+        "decay": 360,
+        "sustain": 9,
+        "release": 420
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.77,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 90
+      },
+      "lfo2": {
+        "shape": "sample-hold",
+        "rate": 0.24,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 1.1
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 1.1
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 20
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 14
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 6
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.29,
+          "depth": 25,
+          "mix": 14
+        },
+        "delay": {
+          "time": 410,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 22,
+          "damping": 68,
+          "pingPong": false,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 74,
+          "decay": 4.2,
+          "damping": 63,
+          "preDelay": 24,
+          "mix": 29
+        },
+        "tone": {
+          "tilt": -1.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rost",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 1.5
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 1.5
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Lichterkette",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Geisterpferde",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 28
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 24
+          }
+        ]
+      },
+      {
+        "name": "Leerer Platz",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 57,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 81,
+          "gate": 160,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 52,
+          "gate": 28,
+          "probability": 77
+        },
+        {
+          "offset": 7,
+          "velocity": 64,
+          "gate": 24,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 69,
+          "gate": 190,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 48,
+          "gate": 37,
+          "probability": 58
+        },
+        {
+          "offset": 2,
+          "velocity": 74,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "ein verlassener Jahrmarkt, auf dem nachts das Karussell weiterläuft",
+    "explanation": "Eine matte Jahrmarktsorgel mit dünnem Glockenanschlag spielt keinen gleichmäßigen Walzer: Die Elf-Schritt-Figur stockt, setzt zweimal kurz an und lässt einzelne Töne unerwartet lange stehen. Rost verstärkt das Eiern der Tonhöhe und die Sättigung, während Lichterkette den Glockenanschlag hervorholt. Geisterpferde lässt Lautstärke und Stereoposition sprunghafter wechseln, und Leerer Platz zieht einen längeren, dunkleren Hall hinter den Tönen her.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

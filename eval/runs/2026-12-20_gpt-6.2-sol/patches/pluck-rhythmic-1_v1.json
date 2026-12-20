@@ -1,0 +1,304 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Interlocking Marimba",
+    "tempo": 140,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -6.8,
+        "bendRange": 2,
+        "drift": 0.5,
+        "panSpread": 36
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "harmonics",
+        "position": 12,
+        "octave": 2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": -35
+      },
+      "filter": {
+        "cutoff": 2800,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 55,
+        "envAmount": 1.1,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 1.5,
+        "decay": 340,
+        "sustain": 0,
+        "release": 175,
+        "velocity": 65
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 42,
+        "sustain": 0,
+        "release": 40
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.3,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 26
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 5
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-a-position",
+          "amount": 10
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 15,
+          "mix": 0
+        },
+        "delay": {
+          "time": 143,
+          "sync": true,
+          "division": "1/8T",
+          "feedback": 12,
+          "damping": 42,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 24,
+          "decay": 0.85,
+          "damping": 58,
+          "preDelay": 12,
+          "mix": 11
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Mallets",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 13
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 8
+          },
+          {
+            "param": "filter.velocity",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Rosewood",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -7
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          },
+          {
+            "param": "oscA.position",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Interlock",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.panSpread",
+            "amount": 35
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Ringing Bars",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 2
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 1
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 60,
+      "chord": [
+        0,
+        7,
+        4,
+        9
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8T",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 67,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 68,
+          "gate": 52,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 77,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 89,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 64,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 76,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 69,
+          "gate": 52,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 87,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 65,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 74,
+          "gate": 56,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "an interlocking marimba arpeggio in a fast triplet feel",
+    "explanation": "A rounded wooden pluck has a brief upper partial and a soft mallet tick at each strike. The arpeggio alternates low and high notes while accenting every third step, so the two registers trade the beat in fast eighth-note triplets. Mallets sharpens the strike, Rosewood darkens the bars, Interlock widens the stereo spread and brings up the triplet echoes, and Ringing Bars lets the notes resonate longer.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

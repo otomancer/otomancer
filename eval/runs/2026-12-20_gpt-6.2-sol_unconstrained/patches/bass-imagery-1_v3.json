@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Cellar Grumble",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 85,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "vowels",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 17
+      },
+      "oscB": {
+        "table": "growl",
+        "position": 21,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 35
+      },
+      "noise": {
+        "level": 9,
+        "color": -48
+      },
+      "filter": {
+        "cutoff": 920,
+        "resonance": 33,
+        "morph": 20,
+        "slope": "12db",
+        "keytrack": 18,
+        "envAmount": 0.4,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 380,
+        "decay": 1900,
+        "sustain": 89,
+        "release": 950,
+        "velocity": 15
+      },
+      "modEnv": {
+        "attack": 2100,
+        "decay": 3100,
+        "sustain": 62,
+        "release": 1250
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": true,
+        "division": "2/1",
+        "retrigger": false,
+        "fadeIn": 600
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.1,
+        "sync": true,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 23
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 6
+        },
+        {
+          "source": "lfo2",
+          "destination": "fm",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 8
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 6
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 29,
+          "mix": 43
+        },
+        "chorus": {
+          "rate": 0.21,
+          "depth": 18,
+          "mix": 7
+        },
+        "delay": {
+          "time": 73,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 12,
+          "damping": 72,
+          "pingPong": false,
+          "mix": 7
+        },
+        "reverb": {
+          "size": 34,
+          "decay": 2.7,
+          "damping": 74,
+          "preDelay": 9,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -2.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 21
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 27
+          },
+          {
+            "param": "noise.level",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Scowl",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 16
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 19
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "name": "Throat",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 22
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 5
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Cellar",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 8
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 84,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a grumpy old robot clearing its throat in a cellar",
+    "explanation": "A raspy mechanical vowel sits over an octave-down growl in a dark, close cellar reverb. Instead of a short, jerky throat-clear, the robot holds one low note and rolls smoothly through the same slow, even vowel cycle. Rust adds grit, Scowl narrows the voice into a darker nasal tone, Throat deepens the cyclic motion, and Cellar brings up the muffled room reflections.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

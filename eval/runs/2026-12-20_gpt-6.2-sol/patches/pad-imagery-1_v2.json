@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Harbour Before Dawn",
+    "tempo": 60,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 65
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 6,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 17
+      },
+      "oscB": {
+        "table": "sine-fold",
+        "position": 4,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": -65
+      },
+      "filter": {
+        "cutoff": 1550,
+        "resonance": 11,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 36,
+        "envAmount": 0.65,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 4300,
+        "decay": 7800,
+        "sustain": 82,
+        "release": 9200,
+        "velocity": 22
+      },
+      "modEnv": {
+        "attack": 6800,
+        "decay": 8500,
+        "sustain": 42,
+        "release": 8500
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1",
+        "retrigger": false,
+        "fadeIn": 1900
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.055,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 10
+        },
+        {
+          "source": "lfo2",
+          "destination": "fm",
+          "amount": 6
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 16
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 3
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 7,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.16,
+          "depth": 29,
+          "mix": 19
+        },
+        "delay": {
+          "time": 780,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 24,
+          "damping": 74,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 87,
+          "decay": 10.5,
+          "damping": 70,
+          "preDelay": 26,
+          "mix": 37
+        },
+        "tone": {
+          "tilt": -1.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Fogbank",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Tide",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[5].amount",
+            "amount": 8
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "Quayside",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "First Light",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 15
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "fog rolling over a sleeping harbour before sunrise",
+    "explanation": "Instead of wind noise or distant foghorns, two near-sine oscillators create a soft, bell-like FM glow that blooms slowly and hangs in a dark reverb tail. Fogbank slows and darkens the swell, while Tide deepens its gentle rise and fall across the stereo field. Quayside brings out distant echoes, and First Light lets brighter harmonics through.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

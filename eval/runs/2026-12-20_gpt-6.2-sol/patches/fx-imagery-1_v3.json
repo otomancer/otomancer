@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Beacon Drawn Off Course",
+    "tempo": 76,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 310,
+        "level": -14,
+        "bendRange": 7,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 12,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "vowels",
+        "position": 36,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 1,
+        "level": 27
+      },
+      "noise": {
+        "level": 4,
+        "color": -70
+      },
+      "filter": {
+        "cutoff": 1800,
+        "resonance": 31,
+        "morph": 21,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 0.65,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 390,
+        "decay": 1400,
+        "sustain": 68,
+        "release": 980,
+        "velocity": 35
+      },
+      "modEnv": {
+        "attack": 680,
+        "decay": 1200,
+        "sustain": 23,
+        "release": 1150
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.51,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 380
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.14,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 15
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 23
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-pitch",
+          "amount": 1.6
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-pitch",
+          "amount": 3.8
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 18
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 24,
+          "mix": 12
+        },
+        "delay": {
+          "time": 610,
+          "sync": false,
+          "division": "1/4D",
+          "feedback": 32,
+          "damping": 63,
+          "pingPong": true,
+          "mix": 20
+        },
+        "reverb": {
+          "size": 86,
+          "decay": 7.2,
+          "damping": 66,
+          "preDelay": 31,
+          "mix": 34
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Beacon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 14
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 15
+          },
+          {
+            "param": "oscB.level",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Curiosity",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 19
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 5
+          },
+          {
+            "param": "mod[5].amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Undertow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 19
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 2.5
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          }
+        ]
+      },
+      {
+        "name": "Lost at Sea",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 19
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 55,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 27,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 145,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 72,
+          "gate": 134,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 61,
+          "gate": 84,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": -7,
+          "velocity": 68,
+          "gate": 147,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 75,
+          "gate": 140,
+          "probability": 100
+        },
+        {
+          "offset": 9,
+          "velocity": 67,
+          "gate": 94,
+          "probability": 87
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 45,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a submarine sonar lost among curious whales",
+    "explanation": "A clear sonar tone and a low, vowel-like whale voice keep their underwater character, but instead of repeating fixed pings, they glide together through two uneven phrases with pauses between them. Beacon brings the ringing signal forward, while Curiosity makes the lower voice bend and change vowels more noticeably. Undertow slows the swells and stretches the glides, and Lost at Sea lets the calls trail into darker echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

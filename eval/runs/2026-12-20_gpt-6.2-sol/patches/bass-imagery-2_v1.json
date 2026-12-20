@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Neon Comet",
+    "tempo": 108,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 135,
+        "level": -4.9,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "vowels",
+        "position": 43,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 36,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 19
+      },
+      "noise": {
+        "level": 3,
+        "color": 40
+      },
+      "filter": {
+        "cutoff": 2300,
+        "resonance": 18,
+        "morph": 9,
+        "slope": "12db",
+        "keytrack": 55,
+        "envAmount": 0.9,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 95,
+        "decay": 760,
+        "sustain": 76,
+        "release": 560,
+        "velocity": 40
+      },
+      "modEnv": {
+        "attack": 270,
+        "decay": 1100,
+        "sustain": 38,
+        "release": 700
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5.2,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 420
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.19,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.48
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.48
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 18
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 22
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": -10
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.34,
+          "depth": 29,
+          "mix": 15
+        },
+        "delay": {
+          "time": 410,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 37,
+          "damping": 46,
+          "pingPong": true,
+          "mix": 24
+        },
+        "reverb": {
+          "size": 77,
+          "decay": 4.8,
+          "damping": 59,
+          "preDelay": 44,
+          "mix": 26
+        },
+        "tone": {
+          "tilt": 0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Neon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Comet Tail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 21
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 15
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Sky Song",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 0.35
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 0.35
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Midnight City",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a neon comet singing above the city at night",
+    "explanation": "A singing vowel lead glides between overlapping notes, with a glassy octave above it and stereo echoes trailing behind. Neon makes the glass layer brighter and louder, while Comet Tail stretches the release and adds more audible repeats. Sky Song deepens the delayed vibrato and vowel sweep, and Midnight City surrounds the lead with a longer, darker reverb.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

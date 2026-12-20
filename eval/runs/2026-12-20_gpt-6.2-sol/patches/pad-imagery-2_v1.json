@@ -1,0 +1,301 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Lunar Squirrel Colony",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -0.6,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 70
+      },
+      "oscA": {
+        "table": "vowels",
+        "position": 32,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 64,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 24,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 26
+      },
+      "noise": {
+        "level": 2,
+        "color": -58
+      },
+      "filter": {
+        "cutoff": 2100,
+        "resonance": 32,
+        "morph": 16,
+        "slope": "12db",
+        "keytrack": 28,
+        "envAmount": 1.25,
+        "velocity": 0.5
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 220,
+        "sustain": 18,
+        "release": 420,
+        "velocity": 74
+      },
+      "modEnv": {
+        "attack": 5,
+        "decay": 78,
+        "sustain": 0,
+        "release": 100
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 27,
+        "sync": false,
+        "division": "1/32",
+        "retrigger": true,
+        "fadeIn": 8
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.15,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 21
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 26
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 21
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 39
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 23,
+          "mix": 12
+        },
+        "delay": {
+          "time": 490,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 25,
+          "damping": 68,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 92,
+          "decay": 8.5,
+          "damping": 62,
+          "preDelay": 63,
+          "mix": 28
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Alien Chatter",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 32
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 19
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Low Gravity",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.6
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 1.4
+          }
+        ]
+      },
+      {
+        "name": "Moon Dust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 12
+          },
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -16
+          }
+        ]
+      },
+      {
+        "name": "Far Crater",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 15
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 55,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 12,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 84,
+          "gate": 44,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 61,
+          "gate": 30,
+          "probability": 90
+        },
+        {
+          "offset": 3,
+          "velocity": 73,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 54,
+          "gate": 27,
+          "probability": 75
+        },
+        {
+          "offset": 10,
+          "velocity": 77,
+          "gate": 38,
+          "probability": 92
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 64,
+          "gate": 73,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "lunar landscape with alien squirrels",
+    "explanation": "High, pitch-bent chirps and fast little rattles evoke alien squirrels calling in short bursts across a barren lunar crater. A low hollow tone sits beneath each call, and the gaps let the imagined crater’s echoes ring. Alien Chatter roughens the calls, and Low Gravity stretches their pitch swoops and tails. Moon Dust adds a dark grain, while Far Crater pushes the colony deeper into the distance.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

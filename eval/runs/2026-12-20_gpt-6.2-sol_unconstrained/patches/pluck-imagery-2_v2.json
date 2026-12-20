@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Beneath the Ice",
+    "tempo": 68,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 1.5,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 38
+      },
+      "oscA": {
+        "table": "vowels",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 70,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 26,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 4,
+        "level": 14
+      },
+      "noise": {
+        "level": 7,
+        "color": -45
+      },
+      "filter": {
+        "cutoff": 1250,
+        "resonance": 19,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 55,
+        "envAmount": 0.9,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 17,
+        "decay": 490,
+        "sustain": 0,
+        "release": 230,
+        "velocity": 49
+      },
+      "modEnv": {
+        "attack": 9,
+        "decay": 145,
+        "sustain": 0,
+        "release": 180
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.83,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.14,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 24
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.23
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2.4
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 6
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 22,
+          "mix": 13
+        },
+        "delay": {
+          "time": 660,
+          "sync": true,
+          "division": "1/4D",
+          "feedback": 24,
+          "damping": 78,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 81,
+          "decay": 7.6,
+          "damping": 72,
+          "preDelay": 31,
+          "mix": 32
+        },
+        "tone": {
+          "tilt": -1.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ice Lid",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -3
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 22
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -19
+          }
+        ]
+      },
+      {
+        "name": "Trapped Air",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "noise.level",
+            "amount": 9
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Winding Key",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": -0.06
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -1.5
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Lakebed",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 69,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 83,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 63,
+          "gate": 67,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 78,
+          "gate": 81,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 0,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 67,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 57,
+          "gate": 61,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 72,
+          "gate": 86,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 60,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a music box found at the bottom of a frozen lake",
+    "explanation": "A slow, repeating music-box tune plays through rounded vowel pulses and a breathy octave instead of struck metal tines. Each note seems to mouth a syllable before fading into dark echoes beneath the ice. Ice Lid muffles the sound, Trapped Air brings up the breath, Winding Key sharpens the little pulses, and Lakebed lengthens their submerged trail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

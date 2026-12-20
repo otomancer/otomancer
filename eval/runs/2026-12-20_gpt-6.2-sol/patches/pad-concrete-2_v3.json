@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Crypt Choir",
+    "tempo": 66,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 55
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -4,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 5,
+        "level": 34
+      },
+      "noise": {
+        "level": 3,
+        "color": -65
+      },
+      "filter": {
+        "cutoff": 810,
+        "resonance": 31,
+        "morph": 24,
+        "slope": "12db",
+        "keytrack": 28,
+        "envAmount": 0.45,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 1900,
+        "decay": 4200,
+        "sustain": 83,
+        "release": 5400,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 3700,
+        "decay": 5200,
+        "sustain": 56,
+        "release": 5100
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 0.31,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 2500
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.064,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 4.5
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 10
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-morph",
+          "amount": 6
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 8
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 7
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 21
+        },
+        "chorus": {
+          "rate": 0.21,
+          "depth": 31,
+          "mix": 19
+        },
+        "delay": {
+          "time": 690,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 24,
+          "damping": 76,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 78,
+          "decay": 7.4,
+          "damping": 73,
+          "preDelay": 29,
+          "mix": 34
+        },
+        "tone": {
+          "tilt": -2.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Crypt",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "filter.morph",
+            "amount": 12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          }
+        ]
+      },
+      {
+        "name": "Broken Chant",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 6
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 15
+          },
+          {
+            "param": "mod[5].amount",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Candlelight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 4
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 6
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "Vault",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a dark, hollow choir pad with a slow filter sweep",
+    "explanation": "A dark, hollow choir swells into each chord and hangs in a long, muted reverb. The filter sweeps slowly, but small, irregular jumps in cutoff and vowel color make it sound as though the choir keeps changing its mouth shape mid-note. Crypt deepens the hollow tone, Broken Chant exaggerates the stepping, Candlelight brightens and widens the sweep, and Vault extends the reverb.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Choir Between Floors",
+    "tempo": 60,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -7.6,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 38
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "vowels",
+        "position": 58,
+        "octave": 0,
+        "semitone": 1,
+        "fine": 4,
+        "level": 37
+      },
+      "noise": {
+        "level": 0,
+        "color": -40
+      },
+      "filter": {
+        "cutoff": 2100,
+        "resonance": 18,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 28,
+        "envAmount": -0.7,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 95,
+        "decay": 850,
+        "sustain": 84,
+        "release": 2400,
+        "velocity": 15
+      },
+      "modEnv": {
+        "attack": 950,
+        "decay": 160,
+        "sustain": 100,
+        "release": 2100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.23,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 1200
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.12,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 2.08
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 2.08
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 13
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 7
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 15
+        },
+        "chorus": {
+          "rate": 0.21,
+          "depth": 22,
+          "mix": 16
+        },
+        "delay": {
+          "time": 86,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 17,
+          "damping": 58,
+          "pingPong": false,
+          "mix": 11
+        },
+        "reverb": {
+          "size": 46,
+          "decay": 3.7,
+          "damping": 59,
+          "preDelay": 15,
+          "mix": 28
+        },
+        "tone": {
+          "tilt": -1.3
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Half Landing",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 0.6
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 0.6
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Passengers",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 25
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 14
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Door Seam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -6
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -13
+          }
+        ]
+      },
+      {
+        "name": "Empty Shaft",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 13
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 87,
+          "gate": 95,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 100,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a haunted elevator stopping between two floors",
+    "explanation": "Instead of a motor or metal clatter, two wordless voices rise together and stop halfway to the next semitone, still a semitone apart. The pattern lets that uneasy interval hang before leaving two bars empty. Half Landing stretches the rise, Passengers brings the second voice forward, Door Seam muffles both voices, and Empty Shaft lengthens their echo.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

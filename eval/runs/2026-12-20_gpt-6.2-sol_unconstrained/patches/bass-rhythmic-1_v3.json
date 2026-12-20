@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Acid Ratchet",
+    "tempo": 138,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 64,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 66,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 88,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 12
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 420,
+        "resonance": 73,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 24,
+        "envAmount": 2.1,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 210,
+        "sustain": 72,
+        "release": 38,
+        "velocity": 34
+      },
+      "modEnv": {
+        "attack": 2,
+        "decay": 135,
+        "sustain": 12,
+        "release": 44
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.48,
+        "sync": true,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "saw",
+        "rate": 0.077,
+        "sync": true,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 18
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "velocity",
+          "destination": "filter-resonance",
+          "amount": 9
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "filter-cutoff",
+          "amount": 13
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 38,
+          "mix": 68
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 220,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 18,
+          "damping": 64,
+          "pingPong": false,
+          "mix": 5
+        },
+        "reverb": {
+          "size": 18,
+          "decay": 0.65,
+          "damping": 64,
+          "preDelay": 7,
+          "mix": 3
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Acid Bite",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": 13
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 29
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Wide Open",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 5
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Skid",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 5
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.2
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.5
+          }
+        ]
+      },
+      {
+        "name": "Piston",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.velocity",
+            "amount": 30
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 12
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 81,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 72,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 88,
+          "gate": 145,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 72,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 99,
+          "gate": 83,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 67,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 78,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 80,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 73,
+          "gate": 143,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 84,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 98,
+          "gate": 135,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 78,
+          "gate": 71,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 86,
+          "gate": 66,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 74,
+          "gate": 54,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a driving sixteenth-note acid bassline that keeps opening up",
+    "explanation": "Straight sixteenths keep the acid bass driving, but tied notes slide across the grid without retriggering the filter envelope. Instead of opening the filter a little on every step, an eight-bar ramp pries it open and snaps it shut, with a smaller swell each bar. Acid Bite adds grit and resonance, Wide Open pushes the sweep higher, Skid stretches the slides, and Piston makes the accents hit harder.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

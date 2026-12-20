@@ -1,0 +1,273 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Frost on the Tines",
+    "tempo": 82,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -4.3,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 24
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 26,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 7
+      },
+      "oscB": {
+        "table": "chime",
+        "position": 18,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 17
+      },
+      "noise": {
+        "level": 2,
+        "color": 22
+      },
+      "filter": {
+        "cutoff": 6100,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 52,
+        "envAmount": 1.1,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 1,
+        "decay": 780,
+        "sustain": 0,
+        "release": 320,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 95,
+        "sustain": 0,
+        "release": 100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.5,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 12
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 5
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 14,
+          "mix": 0
+        },
+        "delay": {
+          "time": 74,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 0,
+          "damping": 16,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 9,
+          "decay": 0.32,
+          "damping": 18,
+          "preDelay": 2,
+          "mix": 5
+        },
+        "tone": {
+          "tilt": 1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Frost",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 15
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Winding Key",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 8
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 6
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Ice Cracks",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Glass Lid",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 10
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 69,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 82,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 61,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 74,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 60,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 76,
+          "gate": 65,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 62,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 67,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a music box found at the bottom of a frozen lake",
+    "explanation": "Bright metal tines pick out a winding melody, with a tiny mechanical tick at the start of each note. Instead of a muffled underwater wash, the box sounds inches from your ear, with almost no room around it. Frost sharpens the glint and Winding Key brings out the mechanism; Ice Cracks adds a short slap, while Glass Lid adds a little reflective space and stereo width.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Cathédrale sous la neige",
+    "tempo": 70,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -1.6,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 62,
+        "fm": 3
+      },
+      "oscB": {
+        "table": "pluck",
+        "position": 28,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 19
+      },
+      "noise": {
+        "level": 2,
+        "color": -35
+      },
+      "filter": {
+        "cutoff": 1900,
+        "resonance": 19,
+        "morph": 7,
+        "slope": "12db",
+        "keytrack": 30,
+        "envAmount": 1.25,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 410,
+        "sustain": 0,
+        "release": 200,
+        "velocity": 65
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 26,
+        "sustain": 0,
+        "release": 30
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 1.4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 19
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 10
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 42,
+          "mix": 24
+        },
+        "delay": {
+          "time": 590,
+          "sync": false,
+          "division": "1/4D",
+          "feedback": 48,
+          "damping": 54,
+          "pingPong": true,
+          "mix": 26
+        },
+        "reverb": {
+          "size": 95,
+          "decay": 11,
+          "damping": 38,
+          "preDelay": 73,
+          "mix": 45
+        },
+        "tone": {
+          "tilt": -1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Brindilles",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "oscB.level",
+            "amount": 14
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Poudreuse",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 26
+          }
+        ]
+      },
+      {
+        "name": "Clairière",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 23
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Branches lointaines",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.time",
+            "amount": 8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "une forêt sous la neige où les branches craquent doucement",
+    "explanation": "Un bref souffle de bruit fend chaque note creuse, comme une brindille qui cède doucement. Au lieu d’être étouffés par la neige, les craquements rebondissent dans une immense voûte réverbérante, avec des échos qui passent d’un côté à l’autre. Brindilles souligne le craquement, Poudreuse en adoucit les aigus, Clairière agrandit la résonance et Branches lointaines prolonge les échos.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

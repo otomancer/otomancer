@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Der Berg summt",
+    "tempo": 54,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "vowels",
+        "position": 22,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 29
+      },
+      "noise": {
+        "level": 0,
+        "color": -78
+      },
+      "filter": {
+        "cutoff": 660,
+        "resonance": 17,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 22,
+        "envAmount": 0.35,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 1950,
+        "decay": 5100,
+        "sustain": 88,
+        "release": 5200,
+        "velocity": 15
+      },
+      "modEnv": {
+        "attack": 3900,
+        "decay": 5300,
+        "sustain": 52,
+        "release": 4100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 1700
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.045,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 8
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-pitch",
+          "amount": 0.15
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 16
+        },
+        "chorus": {
+          "rate": 0.15,
+          "depth": 18,
+          "mix": 12
+        },
+        "delay": {
+          "time": 570,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 15,
+          "damping": 75,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 86,
+          "decay": 8.6,
+          "damping": 76,
+          "preDelay": 36,
+          "mix": 27
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Schlaf",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 10
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": -5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -13
+          }
+        ]
+      },
+      {
+        "name": "Atem",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 14
+          },
+          {
+            "param": "oscB.level",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Felskammer",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Erwachen",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 5
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 18
+          },
+          {
+            "param": "oscA.position",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "ein tiefes Brummen wie von einer schlafenden Maschine im Berg",
+    "explanation": "Statt eines Motorgeräuschs summt ein tiefer Chor auf einem gehaltenen Ton, als würde im Berg jemand im Schlaf atmen. „Schlaf“ lässt den Ton langsamer anschwellen und dunkler werden, während „Atem“ das Pulsieren und die Vokalbewegung verstärkt. „Felskammer“ vergrößert den dunklen Hallraum, und „Erwachen“ bringt hellere Obertöne und etwas Rauheit hervor.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

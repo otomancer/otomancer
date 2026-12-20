@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Laser in a Cavern",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": 4,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 27,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 88,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 8400,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 15,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 1.2,
+        "decay": 155,
+        "sustain": 0,
+        "release": 72,
+        "velocity": 28
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 64,
+        "sustain": 0,
+        "release": 55
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 100
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 45,
+          "mix": 18
+        },
+        "delay": {
+          "time": 470,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 57,
+          "damping": 36,
+          "pingPong": true,
+          "mix": 29
+        },
+        "reverb": {
+          "size": 96,
+          "decay": 11,
+          "damping": 32,
+          "preDelay": 57,
+          "mix": 42
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Beam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 22
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Dive",
+        "value": 0,
+        "targets": [
+          {
+            "param": "modEnv.decay",
+            "amount": 0.6
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 0.8
+          }
+        ]
+      },
+      {
+        "name": "Ricochet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Afterimage",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 30
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a descending laser zap with a fast pitch drop",
+    "explanation": "The laser drops two octaves in a quick snap, then ricochets across the stereo field and dissolves into a cavernous tail. A short gap before the reverb keeps the initial zap distinct. Beam sharpens the tone, Dive stretches the pitch fall, Ricochet adds stronger repeats, and Afterimage widens and lengthens the wash.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Laser Zap",
+    "tempo": 120,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": 0,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 22,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 85,
+        "fm": 8
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 35
+      },
+      "filter": {
+        "cutoff": 4200,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 1.4,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 135,
+        "sustain": 0,
+        "release": 75,
+        "velocity": 25
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 58,
+        "sustain": 0,
+        "release": 58
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 95
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 95
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 14
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.5,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 95,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 17,
+          "damping": 55,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 20,
+          "decay": 0.45,
+          "damping": 58,
+          "preDelay": 6,
+          "mix": 4
+        },
+        "tone": {
+          "tilt": 0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Plunge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": -17.5
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": -17.5
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -0.19
+          }
+        ]
+      },
+      {
+        "name": "Beam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 30
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Spark",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": 9
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Afterglow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 3
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a descending laser zap with a fast pitch drop",
+    "explanation": "Each note starts nearly two octaves high and dives to the played pitch in about 60 ms, with a bright FM bite that fades as the note falls. Plunge makes the drop faster and shallower, Beam adds harmonic edge, and Spark adds a flash of hiss and brightness at the attack. Afterglow adds a short echo and reverb tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

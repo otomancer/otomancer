@@ -1,0 +1,239 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Porcini Velvet",
+    "tempo": 86,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 34
+      },
+      "oscA": {
+        "table": "drawbar",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 77,
+        "fm": 7
+      },
+      "oscB": {
+        "table": "sine-fold",
+        "position": 18,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 34
+      },
+      "noise": {
+        "level": 0,
+        "color": -45
+      },
+      "filter": {
+        "cutoff": 1450,
+        "resonance": 16,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 37,
+        "envAmount": 0.7,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 85,
+        "decay": 760,
+        "sustain": 79,
+        "release": 690,
+        "velocity": 32
+      },
+      "modEnv": {
+        "attack": 50,
+        "decay": 460,
+        "sustain": 24,
+        "release": 610
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.46,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 330
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.17,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 10
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 5
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 16,
+          "mix": 28
+        },
+        "chorus": {
+          "rate": 0.31,
+          "depth": 26,
+          "mix": 18
+        },
+        "delay": {
+          "time": 340,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 18,
+          "damping": 66,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 36,
+          "decay": 1.6,
+          "damping": 63,
+          "preDelay": 12,
+          "mix": 15
+        },
+        "tone": {
+          "tilt": -1.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Porcini",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 17
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 24
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Butter",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "oscA.fm",
+            "amount": -6
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -9
+          }
+        ]
+      },
+      {
+        "name": "Ladle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 13
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 3
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Parmesan",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.position",
+            "amount": 18
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 12
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "what is a good recipe for a mushroom risotto?",
+    "explanation": "Instead of imitating a kitchen, this patch uses a mellow drawbar organ for earthy depth and a folded sine for a creamy second layer. Porcini adds toasted grit, while Butter brings the smoother layer forward and softens its edge. Ladle deepens the slow swirl, and Parmesan adds a brief bright bite at the start of each note.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

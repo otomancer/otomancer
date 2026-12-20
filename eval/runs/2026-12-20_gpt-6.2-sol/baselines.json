@@ -1,0 +1,717 @@
+{
+  "embedding": "text-embedding-3-small",
+  "candidates": 24,
+  "required": 24,
+  "prompts": {
+    "pad-concrete-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:candlelit-bow-pulses",
+      "similarity": 0.47132483154994237,
+      "render": {
+        "lufs": -17.931,
+        "truePeakDbtp": -7.883,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "pad-concrete-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:choir-behind-mist",
+      "similarity": 0.5628871206452757,
+      "render": {
+        "lufs": -18.145,
+        "truePeakDbtp": -6.108,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "pad-imagery-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:distant-thunder",
+      "similarity": 0.5173578284626571,
+      "render": {
+        "lufs": -18.014,
+        "truePeakDbtp": -4.419,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "pad-imagery-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:sporelight-planet",
+      "similarity": 0.42178544250779,
+      "render": {
+        "lufs": -18.035,
+        "truePeakDbtp": -0.866,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "pad-rhythmic-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:glacier-pad",
+      "similarity": 0.5616855631365355,
+      "render": {
+        "lufs": -18.016,
+        "truePeakDbtp": -6.553,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "pad-rhythmic-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:lone-valley-whistle",
+      "similarity": 0.42941310314670067,
+      "render": {
+        "lufs": -18.043,
+        "truePeakDbtp": -11.365,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "bass-concrete-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:rubber-bass",
+      "similarity": 0.5353785161609916,
+      "render": {
+        "lufs": -17.988,
+        "truePeakDbtp": -11.743,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "bass-concrete-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:cathedral-slash",
+      "similarity": 0.46970084198835504,
+      "render": {
+        "lufs": -18.024,
+        "truePeakDbtp": -9.447,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "bass-imagery-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:concrete-afterhours",
+      "similarity": 0.4741103295901883,
+      "render": {
+        "lufs": -18.073,
+        "truePeakDbtp": -7.62,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "bass-imagery-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:breathing-vault",
+      "similarity": 0.4543837804341785,
+      "render": {
+        "lufs": -17.982,
+        "truePeakDbtp": -7.751,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "bass-rhythmic-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:concrete-afterhours",
+      "similarity": 0.5460805142256282,
+      "render": {
+        "lufs": -18.073,
+        "truePeakDbtp": -7.62,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "bass-rhythmic-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:rubber-bass",
+      "similarity": 0.5566908779349354,
+      "render": {
+        "lufs": -17.988,
+        "truePeakDbtp": -11.743,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "pluck-concrete-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:candlelit-bow-pulses",
+      "similarity": 0.5030236983470011,
+      "render": {
+        "lufs": -17.931,
+        "truePeakDbtp": -7.883,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "pluck-concrete-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:breathing-temple-bell",
+      "similarity": 0.5613706476031949,
+      "render": {
+        "lufs": -18.089,
+        "truePeakDbtp": -4.722,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "pluck-imagery-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:distant-thunder",
+      "similarity": 0.432901865707235,
+      "render": {
+        "lufs": -18.014,
+        "truePeakDbtp": -4.419,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "pluck-imagery-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:radio-static",
+      "similarity": 0.38187096807884835,
+      "render": {
+        "lufs": -18.102,
+        "truePeakDbtp": -6.958,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "pluck-rhythmic-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:moonlit-harp",
+      "similarity": 0.42555456737747854,
+      "render": {
+        "lufs": -18.043,
+        "truePeakDbtp": -6.819,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "pluck-rhythmic-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:hollow-log-drummers",
+      "similarity": 0.5488195674416299,
+      "render": {
+        "lufs": -18.087,
+        "truePeakDbtp": -2.133,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "fx-concrete-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:pressure-break",
+      "similarity": 0.44361602535579,
+      "render": {
+        "lufs": -18.054,
+        "truePeakDbtp": -7.082,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "fx-concrete-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:cathedral-slash",
+      "similarity": 0.4887022989148421,
+      "render": {
+        "lufs": -18.024,
+        "truePeakDbtp": -9.447,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "fx-imagery-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:radio-static",
+      "similarity": 0.40047802802178295,
+      "render": {
+        "lufs": -18.102,
+        "truePeakDbtp": -6.958,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "fx-imagery-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:corridor-distress-code",
+      "similarity": 0.427266683274855,
+      "render": {
+        "lufs": -18.218,
+        "truePeakDbtp": -8.48,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "fx-rhythmic-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:hollow-log-drummers",
+      "similarity": 0.38140057417445206,
+      "render": {
+        "lufs": -18.087,
+        "truePeakDbtp": -2.133,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "fx-rhythmic-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:corridor-distress-code",
+      "similarity": 0.5874421751188033,
+      "render": {
+        "lufs": -18.218,
+        "truePeakDbtp": -8.48,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "lang-en-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:midnight-chandelier",
+      "similarity": 0.41661667235129174,
+      "render": {
+        "lufs": -18.054,
+        "truePeakDbtp": -0.495,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "lang-en-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:glass-on-stone",
+      "similarity": 0.4312093010391557,
+      "render": {
+        "lufs": -18.194,
+        "truePeakDbtp": -0.41,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "lang-it-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:distant-thunder",
+      "similarity": 0.3588612591337661,
+      "render": {
+        "lufs": -18.014,
+        "truePeakDbtp": -4.419,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "lang-it-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:rubber-bass",
+      "similarity": 0.5399195259578728,
+      "render": {
+        "lufs": -17.988,
+        "truePeakDbtp": -11.743,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "lang-fr-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:glacier-pad",
+      "similarity": 0.3969674803710208,
+      "render": {
+        "lufs": -18.016,
+        "truePeakDbtp": -6.553,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "lang-fr-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:glass-on-stone",
+      "similarity": 0.40174193010423953,
+      "render": {
+        "lufs": -18.194,
+        "truePeakDbtp": -0.41,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "lang-es-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:radio-static",
+      "similarity": 0.42542866255009815,
+      "render": {
+        "lufs": -18.102,
+        "truePeakDbtp": -6.958,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "lang-es-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:kalimba-ripples",
+      "similarity": 0.4116111454071685,
+      "render": {
+        "lufs": -17.96,
+        "truePeakDbtp": -5.013,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "lang-de-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:midnight-chandelier",
+      "similarity": 0.37509131216120856,
+      "render": {
+        "lufs": -18.054,
+        "truePeakDbtp": -0.495,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "lang-de-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:foundation-rumble",
+      "similarity": 0.46442321263410163,
+      "render": {
+        "lufs": -18.005,
+        "truePeakDbtp": -13.518,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "lang-ja-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:distant-thunder",
+      "similarity": 0.4116286552245482,
+      "render": {
+        "lufs": -18.014,
+        "truePeakDbtp": -4.419,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "lang-ja-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:concrete-afterhours",
+      "similarity": 0.4030346652902942,
+      "render": {
+        "lufs": -18.073,
+        "truePeakDbtp": -7.62,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "lang-zh-1": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:lone-valley-whistle",
+      "similarity": 0.5081219658664409,
+      "render": {
+        "lufs": -18.043,
+        "truePeakDbtp": -11.365,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "lang-zh-2": {
+      "kind": "nearest-neighbour",
+      "factory": "factory:hollow-log-drummers",
+      "similarity": 0.4270324820351828,
+      "render": {
+        "lufs": -18.087,
+        "truePeakDbtp": -2.133,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "refine-darker": {
+      "kind": "keyword",
+      "rules": [
+        "darker"
+      ],
+      "render": {
+        "lufs": -16.18,
+        "truePeakDbtp": -6.811,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "refine-movement": {
+      "kind": "keyword",
+      "rules": [
+        "movement"
+      ],
+      "render": {
+        "lufs": -17.112,
+        "truePeakDbtp": -7.178,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "refine-brighter": {
+      "kind": "keyword",
+      "rules": [
+        "brighter",
+        "bite"
+      ],
+      "render": {
+        "lufs": -15.703,
+        "truePeakDbtp": -6.53,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "refine-faster": {
+      "kind": "keyword",
+      "rules": [
+        "faster",
+        "busier"
+      ],
+      "render": {
+        "lufs": -13.963,
+        "truePeakDbtp": -2.31,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "refine-space": {
+      "kind": "keyword",
+      "rules": [
+        "space"
+      ],
+      "render": {
+        "lufs": -18.766,
+        "truePeakDbtp": -7.102,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    },
+    "refine-squirrels": {
+      "kind": "keyword",
+      "rules": [],
+      "render": {
+        "lufs": -18.037,
+        "truePeakDbtp": -6.387,
+        "nonFinite": 0,
+        "checks": {
+          "nonSilent": true,
+          "noClipping": true,
+          "noNaN": true,
+          "inWindow": true
+        }
+      }
+    }
+  }
+}

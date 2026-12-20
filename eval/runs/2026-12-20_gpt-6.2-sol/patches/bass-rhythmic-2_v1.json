@@ -1,0 +1,313 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Lazy Pocket Bass",
+    "tempo": 98,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 18,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "pulse-width",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 75,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 42
+      },
+      "noise": {
+        "level": 2,
+        "color": -18
+      },
+      "filter": {
+        "cutoff": 310,
+        "resonance": 28,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 32,
+        "envAmount": 1.9,
+        "velocity": 1.35
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 155,
+        "sustain": 52,
+        "release": 43,
+        "velocity": 83
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 105,
+        "sustain": 5,
+        "release": 42
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.65,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.19,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 3
+        },
+        {
+          "source": "velocity",
+          "destination": "noise-level",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 18,
+          "mix": 55
+        },
+        "chorus": {
+          "rate": 0.35,
+          "depth": 10,
+          "mix": 0
+        },
+        "delay": {
+          "time": 210,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 12,
+          "damping": 65,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 16,
+          "decay": 0.42,
+          "damping": 74,
+          "preDelay": 6,
+          "mix": 3
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Pocket",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": -0.1
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.35
+          }
+        ]
+      },
+      {
+        "name": "Ghost Touch",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.velocity",
+            "amount": 15
+          },
+          {
+            "param": "filter.velocity",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Funk Bite",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 9
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 13
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Low Slung",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 36,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 79,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 26,
+          "gate": 23,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 83,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 32,
+          "gate": 24,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 85,
+          "gate": 66,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 83,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 23,
+          "gate": 21,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 77,
+          "gate": 59,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 29,
+          "gate": 22,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 80,
+          "gate": 54,
+          "probability": 100
+        },
+        {
+          "offset": -1,
+          "velocity": 53,
+          "gate": 40,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "syncopated funk bass with ghost notes and a lazy swing",
+    "explanation": "A rounded pulse and an octave-down sub give this mono bass weight, while a quick filter snap puts bite on the accents. Swung sixteenths lay back at 98 BPM, with short, quiet ghost notes tucked between offbeat accents. Pocket tightens the note tails, Ghost Touch makes the ghosts softer and darker relative to the accents, Funk Bite sharpens the filter snap, and Low Slung brings up the sub.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

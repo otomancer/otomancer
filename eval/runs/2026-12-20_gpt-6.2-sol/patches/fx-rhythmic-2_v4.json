@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Cathedral Engine",
+    "tempo": 84,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 65,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "growl",
+        "position": 28,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 52
+      },
+      "noise": {
+        "level": 8,
+        "color": -65
+      },
+      "filter": {
+        "cutoff": 560,
+        "resonance": 28,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 25,
+        "envAmount": 0.4,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 140,
+        "decay": 550,
+        "sustain": 88,
+        "release": 700,
+        "velocity": 15
+      },
+      "modEnv": {
+        "attack": 320,
+        "decay": 700,
+        "sustain": 35,
+        "release": 750
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 3.2,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 250
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "lfo1-rate",
+          "amount": 39
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 38
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 14,
+          "mix": 23
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 36,
+          "mix": 19
+        },
+        "delay": {
+          "time": 563,
+          "sync": false,
+          "division": "1/4D",
+          "feedback": 43,
+          "damping": 72,
+          "pingPong": true,
+          "mix": 17
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 10.5,
+          "damping": 76,
+          "preDelay": 78,
+          "mix": 32
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Throttle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "lfo1.rate",
+            "amount": 9
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Pistons",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 18
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Cathedral Hull",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 24
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Flight Trail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 85,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a spaceship engine throbbing faster and slower",
+    "explanation": "A slow LFO speeds up and slows down the pulse of a steady, low engine rumble. Instead of a dry mechanical throb, the engine rings out as if inside a vast cathedral, with dark stereo echoes trailing each pulse. Throttle pushes the pulse faster and widens its speed swings, while Pistons deepens the throb. Cathedral Hull opens up the space, and Flight Trail brings the echoes forward.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

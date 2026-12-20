@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Lost Beacon",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 6,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 24
+      },
+      "oscA": {
+        "table": "noise-band",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 68,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "comb",
+        "position": 46,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 22
+      },
+      "noise": {
+        "level": 18,
+        "color": -44
+      },
+      "filter": {
+        "cutoff": 1150,
+        "resonance": 83,
+        "morph": 50,
+        "slope": "12db",
+        "keytrack": 12,
+        "envAmount": 0.65,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 4,
+        "decay": 330,
+        "sustain": 24,
+        "release": 850,
+        "velocity": 48
+      },
+      "modEnv": {
+        "attack": 0.7,
+        "decay": 155,
+        "sustain": 0,
+        "release": 280
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.47,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 180
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.19,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 22
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": -19
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 23
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 4
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 11,
+          "mix": 23
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 26,
+          "mix": 12
+        },
+        "delay": {
+          "time": 610,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 48,
+          "damping": 58,
+          "pingPong": true,
+          "mix": 27
+        },
+        "reverb": {
+          "size": 88,
+          "decay": 7.4,
+          "damping": 66,
+          "preDelay": 34,
+          "mix": 28
+        },
+        "tone": {
+          "tilt": -1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Beacon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 13
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Curious Pod",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 23
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 6
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Abyss",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -3.5
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Lost Signal",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 23
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 18
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 17
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 12,
+          "velocity": 92,
+          "gate": 13,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 54,
+          "gate": 170,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 74,
+          "gate": 12,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -7,
+          "velocity": 61,
+          "gate": 180,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a submarine sonar lost among curious whales",
+    "explanation": "Instead of clean sonar tones and vocal whale calls, a resonant filter makes bursts of noise ring like pings, and a low comb wavetable bends into hollow replies. Short pulses alternate with longer, wavering answers that drift across the stereo field. Beacon sharpens the pings, Curious Pod brings the bending replies forward, Abyss darkens and deepens the space, and Lost Signal sends the echoes farther afield.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

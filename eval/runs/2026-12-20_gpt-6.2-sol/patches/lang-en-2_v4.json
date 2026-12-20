@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Grotto Hopper",
+    "tempo": 116,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 18,
+        "level": -5,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 80,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 22
+      },
+      "noise": {
+        "level": 6,
+        "color": -28
+      },
+      "filter": {
+        "cutoff": 1850,
+        "resonance": 26,
+        "morph": 7,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 1.15,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 1.8,
+        "decay": 180,
+        "sustain": 0,
+        "release": 78,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 58,
+        "sustain": 0,
+        "release": 60
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.18,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 3.5
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 3.5
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 11
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 15
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 60,
+          "mix": 26
+        },
+        "delay": {
+          "time": 385,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 49,
+          "damping": 37,
+          "pingPong": true,
+          "mix": 29
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 8.4,
+          "damping": 38,
+          "preDelay": 64,
+          "mix": 34
+        },
+        "tone": {
+          "tilt": -0.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Pounce",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 3
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 3
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Wet Stones",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 13
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "name": "Skitter",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 17
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Hidden Grotto",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 64,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 24,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 91,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 65,
+          "gate": 42,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 84,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 63,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 74,
+          "gate": 47,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 58,
+          "gate": 38,
+          "probability": 75
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a mischievous little creature hopping across wet stones",
+    "explanation": "Short, rubbery plucks with a damp little tick hop in uneven bursts. Instead of a close-up splash, each landing ricochets through an enormous grotto, trailing stereo echoes and a long, wavering wash. Pounce exaggerates the pitch flick, Wet Stones sharpens the landing, Skitter brings up the ricochets, and Hidden Grotto deepens and darkens the tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

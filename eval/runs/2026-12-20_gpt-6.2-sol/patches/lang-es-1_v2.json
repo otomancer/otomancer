@@ -1,0 +1,241 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Faro de cristal",
+    "tempo": 58,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -6.6,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 27,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 21,
+        "octave": 1,
+        "semitone": 7,
+        "fine": -3,
+        "level": 19
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2250,
+        "resonance": 16,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 1.5,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 180,
+        "decay": 3100,
+        "sustain": 24,
+        "release": 2300,
+        "velocity": 32
+      },
+      "modEnv": {
+        "attack": 410,
+        "decay": 1800,
+        "sustain": 18,
+        "release": 1700
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.68,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 450
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.13,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 26
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 13
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 8
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 32,
+          "mix": 17
+        },
+        "delay": {
+          "time": 720,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 24,
+          "damping": 67,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 86,
+          "decay": 7.8,
+          "damping": 58,
+          "preDelay": 42,
+          "mix": 38
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Haz del faro",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 20
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Escarcha",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "oscB.position",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Vendaval",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 27
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 18
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Mar oscuro",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": 19
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 84,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 72,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "un faro solitario en medio de una tormenta de invierno",
+    "explanation": "En vez de imitar el viento y las olas con ruido, una campana y una capa de vidrio convierten la tormenta en un temblor de armónicos. Una nota aislada regresa cada dos compases, hinchándose como el haz de un faro al pasar. Haz del faro acentúa el destello y Escarcha realza el filo cristalino. Vendaval agita el timbre y lo desplaza en estéreo, mientras Mar oscuro alarga la reverberación y oscurece los ecos.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

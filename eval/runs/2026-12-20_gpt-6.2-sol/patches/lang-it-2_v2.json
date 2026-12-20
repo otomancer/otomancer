@@ -1,0 +1,281 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Palla di gomma FM",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 24,
+        "level": -5,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sub",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 90,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 1300,
+        "resonance": 14,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 0.4,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 220,
+        "sustain": 28,
+        "release": 105,
+        "velocity": 46
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 115,
+        "sustain": 0,
+        "release": 65
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.32,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 33
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 3
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 3
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 11,
+          "mix": 26
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 20,
+          "mix": 0
+        },
+        "delay": {
+          "time": 95,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 30,
+          "damping": 65,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 30,
+          "decay": 1.1,
+          "damping": 62,
+          "preDelay": 19,
+          "mix": 9
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Gomma",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": -7
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": -12
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Rimbalzo",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 2
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 2
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.45
+          }
+        ]
+      },
+      {
+        "name": "Pavimento",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": 18
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 19
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Corridoio",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 27
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 9,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 72,
+          "gate": 59,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 54,
+          "gate": 47,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 36,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "un basso gommoso che rimbalza come una palla in un corridoio",
+    "explanation": "Il colpo nasce dalla modulazione di fase, non da una coppia di oscillatori miscelati: il secondo oscillatore non si sente direttamente e rende più brillante solo l’attacco. Una breve discesa d’intonazione e quattro colpi sempre più ravvicinati e deboli evocano una palla che perde slancio. Gomma arrotonda il basso e lo fa durare di più, Rimbalzo accentua la discesa d’intonazione e Pavimento indurisce l’impatto. Corridoio allunga e mette in risalto le riflessioni tra le pareti.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

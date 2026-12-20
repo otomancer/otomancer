@@ -1,0 +1,410 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Six Notes, Sixteen Steps",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -17,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 38
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 74,
+        "fm": 4
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 28,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 22
+      },
+      "noise": {
+        "level": 2,
+        "color": -20
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 16,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 36,
+        "envAmount": 1.15,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 4,
+        "decay": 190,
+        "sustain": 32,
+        "release": 120,
+        "velocity": 64
+      },
+      "modEnv": {
+        "attack": 2,
+        "decay": 115,
+        "sustain": 6,
+        "release": 95
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 2,
+        "sync": true,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.22,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 9
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 6
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 1.5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.28,
+          "depth": 25,
+          "mix": 12
+        },
+        "delay": {
+          "time": 375,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 22,
+          "damping": 54,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 36,
+          "decay": 1.5,
+          "damping": 52,
+          "preDelay": 14,
+          "mix": 10
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Step Snap",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": -0.015
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.6
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": -18
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.3
+          },
+          {
+            "param": "ampEnv.velocity",
+            "amount": 22
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -0.3
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 8
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Chord Bloom",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": -8
+          },
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "oscB.position",
+            "amount": 18
+          },
+          {
+            "param": "oscB.fine",
+            "amount": 6
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 32
+          },
+          {
+            "param": "voice.drift",
+            "amount": 12
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 26
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 21
+          }
+        ]
+      },
+      {
+        "name": "Accent Glow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          },
+          {
+            "param": "filter.velocity",
+            "amount": 12
+          },
+          {
+            "param": "oscA.position",
+            "amount": 18
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 9
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 5
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 18
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Loop Trail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 26
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 6
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0,
+        7,
+        11,
+        14,
+        16,
+        21
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 53,
+          "gate": 38,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 52,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 58,
+          "gate": 42,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 87,
+          "gate": 73,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 57,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 74,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 61,
+          "gate": 44,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 91,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 55,
+          "gate": 38,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 71,
+          "gate": 54,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 62,
+          "gate": 42,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 85,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 59,
+          "gate": 42,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 77,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 66,
+          "gate": 48,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a 16-step sequence over a 6-note chord, with all 4 macros moving 8 parameters each",
+    "explanation": "A bright pluck plays the full six-note chord on each of 16 straight sixteenth-note steps, with changing accents, note lengths, and transpositions. Step Snap tightens the notes and sharpens their attack, while Chord Bloom widens the stereo image and brings out the glassy upper layer. Accent Glow adds brightness and grit, and Loop Trail lets the chords linger in stereo echoes and reverb; each macro moves eight parameters.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

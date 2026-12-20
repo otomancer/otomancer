@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Acid in the Hangar",
+    "tempo": 138,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 48,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "saw-sync",
+        "position": 12,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 86,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 10,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 14
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 360,
+        "resonance": 76,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 24,
+        "envAmount": 2.6,
+        "velocity": 0.9
+      },
+      "ampEnv": {
+        "attack": 1,
+        "decay": 120,
+        "sustain": 72,
+        "release": 34,
+        "velocity": 44
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 95,
+        "sustain": 5,
+        "release": 48
+      },
+      "lfo1": {
+        "shape": "saw",
+        "rate": 0.07,
+        "sync": true,
+        "division": "8/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.15,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 16
+        },
+        {
+          "source": "velocity",
+          "destination": "filter-resonance",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 45,
+          "mix": 48
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 44,
+          "mix": 17
+        },
+        "delay": {
+          "time": 326,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 52,
+          "damping": 66,
+          "pingPong": true,
+          "mix": 24
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 9.2,
+          "damping": 69,
+          "preDelay": 65,
+          "mix": 29
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Open the Gate",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 7
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Acid Bite",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": 17
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 26
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Far Wall",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 21
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": -16
+          }
+        ]
+      },
+      {
+        "name": "Hangar Bloom",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 20
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 6,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 67,
+          "gate": 61,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 92,
+          "gate": 118,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 74,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 73,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 72,
+          "gate": 61,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 82,
+          "gate": 70,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 87,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 79,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 66,
+          "gate": 61,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 96,
+          "gate": 69,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 80,
+          "gate": 66,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 89,
+          "gate": 115,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 76,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 95,
+          "gate": 74,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 80,
+          "gate": 113,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a driving sixteenth-note acid bassline that keeps opening up",
+    "explanation": "Accented sixteenths and occasional slides drive a resonant saw bass whose filter opens across eight bars before snapping shut. Instead of keeping the bass dry, dotted ping-pong echoes and a long, dark hangar tail spread behind the centered attack. Open the Gate pushes the sweep higher, Acid Bite adds resonance and grit, Far Wall brings the echoes forward, and Hangar Bloom widens and lengthens the wash.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,410 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Six Voices, Sixteen Tides",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -19,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 55
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 35,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 28,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 4,
+        "level": 16
+      },
+      "noise": {
+        "level": 3,
+        "color": 12
+      },
+      "filter": {
+        "cutoff": 1700,
+        "resonance": 14,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 32,
+        "envAmount": 0.9,
+        "velocity": 1.35
+      },
+      "ampEnv": {
+        "attack": 310,
+        "decay": 850,
+        "sustain": 75,
+        "release": 1350,
+        "velocity": 88
+      },
+      "modEnv": {
+        "attack": 540,
+        "decay": 1200,
+        "sustain": 38,
+        "release": 1500
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.23,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 450
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.06,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 16
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 11
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-position",
+          "amount": 12
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 4
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 15
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 28,
+          "mix": 19
+        },
+        "delay": {
+          "time": 625,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 23,
+          "damping": 62,
+          "pingPong": true,
+          "mix": 11
+        },
+        "reverb": {
+          "size": 66,
+          "decay": 4.5,
+          "damping": 57,
+          "preDelay": 24,
+          "mix": 26
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Tide",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 2
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 3
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 2
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 9
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 8
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 4
+          },
+          {
+            "param": "mod[5].amount",
+            "amount": 5
+          },
+          {
+            "param": "lfo2.rate",
+            "amount": 0.25
+          }
+        ]
+      },
+      {
+        "name": "Shoal",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 16
+          },
+          {
+            "param": "oscA.level",
+            "amount": -9
+          },
+          {
+            "param": "oscB.position",
+            "amount": 12
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 8
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 15
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -9
+          }
+        ]
+      },
+      {
+        "name": "Foam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 7
+          },
+          {
+            "param": "noise.color",
+            "amount": 22
+          },
+          {
+            "param": "oscA.position",
+            "amount": 16
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          },
+          {
+            "param": "filter.velocity",
+            "amount": 11
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 15
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Horizon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.panSpread",
+            "amount": 22
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 9
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 8
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0,
+        7,
+        10,
+        14,
+        17,
+        21
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 24,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 30,
+          "gate": 82,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 42,
+          "gate": 86,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 58,
+          "gate": 90,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 73,
+          "gate": 94,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 96,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 95,
+          "gate": 96,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 87,
+          "gate": 95,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 75,
+          "gate": 90,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 62,
+          "gate": 86,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 48,
+          "gate": 80,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 34,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 20,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 16,
+          "gate": 60,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a 16-step sequence over a 6-note chord, with all 4 macros moving 8 parameters each",
+    "explanation": "Instead of running through the six notes one at a time, this sequence keeps the full chord at the same pitch and uses sixteen steps to swell, recede, and briefly disappear. Slow wavetable motion and overlapping releases soften the step edges. Tide deepens the swell, Shoal brings the lower octave forward, Foam adds airy sparkle, and Horizon stretches the echoes and reverb.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

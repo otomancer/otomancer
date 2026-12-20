@@ -1,0 +1,410 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Six-Note Rain Machine",
+    "tempo": 106,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -6.4,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 58
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 20,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 64,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 26,
+        "color": -12
+      },
+      "filter": {
+        "cutoff": 2400,
+        "resonance": 29,
+        "morph": 37,
+        "slope": "12db",
+        "keytrack": 34,
+        "envAmount": 1.1,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 210,
+        "sustain": 18,
+        "release": 125,
+        "velocity": 70
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 95,
+        "sustain": 4,
+        "release": 80
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 2.5,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 80
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.24,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 23
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 35
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 10
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 4.5
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 10
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.32,
+          "depth": 18,
+          "mix": 9
+        },
+        "delay": {
+          "time": 320,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 29,
+          "damping": 52,
+          "pingPong": true,
+          "mix": 17
+        },
+        "reverb": {
+          "size": 58,
+          "decay": 2.8,
+          "damping": 47,
+          "preDelay": 17,
+          "mix": 19
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sixfold",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 18
+          },
+          {
+            "param": "noise.level",
+            "amount": -18
+          },
+          {
+            "param": "filter.morph",
+            "amount": -26
+          },
+          {
+            "param": "filter.keytrack",
+            "amount": 20
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": 20
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.8
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 22
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Step Sparks",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 21
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "mod[5].amount",
+            "amount": 8
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 6
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -0.32
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 19
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Rain on Tin",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 25
+          },
+          {
+            "param": "noise.color",
+            "amount": 20
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 14
+          },
+          {
+            "param": "oscA.level",
+            "amount": -17
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 19
+          },
+          {
+            "param": "filter.morph",
+            "amount": 16
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.6
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Aftersteps",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 12
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 10
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0,
+        7,
+        12,
+        15,
+        17,
+        22
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 18,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 52,
+          "gate": 31,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 71,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 25,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 82,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": -12,
+          "velocity": 58,
+          "gate": 36,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 68,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 45,
+          "gate": 29,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 69,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 47,
+          "gate": 29,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 73,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 25,
+          "probability": 100
+        },
+        {
+          "offset": -12,
+          "velocity": 87,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 61,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 77,
+          "gate": 49,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 51,
+          "gate": 28,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a 16-step sequence over a 6-note chord, with all 4 macros moving 8 parameters each",
+    "explanation": "The 16-step loop plays a six-note chord as bursts of filtered noise with a pitched FM ring, like rain striking tuned metal. Sixfold brings the chord forward, Step Sparks sharpens the metallic attack, Rain on Tin emphasizes the noise, and Aftersteps sends the hits into wider echoes and a longer tail. Each macro moves eight parameters.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

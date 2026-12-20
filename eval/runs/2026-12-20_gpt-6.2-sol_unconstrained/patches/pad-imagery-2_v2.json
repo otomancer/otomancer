@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Moonstone Scurry",
+    "tempo": 109,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -5.8,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 72
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 23,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 80,
+        "fm": 18
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 3,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 3300,
+        "resonance": 14,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 50,
+        "envAmount": 0.6,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 720,
+        "sustain": 0,
+        "release": 630,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 95,
+        "sustain": 0,
+        "release": 100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 8,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 30
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.26,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 36
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 4
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 14
+        },
+        {
+          "source": "lfo1",
+          "destination": "fm",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 26
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 10
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 7,
+          "mix": 15
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 19,
+          "mix": 9
+        },
+        "delay": {
+          "time": 350,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 27,
+          "damping": 44,
+          "pingPong": true,
+          "mix": 16
+        },
+        "reverb": {
+          "size": 91,
+          "decay": 8.5,
+          "damping": 38,
+          "preDelay": 52,
+          "mix": 37
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Moonstone",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 21
+          },
+          {
+            "param": "oscA.fm",
+            "amount": -10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Tail Flick",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 23
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 6
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -0.25
+          }
+        ]
+      },
+      {
+        "name": "Crater",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 28
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Scurry",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[4].amount",
+            "amount": 31
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 49,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 17,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 86,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 75,
+          "gate": 34,
+          "probability": 82
+        },
+        {
+          "offset": 16,
+          "velocity": 57,
+          "gate": 31,
+          "probability": 68
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 53,
+          "gate": 64,
+          "probability": 85
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 21,
+          "velocity": 79,
+          "gate": 36,
+          "probability": 96
+        },
+        {
+          "offset": 17,
+          "velocity": 67,
+          "gate": 31,
+          "probability": 87
+        },
+        {
+          "offset": 12,
+          "velocity": 49,
+          "gate": 45,
+          "probability": 78
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "lunar landscape with alien squirrels",
+    "explanation": "Instead of wind or animal chatter, a single audible bell table turns the lunar scene into struck moonstones, with brief FM and pitch flicks at each impact. Low strikes ring across the crater while little runs of high notes dart through the gaps. Moonstone brightens the bell and softens its FM edge, Tail Flick exaggerates the attack, Crater deepens the reverb, and Scurry sends the notes and their echoes farther across the stereo field.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

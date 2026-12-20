@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Kindness at a Distance",
+    "tempo": 90,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 23,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 20,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 3,
+        "level": 24
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2800,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 0.25,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 42,
+        "decay": 720,
+        "sustain": 78,
+        "release": 260,
+        "velocity": 35
+      },
+      "modEnv": {
+        "attack": 65,
+        "decay": 420,
+        "sustain": 28,
+        "release": 230
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.18,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 800
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.11,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 2
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 8
+        },
+        "chorus": {
+          "rate": 0.21,
+          "depth": 39,
+          "mix": 22
+        },
+        "delay": {
+          "time": 610,
+          "sync": false,
+          "division": "1/4D",
+          "feedback": 64,
+          "damping": 72,
+          "pingPong": true,
+          "mix": 31
+        },
+        "reverb": {
+          "size": 96,
+          "decay": 14,
+          "damping": 70,
+          "preDelay": 95,
+          "mix": 49
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Far Shore",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Afterglow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": -18
+          }
+        ]
+      },
+      {
+        "name": "Silk",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.chorus.depth",
+            "amount": 29
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 23
+          }
+        ]
+      },
+      {
+        "name": "Lamplight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 23
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 26
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "something nice",
+    "explanation": "The notes themselves are soft and plain, but instead of sitting in a cozy room, they leave long, dark echoes in a cavernous space. The reverb starts late enough for each chord to land clearly before its tail takes over. Far Shore stretches the cavern, Afterglow brings up the bouncing echoes, Silk widens the chorus, and Lamplight warms the sound with gentle saturation.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

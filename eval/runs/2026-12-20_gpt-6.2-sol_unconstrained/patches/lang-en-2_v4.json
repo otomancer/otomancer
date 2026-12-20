@@ -1,0 +1,273 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Puddle Imp",
+    "tempo": 119,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -4.1,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 36
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 6
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 26,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 24
+      },
+      "noise": {
+        "level": 8,
+        "color": 22
+      },
+      "filter": {
+        "cutoff": 2100,
+        "resonance": 26,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 1.7,
+        "velocity": 0.8
+      },
+      "ampEnv": {
+        "attack": 1.5,
+        "decay": 145,
+        "sustain": 8,
+        "release": 74,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 67,
+        "sustain": 0,
+        "release": 62
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 5.4,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.55,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 3.5
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 10
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 15
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 33,
+          "mix": 19
+        },
+        "delay": {
+          "time": 360,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 46,
+          "damping": 44,
+          "pingPong": true,
+          "mix": 31
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 8.4,
+          "damping": 48,
+          "preDelay": 66,
+          "mix": 37
+        },
+        "tone": {
+          "tilt": -0.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Tiptoe",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.45
+          },
+          {
+            "param": "oscB.level",
+            "amount": -12
+          },
+          {
+            "param": "noise.level",
+            "amount": -6
+          }
+        ]
+      },
+      {
+        "name": "Slick Stones",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": 14
+          },
+          {
+            "param": "noise.level",
+            "amount": 12
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Ricochet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Deep Puddle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 60,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 23,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 91,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 74,
+          "gate": 37,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 58,
+          "gate": 36,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 95,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 79,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 53,
+          "gate": 34,
+          "probability": 76
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a mischievous little creature hopping across wet stones",
+    "explanation": "Short, hollow plucks with a flick of pitch and a spit of noise hop through a lopsided little sequence. Instead of staying close to the stones, each landing throws a stereo echo into a cavernous tail, with enough pre-delay to keep the tiny footfalls clear. Tiptoe makes the hops lighter and shorter, Slick Stones sharpens the splash, Ricochet adds bouncing repeats, and Deep Puddle lengthens and darkens the wash.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

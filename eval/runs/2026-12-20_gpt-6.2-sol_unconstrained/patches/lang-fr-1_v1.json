@@ -1,0 +1,297 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Branches sous la neige",
+    "tempo": 54,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 5.2,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 72
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 29,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 54,
+        "fm": 3
+      },
+      "oscB": {
+        "table": "comb",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -7,
+        "level": 19
+      },
+      "noise": {
+        "level": 5,
+        "color": -37
+      },
+      "filter": {
+        "cutoff": 1350,
+        "resonance": 19,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 20,
+        "envAmount": 0.9,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 2.5,
+        "decay": 220,
+        "sustain": 0,
+        "release": 180,
+        "velocity": 68
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 46,
+        "sustain": 0,
+        "release": 75
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.46,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.11,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 23
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 19
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 39
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-level",
+          "amount": 8
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.16,
+          "depth": 15,
+          "mix": 0
+        },
+        "delay": {
+          "time": 170,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 7,
+          "damping": 79,
+          "pingPong": false,
+          "mix": 3
+        },
+        "reverb": {
+          "size": 64,
+          "decay": 2.1,
+          "damping": 82,
+          "preDelay": 26,
+          "mix": 19
+        },
+        "tone": {
+          "tilt": -1.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Neige épaisse",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Bois sec",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 19
+          },
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Ramure",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 29
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Sous-bois",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 50,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 9,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 46,
+          "gate": 30,
+          "probability": 87
+        },
+        {
+          "offset": 3,
+          "velocity": 26,
+          "gate": 18,
+          "probability": 42
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 38,
+          "gate": 32,
+          "probability": 57
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 31,
+          "gate": 18,
+          "probability": 36
+        },
+        {
+          "offset": 2,
+          "velocity": 43,
+          "gate": 26,
+          "probability": 71
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 34,
+          "gate": 24,
+          "probability": 52
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "une forêt sous la neige où les branches craquent doucement",
+    "explanation": "De brèves bouffées de bruit se mêlent à une résonance creuse pour évoquer le bois qui craque doucement. Les silences et le déclenchement aléatoire laissent entendre des craquements isolés, parfois deux de suite, à différents endroits dans le champ stéréo. Neige épaisse étouffe les aigus, Bois sec souligne le claquement, Ramure disperse les craquements et Sous-bois agrandit leur résonance.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

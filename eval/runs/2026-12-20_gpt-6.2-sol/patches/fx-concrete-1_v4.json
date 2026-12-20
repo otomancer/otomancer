@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "White Noise Cathedral",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": 2.3,
+        "bendRange": 0,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 90,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 1400,
+        "resonance": 0,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 3.8,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 5600,
+        "decay": 1000,
+        "sustain": 100,
+        "release": 350,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 5600,
+        "decay": 1000,
+        "sustain": 100,
+        "release": 350
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 68,
+          "mix": 36
+        },
+        "delay": {
+          "time": 680,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 48,
+          "damping": 42,
+          "pingPong": true,
+          "mix": 24
+        },
+        "reverb": {
+          "size": 98,
+          "decay": 13,
+          "damping": 25,
+          "preDelay": 70,
+          "mix": 66
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Higher Still",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 20
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "White Crest",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Spreading Plume",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.chorus.depth",
+            "amount": 22
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Aftercloud",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 40
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a white noise riser that builds for several seconds",
+    "explanation": "Hold one note for a 5.6-second rise in volume and brightness, sourced entirely from white noise. Instead of a dry sweep that cuts off at the peak, the rise spreads through stereo chorus and bouncing echoes, then hangs in a cathedral-sized tail. Higher Still slows the climb, White Crest brightens the peak, Spreading Plume widens the wash, and Aftercloud extends what lingers after release.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

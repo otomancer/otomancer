@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Between Phantom Floors",
+    "tempo": 66,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 140,
+        "level": -2.6,
+        "bendRange": 2,
+        "drift": 5,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "harmonics",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 73,
+        "fm": 17
+      },
+      "oscB": {
+        "table": "metallic",
+        "position": 36,
+        "octave": 1,
+        "semitone": 7,
+        "fine": -11,
+        "level": 16
+      },
+      "noise": {
+        "level": 9,
+        "color": -38
+      },
+      "filter": {
+        "cutoff": 820,
+        "resonance": 33,
+        "morph": 12,
+        "slope": "12db",
+        "keytrack": 18,
+        "envAmount": 1.2,
+        "velocity": 0.15
+      },
+      "ampEnv": {
+        "attack": 85,
+        "decay": 660,
+        "sustain": 52,
+        "release": 210,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 35,
+        "decay": 430,
+        "sustain": 0,
+        "release": 170
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 7.2,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 110
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.31,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 7.5
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 23
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 17
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 27,
+          "mix": 26
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 76,
+          "mix": 42
+        },
+        "delay": {
+          "time": 680,
+          "sync": false,
+          "division": "1/4D",
+          "feedback": 53,
+          "damping": 37,
+          "pingPong": true,
+          "mix": 32
+        },
+        "reverb": {
+          "size": 98,
+          "decay": 13,
+          "damping": 32,
+          "preDelay": 102,
+          "mix": 50
+        },
+        "tone": {
+          "tilt": -0.9
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Brake Shoes",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 19
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 12
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 23
+          }
+        ]
+      },
+      {
+        "name": "Suspended Car",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 12
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 12
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Vanishing Shaft",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 27
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Phantom Floors",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 23
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": -18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a haunted elevator stopping between two floors",
+    "explanation": "A metallic scrape slides down into a stalled motor hum, but instead of trapping it in a cramped elevator, the chorus and long stereo echoes throw it into a cavernous space. Brake Shoes roughens the scrape, while Suspended Car deepens the trembling hum. Vanishing Shaft lengthens the reverb, and Phantom Floors makes the echoes brighter and more persistent.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Velvet Alloy",
+    "tempo": 92,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 3.6,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 38
+      },
+      "oscA": {
+        "table": "metallic",
+        "position": 18,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 64,
+        "fm": 8
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 8,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 2,
+        "color": -18
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 0.75,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 14,
+        "decay": 1150,
+        "sustain": 19,
+        "release": 850,
+        "velocity": 43
+      },
+      "modEnv": {
+        "attack": 2,
+        "decay": 230,
+        "sustain": 0,
+        "release": 260
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.42,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 340
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.13,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 14
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 3
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 7
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 7,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.31,
+          "depth": 19,
+          "mix": 12
+        },
+        "delay": {
+          "time": 310,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 19,
+          "damping": 64,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 49,
+          "decay": 2.7,
+          "damping": 59,
+          "preDelay": 16,
+          "mix": 21
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Kind Spark",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 13
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          },
+          {
+            "param": "oscA.position",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Soft Touch",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.5
+          },
+          {
+            "param": "oscA.fm",
+            "amount": -6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Warm Smile",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.sustain",
+            "amount": 19
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Afterglow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 5
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "something nice",
+    "explanation": "Instead of a soft pad, this patch makes a gentle keyed sound from a metallic wavetable: a brief burst of FM gives each note a bright edge that fades into a mellow ring. Kind Spark brings out the strike, while Soft Touch rounds it off. Warm Smile gives held notes more body, and Afterglow lets them linger in the room.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

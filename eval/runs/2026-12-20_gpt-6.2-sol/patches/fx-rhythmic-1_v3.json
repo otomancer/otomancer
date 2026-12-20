@@ -1,0 +1,261 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Clockwork Printer",
+    "tempo": 116,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -3.8,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "digital",
+        "position": 19,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 2,
+        "color": 55
+      },
+      "filter": {
+        "cutoff": 4200,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 0.7,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 1,
+        "decay": 90,
+        "sustain": 48,
+        "release": 18,
+        "velocity": 45
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 32,
+        "sustain": 0,
+        "release": 20
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 1,
+        "sync": true,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": true,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 150,
+          "sync": true,
+          "division": "1/16",
+          "feedback": 14,
+          "damping": 45,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 16,
+          "decay": 0.55,
+          "damping": 60,
+          "preDelay": 5,
+          "mix": 5
+        },
+        "tone": {
+          "tilt": 0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Print Head",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 10
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Ink Ribbon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 18
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "Paper Feed",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 23
+          }
+        ]
+      },
+      {
+        "name": "Carbon Copy",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 60,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 82,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 82,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 82,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 82,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 82,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 82,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 82,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 82,
+          "gate": 43,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a stuttering computer printing random beeps in bursts",
+    "explanation": "Dry digital beeps keep the computer-printer tone, but instead of random bursts they rise and fall in an exact, uninterrupted stream of sixteenths. Print Head sharpens each beep’s onset, Ink Ribbon adds grit, and Paper Feed deepens the smooth timbre and stereo motion. Carbon Copy adds clocked echoes without breaking the steady pulse.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

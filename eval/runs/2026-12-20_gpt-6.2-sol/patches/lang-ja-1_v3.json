@@ -1,0 +1,281 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "竹間を跳ねる光",
+    "tempo": 94,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -6.9,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 26,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 23
+      },
+      "noise": {
+        "level": 3,
+        "color": -24
+      },
+      "filter": {
+        "cutoff": 1550,
+        "resonance": 13,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 0.65,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 24,
+        "decay": 390,
+        "sustain": 27,
+        "release": 210,
+        "velocity": 62
+      },
+      "modEnv": {
+        "attack": 16,
+        "decay": 230,
+        "sustain": 12,
+        "release": 190
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.8,
+        "sync": true,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 90
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.19,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 19
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2.5
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 7
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 26,
+          "mix": 16
+        },
+        "delay": {
+          "time": 380,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 23,
+          "damping": 61,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 55,
+          "decay": 2.6,
+          "damping": 57,
+          "preDelay": 22,
+          "mix": 23
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "木漏れ日",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 4
+          },
+          {
+            "param": "oscB.level",
+            "amount": 14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "葉先の雫",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": -0.09
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 15
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "竹のそよぎ",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 24
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 12
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 24
+          }
+        ]
+      },
+      {
+        "name": "雨上がりの靄",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 8
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 1.2
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 57,
+      "chord": [
+        0,
+        5,
+        7,
+        12,
+        14
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 24,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 83,
+          "gate": 82,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 56,
+          "gate": 66,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 72,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 63,
+          "gate": 69,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 47,
+          "gate": 55,
+          "probability": 75
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 66,
+          "gate": 88,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "雨上がりの竹林に差し込むやわらかな光",
+    "explanation": "雨上がりの竹林のやわらかな光を、静かに伸びるパッドではなく、休符を挟んで上り下りするアルペジオにしました。丸い音に息のような倍音を重ね、短い音が左右に揺れながら淡い余韻を残します。「木漏れ日」は明るさを足し、「葉先の雫」は立ち上がりを速めてエコーを強めます。「竹のそよぎ」は左右の揺れを広げ、「雨上がりの靄」は余韻を長くします。",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

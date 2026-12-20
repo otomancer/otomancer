@@ -1,0 +1,267 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Breath in Flashes",
+    "tempo": 56,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 2,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 54
+      },
+      "oscA": {
+        "table": "spectral-swell",
+        "position": 37,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 72,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 46,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 4,
+        "level": 26
+      },
+      "noise": {
+        "level": 5,
+        "color": 34
+      },
+      "filter": {
+        "cutoff": 2700,
+        "resonance": 18,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 36,
+        "envAmount": 0.7,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 28,
+        "decay": 1600,
+        "sustain": 82,
+        "release": 2100,
+        "velocity": 25
+      },
+      "modEnv": {
+        "attack": 16,
+        "decay": 620,
+        "sustain": 12,
+        "release": 1150
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 3.8,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 220
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.14,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 16
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 15
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 14
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 34,
+          "mix": 24
+        },
+        "delay": {
+          "time": 390,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 31,
+          "damping": 49,
+          "pingPong": true,
+          "mix": 17
+        },
+        "reverb": {
+          "size": 76,
+          "decay": 5.8,
+          "damping": 43,
+          "preDelay": 24,
+          "mix": 34
+        },
+        "tone": {
+          "tilt": 1.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Glint",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 21
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Catch",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 21
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 18
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Inhale",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 3
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 7
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Afterbreath",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 6
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 52,
+      "chord": [
+        0,
+        7,
+        14
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 90,
+          "gate": 37,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 53,
+          "gate": 24,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 74,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a shimmering texture that pulses like slow breathing",
+    "explanation": "A glassy shimmer keeps the pace of slow breathing, but instead of swelling smoothly it arrives in two short catches, one longer pulse, and a pause. Glint brightens the glass layer, while Catch makes its flicker faster and more pronounced. Inhale softens the leading edge and widens the chorus; Afterbreath lets the shimmer hang in the silence.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

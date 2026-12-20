@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Toy Town Hail",
+    "tempo": 132,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -1.2,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "vowels",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 8,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 29
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2750,
+        "resonance": 20,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 1.2,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 1.5,
+        "decay": 106,
+        "sustain": 0,
+        "release": 44,
+        "velocity": 74
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 52,
+        "sustain": 0,
+        "release": 35
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 3.2,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.8,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 37
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 5.2
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 10,
+          "mix": 0
+        },
+        "delay": {
+          "time": 71,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 32,
+          "damping": 61,
+          "pingPong": true,
+          "mix": 24
+        },
+        "reverb": {
+          "size": 21,
+          "decay": 0.63,
+          "damping": 42,
+          "preDelay": 8,
+          "mix": 15
+        },
+        "tone": {
+          "tilt": 0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Hailstones",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 3
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 7
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.25
+          }
+        ]
+      },
+      {
+        "name": "Tin Roof",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": -20
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Ricochet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 19
+          },
+          {
+            "param": "fx.delay.time",
+            "amount": -1.6
+          }
+        ]
+      },
+      {
+        "name": "Toy Town",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 22
+          },
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "oscA.position",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 72,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 13,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 52,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 54,
+          "gate": 36,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 31,
+          "gate": 27,
+          "probability": 78
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 83,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 47,
+          "gate": 32,
+          "probability": 90
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 36,
+          "gate": 28,
+          "probability": 63
+        },
+        {
+          "offset": -2,
+          "velocity": 91,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 60,
+          "gate": 41,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 39,
+          "gate": 30,
+          "probability": 89
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 75,
+          "gate": 49,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 46,
+          "gate": 34,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 27,
+          "gate": 24,
+          "probability": 75
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "hailstones bouncing on a tin roof in a toy town",
+    "explanation": "Instead of metal strikes, a vowel wavetable over a soft sub makes each hailstone sound like a tiny rubber squeak. Irregular clusters of taps and short stereo echoes keep the bounce of hail hitting a roof. Hailstones sharpens the impact, Tin Roof brightens the space around it, Ricochet adds closer repeats, and Toy Town exaggerates the vowel sweep and plumps up the low end.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

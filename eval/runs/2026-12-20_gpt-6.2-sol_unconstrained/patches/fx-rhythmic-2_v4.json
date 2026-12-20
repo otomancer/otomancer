@@ -1,0 +1,239 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Hangar Thrum",
+    "tempo": 84,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 110,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "growl",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 14,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 67
+      },
+      "noise": {
+        "level": 8,
+        "color": -66
+      },
+      "filter": {
+        "cutoff": 460,
+        "resonance": 27,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 18,
+        "envAmount": 0.4,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 420,
+        "decay": 1400,
+        "sustain": 94,
+        "release": 650,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 1100,
+        "decay": 2200,
+        "sustain": 58,
+        "release": 680
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 2.1,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 400
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "lfo1-rate",
+          "amount": 39
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 42
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "fm",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 10
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 33,
+          "mix": 48
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 67,
+          "mix": 35
+        },
+        "delay": {
+          "time": 483,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 61,
+          "damping": 24,
+          "pingPong": true,
+          "mix": 28
+        },
+        "reverb": {
+          "size": 96,
+          "decay": 13.6,
+          "damping": 29,
+          "preDelay": 68,
+          "mix": 44
+        },
+        "tone": {
+          "tilt": -1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Throttle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "lfo1.rate",
+            "amount": 5
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 13
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Hull Shake",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 22
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 6
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 24
+          }
+        ]
+      },
+      {
+        "name": "Exhaust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 16
+          },
+          {
+            "param": "mod[5].amount",
+            "amount": 9
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Hangar",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 28
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 20
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a spaceship engine throbbing faster and slower",
+    "explanation": "A low engine drone throbs faster and slower as one LFO changes the speed of another. Instead of a close, dry motor, it sounds like a ship running inside an enormous hangar: each pulse trails into wide reflections that overlap as the engine speeds up. Throttle raises the pulse rate and widens its speed swings, Hull Shake deepens the throb and adds grit, Exhaust brings up the pulsing hiss, and Hangar stretches and widens the reflections.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

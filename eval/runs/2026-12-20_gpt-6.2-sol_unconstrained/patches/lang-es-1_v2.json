@@ -1,0 +1,236 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Faro de cristal",
+    "tempo": 68,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -5.7,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 22
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "fm-1-1",
+        "position": 12,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 7
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 950,
+        "resonance": 24,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 24,
+        "envAmount": 0.85,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 2100,
+        "decay": 5800,
+        "sustain": 82,
+        "release": 7400,
+        "velocity": 15
+      },
+      "modEnv": {
+        "attack": 3500,
+        "decay": 5200,
+        "sustain": 33,
+        "release": 6800
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": true,
+        "division": "2/1",
+        "retrigger": true,
+        "fadeIn": 1100
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.31,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 19
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 27
+        },
+        {
+          "source": "lfo2",
+          "destination": "fm",
+          "amount": 10
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 17
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 12
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 12
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 31,
+          "mix": 16
+        },
+        "delay": {
+          "time": 760,
+          "sync": true,
+          "division": "1/4D",
+          "feedback": 32,
+          "damping": 64,
+          "pingPong": true,
+          "mix": 16
+        },
+        "reverb": {
+          "size": 83,
+          "decay": 9.2,
+          "damping": 55,
+          "preDelay": 42,
+          "mix": 37
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Haz",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 18
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "name": "Ventisca",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 18
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 26
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 21
+          }
+        ]
+      },
+      {
+        "name": "Escarcha",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 18
+          },
+          {
+            "param": "oscB.level",
+            "amount": 13
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Soledad",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 28
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 43,
+      "chord": [
+        0,
+        19
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 180,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "un faro solitario en medio de una tormenta de invierno",
+    "explanation": "En vez de imitar el viento o una sirena, dos tonos de cristal sostenidos dibujan el faro: el brillo cruza lentamente el estéreo y las ráfagas son temblores en los armónicos, sin ruido añadido. Haz acentúa el barrido, Ventisca vuelve más irregulares los temblores y Escarcha endurece el brillo metálico. Soledad alarga la reverberación y deja que los ecos se pierdan en la distancia.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

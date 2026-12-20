@@ -1,0 +1,280 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Hail in a Vast Hall",
+    "tempo": 128,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 6,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 35
+      },
+      "oscA": {
+        "table": "metallic",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 22,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 3,
+        "level": 18
+      },
+      "noise": {
+        "level": 4,
+        "color": 55
+      },
+      "filter": {
+        "cutoff": 5100,
+        "resonance": 24,
+        "morph": 17,
+        "slope": "12db",
+        "keytrack": 36,
+        "envAmount": 1.1,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 125,
+        "sustain": 0,
+        "release": 65,
+        "velocity": 78
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 33,
+        "sustain": 0,
+        "release": 40
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.8,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.13,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 18
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 14
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 25
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 37,
+          "mix": 22
+        },
+        "delay": {
+          "time": 580,
+          "sync": true,
+          "division": "1/4D",
+          "feedback": 48,
+          "damping": 34,
+          "pingPong": true,
+          "mix": 24
+        },
+        "reverb": {
+          "size": 95,
+          "decay": 10,
+          "damping": 37,
+          "preDelay": 52,
+          "mix": 38
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Hail Pellets",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 17
+          },
+          {
+            "param": "ampEnv.velocity",
+            "amount": 12
+          },
+          {
+            "param": "filter.velocity",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Tin Shingles",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 20
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 18
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Toy Streets",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 18
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Hail Cathedral",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": -15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 76,
+      "chord": [
+        0,
+        2,
+        7,
+        12
+      ],
+      "order": "random",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 9,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 44,
+          "gate": 34,
+          "probability": 81
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 67,
+          "gate": 44,
+          "probability": 86
+        },
+        {
+          "offset": 0,
+          "velocity": 83,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 34,
+          "gate": 32,
+          "probability": 72
+        },
+        {
+          "offset": 0,
+          "velocity": 54,
+          "gate": 38,
+          "probability": 76
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "hailstones bouncing on a tin roof in a toy town",
+    "explanation": "Short metallic pings tumble in uneven clusters like hail bouncing on a toy tin roof, but their echoes cross a cavernous hall instead of dying just past the eaves. Hail Pellets sharpens the attack, and Tin Shingles makes the metal ring harder. Toy Streets sends the bounces farther across the stereo field, while Hail Cathedral stretches the already oversized reverb tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

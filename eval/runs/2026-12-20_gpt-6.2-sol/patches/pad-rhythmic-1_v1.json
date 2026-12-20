@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Breathing Shimmer",
+    "tempo": 60,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -3.7,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 58
+      },
+      "oscA": {
+        "table": "spectral-swell",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 27,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 4,
+        "level": 19
+      },
+      "noise": {
+        "level": 5,
+        "color": 24
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 33,
+        "envAmount": 0.4,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 950,
+        "decay": 2200,
+        "sustain": 88,
+        "release": 2800,
+        "velocity": 22
+      },
+      "modEnv": {
+        "attack": 1700,
+        "decay": 2500,
+        "sustain": 62,
+        "release": 2400
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.17,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 700
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.29,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 0
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 34
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 10
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 3
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 35,
+          "mix": 21
+        },
+        "delay": {
+          "time": 520,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 18,
+          "damping": 66,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 72,
+          "decay": 4.3,
+          "damping": 49,
+          "preDelay": 24,
+          "mix": 23
+        },
+        "tone": {
+          "tilt": 0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Deep Breath",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 13
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 4
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": -0.12
+          }
+        ]
+      },
+      {
+        "name": "Shimmer",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 15
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Air",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 9
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 4
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Exhale",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 8
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 8
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a shimmering texture that pulses like slow breathing",
+    "explanation": "Hold a note or chord and the texture swells brighter, then recedes, in a smooth cycle of about six seconds. An octave-up glass layer glints above the swell without breaking it into separate notes. Deep Breath slows and deepens the pulse, Shimmer brings the glass forward, Air lifts the soft hiss, and Exhale lets the sound linger after you release the keys.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,307 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Craquements sous la neige",
+    "tempo": 58,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 4.6,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 31,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 36,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 24,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 1,
+        "level": 19
+      },
+      "noise": {
+        "level": 8,
+        "color": -58
+      },
+      "filter": {
+        "cutoff": 1050,
+        "resonance": 16,
+        "morph": 9,
+        "slope": "12db",
+        "keytrack": 21,
+        "envAmount": 1.4,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 305,
+        "sustain": 0,
+        "release": 220,
+        "velocity": 76
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 49,
+        "sustain": 0,
+        "release": 70
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.62,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.08,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 34
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 10
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 11
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 32
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 3
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 21
+        },
+        "chorus": {
+          "rate": 0.17,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 270,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 9,
+          "damping": 80,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 57,
+          "decay": 2.1,
+          "damping": 78,
+          "preDelay": 16,
+          "mix": 19
+        },
+        "tone": {
+          "tilt": -2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Poudreuse",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -3
+          },
+          {
+            "param": "noise.color",
+            "amount": -16
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Brindilles",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 10
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Bois gelé",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 23
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 14
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 1.2
+          }
+        ]
+      },
+      {
+        "name": "Sous-bois",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 5
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 45,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 11,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 47,
+          "gate": 73,
+          "probability": 86
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 8,
+          "velocity": 29,
+          "gate": 52,
+          "probability": 40
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 39,
+          "gate": 79,
+          "probability": 66
+        },
+        {
+          "offset": -2,
+          "velocity": 23,
+          "gate": 54,
+          "probability": 34
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 36,
+          "gate": 60,
+          "probability": 59
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": -7,
+          "velocity": 32,
+          "gate": 76,
+          "probability": 52
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 75,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "une forêt sous la neige où les branches craquent doucement",
+    "explanation": "De petits éclats de bruit ouvrent chaque craquement, puis laissent entendre une résonance de bois creux, vite étouffée comme sous la neige. Les silences et les déclenchements irréguliers laissent chaque branche craquer à son tour, tantôt à gauche, tantôt à droite. Poudreuse assourdit le son, Brindilles accentue les craquements, Bois gelé renforce la résonance du bois et Sous-bois élargit l’espace entre les arbres.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Schlafendes Bergwerk",
+    "tempo": 54,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 23,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 7
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 2,
+        "level": 20
+      },
+      "noise": {
+        "level": 3,
+        "color": -83
+      },
+      "filter": {
+        "cutoff": 480,
+        "resonance": 16,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 20,
+        "envAmount": 0.35,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 2300,
+        "decay": 3600,
+        "sustain": 94,
+        "release": 2500,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 5200,
+        "decay": 4300,
+        "sustain": 62,
+        "release": 3000
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.19,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 1700
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.08,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 7
+        },
+        {
+          "source": "lfo1",
+          "destination": "fm",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 6
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 24,
+          "mix": 37
+        },
+        "chorus": {
+          "rate": 0.16,
+          "depth": 7,
+          "mix": 0
+        },
+        "delay": {
+          "time": 48,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 0,
+          "damping": 84,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 9,
+          "decay": 0.29,
+          "damping": 89,
+          "preDelay": 0,
+          "mix": 4
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Schlaf",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 11
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Schwungrad",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 16
+          },
+          {
+            "param": "oscB.level",
+            "amount": 14
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": 0.8
+          }
+        ]
+      },
+      {
+        "name": "Gesteinsdruck",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 29
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Haarriss",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 9
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "ein tiefes Brummen wie von einer schlafenden Maschine im Berg",
+    "explanation": "Ein tiefer Dauerton hebt und senkt sich langsam, als würde eine schlafende Maschine atmen. Statt in einer Höhle zu hallen, klingt das Brummen fast trocken und unmittelbar, als läge das Ohr direkt am Gestein. Schlaf vertieft das Atmen, Schwungrad bringt die mechanischen Obertöne hervor, und Gesteinsdruck verdichtet den Klang mit Sättigung. Haarriss lässt etwas Rauschen und eine kurze Reflexion durch.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

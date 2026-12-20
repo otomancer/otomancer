@@ -1,0 +1,281 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Vetro al tramonto",
+    "tempo": 88,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 4.1,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 74,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "sine-fold",
+        "position": 5,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 2,
+        "level": 12
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2750,
+        "resonance": 13,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 1.2,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 18,
+        "decay": 780,
+        "sustain": 19,
+        "release": 820,
+        "velocity": 53
+      },
+      "modEnv": {
+        "attack": 2,
+        "decay": 190,
+        "sustain": 0,
+        "release": 210
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1.35,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 120
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.09,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 13
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 1.7
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 39
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-level",
+          "amount": 6
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 6
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 23
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 19,
+          "mix": 11
+        },
+        "delay": {
+          "time": 343,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 29,
+          "damping": 56,
+          "pingPong": true,
+          "mix": 17
+        },
+        "reverb": {
+          "size": 59,
+          "decay": 3.1,
+          "damping": 57,
+          "preDelay": 28,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rondini",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 3.3
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 24
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Ultimo Sole",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 11
+          },
+          {
+            "param": "oscA.position",
+            "amount": 21
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Piazza",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 24
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Calura",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": -7
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -6
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 57,
+      "chord": [
+        0,
+        4,
+        7,
+        11,
+        14
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 13,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 72,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 46,
+          "gate": 45,
+          "probability": 87
+        },
+        {
+          "offset": 0,
+          "velocity": 62,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 80,
+          "gate": 91,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 55,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 41,
+          "gate": 40,
+          "probability": 76
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "una piazza d'estate al tramonto, con le rondini che volano basse",
+    "explanation": "Niente cinguettii o rumori di piazza: due oscillatori FM fanno risuonare un vetro caldo, con note che scendono appena d’intonazione e attraversano lo stereo come rondini in volo basso. L’arpeggio sale e scende a piccoli gruppi, lasciando pause in cui si sentono gli echi. Rondini accentua le picchiate e i passaggi laterali, Ultimo Sole accende i riflessi del vetro, Piazza allarga lo spazio e Calura smussa gli attacchi metallici lasciando durare di più le note.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Engine Limits",
+    "tempo": 240,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 3.5,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 50,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 65,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 20000,
+        "resonance": 100,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 20000,
+        "decay": 200,
+        "sustain": 100,
+        "release": 350,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 10,
+        "decay": 200,
+        "sustain": 0,
+        "release": 350
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.5,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 250,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 0,
+          "damping": 50,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 25,
+          "decay": 1,
+          "damping": 50,
+          "preDelay": 0,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ceiling",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -45
+          }
+        ]
+      },
+      {
+        "name": "Over the Edge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": -65
+          }
+        ]
+      },
+      {
+        "name": "Ten-Minute Wait",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": -95
+          }
+        ]
+      },
+      {
+        "name": "Redline",
+        "value": 0,
+        "targets": []
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "filter cutoff 90000 Hz, resonance 400 percent, attack of ten minutes, tempo 999",
+    "explanation": "The dry tone fades in over 20 seconds with the filter at 20,000 Hz and 100% resonance, and the tempo is set to 240 BPM. These are the engine’s maximums for all four requested settings. Ceiling lowers the cutoff, Over the Edge backs off the resonance, and Ten-Minute Wait shortens the fade-in; Redline is unassigned because macros cannot control tempo.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

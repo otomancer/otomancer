@@ -1,0 +1,317 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Acid Sixteenths",
+    "tempo": 132,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 55,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "saw-sync",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 90,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 310,
+        "resonance": 72,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 22,
+        "envAmount": 3.1,
+        "velocity": 1.5
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 180,
+        "sustain": 72,
+        "release": 28,
+        "velocity": 42
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 155,
+        "sustain": 0,
+        "release": 40
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "saw",
+        "rate": 0.07,
+        "sync": true,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 16
+        },
+        {
+          "source": "velocity",
+          "destination": "filter-resonance",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 32,
+          "mix": 70
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 230,
+          "sync": true,
+          "division": "1/8",
+          "feedback": 17,
+          "damping": 65,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 20,
+          "decay": 0.6,
+          "damping": 70,
+          "preDelay": 5,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Open Up",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Acid Bite",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": 15
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "name": "Skid",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 3
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.15
+          }
+        ]
+      },
+      {
+        "name": "Push",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.velocity",
+            "amount": 16
+          },
+          {
+            "param": "ampEnv.velocity",
+            "amount": 22
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.65
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 64,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 94,
+          "gate": 115,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 72,
+          "gate": 74,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 63,
+          "gate": 57,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 82,
+          "gate": 74,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 68,
+          "gate": 66,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 77,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 76,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 96,
+          "gate": 116,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 73,
+          "gate": 73,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 91,
+          "gate": 70,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 66,
+          "gate": 57,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 82,
+          "gate": 70,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 88,
+          "gate": 113,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a driving sixteenth-note acid bassline that keeps opening up",
+    "explanation": "A dry, resonant saw bass drives straight sixteenths at 132 BPM, with hard accents and slides on tied steps. A slow ramp opens the filter over eight bars before snapping it shut for the next climb. Open Up raises the cutoff and deepens the sweep, Acid Bite adds resonance and saturation, Skid lengthens slides and note tails, and Push makes accents hit harder and keeps the filter open longer.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

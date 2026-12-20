@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Redline Flash",
+    "tempo": 240,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -16,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 30
+      },
+      "oscA": {
+        "table": "harmonics",
+        "position": 48,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 25,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 3,
+        "level": 20
+      },
+      "noise": {
+        "level": 3,
+        "color": 30
+      },
+      "filter": {
+        "cutoff": 20000,
+        "resonance": 100,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 8,
+        "decay": 250,
+        "sustain": 88,
+        "release": 160,
+        "velocity": 20
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 90,
+        "sustain": 0,
+        "release": 80
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 4,
+        "sync": true,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "filter-cutoff",
+          "amount": -31
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 18
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": -15
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 5,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.35,
+          "depth": 15,
+          "mix": 8
+        },
+        "delay": {
+          "time": 125,
+          "sync": true,
+          "division": "1/8",
+          "feedback": 16,
+          "damping": 50,
+          "pingPong": true,
+          "mix": 10
+        },
+        "reverb": {
+          "size": 28,
+          "decay": 0.9,
+          "damping": 54,
+          "preDelay": 8,
+          "mix": 9
+        },
+        "tone": {
+          "tilt": -1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ceiling",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 15
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Redline",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": -30
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Time Warp",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.5
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.7
+          }
+        ]
+      },
+      {
+        "name": "Overclock",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 23
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": -18
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "filter cutoff 90000 Hz, resonance 400 percent, attack of ten minutes, tempo 999",
+    "explanation": "The filter cutoff, resonance, and tempo start at the synth’s maximum settings, but the ten-minute attack becomes an eight-millisecond strike: each note starts with a brief resonant dip that snaps back open. Held notes pulse at the quarter-note rate without a pattern. Ceiling shallows the dip and brightens the tone, Redline trades resonance for saturation, Time Warp stretches the onset and sweep, and Overclock deepens the pulse and adds echo.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

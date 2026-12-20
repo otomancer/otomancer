@@ -1,0 +1,289 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Reedlight Below",
+    "tempo": 62,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -2.5,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 35
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 29,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -4,
+        "level": 80,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "reed",
+        "position": 41,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 9,
+        "level": 10
+      },
+      "noise": {
+        "level": 2,
+        "color": -54
+      },
+      "filter": {
+        "cutoff": 1450,
+        "resonance": 24,
+        "morph": 10,
+        "slope": "12db",
+        "keytrack": 33,
+        "envAmount": -0.6,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 510,
+        "sustain": 42,
+        "release": 780,
+        "velocity": 45
+      },
+      "modEnv": {
+        "attack": 360,
+        "decay": 850,
+        "sustain": 45,
+        "release": 650
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.72,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 260
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.16,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 48
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-level",
+          "amount": -56
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 1.25
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 16
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 18
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-a-position",
+          "amount": 13
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 11,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 23,
+          "mix": 16
+        },
+        "delay": {
+          "time": 840,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 48,
+          "damping": 65,
+          "pingPong": true,
+          "mix": 26
+        },
+        "reverb": {
+          "size": 84,
+          "decay": 6.8,
+          "damping": 67,
+          "preDelay": 48,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": -1.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Beacon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 18
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": -9
+          }
+        ]
+      },
+      {
+        "name": "Pod",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 20
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 1.2
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 23
+          }
+        ]
+      },
+      {
+        "name": "Depth",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.tone.tilt",
+            "amount": -22
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Lost Bearing",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.time",
+            "amount": 15
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 26
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 11
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 58,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 37,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 52,
+          "gate": 104,
+          "probability": 88
+        },
+        {
+          "offset": 2,
+          "velocity": 45,
+          "gate": 89,
+          "probability": 77
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 79,
+          "gate": 24,
+          "probability": 100
+        },
+        {
+          "offset": -3,
+          "velocity": 56,
+          "gate": 110,
+          "probability": 90
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a submarine sonar lost among curious whales",
+    "explanation": "Instead of a clean sonar tone or a whale-call imitation, a dry wooden pluck marks each pulse while a detuned reed blooms behind it. The uneven notes and dark stereo echoes make the reed sound like it’s answering from somewhere off to the side. Beacon sharpens the wooden ticks, Pod brings the wavering reed forward, Depth darkens and enlarges the space, and Lost Bearing makes the echoes linger.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

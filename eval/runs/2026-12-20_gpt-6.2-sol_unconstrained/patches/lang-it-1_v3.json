@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Rondini al rallentatore",
+    "tempo": 76,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 38
+      },
+      "oscA": {
+        "table": "reed",
+        "position": 33,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 76,
+        "fm": 3
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 29,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 4,
+        "level": 21
+      },
+      "noise": {
+        "level": 3,
+        "color": -26
+      },
+      "filter": {
+        "cutoff": 2250,
+        "resonance": 13,
+        "morph": 5,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 0.75,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 2900,
+        "decay": 4100,
+        "sustain": 86,
+        "release": 4400,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 5100,
+        "decay": 6500,
+        "sustain": 55,
+        "release": 4900
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.095,
+        "sync": false,
+        "division": "4/1",
+        "retrigger": false,
+        "fadeIn": 2400
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.045,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 19
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.35
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 12
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 13,
+          "mix": 26
+        },
+        "chorus": {
+          "rate": 0.17,
+          "depth": 17,
+          "mix": 12
+        },
+        "delay": {
+          "time": 370,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 19,
+          "damping": 66,
+          "pingPong": true,
+          "mix": 7
+        },
+        "reverb": {
+          "size": 61,
+          "decay": 3.8,
+          "damping": 58,
+          "preDelay": 34,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Pietra calda",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 12
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -13
+          }
+        ]
+      },
+      {
+        "name": "Ultima luce",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          },
+          {
+            "param": "oscB.level",
+            "amount": 16
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "name": "Volo radente",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 24
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 0.6
+          },
+          {
+            "param": "mod[5].amount",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Portici",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "una piazza d'estate al tramonto, con le rondini che volano basse",
+    "explanation": "Un timbro caldo d’ancia, velato di fiato, evoca la pietra della piazza al tramonto. Invece di scatti e richiami, le rondini attraversano il campo stereo al rallentatore: gli accordi affiorano in pochi secondi e il registro alto oscilla appena. Pietra calda arrotonda il timbro, Ultima luce schiarisce il velo d’aria, Volo radente allarga le traiettorie e Portici prolunga le riflessioni.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Between Floors",
+    "tempo": 67,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 32,
+        "octave": -1,
+        "semitone": 0,
+        "fine": -3,
+        "level": 76,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "metallic",
+        "position": 24,
+        "octave": 0,
+        "semitone": 1,
+        "fine": 4,
+        "level": 23
+      },
+      "noise": {
+        "level": 8,
+        "color": -48
+      },
+      "filter": {
+        "cutoff": 820,
+        "resonance": 32,
+        "morph": 17,
+        "slope": "12db",
+        "keytrack": 22,
+        "envAmount": 0.65,
+        "velocity": 0.15
+      },
+      "ampEnv": {
+        "attack": 780,
+        "decay": 920,
+        "sustain": 72,
+        "release": 1300,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 1150,
+        "decay": 1600,
+        "sustain": 28,
+        "release": 1000
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.19,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": true,
+        "fadeIn": 600
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.41,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 1.6
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": -2.4
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 17
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 13
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 18,
+          "mix": 34
+        },
+        "chorus": {
+          "rate": 0.16,
+          "depth": 26,
+          "mix": 13
+        },
+        "delay": {
+          "time": 370,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 21,
+          "damping": 76,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 72,
+          "decay": 5.1,
+          "damping": 67,
+          "preDelay": 29,
+          "mix": 29
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Counterweight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 2
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": -2.5
+          },
+          {
+            "param": "mod[5].amount",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Steel Doors",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 11
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Dead Floor",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 5
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 7
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "name": "Empty Shaft",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 43,
+      "chord": [
+        0,
+        6
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/2",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 83,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": -1,
+          "velocity": 71,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 56,
+          "gate": 67,
+          "probability": 100
+        },
+        {
+          "offset": -1,
+          "velocity": 49,
+          "gate": 51,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a haunted elevator stopping between two floors",
+    "explanation": "A low motor hum and a sour metallic overtone bend against each other inside a dark shaft. Instead of moving up or down and stopping, the sequence rocks between two pitches in progressively shorter, softer swells, then hangs in silence before trying again. Counterweight exaggerates the opposing bends, Steel Doors brings out the metal, Dead Floor softens the onset and lets the notes linger, and Empty Shaft lengthens the cabin’s echoes and reverb.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

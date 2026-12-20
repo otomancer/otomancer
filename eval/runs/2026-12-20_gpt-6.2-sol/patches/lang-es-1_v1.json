@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Faro en la ventisca",
+    "tempo": 58,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -19.3,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 58,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 23
+      },
+      "noise": {
+        "level": 37,
+        "color": -37
+      },
+      "filter": {
+        "cutoff": 830,
+        "resonance": 21,
+        "morph": 17,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 550,
+        "decay": 1800,
+        "sustain": 100,
+        "release": 2200,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 900,
+        "decay": 1600,
+        "sustain": 0,
+        "release": 1800
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "2/1",
+        "retrigger": false,
+        "fadeIn": 800
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.38,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-level",
+          "amount": 50
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 24
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 25
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 13
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 18
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-resonance",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 30,
+          "mix": 13
+        },
+        "delay": {
+          "time": 610,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 23,
+          "damping": 77,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 83,
+          "decay": 6.2,
+          "damping": 63,
+          "preDelay": 49,
+          "mix": 28
+        },
+        "tone": {
+          "tilt": -1.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Haz giratorio",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 18
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 18
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Vendaval",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 22
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 15
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Escarcha",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.color",
+            "amount": 24
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Costa desierta",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 13
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 45,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "un faro solitario en medio de una tormenta de invierno",
+    "explanation": "Sobre un viento continuo de ráfagas irregulares, una nota grave y hueca emerge y se desvanece con cada vuelta del faro. Haz giratorio realza esa señal y acentúa su barrido estéreo; Vendaval hace más fuertes y marcadas las ráfagas. Escarcha vuelve el siseo más cortante y Costa desierta alarga los ecos y la reverberación.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

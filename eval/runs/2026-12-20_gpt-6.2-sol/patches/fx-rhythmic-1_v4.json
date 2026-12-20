@@ -1,0 +1,322 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Terminal in a Cathedral",
+    "tempo": 126,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": 0.6,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "digital",
+        "position": 18,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 6
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": 2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 2,
+        "color": 55
+      },
+      "filter": {
+        "cutoff": 6300,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 1,
+        "decay": 76,
+        "sustain": 15,
+        "release": 19,
+        "velocity": 65
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 22,
+        "sustain": 0,
+        "release": 12
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 19,
+        "sync": false,
+        "division": "1/32",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.29,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 11
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 13
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 14
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 5
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 29,
+          "mix": 18
+        },
+        "delay": {
+          "time": 360,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 49,
+          "damping": 54,
+          "pingPong": true,
+          "mix": 27
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 9.8,
+          "damping": 48,
+          "preDelay": 69,
+          "mix": 38
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Buffer Jam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 34
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Print Head",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 17
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 9
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Carbon Copy",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 25
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Paper Hall",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 26
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 22
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 60,
+      "chord": [
+        0,
+        2,
+        7,
+        11,
+        16,
+        21
+      ],
+      "order": "random",
+      "octaves": 1,
+      "division": "1/32",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 71,
+          "gate": 27,
+          "probability": 92
+        },
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 33,
+          "probability": 77
+        },
+        {
+          "offset": 0,
+          "velocity": 64,
+          "gate": 24,
+          "probability": 52
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 91,
+          "gate": 43,
+          "probability": 86
+        },
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 28,
+          "probability": 95
+        },
+        {
+          "offset": 0,
+          "velocity": 82,
+          "gate": 36,
+          "probability": 70
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 26,
+          "probability": 52
+        },
+        {
+          "offset": 0,
+          "velocity": 57,
+          "gate": 23,
+          "probability": 36
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a stuttering computer printing random beeps in bursts",
+    "explanation": "Short digital beeps skip between pitches in uneven bursts, like a computer printing in fits and starts. Instead of a close, dry machine sound, each burst throws stereo echoes into a vast hall; the late reverb leaves the first clicks sharp and fills the gaps after them. Buffer Jam makes the beeps flicker and vary in tone, Print Head sharpens their click, Carbon Copy adds repeats, and Paper Hall lengthens and widens the wash.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

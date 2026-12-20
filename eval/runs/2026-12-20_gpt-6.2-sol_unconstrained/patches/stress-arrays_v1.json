@@ -1,0 +1,410 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Six Notes, Sixteen Steps",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -18,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 40
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 35,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 76,
+        "fm": 4
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 27,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 3,
+        "level": 22
+      },
+      "noise": {
+        "level": 2,
+        "color": -20
+      },
+      "filter": {
+        "cutoff": 2200,
+        "resonance": 20,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 1.4,
+        "velocity": 0.7
+      },
+      "ampEnv": {
+        "attack": 5,
+        "decay": 180,
+        "sustain": 38,
+        "release": 85,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 2,
+        "decay": 105,
+        "sustain": 12,
+        "release": 90
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 1.2,
+        "sync": true,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 6
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 8
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 8
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 5
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 6
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 28
+        },
+        "chorus": {
+          "rate": 0.28,
+          "depth": 22,
+          "mix": 12
+        },
+        "delay": {
+          "time": 400,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 24,
+          "damping": 55,
+          "pingPong": true,
+          "mix": 11
+        },
+        "reverb": {
+          "size": 38,
+          "decay": 1.7,
+          "damping": 52,
+          "preDelay": 14,
+          "mix": 13
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Downbeat",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": -0.02
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.5
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": -18
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.2
+          },
+          {
+            "param": "ampEnv.velocity",
+            "amount": 22
+          },
+          {
+            "param": "filter.velocity",
+            "amount": 13
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 7
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -0.3
+          }
+        ]
+      },
+      {
+        "name": "Six Strings",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 17
+          },
+          {
+            "param": "oscA.level",
+            "amount": -10
+          },
+          {
+            "param": "oscB.position",
+            "amount": 23
+          },
+          {
+            "param": "oscB.level",
+            "amount": 23
+          },
+          {
+            "param": "oscB.fine",
+            "amount": 6
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 9
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "Grid Glow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 17
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 14
+          },
+          {
+            "param": "filter.keytrack",
+            "amount": 14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 22
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 17
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 16
+          },
+          {
+            "param": "noise.level",
+            "amount": 4
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "After the Bar",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.panSpread",
+            "amount": 30
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 17
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": 10
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 27
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 11
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 7
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0,
+        7,
+        11,
+        14,
+        16,
+        21
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 57,
+          "gate": 42,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 71,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 65,
+          "gate": 46,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 92,
+          "gate": 73,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 61,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 76,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 60,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 97,
+          "gate": 77,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 56,
+          "gate": 39,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 74,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 62,
+          "gate": 44,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 94,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 58,
+          "gate": 42,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 81,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 67,
+          "gate": 46,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a 16-step sequence over a 6-note chord, with all 4 macros moving 8 parameters each",
+    "explanation": "A plucked six-note chord moves through 16 straight sixteenth-note steps, with accents and transpositions shaping the phrase. Downbeat tightens the note lengths and emphasizes accents, while Six Strings brings forward the glassy layer and detuning. Grid Glow brightens and saturates the sound, and After the Bar widens the voices and extends the echoes and reverb; each macro moves eight parameters.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

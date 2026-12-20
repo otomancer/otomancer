@@ -1,0 +1,219 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Clean Sine Sub",
+    "tempo": 120,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": 2.6,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sub",
+        "position": 0,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 85,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 420,
+        "resonance": 0,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 50,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 6,
+        "decay": 145,
+        "sustain": 0,
+        "release": 40,
+        "velocity": 30
+      },
+      "modEnv": {
+        "attack": 6,
+        "decay": 145,
+        "sustain": 0,
+        "release": 40
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 250,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 50,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 25,
+          "decay": 0.5,
+          "damping": 65,
+          "preDelay": 0,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Depth",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.level",
+            "amount": 10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -8
+          }
+        ]
+      },
+      {
+        "name": "Pebble",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.4
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.06
+          }
+        ]
+      },
+      {
+        "name": "Soft Edge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.08
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.1
+          }
+        ]
+      },
+      {
+        "name": "Weight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 0.65
+          },
+          {
+            "param": "ampEnv.velocity",
+            "amount": -20
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a deep round sine sub bass, short and clean",
+    "explanation": "A single sine sub plays an octave below the key, with a short decay and gently rounded edges to avoid clicks. It stays centered and dry, with no saturation or modulation. Depth adds level and darkens the tone, Pebble tightens the tail, Soft Edge smooths the onset and release, and Weight gives each note a slightly longer, more even body.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

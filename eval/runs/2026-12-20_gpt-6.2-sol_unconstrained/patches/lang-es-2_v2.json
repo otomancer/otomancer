@@ -1,0 +1,317 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Escalera de cristal",
+    "tempo": 108,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 42
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 81,
+        "fm": 14
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 2,
+        "semitone": 7,
+        "fine": 11,
+        "level": 0
+      },
+      "noise": {
+        "level": 4,
+        "color": 62
+      },
+      "filter": {
+        "cutoff": 5100,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 65,
+        "envAmount": 0.4,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 1.5,
+        "decay": 820,
+        "sustain": 0,
+        "release": 510,
+        "velocity": 52
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 105,
+        "sustain": 0,
+        "release": 130
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.7,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 150
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.18,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 28
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 8
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.35,
+          "depth": 14,
+          "mix": 5
+        },
+        "delay": {
+          "time": 340,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 23,
+          "damping": 46,
+          "pingPong": true,
+          "mix": 14
+        },
+        "reverb": {
+          "size": 59,
+          "decay": 3.1,
+          "damping": 36,
+          "preDelay": 24,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Arista",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 24
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Transparencia",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": -10
+          },
+          {
+            "param": "noise.level",
+            "amount": -4
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Peldaños",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -3.5
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -1.5
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": -10
+          }
+        ]
+      },
+      {
+        "name": "Hueco de escalera",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 28
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 60,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 76,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 80,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 76,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 87,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 9,
+          "velocity": 76,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 11,
+          "velocity": 80,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 94,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 11,
+          "velocity": 79,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 9,
+          "velocity": 75,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 84,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 75,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 80,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 74,
+          "gate": 60,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "campanas de cristal que suben y bajan como una escalera",
+    "explanation": "En lugar de usar una tabla de campanas, dos ondas básicas con modulación de fase generan un destello que se apaga antes que la nota. La secuencia sube y baja por una escala mayor, un peldaño por corchea. Arista acentúa el chasquido y Transparencia limpia el timbre; Peldaños separa las notas y Hueco de escalera alarga la resonancia.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

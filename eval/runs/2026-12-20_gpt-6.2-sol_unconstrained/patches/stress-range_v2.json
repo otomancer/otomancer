@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Glass at the Limit",
+    "tempo": 240,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 6,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 36
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 64,
+        "fm": 7
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 10,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 24
+      },
+      "noise": {
+        "level": 5,
+        "color": -35
+      },
+      "filter": {
+        "cutoff": 20000,
+        "resonance": 100,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 20000,
+        "decay": 1000,
+        "sustain": 100,
+        "release": 3200,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 20000,
+        "decay": 1000,
+        "sustain": 100,
+        "release": 3000
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.08,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 6000
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.04,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 22
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "fm",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 18,
+          "mix": 10
+        },
+        "delay": {
+          "time": 125,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 24,
+          "damping": 55,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 62,
+          "decay": 4.8,
+          "damping": 58,
+          "preDelay": 24,
+          "mix": 22
+        },
+        "tone": {
+          "tilt": -1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ultraviolet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 18
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Redline",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -32
+          },
+          {
+            "param": "filter.resonance",
+            "amount": -18
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 22
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 28
+          }
+        ]
+      },
+      {
+        "name": "Long Fuse",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": -65
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": -65
+          }
+        ]
+      },
+      {
+        "name": "Fast Forward",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "filter cutoff 90000 Hz, resonance 400 percent, attack of ten minutes, tempo 999",
+    "explanation": "The four requested values are set to the engine limits: 20,000 Hz cutoff, 100% resonance, a 20-second amplitude attack, and 240 BPM. A glass wavetable rises over a soft octave-down layer, with faint noise and gentle phase modulation adding texture to the swell. Ultraviolet brings out the glassy edge, Redline lowers the cutoff and reins in resonance while adding grit, Long Fuse shortens the swell, and Fast Forward brings the quick echoes forward.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

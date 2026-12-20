@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sub in a Cavern",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": 3.5,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 90,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 420,
+        "resonance": 0,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 6,
+        "decay": 140,
+        "sustain": 0,
+        "release": 45,
+        "velocity": 25
+      },
+      "modEnv": {
+        "attack": 5,
+        "decay": 140,
+        "sustain": 0,
+        "release": 45
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 480,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 32,
+          "damping": 52,
+          "pingPong": true,
+          "mix": 27
+        },
+        "reverb": {
+          "size": 86,
+          "decay": 4.8,
+          "damping": 62,
+          "preDelay": 58,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Depth",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Round Trip",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Close Up",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": -27
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": -24
+          }
+        ]
+      },
+      {
+        "name": "Clean Wake",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": -18
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a deep round sine sub bass, short and clean",
+    "explanation": "The centered sine sub is deep, round, and short, with no drive or detuning. Wide ping-pong echoes and a cavernous reverb arrive after the initial pulse, so the note stays clean even as its tail spreads out. Depth enlarges the cavern, Round Trip strengthens the repeats, Close Up dries the sound, and Clean Wake pushes the reverb farther behind the hit while shortening the echo train.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

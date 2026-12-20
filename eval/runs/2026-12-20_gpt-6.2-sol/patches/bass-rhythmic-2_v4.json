@@ -1,0 +1,329 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Backroom Funk",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 18,
+        "level": -6.8,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "pulse-width",
+        "position": 39,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 77,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 45
+      },
+      "noise": {
+        "level": 2,
+        "color": -25
+      },
+      "filter": {
+        "cutoff": 310,
+        "resonance": 34,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 35,
+        "envAmount": 0.9,
+        "velocity": 2.2
+      },
+      "ampEnv": {
+        "attack": 1.5,
+        "decay": 165,
+        "sustain": 49,
+        "release": 52,
+        "velocity": 83
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 112,
+        "sustain": 5,
+        "release": 65
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.8,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.22,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "velocity",
+          "destination": "filter-resonance",
+          "amount": 11
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 29,
+          "mix": 37
+        },
+        "chorus": {
+          "rate": 0.28,
+          "depth": 48,
+          "mix": 24
+        },
+        "delay": {
+          "time": 402,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 38,
+          "damping": 72,
+          "pingPong": true,
+          "mix": 23
+        },
+        "reverb": {
+          "size": 88,
+          "decay": 5.1,
+          "damping": 78,
+          "preDelay": 54,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Pocket",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 0.35
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": -16
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": -16
+          }
+        ]
+      },
+      {
+        "name": "Ghost Step",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.velocity",
+            "amount": 14
+          },
+          {
+            "param": "filter.velocity",
+            "amount": 16
+          },
+          {
+            "param": "noise.level",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Lean Back",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 1.3
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 19
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Afterparty",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 17
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 33,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 27,
+          "gate": 24,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 83,
+          "gate": 67,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 28,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 23,
+          "gate": 24,
+          "probability": 93
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 91,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 25,
+          "gate": 22,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 85,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 76,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 31,
+          "gate": 26,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "syncopated funk bass with ghost notes and a lazy swing",
+    "explanation": "A round mono bass plays a syncopated, swung sixteenth-note riff, with short, soft ghost notes tucked between the accents. Instead of a dry funk sound, the centered attack leaves a wide trail of dark ping-pong echoes and a long room tail. Pocket pulls the ambience back, Ghost Step deepens the contrast between soft notes and accents, Lean Back adds glide and chorus, and Afterparty pushes the echoes and reverb further out.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

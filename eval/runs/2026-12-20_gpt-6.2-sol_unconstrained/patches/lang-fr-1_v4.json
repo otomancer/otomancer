@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Cathédrale sous la neige",
+    "tempo": 58,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 3.2,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 30
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 67,
+        "fm": 4
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 24,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 26
+      },
+      "noise": {
+        "level": 9,
+        "color": -28
+      },
+      "filter": {
+        "cutoff": 1750,
+        "resonance": 18,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 43,
+        "envAmount": 1.1,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 210,
+        "sustain": 0,
+        "release": 135,
+        "velocity": 68
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 31,
+        "sustain": 0,
+        "release": 48
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.46,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 20
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 13
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 21
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 2.5
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 6
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 38,
+          "mix": 23
+        },
+        "delay": {
+          "time": 710,
+          "sync": false,
+          "division": "1/4D",
+          "feedback": 38,
+          "damping": 27,
+          "pingPong": true,
+          "mix": 24
+        },
+        "reverb": {
+          "size": 97,
+          "decay": 11.5,
+          "damping": 32,
+          "preDelay": 82,
+          "mix": 44
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Brindilles",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 11
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 7
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Poudreuse",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -5
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 30
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "Clairière",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 27
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Sous-bois",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 22
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 9,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 54,
+          "gate": 24,
+          "probability": 94
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 24,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 38,
+          "gate": 19,
+          "probability": 47
+        },
+        {
+          "offset": -5,
+          "velocity": 45,
+          "gate": 26,
+          "probability": 65
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 24,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 31,
+          "gate": 17,
+          "probability": 58
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 24,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 42,
+          "gate": 22,
+          "probability": 73
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "une forêt sous la neige où les branches craquent doucement",
+    "explanation": "De petits craquements boisés et irréguliers évoquent des branches qui cèdent doucement sous la neige. Au lieu d’être étouffés par la forêt, ils rebondissent d’un côté à l’autre et résonnent comme sous la voûte d’une cathédrale. Brindilles accentue le craquement, Poudreuse assombrit le son et les échos, Clairière agrandit la voûte et Sous-bois renforce le bois creux, les échos et leur ondulation.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

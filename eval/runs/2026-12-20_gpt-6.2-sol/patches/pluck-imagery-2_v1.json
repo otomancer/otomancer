@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Music Box Under Ice",
+    "tempo": 68,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -5.2,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 24
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "pluck",
+        "position": 28,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 22
+      },
+      "noise": {
+        "level": 0.5,
+        "color": -45
+      },
+      "filter": {
+        "cutoff": 1450,
+        "resonance": 16,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 1.2,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 1.4,
+        "decay": 850,
+        "sustain": 0,
+        "release": 620,
+        "velocity": 48
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 48,
+        "sustain": 0,
+        "release": 80
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.7,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 180
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.13,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 19
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.11
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.11
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2.2
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 5,
+          "mix": 10
+        },
+        "chorus": {
+          "rate": 0.21,
+          "depth": 16,
+          "mix": 7
+        },
+        "delay": {
+          "time": 440,
+          "sync": true,
+          "division": "1/8",
+          "feedback": 21,
+          "damping": 76,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 77,
+          "decay": 5.7,
+          "damping": 78,
+          "preDelay": 18,
+          "mix": 34
+        },
+        "tone": {
+          "tilt": -2.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Tin Teeth",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 9
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Ice Lid",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -17
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Lakebed",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Tired Spring",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 0.2
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 0.2
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -2.4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 69,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 5,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 64,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 69,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 58,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 63,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 66,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 72,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 58,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 63,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 56,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 53,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 64,
+          "gate": 74,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a music box found at the bottom of a frozen lake",
+    "explanation": "A faint metal tick starts each note of a slow, repeating tune, then the bright edge falls away into a dark, watery tail. Tin Teeth brings out the pluck, Ice Lid muffles it further, and Lakebed lengthens and deepens the echoes. Tired Spring adds a slight pitch wobble and shortens the notes, like a worn mechanism running down.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

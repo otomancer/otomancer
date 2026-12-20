@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "夜空に残る最終電車",
+    "tempo": 74,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 240,
+        "level": -0.4,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "metallic",
+        "position": 31,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 16
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 7,
+        "fine": 2,
+        "level": 14
+      },
+      "noise": {
+        "level": 22,
+        "color": -38
+      },
+      "filter": {
+        "cutoff": 580,
+        "resonance": 27,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 12,
+        "envAmount": 1.9,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 260,
+        "decay": 5400,
+        "sustain": 7,
+        "release": 1900,
+        "velocity": 25
+      },
+      "modEnv": {
+        "attack": 440,
+        "decay": 4200,
+        "sustain": 0,
+        "release": 1700
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 6.8,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 180
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.39,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 8
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 8
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 13
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 13
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 27,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 52,
+          "mix": 29
+        },
+        "delay": {
+          "time": 670,
+          "sync": false,
+          "division": "1/4D",
+          "feedback": 61,
+          "damping": 18,
+          "pingPong": true,
+          "mix": 32
+        },
+        "reverb": {
+          "size": 96,
+          "decay": 13,
+          "damping": 19,
+          "preDelay": 76,
+          "mix": 41
+        },
+        "tone": {
+          "tilt": 0.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "車輪",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 15
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 9
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "遠ざかる尾灯",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -2.1
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": -6
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "夜空",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "向こうのホーム",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.time",
+            "amount": 21
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 17
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": 25
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "深夜の駅で遠ざかっていく最終電車のような音",
+    "explanation": "車輪の細かな震えを伴う金属音が、音程を下げながら暗くなり、最終電車が遠ざかるように消えていきます。駅の自然な反響ではなく、左右を渡る長いこだまと明るい残響で、走行音が夜空いっぱいに広がるようにしました。「車輪」は刻みを強め、「遠ざかる尾灯」は直接音を暗くしてこだまを前に出します。「夜空」は残響を広げ、「向こうのホーム」はこだまの間隔を広げ、繰り返すほど暗くします。",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

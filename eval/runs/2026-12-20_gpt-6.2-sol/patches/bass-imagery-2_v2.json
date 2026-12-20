@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Neon Overpass",
+    "tempo": 99,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 145,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 13,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 13
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 40
+      },
+      "filter": {
+        "cutoff": 3100,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.7,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 150,
+        "decay": 1200,
+        "sustain": 78,
+        "release": 1100,
+        "velocity": 32
+      },
+      "modEnv": {
+        "attack": 420,
+        "decay": 1150,
+        "sustain": 22,
+        "release": 780
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4.8,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 650
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.18,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.65
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.65
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 18
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 11
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 25
+        },
+        "chorus": {
+          "rate": 0.27,
+          "depth": 24,
+          "mix": 12
+        },
+        "delay": {
+          "time": 455,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 32,
+          "damping": 48,
+          "pingPong": true,
+          "mix": 22
+        },
+        "reverb": {
+          "size": 83,
+          "decay": 6.4,
+          "damping": 51,
+          "preDelay": 47,
+          "mix": 29
+        },
+        "tone": {
+          "tilt": 0.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Neon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 18
+          },
+          {
+            "param": "oscA.position",
+            "amount": 15
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Comet Arc",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 13
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 0.45
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 0.45
+          }
+        ]
+      },
+      {
+        "name": "City Lights",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 14
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Night Sky",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 19
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a neon comet singing above the city at night",
+    "explanation": "Instead of a choir or vowel table, a gently folded sine sings through delayed vibrato while a silent FM oscillator brings out a glassy overtone bloom. Overlap notes to make the lead glide, leaving stereo echoes behind it. Neon intensifies the fold and FM, Comet Arc lengthens the glide and deepens vibrato, City Lights brings out the flickering repeats, and Night Sky stretches the darker reverb tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

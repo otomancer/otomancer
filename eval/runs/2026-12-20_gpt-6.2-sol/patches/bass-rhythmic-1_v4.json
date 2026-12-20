@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Acid in a Vast Hall",
+    "tempo": 133,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 62,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 68,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 88,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 10,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 18
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 310,
+        "resonance": 76,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 26,
+        "envAmount": 3.4,
+        "velocity": 1.45
+      },
+      "ampEnv": {
+        "attack": 1.5,
+        "decay": 138,
+        "sustain": 67,
+        "release": 34,
+        "velocity": 34
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 105,
+        "sustain": 5,
+        "release": 39
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.3,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "saw",
+        "rate": 0.07,
+        "sync": true,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 18
+        },
+        {
+          "source": "velocity",
+          "destination": "filter-resonance",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 24,
+          "mix": 45
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 31,
+          "mix": 19
+        },
+        "delay": {
+          "time": 339,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 47,
+          "damping": 65,
+          "pingPong": true,
+          "mix": 29
+        },
+        "reverb": {
+          "size": 89,
+          "decay": 7.8,
+          "damping": 69,
+          "preDelay": 52,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Acid Bloom",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 4
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 9
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Tire Grip",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 32
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "Afterimages",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": -18
+          }
+        ]
+      },
+      {
+        "name": "Vanishing Point",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 5,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 71,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 71,
+          "gate": 63,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 89,
+          "gate": 114,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 74,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 95,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 69,
+          "gate": 61,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 80,
+          "gate": 69,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 74,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 76,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 92,
+          "gate": 116,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 77,
+          "gate": 65,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 97,
+          "gate": 77,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 70,
+          "gate": 59,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 84,
+          "gate": 112,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 75,
+          "gate": 62,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a driving sixteenth-note acid bassline that keeps opening up",
+    "explanation": "Accented sixteenths and occasional slides keep the acid line pushing forward while the resonant filter opens over eight bars, then snaps shut and starts again. Instead of a dry club sound, the centered bass throws dark echoes across a vast hall, with enough pre-delay to keep each attack clear. Acid Bloom pushes the filter further open, Tire Grip adds grit and pulls back the reverb, Afterimages strengthens the stereo repeats, and Vanishing Point stretches and widens the tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

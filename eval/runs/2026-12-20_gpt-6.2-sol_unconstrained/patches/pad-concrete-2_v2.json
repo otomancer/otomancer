@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Stone Throat Choir",
+    "tempo": 68,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 5,
+        "panSpread": 52
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 23,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 76,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 7,
+        "color": -32
+      },
+      "filter": {
+        "cutoff": 830,
+        "resonance": 44,
+        "morph": 36,
+        "slope": "12db",
+        "keytrack": 22,
+        "envAmount": 0.35,
+        "velocity": 0.1
+      },
+      "ampEnv": {
+        "attack": 1750,
+        "decay": 4400,
+        "sustain": 86,
+        "release": 5800,
+        "velocity": 22
+      },
+      "modEnv": {
+        "attack": 3400,
+        "decay": 5400,
+        "sustain": 46,
+        "release": 4700
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.18,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 1900
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.065,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "fm",
+          "amount": 3
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-morph",
+          "amount": 5
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.21,
+          "depth": 34,
+          "mix": 23
+        },
+        "delay": {
+          "time": 420,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 18,
+          "damping": 72,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 78,
+          "decay": 7.2,
+          "damping": 71,
+          "preDelay": 24,
+          "mix": 32
+        },
+        "tone": {
+          "tilt": -2.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Mouth of Stone",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.morph",
+            "amount": 12
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 17
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Shadow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -2
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -18
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Black Tide",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 5
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "name": "Crypt Breath",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 11
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 15
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a dark, hollow choir pad with a slow filter sweep",
+    "explanation": "Instead of a choir or vowel wavetable, folded sine tones, gentle phase modulation, and filtered noise give held chords a hollow, breathy choral sound. A slow filter sweep shifts the resonance without breaking the sustain. Mouth of Stone sharpens the hollow tone, Shadow darkens it, Black Tide deepens the sweep, and Crypt Breath adds air and a longer tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

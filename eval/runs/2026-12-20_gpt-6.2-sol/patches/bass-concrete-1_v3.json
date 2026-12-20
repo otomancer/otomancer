@@ -1,0 +1,261 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sub Undertow",
+    "tempo": 110,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -0.5,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 88,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 550,
+        "resonance": 0,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 9,
+        "decay": 145,
+        "sustain": 0,
+        "release": 32,
+        "velocity": 65
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 32,
+        "sustain": 0,
+        "release": 20
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1.4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 3
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 10
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 250,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 50,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 25,
+          "decay": 0.6,
+          "damping": 60,
+          "preDelay": 0,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Depth",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.level",
+            "amount": 8
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": -3
+          }
+        ]
+      },
+      {
+        "name": "Roundness",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.1
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.1
+          }
+        ]
+      },
+      {
+        "name": "Snap",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.4
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Undertow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 22
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": 2
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 27,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 82,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 57,
+          "gate": 44,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 81,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 65,
+          "gate": 52,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a deep round sine sub bass, short and clean",
+    "explanation": "A dry, centered sine sub pulses in a swung, single-pitch rhythm, with short notes and a tiny downward pitch flick on each hit. Depth raises the level and flattens that flick, while Roundness softens the attack and release. Snap shortens the decay and exaggerates the pitch flick; Undertow speeds up and deepens the gentle volume movement beneath the rhythm.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,275 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Between Floors",
+    "tempo": 68,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 320,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "harmonics",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 74,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "metallic",
+        "position": 31,
+        "octave": 1,
+        "semitone": 6,
+        "fine": -8,
+        "level": 5
+      },
+      "noise": {
+        "level": 8,
+        "color": -24
+      },
+      "filter": {
+        "cutoff": 720,
+        "resonance": 28,
+        "morph": 9,
+        "slope": "12db",
+        "keytrack": 14,
+        "envAmount": 1.6,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 45,
+        "decay": 470,
+        "sustain": 74,
+        "release": 240,
+        "velocity": 25
+      },
+      "modEnv": {
+        "attack": 3,
+        "decay": 220,
+        "sustain": 0,
+        "release": 130
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 4.6,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 90
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.52,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.85
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 22
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 17
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 13
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 22,
+          "mix": 43
+        },
+        "chorus": {
+          "rate": 0.34,
+          "depth": 23,
+          "mix": 12
+        },
+        "delay": {
+          "time": 107,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 23,
+          "damping": 61,
+          "pingPong": false,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 37,
+          "decay": 3.4,
+          "damping": 65,
+          "preDelay": 13,
+          "mix": 25
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Hoist Cable",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 12
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 0.95
+          }
+        ]
+      },
+      {
+        "name": "Brake Shoe",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": 24
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 17
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "False Chime",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 30
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Empty Shaft",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 120,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 72,
+          "gate": 120,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 68,
+          "gate": 120,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 62,
+          "gate": 120,
+          "probability": 100
+        },
+        {
+          "offset": 6,
+          "velocity": 86,
+          "gate": 21,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 1,
+          "probability": 100
+        },
+        {
+          "offset": 24,
+          "velocity": 48,
+          "gate": 18,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 1,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 1,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a haunted elevator stopping between two floors",
+    "explanation": "A low motor hum slides upward, shudders, then cuts out with a scrape of metal. After a beat of silence, a thin arrival chime rings in the empty shaft, even though the car never reaches a floor. Hoist Cable exaggerates the slide and vibration, Brake Shoe roughens the stop, False Chime brings out the metallic strike, and Empty Shaft lengthens the reflections.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

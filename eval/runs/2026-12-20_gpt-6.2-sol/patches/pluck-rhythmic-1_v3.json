@@ -1,0 +1,281 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Crossed Mallets",
+    "tempo": 144,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 30
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 10,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 86,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 10
+      },
+      "noise": {
+        "level": 2,
+        "color": -35
+      },
+      "filter": {
+        "cutoff": 3100,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 64,
+        "envAmount": 0.7,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 1,
+        "decay": 275,
+        "sustain": 0,
+        "release": 155,
+        "velocity": 48
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 36,
+        "sustain": 0,
+        "release": 45
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 1,
+        "sync": true,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.15,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 18
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 14
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 6
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 10,
+          "mix": 0
+        },
+        "delay": {
+          "time": 145,
+          "sync": true,
+          "division": "1/8T",
+          "feedback": 16,
+          "damping": 52,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 23,
+          "decay": 0.85,
+          "damping": 54,
+          "preDelay": 9,
+          "mix": 12
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Hard Mallets",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 10
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Wooden Bars",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 1.6
+          },
+          {
+            "param": "oscB.level",
+            "amount": -8
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -10
+          }
+        ]
+      },
+      {
+        "name": "Crossed Hands",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 24
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 27
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Resonator Box",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.75
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 57,
+      "chord": [
+        0,
+        7,
+        3,
+        10,
+        5
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8T",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 98,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 65,
+          "gate": 47,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 91,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 72,
+          "gate": 47,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 62,
+          "gate": 47,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "an interlocking marimba arpeggio in a fast triplet feel",
+    "explanation": "Short, woody strikes keep the marimba recognizable, but an eight-step accent and rest cycle slips across the fast triplet grid instead of regrouping on every beat. Octave jumps and quiet stereo echoes make the two registers sound like hands answering each other. Hard Mallets sharpens the strike, Wooden Bars brings out the lower ring, Crossed Hands widens the interplay, and Resonator Box gives the notes more room to ring.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

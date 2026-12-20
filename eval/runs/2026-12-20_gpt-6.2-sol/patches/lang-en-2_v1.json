@@ -1,0 +1,329 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Wet Stone Skipper",
+    "tempo": 118,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -2.7,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 6
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 24,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 18
+      },
+      "noise": {
+        "level": 2,
+        "color": 22
+      },
+      "filter": {
+        "cutoff": 2300,
+        "resonance": 23,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 44,
+        "envAmount": 1.65,
+        "velocity": 0.8
+      },
+      "ampEnv": {
+        "attack": 1.5,
+        "decay": 156,
+        "sustain": 4,
+        "release": 96,
+        "velocity": 68
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 46,
+        "sustain": 0,
+        "release": 44
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 7.8,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 45
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.58,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 7
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 10
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 18
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.38
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 10
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.68,
+          "depth": 17,
+          "mix": 5
+        },
+        "delay": {
+          "time": 132,
+          "sync": true,
+          "division": "1/16",
+          "feedback": 16,
+          "damping": 58,
+          "pingPong": true,
+          "mix": 11
+        },
+        "reverb": {
+          "size": 24,
+          "decay": 0.85,
+          "damping": 39,
+          "preDelay": 7,
+          "mix": 15
+        },
+        "tone": {
+          "tilt": 0.3
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Little Paws",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 3
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.18
+          },
+          {
+            "param": "ampEnv.velocity",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Stepping Stones",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 12
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 19
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Puddle Splash",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 3
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Sneaky Grin",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 17
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 21
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 0.8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 69,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 19,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 52,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 60,
+          "gate": 32,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 79,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 72,
+          "gate": 38,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 91,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 52,
+          "gate": 29,
+          "probability": 86
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 77,
+          "gate": 44,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 58,
+          "gate": 31,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 85,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 68,
+          "gate": 30,
+          "probability": 84
+        },
+        {
+          "offset": 7,
+          "velocity": 57,
+          "gate": 33,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a mischievous little creature hopping across wet stones",
+    "explanation": "Short hollow taps land with a glassy splash, while quick downward pitch flicks and gaps in the sequence make the creature sound like it’s picking its way across slick stones. Little Paws exaggerates the pitch flick, and Stepping Stones brings out the hard tap and the brief splash of noise. Puddle Splash adds brighter droplets and wetter reflections, while Sneaky Grin makes each hop vary more in tone and stereo position.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

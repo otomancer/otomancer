@@ -1,0 +1,240 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Escalera de cristal",
+    "tempo": 108,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 6,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 13
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 24,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 12
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 6800,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.7,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 1.5,
+        "decay": 480,
+        "sustain": 0,
+        "release": 260,
+        "velocity": 48
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 95,
+        "sustain": 0,
+        "release": 85
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.7,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 14
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 31,
+          "mix": 28
+        },
+        "chorus": {
+          "rate": 0.8,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 24,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 4,
+          "damping": 85,
+          "pingPong": false,
+          "mix": 6
+        },
+        "reverb": {
+          "size": 8,
+          "decay": 0.28,
+          "damping": 88,
+          "preDelay": 0,
+          "mix": 4
+        },
+        "tone": {
+          "tilt": 0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Arista",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 16
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Peldaño",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -1.8
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.65
+          },
+          {
+            "param": "ampEnv.velocity",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "Vitrina",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 10
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": -22
+          }
+        ]
+      },
+      {
+        "name": "Reflejo",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": -20
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 65,
+      "chord": [
+        0,
+        2,
+        4,
+        7,
+        9,
+        12
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 62,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "campanas de cristal que suben y bajan como una escalera",
+    "explanation": "Las campanas de cristal suben y bajan en corcheas rectas, un peldaño por nota. En lugar de resonar en una sala amplia, suenan centradas y muy cerca, con una saturación leve y un rebote corto y apagado, como dentro de una vitrina. Arista afila el golpe y Peldaño acorta la caída de cada nota. Vitrina realza las reflexiones cercanas y Reflejo da brillo a los armónicos mientras reduce la saturación.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

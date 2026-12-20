@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Crater Glass",
+    "tempo": 84,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 3.8,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 26,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 14
+      },
+      "oscB": {
+        "table": "fm-1-3",
+        "position": 20,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 17,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 52,
+        "envAmount": 1.1,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 520,
+        "sustain": 14,
+        "release": 780,
+        "velocity": 58
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 125,
+        "sustain": 0,
+        "release": 95
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.6,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 220
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 24
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": -2
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 5,
+          "mix": 14
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 21,
+          "mix": 12
+        },
+        "delay": {
+          "time": 430,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 26,
+          "damping": 58,
+          "pingPong": true,
+          "mix": 17
+        },
+        "reverb": {
+          "size": 88,
+          "decay": 7.4,
+          "damping": 53,
+          "preDelay": 49,
+          "mix": 32
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Moon Dust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -2
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -13
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Crater Rim",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Alien Acorn",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 20
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 15
+          },
+          {
+            "param": "oscB.position",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Low-G Leap",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": -4
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "lunar landscape with alien squirrels",
+    "explanation": "Instead of animal calls and dusty wind, struck glass and a brief FM flash suggest alien squirrels bounding across a wide, silent lunar plain. Moon Dust softens the glass and varies its color from note to note, while Crater Rim opens up the space around each strike. Alien Acorn makes the attack more metallic, and Low-G Leap deepens the little pitch scoop and sends echoes skipping from side to side.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

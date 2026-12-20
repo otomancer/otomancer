@@ -1,0 +1,265 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Music Box Under Ice",
+    "tempo": 60,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 42
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 32,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 16
+      },
+      "noise": {
+        "level": 0,
+        "color": -65
+      },
+      "filter": {
+        "cutoff": 2350,
+        "resonance": 16,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 1.2,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 1350,
+        "decay": 1700,
+        "sustain": 42,
+        "release": 300,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 1800,
+        "decay": 850,
+        "sustain": 20,
+        "release": 420
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.19,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 500
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.12,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 19
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 15
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 24,
+          "mix": 12
+        },
+        "delay": {
+          "time": 640,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 24,
+          "damping": 78,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 77,
+          "decay": 5.8,
+          "damping": 72,
+          "preDelay": 18,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ice Lid",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -7
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 20
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -18
+          }
+        ]
+      },
+      {
+        "name": "Silver Teeth",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 14
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Deep Water",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 15
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Undertow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 5
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 5
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 72,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 85,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 69,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 77,
+          "gate": 54,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 1,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 64,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 73,
+          "gate": 57,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a music box found at the bottom of a frozen lake",
+    "explanation": "The bell and glass tones keep the music box’s metallic ring, but the melody moves backward in shape: each note swells into focus and cuts away instead of striking and decaying. Long steps and a full bar of silence let the muffled echoes hang beneath the ice. Ice Lid darkens the sound, Silver Teeth brings out the upper ring, Deep Water extends the echoes and reverb, and Undertow slows the swell and widens its sway.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

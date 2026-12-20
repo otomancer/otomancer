@@ -1,0 +1,321 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Faro a ráfagas",
+    "tempo": 96,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 4.3,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 6
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 24,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 28
+      },
+      "noise": {
+        "level": 18,
+        "color": 25
+      },
+      "filter": {
+        "cutoff": 1600,
+        "resonance": 22,
+        "morph": 16,
+        "slope": "12db",
+        "keytrack": 32,
+        "envAmount": 0.8,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 4,
+        "decay": 240,
+        "sustain": 17,
+        "release": 420,
+        "velocity": 52
+      },
+      "modEnv": {
+        "attack": 2,
+        "decay": 110,
+        "sustain": 0,
+        "release": 160
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 7,
+        "sync": true,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.19,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 12
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 21
+        },
+        {
+          "source": "note-random",
+          "destination": "fm",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 30
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 18,
+          "mix": 9
+        },
+        "delay": {
+          "time": 330,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 26,
+          "damping": 58,
+          "pingPong": true,
+          "mix": 14
+        },
+        "reverb": {
+          "size": 86,
+          "decay": 6.8,
+          "damping": 38,
+          "preDelay": 38,
+          "mix": 30
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Haz helado",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 10
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 19
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Ventisca",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 22
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Acantilado",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Mar de invierno",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 53,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 58,
+          "gate": 38,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 87,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 43,
+          "gate": 35,
+          "probability": 65
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "un faro solitario en medio de una tormenta de invierno",
+    "explanation": "En vez de girar despacio, el faro lanza dos destellos de vidrio seguidos de un pulso más largo, con silencios en los que aún se oye la cola. Haz helado afila los destellos y Ventisca hace que el siseo y el filtro cambien a saltos. Acantilado refuerza el cuerpo grave y Mar de invierno alarga la estela de ecos y reverberación.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,329 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Puddlefoot",
+    "tempo": 118,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -2.3,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 31,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 6
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 24,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 3,
+        "level": 19
+      },
+      "noise": {
+        "level": 8,
+        "color": 28
+      },
+      "filter": {
+        "cutoff": 1900,
+        "resonance": 22,
+        "morph": 5,
+        "slope": "12db",
+        "keytrack": 50,
+        "envAmount": 1.25,
+        "velocity": 0.7
+      },
+      "ampEnv": {
+        "attack": 1.5,
+        "decay": 130,
+        "sustain": 4,
+        "release": 76,
+        "velocity": 68
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 43,
+        "sustain": 0,
+        "release": 48
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 6,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 70
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.43,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 3.6
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 13
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 10
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.28
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 27
+        },
+        "chorus": {
+          "rate": 0.56,
+          "depth": 15,
+          "mix": 5
+        },
+        "delay": {
+          "time": 105,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 22,
+          "damping": 48,
+          "pingPong": true,
+          "mix": 16
+        },
+        "reverb": {
+          "size": 32,
+          "decay": 0.95,
+          "damping": 44,
+          "preDelay": 9,
+          "mix": 17
+        },
+        "tone": {
+          "tilt": 0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Tiptoe",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.35
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.12
+          },
+          {
+            "param": "oscA.level",
+            "amount": -14
+          }
+        ]
+      },
+      {
+        "name": "Little Leap",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 2.6
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 7
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Slick Stones",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 21
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 11
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 5.5
+          }
+        ]
+      },
+      {
+        "name": "Puddle Splash",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 60,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 23,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 44,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 53,
+          "gate": 34,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 92,
+          "gate": 47,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 69,
+          "gate": 36,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 92,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 49,
+          "gate": 31,
+          "probability": 78
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 78,
+          "gate": 39,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 84,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 8,
+          "velocity": 57,
+          "gate": 33,
+          "probability": 88
+        },
+        {
+          "offset": 5,
+          "velocity": 74,
+          "gate": 44,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 62,
+          "gate": 34,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 88,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a mischievous little creature hopping across wet stones",
+    "explanation": "A swung pattern skips between pitches and pauses mid-stride, with each landing marked by a hollow knock, a glassy tick, and a quick spray of noise. Tiptoe makes the steps quieter and shorter, while Little Leap exaggerates the pitch flick at each landing. Slick Stones brings out the glassy ring, and Puddle Splash adds spray and short stereo reflections.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Shadow Choir",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 5,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 18,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 19
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 5,
+        "color": -38
+      },
+      "filter": {
+        "cutoff": 1050,
+        "resonance": 36,
+        "morph": 27,
+        "slope": "12db",
+        "keytrack": 22,
+        "envAmount": 0.6,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 1900,
+        "decay": 5200,
+        "sustain": 82,
+        "release": 4200,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 3900,
+        "decay": 6500,
+        "sustain": 40,
+        "release": 4000
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.21,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 1800
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.055,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 10
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 3
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 6
+        },
+        {
+          "source": "note-random",
+          "destination": "fm",
+          "amount": 3
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 4
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 31,
+          "mix": 23
+        },
+        "delay": {
+          "time": 560,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 22,
+          "damping": 70,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 76,
+          "decay": 6.2,
+          "damping": 69,
+          "preDelay": 32,
+          "mix": 29
+        },
+        "tone": {
+          "tilt": -2.3
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Shadow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -3
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -22
+          }
+        ]
+      },
+      {
+        "name": "Hollow Throat",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 15
+          },
+          {
+            "param": "filter.morph",
+            "amount": 14
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Slow Tide",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 11
+          },
+          {
+            "param": "lfo2.rate",
+            "amount": -0.07
+          }
+        ]
+      },
+      {
+        "name": "Choir Loft",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.chorus.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a dark, hollow choir pad with a slow filter sweep",
+    "explanation": "Instead of starting with a choir wavetable, this pad builds a hollow vowel from an octave-up FM modulator and a trace of filtered noise. A slow filter sweep carries that vowel from a dark hum to an open, breathy tone and back. Shadow darkens the pad, Hollow Throat sharpens the vowel, Slow Tide makes the sweep wider and slower, and Choir Loft widens the ensemble and extends its tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

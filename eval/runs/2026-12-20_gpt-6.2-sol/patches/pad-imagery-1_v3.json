@@ -1,0 +1,280 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Harbour in Broken Time",
+    "tempo": 84,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -16,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 42
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 27,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 22,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 24
+      },
+      "noise": {
+        "level": 7,
+        "color": -62
+      },
+      "filter": {
+        "cutoff": 1050,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 24,
+        "envAmount": 0.65,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 65,
+        "decay": 480,
+        "sustain": 68,
+        "release": 480,
+        "velocity": 38
+      },
+      "modEnv": {
+        "attack": 45,
+        "decay": 360,
+        "sustain": 12,
+        "release": 420
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 2.6,
+        "sync": true,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 20
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.11,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 13
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 9
+        },
+        {
+          "source": "velocity",
+          "destination": "noise-level",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 31,
+          "mix": 19
+        },
+        "delay": {
+          "time": 340,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 22,
+          "damping": 76,
+          "pingPong": true,
+          "mix": 11
+        },
+        "reverb": {
+          "size": 71,
+          "decay": 4.6,
+          "damping": 73,
+          "preDelay": 17,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": -2.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Fogbank",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 9
+          },
+          {
+            "param": "oscB.level",
+            "amount": 13
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -2.5
+          }
+        ]
+      },
+      {
+        "name": "Mooring Lines",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 24
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -1
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Outer Harbour",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "First Light",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 24
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 45,
+      "chord": [
+        0,
+        7,
+        12,
+        14
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 24,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 83,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 48,
+          "gate": 44,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 65,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 74,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 54,
+          "gate": 47,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 65,
+          "gate": 57,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "fog rolling over a sleeping harbour before sunrise",
+    "explanation": "The tone stays dark and misty, but instead of one slow swell, the fog arrives in clipped, swung pulses, with gaps that let the harbour’s reverb show through. Fogbank adds breath and darkens the tone, while Mooring Lines makes the pulses more pronounced and shortens their tails. Outer Harbour widens and deepens the space, and First Light lets a little brilliance through.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

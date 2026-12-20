@@ -1,0 +1,232 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Cathedral Slash",
+    "tempo": 120,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 48,
+        "level": -10.4,
+        "bendRange": 12,
+        "drift": 1.5,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "saw-sync",
+        "position": 63,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 83,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 1.5,
+        "color": 55
+      },
+      "filter": {
+        "cutoff": 3600,
+        "resonance": 43,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 72,
+        "envAmount": 1.4,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 380,
+        "sustain": 87,
+        "release": 95,
+        "velocity": 28
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 155,
+        "sustain": 25,
+        "release": 100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 6.2,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 220
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.6,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.7
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.7
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 16
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "fm",
+          "amount": 18
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "filter-cutoff",
+          "amount": 10
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 2.5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 14,
+          "mix": 30
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 38,
+          "mix": 22
+        },
+        "delay": {
+          "time": 415,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 38,
+          "damping": 73,
+          "pingPong": true,
+          "mix": 19
+        },
+        "reverb": {
+          "size": 93,
+          "decay": 8.4,
+          "damping": 72,
+          "preDelay": 72,
+          "mix": 32
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Blade Edge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          },
+          {
+            "param": "oscA.position",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Sky Vault",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Contrail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Crosswind",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.chorus.depth",
+            "amount": 28
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 16
+          },
+          {
+            "param": "mod[5].amount",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a sharp screaming lead that slices through the sky like a blade"
+  }
+}

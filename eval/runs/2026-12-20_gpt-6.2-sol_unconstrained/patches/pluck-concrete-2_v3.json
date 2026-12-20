@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Quivering Alloy",
+    "tempo": 120,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -6.4,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 22
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 19
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 6,
+        "fine": 17,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 30
+      },
+      "filter": {
+        "cutoff": 7700,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 0,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 0.7,
+        "decay": 340,
+        "sustain": 0,
+        "release": 165,
+        "velocity": 52
+      },
+      "modEnv": {
+        "attack": 65,
+        "decay": 155,
+        "sustain": 0,
+        "release": 110
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 7.2,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 35
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.15,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 24
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 29
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 1.4
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 18
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 180,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 50,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 24,
+          "decay": 0.65,
+          "damping": 42,
+          "preDelay": 8,
+          "mix": 9
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Hammer",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Quiver",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 2.5
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 21
+          }
+        ]
+      },
+      {
+        "name": "Alloy",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 23
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Bell Chamber",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a short metallic bell with a clear inharmonic ring",
+    "explanation": "A crisp metallic strike stays short, but its inharmonic overtones swell after impact and wobble around a steady fundamental instead of simply fading. Hammer sharpens the strike, Quiver exaggerates the overtone wobble and stereo flutter, Alloy deepens the post-strike swell, and Bell Chamber gives the ring more room.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

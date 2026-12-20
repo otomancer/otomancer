@@ -1,0 +1,261 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Pebble Skater",
+    "tempo": 102,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 210,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 41,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 75,
+        "fm": 4
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 28,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 24
+      },
+      "noise": {
+        "level": 3,
+        "color": 28
+      },
+      "filter": {
+        "cutoff": 2400,
+        "resonance": 25,
+        "morph": 10,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.8,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 105,
+        "decay": 680,
+        "sustain": 85,
+        "release": 270,
+        "velocity": 30
+      },
+      "modEnv": {
+        "attack": 240,
+        "decay": 420,
+        "sustain": 55,
+        "release": 250
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.8,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 200
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.24,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 14
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 5
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.35,
+          "depth": 19,
+          "mix": 11
+        },
+        "delay": {
+          "time": 255,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 24,
+          "damping": 53,
+          "pingPong": true,
+          "mix": 14
+        },
+        "reverb": {
+          "size": 36,
+          "decay": 1.7,
+          "damping": 48,
+          "preDelay": 12,
+          "mix": 19
+        },
+        "tone": {
+          "tilt": 0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Slick Stones",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 12
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Wet Glint",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 21
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Little Trickster",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 17
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Puddles",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 67,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 80,
+          "gate": 125,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 74,
+          "gate": 125,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 70,
+          "gate": 125,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 82,
+          "gate": 125,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 72,
+          "gate": 125,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 75,
+          "gate": 125,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 68,
+          "gate": 125,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 76,
+          "gate": 125,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a mischievous little creature hopping across wet stones",
+    "explanation": "A small, hollow tone with a glassy edge keeps the wet-stone sound, but tied notes make the creature skid from pitch to pitch instead of landing in separate hops. Slick Stones lengthens the slides and widens the sway, while Wet Glint brings out the glassy octave. Little Trickster makes the timbre less predictable, and Puddles adds more echo and reverb.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

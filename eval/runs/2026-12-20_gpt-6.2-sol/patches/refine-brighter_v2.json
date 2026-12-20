@@ -1,0 +1,215 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Round Bass",
+    "tempo": 110,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -9.2,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 20
+      },
+      "oscA": {
+        "table": "saw-sync",
+        "position": 50,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 80,
+        "fm": 10
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 600,
+        "resonance": 30,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 50,
+        "envAmount": 2,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 5,
+        "decay": 300,
+        "sustain": 60,
+        "release": 300,
+        "velocity": 50
+      },
+      "modEnv": {
+        "attack": 5,
+        "decay": 250,
+        "sustain": 10,
+        "release": 500
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.1,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 15,
+          "mix": 100
+        },
+        "chorus": {
+          "rate": 0.5,
+          "depth": 40,
+          "mix": 0
+        },
+        "delay": {
+          "time": 375,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 35,
+          "damping": 30,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 50,
+          "decay": 2.5,
+          "damping": 40,
+          "preDelay": 10,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Growl",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 45
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Open",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 40
+          }
+        ]
+      },
+      {
+        "name": "Snap",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 25
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "Echo",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 30
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a round friendly bass",
+    "refinements": [
+      "a little shorter",
+      "brighter and with a bit more bite"
+    ],
+    "explanation": "A touch of octave-ratio FM brightens the oscillator itself, and a brief extra push at note-on adds bite without losing the round low end. Growl adds grit and resonance, Open lifts the cutoff, Snap makes the filter and FM accents quicker, and Echo blends in repeats.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,1287 @@
+{
+  "session": "b313356cab14acfc",
+  "items": {
+    "5af9b9018ce4d519": {
+      "generation": "pad-concrete-1",
+      "origin": "nearest-neighbour",
+      "id": "pad-concrete-1_baseline"
+    },
+    "2b2ec0519975fcda": {
+      "generation": "pad-concrete-1",
+      "origin": "model",
+      "id": "pad-concrete-1_v4"
+    },
+    "7457813e6f852504": {
+      "generation": "pad-concrete-1",
+      "origin": "model",
+      "id": "pad-concrete-1_v1"
+    },
+    "fe07149f85a1141c": {
+      "generation": "pad-concrete-1",
+      "origin": "model",
+      "id": "pad-concrete-1_v2"
+    },
+    "24ac60e7d062b381": {
+      "generation": "pad-concrete-1",
+      "origin": "model",
+      "id": "pad-concrete-1_v3"
+    },
+    "945bf53c9911f2bc": {
+      "generation": "pad-concrete-2",
+      "origin": "model",
+      "id": "pad-concrete-2_v3"
+    },
+    "d99179d82119876f": {
+      "generation": "pad-concrete-2",
+      "origin": "nearest-neighbour",
+      "id": "pad-concrete-2_baseline"
+    },
+    "0cafe7dcf1615c86": {
+      "generation": "pad-concrete-2",
+      "origin": "model",
+      "id": "pad-concrete-2_v4"
+    },
+    "6db2e31e87728e56": {
+      "generation": "pad-concrete-2",
+      "origin": "model",
+      "id": "pad-concrete-2_v1"
+    },
+    "87422027850cdf20": {
+      "generation": "pad-concrete-2",
+      "origin": "model",
+      "id": "pad-concrete-2_v2"
+    },
+    "98f4f4ba1340b379": {
+      "generation": "pad-imagery-1",
+      "origin": "nearest-neighbour",
+      "id": "pad-imagery-1_baseline"
+    },
+    "49c641f4d759da57": {
+      "generation": "pad-imagery-1",
+      "origin": "model",
+      "id": "pad-imagery-1_v1"
+    },
+    "7125c1e5dbf1bda5": {
+      "generation": "pad-imagery-1",
+      "origin": "model",
+      "id": "pad-imagery-1_v3"
+    },
+    "9ec3ad4eab707c13": {
+      "generation": "pad-imagery-1",
+      "origin": "model",
+      "id": "pad-imagery-1_v4"
+    },
+    "c76e3a8f5bc501f0": {
+      "generation": "pad-imagery-1",
+      "origin": "model",
+      "id": "pad-imagery-1_v2"
+    },
+    "89d3ddab19bc6360": {
+      "generation": "pad-imagery-2",
+      "origin": "model",
+      "id": "pad-imagery-2_v2"
+    },
+    "9ea1b698553d7b34": {
+      "generation": "pad-imagery-2",
+      "origin": "nearest-neighbour",
+      "id": "pad-imagery-2_baseline"
+    },
+    "6108d3cfff69eea5": {
+      "generation": "pad-imagery-2",
+      "origin": "model",
+      "id": "pad-imagery-2_v1"
+    },
+    "8d450463e96595e2": {
+      "generation": "pad-imagery-2",
+      "origin": "model",
+      "id": "pad-imagery-2_v3"
+    },
+    "1dc6d05adcacd2fe": {
+      "generation": "pad-imagery-2",
+      "origin": "model",
+      "id": "pad-imagery-2_v4"
+    },
+    "459440db2cc9c5fa": {
+      "generation": "pad-rhythmic-1",
+      "origin": "model",
+      "id": "pad-rhythmic-1_v2"
+    },
+    "69a063fc5acb16b8": {
+      "generation": "pad-rhythmic-1",
+      "origin": "model",
+      "id": "pad-rhythmic-1_v4"
+    },
+    "7584d55fc9d32113": {
+      "generation": "pad-rhythmic-1",
+      "origin": "nearest-neighbour",
+      "id": "pad-rhythmic-1_baseline"
+    },
+    "581b6d2dcfe6b78b": {
+      "generation": "pad-rhythmic-1",
+      "origin": "model",
+      "id": "pad-rhythmic-1_v1"
+    },
+    "5789cbd258048524": {
+      "generation": "pad-rhythmic-1",
+      "origin": "model",
+      "id": "pad-rhythmic-1_v3"
+    },
+    "0b01cfe106a593f8": {
+      "generation": "pad-rhythmic-2",
+      "origin": "model",
+      "id": "pad-rhythmic-2_v3"
+    },
+    "cf5f02d5caa322e7": {
+      "generation": "pad-rhythmic-2",
+      "origin": "model",
+      "id": "pad-rhythmic-2_v1"
+    },
+    "1b91fe83b1d5ad32": {
+      "generation": "pad-rhythmic-2",
+      "origin": "model",
+      "id": "pad-rhythmic-2_v2"
+    },
+    "d8b33a8b05f0fc72": {
+      "generation": "pad-rhythmic-2",
+      "origin": "nearest-neighbour",
+      "id": "pad-rhythmic-2_baseline"
+    },
+    "bcacb3195383658a": {
+      "generation": "pad-rhythmic-2",
+      "origin": "model",
+      "id": "pad-rhythmic-2_v4"
+    },
+    "c25226dea9f99b01": {
+      "generation": "bass-concrete-1",
+      "origin": "model",
+      "id": "bass-concrete-1_v4"
+    },
+    "a3ef4f448d63efa2": {
+      "generation": "bass-concrete-1",
+      "origin": "model",
+      "id": "bass-concrete-1_v3"
+    },
+    "9d29f30a2e3aa1a7": {
+      "generation": "bass-concrete-1",
+      "origin": "nearest-neighbour",
+      "id": "bass-concrete-1_baseline"
+    },
+    "6cba6ed9fa24434f": {
+      "generation": "bass-concrete-1",
+      "origin": "model",
+      "id": "bass-concrete-1_v1"
+    },
+    "49529bf7c124a71d": {
+      "generation": "bass-concrete-1",
+      "origin": "model",
+      "id": "bass-concrete-1_v2"
+    },
+    "14b3f6fa4dc97984": {
+      "generation": "bass-concrete-2",
+      "origin": "nearest-neighbour",
+      "id": "bass-concrete-2_baseline"
+    },
+    "9560f683932f95df": {
+      "generation": "bass-concrete-2",
+      "origin": "model",
+      "id": "bass-concrete-2_v4"
+    },
+    "7283c8b763132144": {
+      "generation": "bass-concrete-2",
+      "origin": "model",
+      "id": "bass-concrete-2_v2"
+    },
+    "964f11346dca7b20": {
+      "generation": "bass-concrete-2",
+      "origin": "model",
+      "id": "bass-concrete-2_v3"
+    },
+    "a0b5c7db6b52411d": {
+      "generation": "bass-concrete-2",
+      "origin": "model",
+      "id": "bass-concrete-2_v1"
+    },
+    "842f7f76af62d47c": {
+      "generation": "bass-imagery-1",
+      "origin": "model",
+      "id": "bass-imagery-1_v1"
+    },
+    "5991b2183dca0e3b": {
+      "generation": "bass-imagery-1",
+      "origin": "model",
+      "id": "bass-imagery-1_v3"
+    },
+    "c5840d3942f00ef8": {
+      "generation": "bass-imagery-1",
+      "origin": "model",
+      "id": "bass-imagery-1_v4"
+    },
+    "c2ed9d17d2d9af7a": {
+      "generation": "bass-imagery-1",
+      "origin": "nearest-neighbour",
+      "id": "bass-imagery-1_baseline"
+    },
+    "7934a25fa8803950": {
+      "generation": "bass-imagery-1",
+      "origin": "model",
+      "id": "bass-imagery-1_v2"
+    },
+    "26fec2e72dce9bad": {
+      "generation": "bass-imagery-2",
+      "origin": "model",
+      "id": "bass-imagery-2_v4"
+    },
+    "20e2d2a6764e0c35": {
+      "generation": "bass-imagery-2",
+      "origin": "model",
+      "id": "bass-imagery-2_v1"
+    },
+    "ae599cb41ad42407": {
+      "generation": "bass-imagery-2",
+      "origin": "model",
+      "id": "bass-imagery-2_v3"
+    },
+    "ec061233ff53d16d": {
+      "generation": "bass-imagery-2",
+      "origin": "nearest-neighbour",
+      "id": "bass-imagery-2_baseline"
+    },
+    "cc64b5b6293be095": {
+      "generation": "bass-imagery-2",
+      "origin": "model",
+      "id": "bass-imagery-2_v2"
+    },
+    "004d30a3b96e14f8": {
+      "generation": "bass-rhythmic-1",
+      "origin": "model",
+      "id": "bass-rhythmic-1_v4"
+    },
+    "c5dadb1f7d71e9bb": {
+      "generation": "bass-rhythmic-1",
+      "origin": "model",
+      "id": "bass-rhythmic-1_v2"
+    },
+    "2af46179cfaea10f": {
+      "generation": "bass-rhythmic-1",
+      "origin": "model",
+      "id": "bass-rhythmic-1_v3"
+    },
+    "ce71210bfb386c7d": {
+      "generation": "bass-rhythmic-1",
+      "origin": "model",
+      "id": "bass-rhythmic-1_v1"
+    },
+    "1de55cf45e38f3c7": {
+      "generation": "bass-rhythmic-1",
+      "origin": "nearest-neighbour",
+      "id": "bass-rhythmic-1_baseline"
+    },
+    "ee57aeb58aa21f5f": {
+      "generation": "bass-rhythmic-2",
+      "origin": "model",
+      "id": "bass-rhythmic-2_v3"
+    },
+    "3a54e6e6579ba53f": {
+      "generation": "bass-rhythmic-2",
+      "origin": "model",
+      "id": "bass-rhythmic-2_v2"
+    },
+    "d66bafe89d4e078f": {
+      "generation": "bass-rhythmic-2",
+      "origin": "model",
+      "id": "bass-rhythmic-2_v4"
+    },
+    "787ae54505bdc95c": {
+      "generation": "bass-rhythmic-2",
+      "origin": "nearest-neighbour",
+      "id": "bass-rhythmic-2_baseline"
+    },
+    "07b10910b5a5b0cc": {
+      "generation": "bass-rhythmic-2",
+      "origin": "model",
+      "id": "bass-rhythmic-2_v1"
+    },
+    "d44ddc067e99661a": {
+      "generation": "pluck-concrete-1",
+      "origin": "model",
+      "id": "pluck-concrete-1_v3"
+    },
+    "514fc56106990e8f": {
+      "generation": "pluck-concrete-1",
+      "origin": "model",
+      "id": "pluck-concrete-1_v2"
+    },
+    "0874ae943ea1932d": {
+      "generation": "pluck-concrete-1",
+      "origin": "nearest-neighbour",
+      "id": "pluck-concrete-1_baseline"
+    },
+    "194b40a6eeac730f": {
+      "generation": "pluck-concrete-1",
+      "origin": "model",
+      "id": "pluck-concrete-1_v4"
+    },
+    "9ac10371cc78b414": {
+      "generation": "pluck-concrete-1",
+      "origin": "model",
+      "id": "pluck-concrete-1_v1"
+    },
+    "ad4027b47ad9fba7": {
+      "generation": "pluck-concrete-2",
+      "origin": "model",
+      "id": "pluck-concrete-2_v4"
+    },
+    "63aa8ef70bd6c442": {
+      "generation": "pluck-concrete-2",
+      "origin": "model",
+      "id": "pluck-concrete-2_v3"
+    },
+    "e977890bff3b66e3": {
+      "generation": "pluck-concrete-2",
+      "origin": "model",
+      "id": "pluck-concrete-2_v2"
+    },
+    "dda7520ca43625b3": {
+      "generation": "pluck-concrete-2",
+      "origin": "model",
+      "id": "pluck-concrete-2_v1"
+    },
+    "bed13f7074ecc19f": {
+      "generation": "pluck-concrete-2",
+      "origin": "nearest-neighbour",
+      "id": "pluck-concrete-2_baseline"
+    },
+    "deaf370208441c08": {
+      "generation": "pluck-imagery-1",
+      "origin": "model",
+      "id": "pluck-imagery-1_v1"
+    },
+    "8d0c88fc6d670724": {
+      "generation": "pluck-imagery-1",
+      "origin": "model",
+      "id": "pluck-imagery-1_v3"
+    },
+    "8721269637cf6c7f": {
+      "generation": "pluck-imagery-1",
+      "origin": "model",
+      "id": "pluck-imagery-1_v2"
+    },
+    "b0458d89727a074d": {
+      "generation": "pluck-imagery-1",
+      "origin": "model",
+      "id": "pluck-imagery-1_v4"
+    },
+    "b5d1994d1eacfb56": {
+      "generation": "pluck-imagery-1",
+      "origin": "nearest-neighbour",
+      "id": "pluck-imagery-1_baseline"
+    },
+    "57d1b7d1326d2273": {
+      "generation": "pluck-imagery-2",
+      "origin": "model",
+      "id": "pluck-imagery-2_v2"
+    },
+    "b83286773a127323": {
+      "generation": "pluck-imagery-2",
+      "origin": "model",
+      "id": "pluck-imagery-2_v4"
+    },
+    "7ed7a960e65a40ab": {
+      "generation": "pluck-imagery-2",
+      "origin": "nearest-neighbour",
+      "id": "pluck-imagery-2_baseline"
+    },
+    "0da9d6b1b85c5f8b": {
+      "generation": "pluck-imagery-2",
+      "origin": "model",
+      "id": "pluck-imagery-2_v3"
+    },
+    "98994ebaf4b83cb7": {
+      "generation": "pluck-imagery-2",
+      "origin": "model",
+      "id": "pluck-imagery-2_v1"
+    },
+    "0a04a5e2a64d71ff": {
+      "generation": "pluck-rhythmic-1",
+      "origin": "model",
+      "id": "pluck-rhythmic-1_v4"
+    },
+    "33774ec2b3cf9629": {
+      "generation": "pluck-rhythmic-1",
+      "origin": "nearest-neighbour",
+      "id": "pluck-rhythmic-1_baseline"
+    },
+    "7505c306e74325f4": {
+      "generation": "pluck-rhythmic-1",
+      "origin": "model",
+      "id": "pluck-rhythmic-1_v1"
+    },
+    "ae30950ece12b4af": {
+      "generation": "pluck-rhythmic-1",
+      "origin": "model",
+      "id": "pluck-rhythmic-1_v2"
+    },
+    "7be5b692a5ac9c3f": {
+      "generation": "pluck-rhythmic-1",
+      "origin": "model",
+      "id": "pluck-rhythmic-1_v3"
+    },
+    "7e31be51ab4b1902": {
+      "generation": "pluck-rhythmic-2",
+      "origin": "nearest-neighbour",
+      "id": "pluck-rhythmic-2_baseline"
+    },
+    "5079838dca830a05": {
+      "generation": "pluck-rhythmic-2",
+      "origin": "model",
+      "id": "pluck-rhythmic-2_v3"
+    },
+    "898e6cc7cd869ad6": {
+      "generation": "pluck-rhythmic-2",
+      "origin": "model",
+      "id": "pluck-rhythmic-2_v2"
+    },
+    "a2d120884f768fd2": {
+      "generation": "pluck-rhythmic-2",
+      "origin": "model",
+      "id": "pluck-rhythmic-2_v4"
+    },
+    "b00e78982ddbf799": {
+      "generation": "pluck-rhythmic-2",
+      "origin": "model",
+      "id": "pluck-rhythmic-2_v1"
+    },
+    "eaddaae40efdabfa": {
+      "generation": "fx-concrete-1",
+      "origin": "model",
+      "id": "fx-concrete-1_v4"
+    },
+    "ab96b1a9180ab2ff": {
+      "generation": "fx-concrete-1",
+      "origin": "model",
+      "id": "fx-concrete-1_v3"
+    },
+    "09fd5c328525fca9": {
+      "generation": "fx-concrete-1",
+      "origin": "nearest-neighbour",
+      "id": "fx-concrete-1_baseline"
+    },
+    "8a95a231b86de274": {
+      "generation": "fx-concrete-1",
+      "origin": "model",
+      "id": "fx-concrete-1_v1"
+    },
+    "ae1d9eea988754ce": {
+      "generation": "fx-concrete-1",
+      "origin": "model",
+      "id": "fx-concrete-1_v2"
+    },
+    "ce586b20b7147e3f": {
+      "generation": "fx-concrete-2",
+      "origin": "model",
+      "id": "fx-concrete-2_v4"
+    },
+    "6ceccc9465f00b00": {
+      "generation": "fx-concrete-2",
+      "origin": "nearest-neighbour",
+      "id": "fx-concrete-2_baseline"
+    },
+    "9b8590ed9f608158": {
+      "generation": "fx-concrete-2",
+      "origin": "model",
+      "id": "fx-concrete-2_v2"
+    },
+    "d6d3835f9ada68cd": {
+      "generation": "fx-concrete-2",
+      "origin": "model",
+      "id": "fx-concrete-2_v1"
+    },
+    "deb86bb27988f2bd": {
+      "generation": "fx-concrete-2",
+      "origin": "model",
+      "id": "fx-concrete-2_v3"
+    },
+    "9d2bf7b2feaaa721": {
+      "generation": "fx-imagery-1",
+      "origin": "model",
+      "id": "fx-imagery-1_v1"
+    },
+    "07983ac8465732a1": {
+      "generation": "fx-imagery-1",
+      "origin": "nearest-neighbour",
+      "id": "fx-imagery-1_baseline"
+    },
+    "aab9d7223fad5d53": {
+      "generation": "fx-imagery-1",
+      "origin": "model",
+      "id": "fx-imagery-1_v3"
+    },
+    "52f2b91c30e93757": {
+      "generation": "fx-imagery-1",
+      "origin": "model",
+      "id": "fx-imagery-1_v4"
+    },
+    "24c0dab58b300e01": {
+      "generation": "fx-imagery-1",
+      "origin": "model",
+      "id": "fx-imagery-1_v2"
+    },
+    "010d16e179f52f6f": {
+      "generation": "fx-imagery-2",
+      "origin": "model",
+      "id": "fx-imagery-2_v2"
+    },
+    "9fa5d8b1b02a0899": {
+      "generation": "fx-imagery-2",
+      "origin": "nearest-neighbour",
+      "id": "fx-imagery-2_baseline"
+    },
+    "30644c92f2531748": {
+      "generation": "fx-imagery-2",
+      "origin": "model",
+      "id": "fx-imagery-2_v1"
+    },
+    "032c42b00a8680ea": {
+      "generation": "fx-imagery-2",
+      "origin": "model",
+      "id": "fx-imagery-2_v3"
+    },
+    "b8474547b4a9a3e9": {
+      "generation": "fx-imagery-2",
+      "origin": "model",
+      "id": "fx-imagery-2_v4"
+    },
+    "c9f8f3ae8aee6505": {
+      "generation": "fx-rhythmic-1",
+      "origin": "model",
+      "id": "fx-rhythmic-1_v1"
+    },
+    "45e519ceaabcc1e8": {
+      "generation": "fx-rhythmic-1",
+      "origin": "model",
+      "id": "fx-rhythmic-1_v2"
+    },
+    "876a4ea6558fb6e0": {
+      "generation": "fx-rhythmic-1",
+      "origin": "model",
+      "id": "fx-rhythmic-1_v4"
+    },
+    "6de1946c30154551": {
+      "generation": "fx-rhythmic-1",
+      "origin": "model",
+      "id": "fx-rhythmic-1_v3"
+    },
+    "a83e7dcd187e5b21": {
+      "generation": "fx-rhythmic-1",
+      "origin": "nearest-neighbour",
+      "id": "fx-rhythmic-1_baseline"
+    },
+    "7d85fec74f32f9a0": {
+      "generation": "fx-rhythmic-2",
+      "origin": "model",
+      "id": "fx-rhythmic-2_v1"
+    },
+    "9d24cc542e156fca": {
+      "generation": "fx-rhythmic-2",
+      "origin": "nearest-neighbour",
+      "id": "fx-rhythmic-2_baseline"
+    },
+    "357a029b2a00c79a": {
+      "generation": "fx-rhythmic-2",
+      "origin": "model",
+      "id": "fx-rhythmic-2_v4"
+    },
+    "49e949cbd64bf26c": {
+      "generation": "fx-rhythmic-2",
+      "origin": "model",
+      "id": "fx-rhythmic-2_v2"
+    },
+    "636c6bc763783025": {
+      "generation": "fx-rhythmic-2",
+      "origin": "model",
+      "id": "fx-rhythmic-2_v3"
+    },
+    "f0ef3de65910f73e": {
+      "generation": "lang-en-1",
+      "origin": "model",
+      "id": "lang-en-1_v2"
+    },
+    "6c453abb903f0f3b": {
+      "generation": "lang-en-1",
+      "origin": "nearest-neighbour",
+      "id": "lang-en-1_baseline"
+    },
+    "ccfc7bd1915dc406": {
+      "generation": "lang-en-1",
+      "origin": "model",
+      "id": "lang-en-1_v1"
+    },
+    "1672bad34e84222a": {
+      "generation": "lang-en-1",
+      "origin": "model",
+      "id": "lang-en-1_v3"
+    },
+    "348d3d17dcc13c1b": {
+      "generation": "lang-en-1",
+      "origin": "model",
+      "id": "lang-en-1_v4"
+    },
+    "341eb1ce546fc164": {
+      "generation": "lang-en-2",
+      "origin": "nearest-neighbour",
+      "id": "lang-en-2_baseline"
+    },
+    "655cf7cb2362a028": {
+      "generation": "lang-en-2",
+      "origin": "model",
+      "id": "lang-en-2_v1"
+    },
+    "995c6e0f6819bfb0": {
+      "generation": "lang-en-2",
+      "origin": "model",
+      "id": "lang-en-2_v3"
+    },
+    "0a4ea7805976d99d": {
+      "generation": "lang-en-2",
+      "origin": "model",
+      "id": "lang-en-2_v2"
+    },
+    "4b8efc8b3dc3738b": {
+      "generation": "lang-en-2",
+      "origin": "model",
+      "id": "lang-en-2_v4"
+    },
+    "6178ad5246964976": {
+      "generation": "lang-it-1",
+      "origin": "model",
+      "id": "lang-it-1_v1"
+    },
+    "acbee137682a424f": {
+      "generation": "lang-it-1",
+      "origin": "model",
+      "id": "lang-it-1_v2"
+    },
+    "249a57848ce1931d": {
+      "generation": "lang-it-1",
+      "origin": "nearest-neighbour",
+      "id": "lang-it-1_baseline"
+    },
+    "50ac0c43fe07e636": {
+      "generation": "lang-it-1",
+      "origin": "model",
+      "id": "lang-it-1_v3"
+    },
+    "ab5f1335904589b7": {
+      "generation": "lang-it-1",
+      "origin": "model",
+      "id": "lang-it-1_v4"
+    },
+    "35f92d27df308973": {
+      "generation": "lang-it-2",
+      "origin": "model",
+      "id": "lang-it-2_v3"
+    },
+    "1d9d383ea2d7e531": {
+      "generation": "lang-it-2",
+      "origin": "model",
+      "id": "lang-it-2_v2"
+    },
+    "fe249b0e7f363005": {
+      "generation": "lang-it-2",
+      "origin": "nearest-neighbour",
+      "id": "lang-it-2_baseline"
+    },
+    "deac472ae74c5c77": {
+      "generation": "lang-it-2",
+      "origin": "model",
+      "id": "lang-it-2_v4"
+    },
+    "47d1bc87409a2f1e": {
+      "generation": "lang-it-2",
+      "origin": "model",
+      "id": "lang-it-2_v1"
+    },
+    "f10fcb03ee372a9c": {
+      "generation": "lang-fr-1",
+      "origin": "nearest-neighbour",
+      "id": "lang-fr-1_baseline"
+    },
+    "bea346780e67811b": {
+      "generation": "lang-fr-1",
+      "origin": "model",
+      "id": "lang-fr-1_v4"
+    },
+    "19afde5328f78c86": {
+      "generation": "lang-fr-1",
+      "origin": "model",
+      "id": "lang-fr-1_v1"
+    },
+    "38004156b7681eb4": {
+      "generation": "lang-fr-1",
+      "origin": "model",
+      "id": "lang-fr-1_v2"
+    },
+    "81d0f7d702f25249": {
+      "generation": "lang-fr-1",
+      "origin": "model",
+      "id": "lang-fr-1_v3"
+    },
+    "f8f372f1d467f6de": {
+      "generation": "lang-fr-2",
+      "origin": "nearest-neighbour",
+      "id": "lang-fr-2_baseline"
+    },
+    "4a54bceba012c579": {
+      "generation": "lang-fr-2",
+      "origin": "model",
+      "id": "lang-fr-2_v2"
+    },
+    "d4fbea609464d4cf": {
+      "generation": "lang-fr-2",
+      "origin": "model",
+      "id": "lang-fr-2_v3"
+    },
+    "b19f6cdba4e805ac": {
+      "generation": "lang-fr-2",
+      "origin": "model",
+      "id": "lang-fr-2_v1"
+    },
+    "ee67501417dde0d9": {
+      "generation": "lang-fr-2",
+      "origin": "model",
+      "id": "lang-fr-2_v4"
+    },
+    "a0fcd6c7f6df09bb": {
+      "generation": "lang-es-1",
+      "origin": "model",
+      "id": "lang-es-1_v4"
+    },
+    "d1b0e71dc8a36b8c": {
+      "generation": "lang-es-1",
+      "origin": "nearest-neighbour",
+      "id": "lang-es-1_baseline"
+    },
+    "4bdca87e5285eec6": {
+      "generation": "lang-es-1",
+      "origin": "model",
+      "id": "lang-es-1_v3"
+    },
+    "a2b7367faeaf8975": {
+      "generation": "lang-es-1",
+      "origin": "model",
+      "id": "lang-es-1_v1"
+    },
+    "6042a3282a597e4a": {
+      "generation": "lang-es-1",
+      "origin": "model",
+      "id": "lang-es-1_v2"
+    },
+    "2afe222b5b3d41e0": {
+      "generation": "lang-es-2",
+      "origin": "model",
+      "id": "lang-es-2_v2"
+    },
+    "4ca15e63181dae15": {
+      "generation": "lang-es-2",
+      "origin": "model",
+      "id": "lang-es-2_v4"
+    },
+    "f53f6e250b6b5faa": {
+      "generation": "lang-es-2",
+      "origin": "nearest-neighbour",
+      "id": "lang-es-2_baseline"
+    },
+    "e34c634044d6eecc": {
+      "generation": "lang-es-2",
+      "origin": "model",
+      "id": "lang-es-2_v1"
+    },
+    "71d24194f60b6ab5": {
+      "generation": "lang-es-2",
+      "origin": "model",
+      "id": "lang-es-2_v3"
+    },
+    "e65d62a86d39e1b4": {
+      "generation": "lang-de-1",
+      "origin": "model",
+      "id": "lang-de-1_v4"
+    },
+    "71573668c2761bd8": {
+      "generation": "lang-de-1",
+      "origin": "model",
+      "id": "lang-de-1_v1"
+    },
+    "264ae784cd019309": {
+      "generation": "lang-de-1",
+      "origin": "nearest-neighbour",
+      "id": "lang-de-1_baseline"
+    },
+    "730eba99ec8b6857": {
+      "generation": "lang-de-1",
+      "origin": "model",
+      "id": "lang-de-1_v2"
+    },
+    "0ec2ac91cffc2157": {
+      "generation": "lang-de-1",
+      "origin": "model",
+      "id": "lang-de-1_v3"
+    },
+    "9d47139ba4c4b1c4": {
+      "generation": "lang-de-2",
+      "origin": "nearest-neighbour",
+      "id": "lang-de-2_baseline"
+    },
+    "e37093d36ae774a6": {
+      "generation": "lang-de-2",
+      "origin": "model",
+      "id": "lang-de-2_v3"
+    },
+    "8c0375a4ab5ededf": {
+      "generation": "lang-de-2",
+      "origin": "model",
+      "id": "lang-de-2_v4"
+    },
+    "a3eccda8d36cdd30": {
+      "generation": "lang-de-2",
+      "origin": "model",
+      "id": "lang-de-2_v1"
+    },
+    "db5a71785f29585d": {
+      "generation": "lang-de-2",
+      "origin": "model",
+      "id": "lang-de-2_v2"
+    },
+    "03f0e5d27ec47ed8": {
+      "generation": "lang-ja-1",
+      "origin": "model",
+      "id": "lang-ja-1_v1"
+    },
+    "aec61aab06457a83": {
+      "generation": "lang-ja-1",
+      "origin": "model",
+      "id": "lang-ja-1_v3"
+    },
+    "72a4c2b37c54094f": {
+      "generation": "lang-ja-1",
+      "origin": "model",
+      "id": "lang-ja-1_v4"
+    },
+    "e54e312c6a64e41f": {
+      "generation": "lang-ja-1",
+      "origin": "model",
+      "id": "lang-ja-1_v2"
+    },
+    "046f509397540ab7": {
+      "generation": "lang-ja-1",
+      "origin": "nearest-neighbour",
+      "id": "lang-ja-1_baseline"
+    },
+    "ecab55b25e871b93": {
+      "generation": "lang-ja-2",
+      "origin": "model",
+      "id": "lang-ja-2_v2"
+    },
+    "89e8f4b59484b505": {
+      "generation": "lang-ja-2",
+      "origin": "model",
+      "id": "lang-ja-2_v4"
+    },
+    "8822941dc6a44541": {
+      "generation": "lang-ja-2",
+      "origin": "model",
+      "id": "lang-ja-2_v1"
+    },
+    "ab27f2ff5b844f3b": {
+      "generation": "lang-ja-2",
+      "origin": "model",
+      "id": "lang-ja-2_v3"
+    },
+    "1555f8a59f73fa9b": {
+      "generation": "lang-ja-2",
+      "origin": "nearest-neighbour",
+      "id": "lang-ja-2_baseline"
+    },
+    "1fbcbe2706a64a52": {
+      "generation": "lang-zh-1",
+      "origin": "model",
+      "id": "lang-zh-1_v2"
+    },
+    "154cb50bbb29fa3e": {
+      "generation": "lang-zh-1",
+      "origin": "model",
+      "id": "lang-zh-1_v4"
+    },
+    "5990b97a432430f0": {
+      "generation": "lang-zh-1",
+      "origin": "model",
+      "id": "lang-zh-1_v1"
+    },
+    "5ab8da229aea0070": {
+      "generation": "lang-zh-1",
+      "origin": "nearest-neighbour",
+      "id": "lang-zh-1_baseline"
+    },
+    "54fbffde574660eb": {
+      "generation": "lang-zh-1",
+      "origin": "model",
+      "id": "lang-zh-1_v3"
+    },
+    "2c3171d2d8003ec0": {
+      "generation": "lang-zh-2",
+      "origin": "model",
+      "id": "lang-zh-2_v3"
+    },
+    "9ec160b83139a56b": {
+      "generation": "lang-zh-2",
+      "origin": "nearest-neighbour",
+      "id": "lang-zh-2_baseline"
+    },
+    "9d04c3522062d430": {
+      "generation": "lang-zh-2",
+      "origin": "model",
+      "id": "lang-zh-2_v2"
+    },
+    "f9b32b62a00b551a": {
+      "generation": "lang-zh-2",
+      "origin": "model",
+      "id": "lang-zh-2_v1"
+    },
+    "6fa45a21c78288e2": {
+      "generation": "lang-zh-2",
+      "origin": "model",
+      "id": "lang-zh-2_v4"
+    },
+    "4451cd421a06f392": {
+      "generation": "refine-darker",
+      "origin": "model",
+      "id": "refine-darker_v4"
+    },
+    "ad4d5928c056d7e0": {
+      "generation": "refine-darker",
+      "origin": "model",
+      "id": "refine-darker_v2"
+    },
+    "ed534238d951ab1b": {
+      "generation": "refine-darker",
+      "origin": "keyword",
+      "id": "refine-darker_baseline"
+    },
+    "09687da44ac12eb8": {
+      "generation": "refine-darker",
+      "origin": "model",
+      "id": "refine-darker_v3"
+    },
+    "a164e9c0b7f4ba16": {
+      "generation": "refine-darker",
+      "origin": "model",
+      "id": "refine-darker_v1"
+    },
+    "74048d927b0c190b": {
+      "generation": "refine-movement",
+      "origin": "model",
+      "id": "refine-movement_v1"
+    },
+    "493bd0cf104c1d77": {
+      "generation": "refine-movement",
+      "origin": "model",
+      "id": "refine-movement_v3"
+    },
+    "ddcfff34dda95cc8": {
+      "generation": "refine-movement",
+      "origin": "model",
+      "id": "refine-movement_v4"
+    },
+    "61ba07a5a5be5fab": {
+      "generation": "refine-movement",
+      "origin": "keyword",
+      "id": "refine-movement_baseline"
+    },
+    "53aba6ea01c89f77": {
+      "generation": "refine-movement",
+      "origin": "model",
+      "id": "refine-movement_v2"
+    },
+    "760fa6d7641ed73b": {
+      "generation": "refine-brighter",
+      "origin": "model",
+      "id": "refine-brighter_v3"
+    },
+    "d6ceeca05e940fd6": {
+      "generation": "refine-brighter",
+      "origin": "model",
+      "id": "refine-brighter_v4"
+    },
+    "e4335103911605d3": {
+      "generation": "refine-brighter",
+      "origin": "model",
+      "id": "refine-brighter_v2"
+    },
+    "f8a0f78a8f5fe937": {
+      "generation": "refine-brighter",
+      "origin": "model",
+      "id": "refine-brighter_v1"
+    },
+    "cab4f9a73a8bed9f": {
+      "generation": "refine-brighter",
+      "origin": "keyword",
+      "id": "refine-brighter_baseline"
+    },
+    "7544c68774732ab8": {
+      "generation": "refine-faster",
+      "origin": "model",
+      "id": "refine-faster_v2"
+    },
+    "95a0689223bb4c71": {
+      "generation": "refine-faster",
+      "origin": "model",
+      "id": "refine-faster_v4"
+    },
+    "2ccbe9d9c2e3329d": {
+      "generation": "refine-faster",
+      "origin": "model",
+      "id": "refine-faster_v1"
+    },
+    "b706333ca422a862": {
+      "generation": "refine-faster",
+      "origin": "keyword",
+      "id": "refine-faster_baseline"
+    },
+    "6fac6762bd3fb40e": {
+      "generation": "refine-faster",
+      "origin": "model",
+      "id": "refine-faster_v3"
+    },
+    "bce8456964fcfc4b": {
+      "generation": "refine-space",
+      "origin": "model",
+      "id": "refine-space_v3"
+    },
+    "58f12992bd18446d": {
+      "generation": "refine-space",
+      "origin": "model",
+      "id": "refine-space_v2"
+    },
+    "212df3240e946832": {
+      "generation": "refine-space",
+      "origin": "model",
+      "id": "refine-space_v4"
+    },
+    "deccbb6e26030258": {
+      "generation": "refine-space",
+      "origin": "model",
+      "id": "refine-space_v1"
+    },
+    "f067d59985e0e876": {
+      "generation": "refine-space",
+      "origin": "keyword",
+      "id": "refine-space_baseline"
+    },
+    "8a0ee42e92df33ed": {
+      "generation": "refine-squirrels",
+      "origin": "model",
+      "id": "refine-squirrels_v3"
+    },
+    "71d1a5e6ef233b07": {
+      "generation": "refine-squirrels",
+      "origin": "model",
+      "id": "refine-squirrels_v4"
+    },
+    "9f5f445de1e143cb": {
+      "generation": "refine-squirrels",
+      "origin": "model",
+      "id": "refine-squirrels_v2"
+    },
+    "a07c592eae2578e5": {
+      "generation": "refine-squirrels",
+      "origin": "model",
+      "id": "refine-squirrels_v1"
+    },
+    "2b13a589dea05afe": {
+      "generation": "refine-squirrels",
+      "origin": "keyword",
+      "id": "refine-squirrels_baseline"
+    }
+  },
+  "generations": {
+    "pad-concrete-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "pad-concrete-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "pad-imagery-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "pad-imagery-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "pad-rhythmic-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "pad-rhythmic-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "bass-concrete-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "bass-concrete-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "bass-imagery-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "bass-imagery-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "bass-rhythmic-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "bass-rhythmic-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "pluck-concrete-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "pluck-concrete-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "pluck-imagery-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "pluck-imagery-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "pluck-rhythmic-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "pluck-rhythmic-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "fx-concrete-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "fx-concrete-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "fx-imagery-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "fx-imagery-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "fx-rhythmic-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "fx-rhythmic-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "lang-en-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "lang-en-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "lang-it-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "lang-it-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "lang-fr-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "lang-fr-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "lang-es-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "lang-es-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "lang-de-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "lang-de-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "lang-ja-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "lang-ja-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "lang-zh-1": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "lang-zh-2": {
+      "refinement": false,
+      "askDistinct": true
+    },
+    "refine-darker": {
+      "refinement": true,
+      "askDistinct": true
+    },
+    "refine-movement": {
+      "refinement": true,
+      "askDistinct": true
+    },
+    "refine-brighter": {
+      "refinement": true,
+      "askDistinct": true
+    },
+    "refine-faster": {
+      "refinement": true,
+      "askDistinct": true
+    },
+    "refine-space": {
+      "refinement": true,
+      "askDistinct": true
+    },
+    "refine-squirrels": {
+      "refinement": true,
+      "askDistinct": true
+    }
+  },
+  "baseline": {
+    "candidates": 24,
+    "required": 24
+  }
+}

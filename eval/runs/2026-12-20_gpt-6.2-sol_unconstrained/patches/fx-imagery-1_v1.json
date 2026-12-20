@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sonar Among Whales",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -1.9,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 42
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 12,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 69,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "vowels",
+        "position": 32,
+        "octave": -1,
+        "semitone": 0,
+        "fine": -3,
+        "level": 17
+      },
+      "noise": {
+        "level": 3,
+        "color": -68
+      },
+      "filter": {
+        "cutoff": 2100,
+        "resonance": 24,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 33,
+        "envAmount": 0,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 820,
+        "sustain": 44,
+        "release": 1050,
+        "velocity": 65
+      },
+      "modEnv": {
+        "attack": 12,
+        "decay": 280,
+        "sustain": 0,
+        "release": 210
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.46,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 220
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.23,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-level",
+          "amount": 27
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": -22
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 11
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 19
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 23
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 24,
+          "mix": 9
+        },
+        "delay": {
+          "time": 690,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 38,
+          "damping": 69,
+          "pingPong": true,
+          "mix": 25
+        },
+        "reverb": {
+          "size": 92,
+          "decay": 8.2,
+          "damping": 66,
+          "preDelay": 47,
+          "mix": 32
+        },
+        "tone": {
+          "tilt": -1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Beacon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 17
+          },
+          {
+            "param": "mod[5].amount",
+            "amount": 11
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Curious Pod",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 25
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 11
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Deep Water",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.tone.tilt",
+            "amount": -22
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Lost Bearing",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 24
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 19
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 24
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 53,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/2",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 98,
+          "gate": 11,
+          "probability": 100
+        },
+        {
+          "offset": -12,
+          "velocity": 54,
+          "gate": 93,
+          "probability": 100
+        },
+        {
+          "offset": -9,
+          "velocity": 49,
+          "gate": 84,
+          "probability": 76
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 9,
+          "probability": 100
+        },
+        {
+          "offset": -7,
+          "velocity": 53,
+          "gate": 96,
+          "probability": 100
+        },
+        {
+          "offset": -14,
+          "velocity": 46,
+          "gate": 90,
+          "probability": 83
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a submarine sonar lost among curious whales",
+    "explanation": "Short, bright sonar pings alternate with longer, lower notes whose vowel tone swells and bends like answering whale calls. Dark stereo echoes carry both through the gaps. Beacon sharpens the ping, Curious Pod brings the calls forward and deepens their pitch bends, Deep Water darkens and lengthens the tail, and Lost Bearing makes the echoes wander farther across the stereo field.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

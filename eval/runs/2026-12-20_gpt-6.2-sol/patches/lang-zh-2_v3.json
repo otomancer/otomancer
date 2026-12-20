@@ -1,0 +1,265 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "霓虹浮鸟",
+    "tempo": 76,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 340,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "fm-1-2",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 74,
+        "fm": 14
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 28,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 17
+      },
+      "noise": {
+        "level": 6,
+        "color": 55
+      },
+      "filter": {
+        "cutoff": 3100,
+        "resonance": 29,
+        "morph": 24,
+        "slope": "12db",
+        "keytrack": 55,
+        "envAmount": 1.6,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 830,
+        "decay": 1600,
+        "sustain": 68,
+        "release": 420,
+        "velocity": 25
+      },
+      "modEnv": {
+        "attack": 1050,
+        "decay": 560,
+        "sustain": 48,
+        "release": 370
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5.8,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 950
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.16,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 1.1
+        },
+        {
+          "source": "lfo1",
+          "destination": "fm",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 17
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 32
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 16
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": -4
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 16,
+          "mix": 26
+        },
+        "chorus": {
+          "rate": 0.26,
+          "depth": 24,
+          "mix": 15
+        },
+        "delay": {
+          "time": 310,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 24,
+          "damping": 39,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 49,
+          "decay": 2.8,
+          "damping": 36,
+          "preDelay": 22,
+          "mix": 19
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "霓虹灯",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 14
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "金属翅膀",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 18
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 17
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "悬空",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 24
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 5
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "name": "鸟鸣余光",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 1.2
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 72,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/2",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 82,
+          "gate": 118,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 76,
+          "gate": 118,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 72,
+          "gate": 118,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 84,
+          "gate": 118,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 77,
+          "gate": 118,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 70,
+          "gate": 82,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "一只机械小鸟在霓虹灯下不停地跳跃和鸣叫",
+    "explanation": "保留机械鸟玻璃般的金属鸣声，却把急促的跳跃改成缓慢滑翔：每轮从轻柔的渐强开始，音高连着滑过，颤音稍后才浮现。打开「霓虹灯」会提亮泛音，转动「金属翅膀」会让鸣声更硬、更有共鸣。「悬空」拉长滑音和起音，并扩大左右摆动；「鸟鸣余光」加深颤音，让回声和混响更明显。",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

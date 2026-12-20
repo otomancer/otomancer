@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Schlafender Berg",
+    "tempo": 48,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 32,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 84,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "vowels",
+        "position": 44,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 32
+      },
+      "noise": {
+        "level": 3,
+        "color": -85
+      },
+      "filter": {
+        "cutoff": 390,
+        "resonance": 18,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 24,
+        "envAmount": 0.4,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 2300,
+        "decay": 5600,
+        "sustain": 92,
+        "release": 5200,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 4800,
+        "decay": 7400,
+        "sustain": 62,
+        "release": 5600
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.13,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 2600
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.055,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 10
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2.8
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 19
+        },
+        "chorus": {
+          "rate": 0.11,
+          "depth": 19,
+          "mix": 9
+        },
+        "delay": {
+          "time": 810,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 18,
+          "damping": 83,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 79,
+          "decay": 7.6,
+          "damping": 78,
+          "preDelay": 36,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -2.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Schlafatem",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Gestein",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -1
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -16
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Glutkern",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 20
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 2.5
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Berghöhle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "ein tiefes Brummen wie von einer schlafenden Maschine im Berg",
+    "explanation": "Statt eines Motors erzeugen ein tiefer Chor und ein gedämpfter Vokalton das Brummen, als würde die Maschine im Schlaf vor sich hin summen. Schlafatem vertieft das langsame Anschwellen und verändert dabei den Vokal, während Gestein die Obertöne abdunkelt. Glutkern hebt die Vokalstimme hervor und sättigt sie leicht; Berghöhle lässt das Summen länger im Berg nachhallen.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

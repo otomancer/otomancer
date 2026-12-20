@@ -1,0 +1,239 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sunlit Pages",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 3,
+        "level": 28
+      },
+      "noise": {
+        "level": 2,
+        "color": -48
+      },
+      "filter": {
+        "cutoff": 2300,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 0.55,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 460,
+        "decay": 2300,
+        "sustain": 79,
+        "release": 920,
+        "velocity": 28
+      },
+      "modEnv": {
+        "attack": 780,
+        "decay": 2400,
+        "sustain": 42,
+        "release": 1050
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.21,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 800
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.12,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 1.4
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 16
+        },
+        "chorus": {
+          "rate": 0.28,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 85,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 0,
+          "damping": 82,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 8,
+          "decay": 0.24,
+          "damping": 84,
+          "preDelay": 0,
+          "mix": 3
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Windowlight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Oak Shelves",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 15
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Dust Motes",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 5
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "name": "Reading Nook",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 1.2
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "warm sunlight through the windows of an empty library",
+    "explanation": "A warm, soft-edged pad with a hollow wooden undertone swells gently under held chords. Instead of reverberating through an empty hall, it sounds close and almost dry, as if the books absorbed every reflection. Windowlight brightens the sound, Oak Shelves brings out the woody layer and adds mild saturation, Dust Motes adds a faint grain and slow movement, and Reading Nook lets in a little more room without a long tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

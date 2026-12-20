@@ -1,0 +1,265 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Printer on a Loop",
+    "tempo": 128,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -3.7,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 8
+      },
+      "oscA": {
+        "table": "fm-1-1",
+        "position": 18,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "pulse-width",
+        "position": 38,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 17
+      },
+      "noise": {
+        "level": 3,
+        "color": 54
+      },
+      "filter": {
+        "cutoff": 3400,
+        "resonance": 22,
+        "morph": 28,
+        "slope": "12db",
+        "keytrack": 54,
+        "envAmount": 0.4,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 85,
+        "sustain": 64,
+        "release": 24,
+        "velocity": 46
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 16,
+        "sustain": 0,
+        "release": 15
+      },
+      "lfo1": {
+        "shape": "square",
+        "rate": 8,
+        "sync": false,
+        "division": "1/32",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.5,
+        "sync": true,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 13
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 14
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 0
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 25
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 110,
+          "sync": true,
+          "division": "1/16",
+          "feedback": 16,
+          "damping": 31,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 13,
+          "decay": 0.42,
+          "damping": 60,
+          "preDelay": 4,
+          "mix": 5
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Print Head",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Paper Jam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 48
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.06
+          }
+        ]
+      },
+      {
+        "name": "Green Screen",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 23
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Carbon Copy",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 27
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 60,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 80,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 80,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 80,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 80,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 80,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 80,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 80,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 80,
+          "gate": 75,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a stuttering computer printing random beeps in bursts",
+    "explanation": "Dry digital beeps start with a tiny static tick, but instead of firing in random bursts they trace the same rising and falling figure in uninterrupted sixteenths. Print Head sharpens the tick, while Paper Jam chops the beeps without changing their order. Green Screen shifts the digital color, and Carbon Copy adds a short train of repeats.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

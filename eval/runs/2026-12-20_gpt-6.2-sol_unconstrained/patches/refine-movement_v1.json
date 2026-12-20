@@ -1,0 +1,222 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Warm Pad",
+    "tempo": 90,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15.3,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 20
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 50,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 75,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "choir",
+        "position": 50,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 8,
+        "level": 50
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2800,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 50,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 600,
+        "decay": 300,
+        "sustain": 85,
+        "release": 1800,
+        "velocity": 50
+      },
+      "modEnv": {
+        "attack": 5,
+        "decay": 500,
+        "sustain": 0,
+        "release": 500
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.42,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 550
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.18,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 23
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 31
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 10
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": -13
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 6
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 100
+        },
+        "chorus": {
+          "rate": 0.5,
+          "depth": 40,
+          "mix": 30
+        },
+        "delay": {
+          "time": 375,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 35,
+          "damping": 30,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 50,
+          "decay": 2.5,
+          "damping": 40,
+          "preDelay": 10,
+          "mix": 30
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Glow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 35
+          },
+          {
+            "param": "oscB.level",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Halo",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 35
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "name": "Sway",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.chorus.mix",
+            "amount": 30
+          },
+          {
+            "param": "oscB.fine",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Swell",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 30
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 25
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a gentle warm pad for a quiet evening",
+    "refinements": [
+      "give it much more movement, it feels too static"
+    ],
+    "explanation": "Held chords now sway across the stereo field as the soft-pad wavetable morphs and the choir rises and recedes. A slower, irregular sweep shifts the choir’s vowels, filter brightness, and loudness so the movement stays gentle without settling into a strict pulse. Glow brightens the pad and brings the choir forward, Halo enlarges the reverb, Sway thickens the chorus and detuning, and Swell softens the entrance and lengthens the fade.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

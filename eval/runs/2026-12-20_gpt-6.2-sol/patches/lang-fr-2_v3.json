@@ -1,0 +1,268 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Pluie sur la vitre",
+    "tempo": 66,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -6.8,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 40
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 74,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 20,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 19
+      },
+      "noise": {
+        "level": 3,
+        "color": 10
+      },
+      "filter": {
+        "cutoff": 2400,
+        "resonance": 17,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 1.4,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 720,
+        "decay": 1600,
+        "sustain": 30,
+        "release": 2100,
+        "velocity": 35
+      },
+      "modEnv": {
+        "attack": 1200,
+        "decay": 1800,
+        "sustain": 20,
+        "release": 1900
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.28,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": true,
+        "fadeIn": 480
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.11,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 18
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 14
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 12
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 10,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.29,
+          "depth": 23,
+          "mix": 12
+        },
+        "delay": {
+          "time": 390,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 20,
+          "damping": 69,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 35,
+          "decay": 2.2,
+          "damping": 62,
+          "preDelay": 16,
+          "mix": 22
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Buée",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -6
+          },
+          {
+            "param": "noise.level",
+            "amount": 7
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Reflets",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 14
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Filets de pluie",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 6
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 5
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Fond du café",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 5
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 60,
+      "chord": [
+        0,
+        3,
+        7,
+        14
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/2",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 145,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 100,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 64,
+          "gate": 155,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 100,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 70,
+          "gate": 165,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "des gouttes de pluie qui dansent sur les vitres d'un vieux café",
+    "explanation": "Le timbre garde le tintement du verre dans l’acoustique feutrée d’un vieux café. Au lieu de crépiter, les gouttes se fondent en vagues d’accords qui descendent lentement et se recouvrent. Buée voile les aigus, Reflets avive le tintement, Filets de pluie allonge les fondus et accentue leur balancement, et Fond du café ajoute de la résonance à la pièce.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

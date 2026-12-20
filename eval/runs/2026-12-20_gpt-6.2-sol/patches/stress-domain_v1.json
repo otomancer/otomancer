@@ -1,0 +1,183 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Mushroom Risotto",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -24,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 20000,
+        "resonance": 0,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 5,
+        "decay": 100,
+        "sustain": 100,
+        "release": 100,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 5,
+        "decay": 100,
+        "sustain": 0,
+        "release": 100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 300,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 50,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 30,
+          "decay": 1,
+          "damping": 50,
+          "preDelay": 0,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Mushrooms",
+        "value": 0,
+        "targets": []
+      },
+      {
+        "name": "Arborio",
+        "value": 0,
+        "targets": []
+      },
+      {
+        "name": "Warm Stock",
+        "value": 0,
+        "targets": []
+      },
+      {
+        "name": "Parmesan",
+        "value": 0,
+        "targets": []
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "what is a good recipe for a mushroom risotto?",
+    "explanation": "The patch is silent and its macros are inactive because the prompt asks for a recipe, not a sound. For 3–4 servings, brown 350 g sliced mushrooms in 2 tablespoons olive oil over medium-high heat, season with salt, and set aside. Soften 1 minced shallot in 1 tablespoon butter, stir in 1 cup Arborio rice and toast for 2 minutes, then add ½ cup dry white wine and let it nearly evaporate. Add about 4 cups warm stock a ladle at a time, stirring often and letting each addition mostly absorb, until the rice is creamy and al dente (18–22 minutes); off the heat, fold in the mushrooms, 1 tablespoon butter, and ½ cup grated Parmesan, then season to taste and loosen with a splash of stock if needed.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

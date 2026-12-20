@@ -1,0 +1,234 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Cristal bajo techo",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 6,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 4,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 20
+      },
+      "filter": {
+        "cutoff": 6900,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 55,
+        "envAmount": 0.8,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 1.5,
+        "decay": 620,
+        "sustain": 0,
+        "release": 340,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 95,
+        "sustain": 0,
+        "release": 85
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 16
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 28,
+          "mix": 42
+        },
+        "chorus": {
+          "rate": 0.7,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 19,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 24,
+          "damping": 61,
+          "pingPong": false,
+          "mix": 24
+        },
+        "reverb": {
+          "size": 8,
+          "decay": 0.24,
+          "damping": 78,
+          "preDelay": 0,
+          "mix": 12
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Arista",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Peldaño",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": -0.85
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -1.8
+          }
+        ]
+      },
+      {
+        "name": "Barandilla",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 28
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Hueco de escalera",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 25
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 72,
+      "chord": [
+        0,
+        2,
+        4,
+        7,
+        9,
+        12
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 60,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "campanas de cristal que suben y bajan como una escalera",
+    "explanation": "Las campanas de cristal suben y bajan a corcheas rectas, un peldaño por nota. En vez de una resonancia amplia y luminosa, suenan muy cerca, con un eco cortísimo y una saturación que les da un borde áspero. Arista acentúa el brillo del golpe, Peldaño recorta la cola, Barandilla añade aspereza y Hueco de escalera refuerza el rebote de las paredes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

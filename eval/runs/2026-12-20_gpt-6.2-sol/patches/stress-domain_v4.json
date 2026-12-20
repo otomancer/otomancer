@@ -1,0 +1,219 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Porcini in a Cathedral",
+    "tempo": 80,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -3.7,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 24
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 27,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 31,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 26
+      },
+      "noise": {
+        "level": 5,
+        "color": -55
+      },
+      "filter": {
+        "cutoff": 2300,
+        "resonance": 13,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.9,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 4,
+        "decay": 480,
+        "sustain": 0,
+        "release": 260,
+        "velocity": 52
+      },
+      "modEnv": {
+        "attack": 2,
+        "decay": 125,
+        "sustain": 0,
+        "release": 150
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.36,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 250
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 6
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 18,
+          "mix": 28
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 48,
+          "mix": 35
+        },
+        "delay": {
+          "time": 510,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 42,
+          "damping": 64,
+          "pingPong": true,
+          "mix": 24
+        },
+        "reverb": {
+          "size": 92,
+          "decay": 9,
+          "damping": 65,
+          "preDelay": 36,
+          "mix": 42
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Porcini",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 24
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Butter",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.chorus.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Ladle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Steam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 23
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "what is a good recipe for a mushroom risotto?",
+    "explanation": "Earthy wooden plucks and a soft grainy attack suggest mushrooms and rice, but the sound opens into a cathedral instead of staying in the kitchen. Porcini adds toasted saturation, Butter thickens the chorus, Ladle brings up the alternating echoes, and Steam lifts the notes into a longer reverb tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

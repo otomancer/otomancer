@@ -1,0 +1,301 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Karussell nach Mitternacht",
+    "tempo": 88,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 28
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 12,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 27
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 11,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": -30
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 19,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 1.2,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 7,
+        "decay": 630,
+        "sustain": 16,
+        "release": 430,
+        "velocity": 49
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 255,
+        "sustain": 0,
+        "release": 200
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.7,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.38,
+        "sync": true,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 31
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.47
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.47
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 27
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 3
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.43,
+          "depth": 23,
+          "mix": 11
+        },
+        "delay": {
+          "time": 465,
+          "sync": true,
+          "division": "1/4D",
+          "feedback": 28,
+          "damping": 69,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 78,
+          "decay": 4.8,
+          "damping": 62,
+          "preDelay": 34,
+          "mix": 28
+        },
+        "tone": {
+          "tilt": -1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Blechpferde",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 24
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "oscB.fine",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Lose Achse",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 0.65
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 0.65
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Letzte Glühbirne",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -9
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -18
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Leerer Platz",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 13
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 57,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8T",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 91,
+          "gate": 85,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 59,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 66,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 83,
+          "gate": 79,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 56,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 15,
+          "velocity": 62,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 87,
+          "gate": 81,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 57,
+          "gate": 54,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 63,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": -1,
+          "velocity": 81,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 54,
+          "gate": 52,
+          "probability": 100
+        },
+        {
+          "offset": 11,
+          "velocity": 60,
+          "gate": 60,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "ein verlassener Jahrmarkt, auf dem nachts das Karussell weiterläuft",
+    "explanation": "Der Walzertakt dreht unbeirrt seine Runden, doch statt einer Jahrmarktsorgel erklingen gläserne FM-Töne mit einem kurzen metallischen Anschlag. Blechpferde verschärft den Anschlag, während Lose Achse die Töne stärker in der Tonhöhe und im Stereobild schwanken lässt. Letzte Glühbirne verdunkelt den Klang, und Leerer Platz lässt die Echos länger über den verlassenen Platz ziehen.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

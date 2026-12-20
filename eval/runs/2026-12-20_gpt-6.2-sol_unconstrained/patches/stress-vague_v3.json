@@ -1,0 +1,279 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sunlit Skips",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -5.5,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 45
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 31,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 22,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 16
+      },
+      "noise": {
+        "level": 1,
+        "color": -35
+      },
+      "filter": {
+        "cutoff": 2300,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 0.85,
+        "velocity": 0.85
+      },
+      "ampEnv": {
+        "attack": 5,
+        "decay": 380,
+        "sustain": 22,
+        "release": 280,
+        "velocity": 53
+      },
+      "modEnv": {
+        "attack": 1.5,
+        "decay": 160,
+        "sustain": 0,
+        "release": 180
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.7,
+        "sync": true,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.18,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 19
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 14
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2.5
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 6
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.27,
+          "depth": 25,
+          "mix": 12
+        },
+        "delay": {
+          "time": 340,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 27,
+          "damping": 58,
+          "pingPong": true,
+          "mix": 17
+        },
+        "reverb": {
+          "size": 47,
+          "decay": 2.6,
+          "damping": 58,
+          "preDelay": 17,
+          "mix": 21
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sunbeam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          },
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Skip",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 24
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.65
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": -14
+          }
+        ]
+      },
+      {
+        "name": "Breeze",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 15
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 24
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Afterglow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 10
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 60,
+      "chord": [
+        0,
+        4,
+        7,
+        9,
+        14
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 24,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 91,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 56,
+          "gate": 36,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 51,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 63,
+          "gate": 42,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 84,
+          "gate": 69,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 59,
+          "gate": 33,
+          "probability": 88
+        },
+        {
+          "offset": 0,
+          "velocity": 70,
+          "gate": 49,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "something nice",
+    "explanation": "Warm plucks and a little glassy sparkle climb and fall through a major-sixth chord with an added ninth. Seven steps of accents and gates cycle against the eight-note up-and-down contour, so the bounce lands in a different place on each pass. Sunbeam brightens the notes, Skip tightens their tails and widens their sway, Breeze adds gentle wavetable and chorus movement, and Afterglow stretches the echoes and room tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

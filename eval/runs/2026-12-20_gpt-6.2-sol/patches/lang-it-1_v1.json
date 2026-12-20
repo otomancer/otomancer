@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Rondini sulla piazza",
+    "tempo": 106,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 95,
+        "level": 4,
+        "bendRange": 12,
+        "drift": 3,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "airy",
+        "position": 34,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 2,
+        "semitone": 0,
+        "fine": 2,
+        "level": 12
+      },
+      "noise": {
+        "level": 11,
+        "color": -24
+      },
+      "filter": {
+        "cutoff": 3600,
+        "resonance": 23,
+        "morph": 16,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 0.85,
+        "velocity": 0.38
+      },
+      "ampEnv": {
+        "attack": 13,
+        "decay": 120,
+        "sustain": 56,
+        "release": 220,
+        "velocity": 67
+      },
+      "modEnv": {
+        "attack": 31,
+        "decay": 100,
+        "sustain": 8,
+        "release": 170
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 7.2,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 20
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.33,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 1.6
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 67
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 13
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 12
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": -8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 10,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 18,
+          "mix": 7
+        },
+        "delay": {
+          "time": 115,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 19,
+          "damping": 62,
+          "pingPong": true,
+          "mix": 15
+        },
+        "reverb": {
+          "size": 64,
+          "decay": 1.85,
+          "damping": 61,
+          "preDelay": 30,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rondini",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 2.2
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 5
+          },
+          {
+            "param": "oscB.level",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Volo radente",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 4
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 24
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.6
+          }
+        ]
+      },
+      {
+        "name": "Pietra calda",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Ultima luce",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -9
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -16
+          },
+          {
+            "param": "noise.level",
+            "amount": 8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 72,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 13,
+      "steps": [
+        {
+          "offset": 7,
+          "velocity": 87,
+          "gate": 111,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 69,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 74,
+          "gate": 36,
+          "probability": 87
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 80,
+          "gate": 112,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 61,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 68,
+          "gate": 37,
+          "probability": 72
+        },
+        {
+          "offset": 7,
+          "velocity": 57,
+          "gate": 31,
+          "probability": 82
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 45,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "una piazza d'estate al tramonto, con le rondini che volano basse",
+    "explanation": "Stridii brevi e acuti attraversano la piazza da un lato all’altro, con picchiate legate e pause irregolari tra un passaggio e l’altro. Un soffio leggero e poche riflessioni scure suggeriscono l’aria della sera e le facciate di pietra. Rondini accentua i richiami, Volo radente allunga le scivolate e allarga le traiettorie, Pietra calda avvicina le riflessioni e Ultima luce smorza gli acuti lasciando emergere il soffio.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

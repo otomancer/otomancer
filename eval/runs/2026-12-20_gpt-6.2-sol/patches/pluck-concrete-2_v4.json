@@ -1,0 +1,219 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Bell in a Vast Hall",
+    "tempo": 96,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -4.3,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 15
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 18
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 6,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 9400,
+        "resonance": 6,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 0.8,
+        "decay": 340,
+        "sustain": 0,
+        "release": 210,
+        "velocity": 54
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 145,
+        "sustain": 0,
+        "release": 85
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 22
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 15,
+          "mix": 0
+        },
+        "delay": {
+          "time": 310,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 46,
+          "damping": 36,
+          "pingPong": true,
+          "mix": 22
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 9,
+          "damping": 52,
+          "preDelay": 95,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": 0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Hammer",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 17
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Bell Metal",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 28
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Bell Tower",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "Distant Toll",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 19
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a short metallic bell with a clear inharmonic ring",
+    "explanation": "A short, clean strike rings with inharmonic FM overtones, then gives way to a vast hall and echoes that bounce from side to side. The long pre-delay keeps the initial hit clear even as the space lingers for seconds. Hammer sharpens the strike, Bell Metal brightens the ring, Bell Tower lengthens the wash, and Distant Toll brings up the repeats.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

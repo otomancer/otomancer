@@ -1,0 +1,305 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Rondini sotto la volta",
+    "tempo": 92,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -2.8,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 24
+      },
+      "oscA": {
+        "table": "reed",
+        "position": 27,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 73,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 36,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 22
+      },
+      "noise": {
+        "level": 4,
+        "color": 32
+      },
+      "filter": {
+        "cutoff": 2950,
+        "resonance": 17,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 55,
+        "envAmount": 0.8,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 18,
+        "decay": 340,
+        "sustain": 22,
+        "release": 180,
+        "velocity": 57
+      },
+      "modEnv": {
+        "attack": 24,
+        "decay": 180,
+        "sustain": 0,
+        "release": 110
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5.3,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 60
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.39,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 2.6
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 2.6
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.45
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 26
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 16
+        },
+        "chorus": {
+          "rate": 0.28,
+          "depth": 36,
+          "mix": 22
+        },
+        "delay": {
+          "time": 635,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 46,
+          "damping": 59,
+          "pingPong": true,
+          "mix": 25
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 9.4,
+          "damping": 59,
+          "preDelay": 65,
+          "mix": 43
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Tramonto",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -8
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          },
+          {
+            "param": "oscA.level",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Volo radente",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 4
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 4
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 25
+          },
+          {
+            "param": "oscB.level",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Pietra sonora",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 23
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": -16
+          }
+        ]
+      },
+      {
+        "name": "Cielo di volta",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 27
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 67,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 11,
+      "steps": [
+        {
+          "offset": 7,
+          "velocity": 72,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 54,
+          "gate": 34,
+          "probability": 92
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 63,
+          "gate": 42,
+          "probability": 83
+        },
+        {
+          "offset": 0,
+          "velocity": 45,
+          "gate": 61,
+          "probability": 96
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 9,
+          "velocity": 59,
+          "gate": 37,
+          "probability": 74
+        },
+        {
+          "offset": 4,
+          "velocity": 48,
+          "gate": 52,
+          "probability": 90
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 42,
+          "gate": 46,
+          "probability": 62
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "una piazza d'estate al tramonto, con le rondini che volano basse",
+    "explanation": "Un timbro caldo d’ancia fa da corpo a fischi brevi che scendono e attraversano la piazza come rondini in volo radente. Invece dell’acustica aperta di una piazza, gli echi alternati e il lungo riverbero fanno sentire una volta di pietra immaginaria sopra il tramonto. Tramonto scalda il timbro e Volo radente accentua le picchiate e i passaggi laterali; Pietra sonora fa risaltare gli echi e Cielo di volta prolunga e allarga la coda.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

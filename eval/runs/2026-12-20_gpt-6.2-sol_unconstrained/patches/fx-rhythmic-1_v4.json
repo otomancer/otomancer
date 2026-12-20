@@ -1,0 +1,333 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Printout in a Vault",
+    "tempo": 126,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 0.2,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "digital",
+        "position": 31,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "fm-1-1",
+        "position": 12,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 2,
+        "color": 48
+      },
+      "filter": {
+        "cutoff": 5100,
+        "resonance": 14,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 44,
+        "envAmount": 0.45,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 0.7,
+        "decay": 85,
+        "sustain": 12,
+        "release": 22,
+        "velocity": 65
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 29,
+        "sustain": 0,
+        "release": 24
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 12,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.24,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 13
+        },
+        {
+          "source": "note-random",
+          "destination": "fm",
+          "amount": 7
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 4
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 53,
+          "mix": 25
+        },
+        "delay": {
+          "time": 420,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 57,
+          "damping": 65,
+          "pingPong": true,
+          "mix": 31
+        },
+        "reverb": {
+          "size": 96,
+          "decay": 10.8,
+          "damping": 39,
+          "preDelay": 72,
+          "mix": 46
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Jam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": 31
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.27
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 20
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Garbled Print",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 23
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 19
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Paper Trail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 24
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": -17
+          }
+        ]
+      },
+      {
+        "name": "Server Vault",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 32
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 17
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 68,
+      "chord": [
+        0,
+        1,
+        6,
+        10,
+        15
+      ],
+      "order": "random",
+      "octaves": 2,
+      "division": "1/32",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 73,
+          "gate": 24,
+          "probability": 88
+        },
+        {
+          "offset": 0,
+          "velocity": 89,
+          "gate": 29,
+          "probability": 95
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 20,
+          "probability": 62
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 38,
+          "probability": 95
+        },
+        {
+          "offset": 0,
+          "velocity": 68,
+          "gate": 22,
+          "probability": 82
+        },
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 27,
+          "probability": 76
+        },
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 24,
+          "probability": 50
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a stuttering computer printing random beeps in bursts",
+    "explanation": "Short digital beeps fire at random pitches in uneven bursts, with pauses like a printer stopping mid-line. Instead of staying dry and close, the beeps ricochet across a cavernous stereo space, with enough pre-delay to keep each stutter sharp. Jam makes the bursts choppier and grittier, Garbled Print roughens the beep tones, Paper Trail extends the echoes, and Server Vault swells the shimmering reverb.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

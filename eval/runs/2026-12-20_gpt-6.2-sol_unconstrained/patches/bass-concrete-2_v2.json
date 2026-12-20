@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Glass Glide",
+    "tempo": 120,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 85,
+        "level": -17.9,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "fm-1-2",
+        "position": 58,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 18
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 6100,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.35,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 4,
+        "decay": 180,
+        "sustain": 90,
+        "release": 85,
+        "velocity": 30
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 135,
+        "sustain": 0,
+        "release": 80
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5.2,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 280
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.18,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.17
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.35,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 255,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 19,
+          "damping": 48,
+          "pingPong": false,
+          "mix": 10
+        },
+        "reverb": {
+          "size": 25,
+          "decay": 0.8,
+          "damping": 55,
+          "preDelay": 8,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Glint",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 20
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Skate",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 9
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.35
+          }
+        ]
+      },
+      {
+        "name": "Edge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 8
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 18
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Afterimage",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a bright mono saw lead with glide and a little delay",
+    "explanation": "Instead of a saw, an FM wavetable and a brief burst of phase modulation give this bright mono lead a glassy bite. Notes glide into one another, with a faint echo behind them. Glint brightens the held tone, Edge sharpens the attack, Skate stretches the slides, and Afterimage brings up the repeats.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

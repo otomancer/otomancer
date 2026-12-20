@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Close-Miked Strings",
+    "tempo": 80,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -16,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 8
+      },
+      "oscA": {
+        "table": "strings",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -6,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "strings",
+        "position": 43,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 7,
+        "level": 58
+      },
+      "noise": {
+        "level": 1,
+        "color": -45
+      },
+      "filter": {
+        "cutoff": 2150,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 0.45,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 850,
+        "decay": 3100,
+        "sustain": 83,
+        "release": 7200,
+        "velocity": 22
+      },
+      "modEnv": {
+        "attack": 1600,
+        "decay": 3400,
+        "sustain": 45,
+        "release": 5200
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.22,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 1700
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.085,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.09
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": -3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 13,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 18,
+          "mix": 0
+        },
+        "delay": {
+          "time": 24,
+          "sync": false,
+          "division": "1/32",
+          "feedback": 0,
+          "damping": 80,
+          "pingPong": false,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 9,
+          "decay": 0.28,
+          "damping": 82,
+          "preDelay": 0,
+          "mix": 6
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Velvet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Twin Bows",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fine",
+            "amount": -5
+          },
+          {
+            "param": "oscB.fine",
+            "amount": 5
+          },
+          {
+            "param": "oscB.level",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Lingering Bow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 20
+          },
+          {
+            "param": "modEnv.release",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Rosin",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 17
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 7
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a soft detuned string pad with a long release",
+    "explanation": "Two gently detuned string layers swell softly and take over seven seconds to release. Instead of a wide hall and lush chorus, the pad sits close and narrow, with a single short reflection and a touch of saturation; the long fade comes from the notes themselves. Velvet darkens the tone, Twin Bows deepens the detuning, Lingering Bow stretches the fade, and Rosin adds grain and brings the close reflection forward.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

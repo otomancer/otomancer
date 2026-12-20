@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Cellar Grumble",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": 1.2,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "vowels",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 19
+      },
+      "oscB": {
+        "table": "growl",
+        "position": 27,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 29
+      },
+      "noise": {
+        "level": 8,
+        "color": -37
+      },
+      "filter": {
+        "cutoff": 790,
+        "resonance": 37,
+        "morph": 22,
+        "slope": "12db",
+        "keytrack": 20,
+        "envAmount": 1.6,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 6,
+        "decay": 105,
+        "sustain": 45,
+        "release": 42,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 12,
+        "decay": 98,
+        "sustain": 12,
+        "release": 50
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 2,
+        "sync": true,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "square",
+        "rate": 1,
+        "sync": true,
+        "division": "1/2"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 34
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 14
+        },
+        {
+          "source": "lfo1",
+          "destination": "fm",
+          "amount": 10
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 31,
+          "mix": 46
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 14,
+          "mix": 0
+        },
+        "delay": {
+          "time": 86,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 13,
+          "damping": 72,
+          "pingPong": false,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 42,
+          "decay": 1.85,
+          "damping": 73,
+          "preDelay": 11,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 16
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 21
+          },
+          {
+            "param": "noise.level",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Scowl",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          }
+        ]
+      },
+      {
+        "name": "Throat",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 18
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 9
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Cellar",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 6
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 45,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 57,
+          "gate": 39,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 82,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 76,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a grumpy old robot clearing its throat in a cellar",
+    "explanation": "A low vowel growl, gritty FM, and dark reflections give the sound the rasp of an old robot in a cellar. Instead of one natural throat-clear, it repeats a rigid syncopated phrase: a bark, a quick double hit, then a low grunt. Rust roughens the buzz, Scowl adds low weight and resonance, Throat exaggerates the vowel snap, and Cellar brings up the dark reflections.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

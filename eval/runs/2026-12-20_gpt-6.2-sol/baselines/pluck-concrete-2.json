@@ -1,0 +1,232 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Breathing Temple Bell",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 0.8,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 37,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 86,
+        "fm": 13
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 7,
+        "fine": 7,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": -28
+      },
+      "filter": {
+        "cutoff": 3100,
+        "resonance": 13,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 34,
+        "envAmount": 1.7,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 10800,
+        "sustain": 0,
+        "release": 8800,
+        "velocity": 56
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 860,
+        "sustain": 0,
+        "release": 700
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.23,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": true,
+        "fadeIn": 1400
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 21
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 4
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 18
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 7
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 27
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 13
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 15,
+          "mix": 36
+        },
+        "chorus": {
+          "rate": 0.17,
+          "depth": 19,
+          "mix": 9
+        },
+        "delay": {
+          "time": 620,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 0,
+          "damping": 60,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 84,
+          "decay": 8.7,
+          "damping": 53,
+          "preDelay": 31,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": -0.9
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Mallet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 5
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Bronze",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 17
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Shimmer",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 15
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 5
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Temple",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a heavy temple bell struck once, its shimmer fading slowly"
+  }
+}

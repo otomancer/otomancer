@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Between Floors",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 170,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 33,
+        "octave": -1,
+        "semitone": 0,
+        "fine": -3,
+        "level": 72,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "metallic",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 8,
+        "level": 20
+      },
+      "noise": {
+        "level": 11,
+        "color": -46
+      },
+      "filter": {
+        "cutoff": 560,
+        "resonance": 29,
+        "morph": 9,
+        "slope": "12db",
+        "keytrack": 18,
+        "envAmount": 1.4,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 65,
+        "decay": 1150,
+        "sustain": 54,
+        "release": 460,
+        "velocity": 21
+      },
+      "modEnv": {
+        "attack": 240,
+        "decay": 850,
+        "sustain": 0,
+        "release": 330
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5.8,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 110
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.19,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 1.8
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 19
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 12
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 11
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 20,
+          "mix": 28
+        },
+        "chorus": {
+          "rate": 0.17,
+          "depth": 38,
+          "mix": 18
+        },
+        "delay": {
+          "time": 617,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 58,
+          "damping": 67,
+          "pingPong": true,
+          "mix": 27
+        },
+        "reverb": {
+          "size": 96,
+          "decay": 13.8,
+          "damping": 48,
+          "preDelay": 105,
+          "mix": 42
+        },
+        "tone": {
+          "tilt": -1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Brake",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 10
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 8
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Cable",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 8
+          },
+          {
+            "param": "oscB.level",
+            "amount": 15
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Empty Shaft",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 26
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 30
+          }
+        ]
+      },
+      {
+        "name": "Ghost Floor",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 22
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a haunted elevator stopping between two floors",
+    "explanation": "A low motor hum rises briefly, then sags into a metallic brake shudder. Instead of trapping it in a cramped cab, a long pre-delay and wide, alternating echoes let the stopped machinery ring out into an impossibly deep shaft. Brake sharpens the scrape, Cable makes the hum flutter and strain, Empty Shaft pushes the walls farther away, and Ghost Floor brings up the wandering reflections.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

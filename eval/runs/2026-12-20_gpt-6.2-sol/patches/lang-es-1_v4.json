@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Faro tras el cristal",
+    "tempo": 58,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "brass",
+        "position": 31,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 24,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 1,
+        "level": 34
+      },
+      "noise": {
+        "level": 23,
+        "color": -32
+      },
+      "filter": {
+        "cutoff": 820,
+        "resonance": 23,
+        "morph": 9,
+        "slope": "12db",
+        "keytrack": 22,
+        "envAmount": 1.4,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 430,
+        "decay": 960,
+        "sustain": 66,
+        "release": 620,
+        "velocity": 20
+      },
+      "modEnv": {
+        "attack": 850,
+        "decay": 1400,
+        "sustain": 38,
+        "release": 700
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.19,
+        "sync": false,
+        "division": "2/1",
+        "retrigger": false,
+        "fadeIn": 300
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.83,
+        "sync": false,
+        "division": "1/2"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-level",
+          "amount": 36
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 16
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-resonance",
+          "amount": 6
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 24,
+          "mix": 32
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 29,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 6,
+          "damping": 87,
+          "pingPong": false,
+          "mix": 5
+        },
+        "reverb": {
+          "size": 8,
+          "decay": 0.34,
+          "damping": 85,
+          "preDelay": 0,
+          "mix": 6
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Haz",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 4
+          },
+          {
+            "param": "oscA.position",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Ventisca",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 20
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Cristal helado",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.tone.tilt",
+            "amount": 20
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Caseta",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 1.4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "un faro solitario en medio de una tormenta de invierno",
+    "explanation": "Un tono grave y sostenido gana brillo y se apaga lentamente, como el haz de un faro que vuelve a pasar entre ráfagas de nieve. En vez de abrirse sobre el mar, la escena se oye desde dentro de una caseta: centrada, casi seca y con un reflejo muy corto. Haz acentúa el giro y Ventisca levanta las ráfagas; Cristal helado aviva el reflejo y Caseta añade saturación y un poco de resonancia de cuarto.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

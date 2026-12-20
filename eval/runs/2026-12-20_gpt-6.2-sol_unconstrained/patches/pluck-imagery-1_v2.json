@@ -1,0 +1,281 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Hail on Toy Town",
+    "tempo": 132,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -4.2,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 42
+      },
+      "oscA": {
+        "table": "drawbar",
+        "position": 26,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "reed",
+        "position": 35,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 24
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2800,
+        "resonance": 14,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 0.8,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 115,
+        "sustain": 0,
+        "release": 62,
+        "velocity": 78
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 42,
+        "sustain": 0,
+        "release": 45
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4.8,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 45
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 1.4,
+        "sync": false,
+        "division": "1/2"
+      },
+      "mod": [
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 23
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 10
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 18
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.24
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.7,
+          "depth": 15,
+          "mix": 6
+        },
+        "delay": {
+          "time": 104,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 30,
+          "damping": 45,
+          "pingPong": true,
+          "mix": 22
+        },
+        "reverb": {
+          "size": 29,
+          "decay": 0.82,
+          "damping": 41,
+          "preDelay": 9,
+          "mix": 16
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Hailburst",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.velocity",
+            "amount": 18
+          },
+          {
+            "param": "filter.velocity",
+            "amount": 11
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Roof Tiles",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": 23
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Toy Town",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 26
+          },
+          {
+            "param": "oscA.position",
+            "amount": 21
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Ricochet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 67,
+      "chord": [
+        0,
+        4,
+        7,
+        12,
+        16
+      ],
+      "order": "random",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 9,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 34,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 48,
+          "gate": 24,
+          "probability": 82
+        },
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 30,
+          "probability": 91
+        },
+        {
+          "offset": 0,
+          "velocity": 35,
+          "gate": 20,
+          "probability": 43
+        },
+        {
+          "offset": 0,
+          "velocity": 85,
+          "gate": 32,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 52,
+          "gate": 25,
+          "probability": 88
+        },
+        {
+          "offset": 0,
+          "velocity": 41,
+          "gate": 22,
+          "probability": 76
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "hailstones bouncing on a tin roof in a toy town",
+    "explanation": "Instead of metallic hits or noise, clipped drawbar-and-reed notes sound like a toy organ getting pelted from above. Uneven accents, skipped steps, and quick stereo echoes make the notes scatter and bounce across the roof. Hailburst sharpens the accents, Roof Tiles brightens their edges, Toy Town brings the little organ forward, and Ricochet adds more bouncing repeats.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Branches en mesure",
+    "tempo": 92,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -0.9,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 38
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 67,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 26,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 28
+      },
+      "noise": {
+        "level": 4,
+        "color": -45
+      },
+      "filter": {
+        "cutoff": 1400,
+        "resonance": 16,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 1.1,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 310,
+        "sustain": 5,
+        "release": 270,
+        "velocity": 54
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 42,
+        "sustain": 0,
+        "release": 65
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": true,
+        "division": "2/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.1,
+        "sync": true,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 14
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 18
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 20
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 15
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 18,
+          "mix": 5
+        },
+        "delay": {
+          "time": 438,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 20,
+          "damping": 76,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 69,
+          "decay": 3.4,
+          "damping": 78,
+          "preDelay": 24,
+          "mix": 25
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Bois gelé",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Neige fraîche",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -16
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Branches souples",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 2
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 15
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 24
+          }
+        ]
+      },
+      {
+        "name": "Clairière",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 43,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 60,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 48,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 53,
+          "gate": 63,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "une forêt sous la neige où les branches craquent doucement",
+    "explanation": "Le bois sonne mat, avec un bref filet de bruit à l’attaque pour évoquer une branche qui cède doucement sous la neige. Au lieu de surgir au hasard, les craquements dessinent un motif régulier de huit pas, avec trois silences qui reviennent toujours au même endroit. Bois gelé renforce le creux et le craquement, tandis que Neige fraîche étouffe les aigus. Branches souples prolonge les notes et accentue leur balancement stéréo, tandis que Clairière agrandit l’espace autour d’elles.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

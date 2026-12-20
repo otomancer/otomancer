@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Fog at the Quay",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -16,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 8
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 2,
+        "level": 25
+      },
+      "noise": {
+        "level": 7,
+        "color": -68
+      },
+      "filter": {
+        "cutoff": 780,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 25,
+        "envAmount": 0.65,
+        "velocity": 0.18
+      },
+      "ampEnv": {
+        "attack": 2100,
+        "decay": 4600,
+        "sustain": 81,
+        "release": 3100,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 3400,
+        "decay": 5400,
+        "sustain": 53,
+        "release": 3600
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.14,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 1600
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.067,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 11
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 3
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 27,
+          "mix": 31
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 9,
+          "mix": 0
+        },
+        "delay": {
+          "time": 29,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 6,
+          "damping": 84,
+          "pingPong": false,
+          "mix": 5
+        },
+        "reverb": {
+          "size": 9,
+          "decay": 0.34,
+          "damping": 88,
+          "preDelay": 0,
+          "mix": 4
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Fogbank",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 7
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -2
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Harbour Wall",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.time",
+            "amount": 1.5
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Mooring Rope",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 22
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "First Light",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 18
+          },
+          {
+            "param": "oscB.level",
+            "amount": 8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "fog rolling over a sleeping harbour before sunrise",
+    "explanation": "A dark pad swells and ebbs under a soft layer of misty noise. Instead of placing it in a wide, reverberant harbour, the effects keep it close and nearly dry, with a short, dark reflection and a touch of grain. Fogbank thickens the mist, Harbour Wall brings that close reflection forward, Mooring Rope adds saturation, and First Light brightens the upper harmonics.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

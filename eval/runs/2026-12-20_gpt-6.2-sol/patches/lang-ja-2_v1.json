@@ -1,0 +1,257 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "遠ざかる最終電車",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -4.4,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "metallic",
+        "position": 29,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 41,
+        "fm": 13
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 24,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 62
+      },
+      "noise": {
+        "level": 30,
+        "color": -36
+      },
+      "filter": {
+        "cutoff": 770,
+        "resonance": 17,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 2.1,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 220,
+        "decay": 7800,
+        "sustain": 0,
+        "release": 2600,
+        "velocity": 18
+      },
+      "modEnv": {
+        "attack": 110,
+        "decay": 3100,
+        "sustain": 0,
+        "release": 1800
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 7.2,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 75
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.43,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 3.6
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 3.6
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 6
+        },
+        {
+          "source": "mod-env",
+          "destination": "pan",
+          "amount": -27
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 17,
+          "mix": 30
+        },
+        "chorus": {
+          "rate": 0.28,
+          "depth": 18,
+          "mix": 5
+        },
+        "delay": {
+          "time": 155,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 16,
+          "damping": 72,
+          "pingPong": false,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 69,
+          "decay": 3.8,
+          "damping": 66,
+          "preDelay": 34,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -1.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "車輪",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 7
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 5
+          },
+          {
+            "param": "oscB.level",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "レールの軋み",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 17
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "noise.color",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "ホームの残響",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "闇の彼方",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.level",
+            "amount": -20
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -2.2
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 38,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 198,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 1,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 1,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 1,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "深夜の駅で遠ざかっていく最終電車のような音",
+    "explanation": "低い走行音に車輪の細かな振動とレールの軋みを重ね、音程と高域をゆっくり落として、最終電車がホームから遠ざかる音を作ります。パターンは低い音を一度鳴らし、残響が消えるまで間を空けます。「車輪」は振動を強め、「レールの軋み」は金属音を際立たせます。「ホームの残響」は駅の反響を広げ、「闇の彼方」は音を暗く小さくして遠ざけます。",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

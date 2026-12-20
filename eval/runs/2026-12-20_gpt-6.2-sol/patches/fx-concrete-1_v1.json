@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "White Noise Riser",
+    "tempo": 120,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": 3.9,
+        "bendRange": 0,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 75,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 380,
+        "resonance": 0,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 5.5,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 4800,
+        "decay": 200,
+        "sustain": 100,
+        "release": 140,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 4800,
+        "decay": 200,
+        "sustain": 100,
+        "release": 140
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 250,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 50,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 45,
+          "decay": 1.5,
+          "damping": 50,
+          "preDelay": 0,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Long Rise",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 25
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "name": "White Crest",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Full Rush",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 20
+          },
+          {
+            "param": "voice.level",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Trailing Hiss",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 3
+          },
+          {
+            "param": "modEnv.release",
+            "amount": 3
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a white noise riser that builds for several seconds",
+    "explanation": "Hold a key and pure white noise swells from a muted hush to a bright rush over 4.8 seconds, with no pitched layer. Long Rise stretches the volume and filter sweeps together, White Crest brightens the peak, and Full Rush raises the level. Trailing Hiss softens the cutoff on key release and adds a little space.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

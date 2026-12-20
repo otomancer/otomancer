@@ -1,0 +1,297 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Rimbalzi in corridoio",
+    "tempo": 108,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 22,
+        "level": -2.4,
+        "bendRange": 2,
+        "drift": 1.2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 36
+      },
+      "noise": {
+        "level": 2,
+        "color": -32
+      },
+      "filter": {
+        "cutoff": 310,
+        "resonance": 33,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 35,
+        "envAmount": 2.8,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 165,
+        "sustain": 12,
+        "release": 65,
+        "velocity": 64
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 105,
+        "sustain": 0,
+        "release": 52
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 4.5
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 15
+        },
+        {
+          "source": "velocity",
+          "destination": "noise-level",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 18,
+          "mix": 38
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 10,
+          "mix": 0
+        },
+        "delay": {
+          "time": 112,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 43,
+          "damping": 48,
+          "pingPong": true,
+          "mix": 23
+        },
+        "reverb": {
+          "size": 41,
+          "decay": 1.4,
+          "damping": 56,
+          "preDelay": 13,
+          "mix": 17
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Gomma",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -0.7
+          },
+          {
+            "param": "oscA.position",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Rimbalzo",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 5
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 7
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -0.3
+          }
+        ]
+      },
+      {
+        "name": "Pareti",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Fondo del corridoio",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 5
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 70,
+          "gate": 44,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 48,
+          "gate": 34,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 30,
+          "gate": 24,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 18,
+          "gate": 18,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "un basso gommoso che rimbalza come una palla in un corridoio",
+    "explanation": "Il basso parte con un colpo pieno che scivola appena verso il grave; i colpi successivi si fanno più deboli e ravvicinati, come quelli di una palla che perde slancio. Gli echi alternati a destra e a sinistra suggeriscono le pareti del corridoio. Gomma arrotonda il colpo, Rimbalzo accentua lo scatto iniziale, Pareti mette in risalto gli echi e Fondo del corridoio allunga la coda e scurisce le ripetizioni.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

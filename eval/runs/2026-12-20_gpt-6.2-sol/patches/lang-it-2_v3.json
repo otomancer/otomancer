@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Rimbalzo al rallentatore",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 32,
+        "level": -19,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "pulse-width",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 15,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 57
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 310,
+        "resonance": 34,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 30,
+        "envAmount": 1.3,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 18,
+        "decay": 220,
+        "sustain": 87,
+        "release": 100,
+        "velocity": 22
+      },
+      "modEnv": {
+        "attack": 35,
+        "decay": 310,
+        "sustain": 28,
+        "release": 120
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.5,
+        "sync": true,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": true,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 10
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 19
+        },
+        {
+          "source": "lfo2",
+          "destination": "lfo1-rate",
+          "amount": 0
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 17
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 13
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 0.65
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 22,
+          "mix": 65
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 16,
+          "mix": 0
+        },
+        "delay": {
+          "time": 115,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 19,
+          "damping": 76,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 29,
+          "decay": 1.25,
+          "damping": 72,
+          "preDelay": 12,
+          "mix": 10
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Gomma",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 13
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Palla",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          },
+          {
+            "param": "mod[5].amount",
+            "amount": 1.2
+          }
+        ]
+      },
+      {
+        "name": "Corridoio",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "In fondo",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": 23
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 19
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "un basso gommoso che rimbalza come una palla in un corridoio",
+    "explanation": "Invece di scandire una serie di colpi, il basso resta tondo e sostenuto: tenendo premuta una nota, il timbro si comprime e si distende al rallentatore, come una palla vista da vicino. Gomma accentua la deformazione del timbro e Palla allarga il movimento del filtro e la piccola flessione d’intonazione all’attacco. Corridoio mette in risalto le riflessioni, mentre In fondo accentua l’oscillazione stereo e di volume e scurisce il suono.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

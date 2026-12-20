@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Rimbalzo Senza Eco",
+    "tempo": 116,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 32,
+        "level": -5.8,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "pulse-width",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 73,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 56
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 245,
+        "resonance": 39,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 32,
+        "envAmount": 3.1,
+        "velocity": 0.8
+      },
+      "ampEnv": {
+        "attack": 1.8,
+        "decay": 245,
+        "sustain": 49,
+        "release": 75,
+        "velocity": 42
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 155,
+        "sustain": 5,
+        "release": 65
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 3.2,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.19,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 17
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 1.7
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 16,
+          "mix": 35
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 18,
+          "mix": 0
+        },
+        "delay": {
+          "time": 120,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 0,
+          "damping": 78,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 8,
+          "decay": 0.24,
+          "damping": 87,
+          "preDelay": 0,
+          "mix": 3
+        },
+        "tone": {
+          "tilt": -0.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Gomma",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 23
+          },
+          {
+            "param": "oscA.level",
+            "amount": -11
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -9
+          }
+        ]
+      },
+      {
+        "name": "Rimbalzo",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 12
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 15
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "name": "Palla",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 3
+          },
+          {
+            "param": "oscA.position",
+            "amount": 18
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Pareti Imbottite",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": -3
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 40,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 14,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 74,
+          "gate": 49,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 48,
+          "gate": 33,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 85,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 43,
+          "gate": 30,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "un basso gommoso che rimbalza come una palla in un corridoio",
+    "explanation": "È un basso tondo e gommoso: a ogni colpo il filtro scatta e l’intonazione ricade appena, mentre le note più deboli imitano i rimbalzi successivi. Il corridoio è immaginato con pareti imbottite: suono quasi asciutto, al centro e senza echi. Gomma rinforza il sub, Rimbalzo accentua lo scatto, Palla rende più elastici timbro e passaggi tra le note, e Pareti Imbottite elimina l’ultima traccia di riverbero aggiungendo saturazione.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

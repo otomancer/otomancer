@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Funk After Hours",
+    "tempo": 102,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 26,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "pulse-width",
+        "position": 37,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 75,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 10,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 52
+      },
+      "noise": {
+        "level": 1.5,
+        "color": -28
+      },
+      "filter": {
+        "cutoff": 340,
+        "resonance": 29,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 35,
+        "envAmount": 2.4,
+        "velocity": 1.35
+      },
+      "ampEnv": {
+        "attack": 1.5,
+        "decay": 180,
+        "sustain": 57,
+        "release": 52,
+        "velocity": 85
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 135,
+        "sustain": 4,
+        "release": 75
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.7,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.19,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 18,
+          "mix": 32
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 39,
+          "mix": 26
+        },
+        "delay": {
+          "time": 442,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 46,
+          "damping": 67,
+          "pingPong": true,
+          "mix": 24
+        },
+        "reverb": {
+          "size": 91,
+          "decay": 6.4,
+          "damping": 76,
+          "preDelay": 64,
+          "mix": 26
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ghost Trail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Lazy Sway",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 2
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 22
+          },
+          {
+            "param": "fx.chorus.rate",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "name": "Deep Pocket",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.12
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": -4
+          }
+        ]
+      },
+      {
+        "name": "Midnight Floor",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 55,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 77,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 24,
+          "gate": 21,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 25,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 85,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 25,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 89,
+          "gate": 66,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 29,
+          "gate": 24,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 80,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 25,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 73,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 28,
+          "gate": 22,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 82,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 25,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 90,
+          "gate": 67,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 0,
+          "gate": 25,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 49,
+          "gate": 39,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "syncopated funk bass with ghost notes and a lazy swing",
+    "explanation": "A round pulse-and-sub bass leans into swung sixteenths, with soft, clipped ghost notes tucked between syncopated accents. Instead of keeping it dry, this patch sends the groove into a wide, dark hall with dotted ping-pong echoes; the reverb’s pre-delay leaves room for each pluck to land. Ghost Trail feeds the echoes, Lazy Sway adds glide and deeper chorus, Deep Pocket brings up the sub and softens the filter snap, and Midnight Floor stretches the hall tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

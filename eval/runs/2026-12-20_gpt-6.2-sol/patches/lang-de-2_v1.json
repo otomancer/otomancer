@@ -1,0 +1,239 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Die schlafende Maschine",
+    "tempo": 48,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 140,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sub",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "harmonics",
+        "position": 26,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 2,
+        "level": 32
+      },
+      "noise": {
+        "level": 8,
+        "color": -87
+      },
+      "filter": {
+        "cutoff": 240,
+        "resonance": 19,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 12,
+        "envAmount": 0.2,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 2100,
+        "decay": 5200,
+        "sustain": 91,
+        "release": 4100,
+        "velocity": 12
+      },
+      "modEnv": {
+        "attack": 3600,
+        "decay": 6400,
+        "sustain": 55,
+        "release": 3800
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.16,
+        "sync": false,
+        "division": "4/1",
+        "retrigger": false,
+        "fadeIn": 1900
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.055,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 2
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 24,
+          "mix": 46
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 13,
+          "mix": 0
+        },
+        "delay": {
+          "time": 310,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 16,
+          "damping": 82,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 78,
+          "decay": 6.4,
+          "damping": 85,
+          "preDelay": 32,
+          "mix": 16
+        },
+        "tone": {
+          "tilt": -2.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Gestein",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -0.65
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -13
+          },
+          {
+            "param": "noise.level",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Schlaf",
+        "value": 0,
+        "targets": [
+          {
+            "param": "lfo1.rate",
+            "amount": -0.18
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": -1.5
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Maschinenkern",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 10
+          },
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 23
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 1.2
+          }
+        ]
+      },
+      {
+        "name": "Bergkammer",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 31,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "ein tiefes Brummen wie von einer schlafenden Maschine im Berg",
+    "explanation": "Ein tiefer Dauerton mit dunklem Rauschen und schwachen Obertönen klingt wie ein Motor im Leerlauf, den man durch massiven Fels hört. Das Brummen schwillt kaum merklich an und ab, ohne einen erkennbaren Takt. Gestein dämpft die Höhen, Schlaf verlangsamt und glättet das Pulsieren, Maschinenkern hebt die rauen Obertöne hervor und Bergkammer verlängert den dunklen Nachhall.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

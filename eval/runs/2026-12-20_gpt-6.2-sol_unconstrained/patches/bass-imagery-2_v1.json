@@ -1,0 +1,243 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Neon Comet",
+    "tempo": 102,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 125,
+        "level": -4.2,
+        "bendRange": 12,
+        "drift": 1.8,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "vowels",
+        "position": 43,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 85,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 24,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 19
+      },
+      "noise": {
+        "level": 3,
+        "color": 42
+      },
+      "filter": {
+        "cutoff": 3700,
+        "resonance": 19,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 1.1,
+        "velocity": 0.5
+      },
+      "ampEnv": {
+        "attack": 55,
+        "decay": 850,
+        "sustain": 76,
+        "release": 720,
+        "velocity": 35
+      },
+      "modEnv": {
+        "attack": 170,
+        "decay": 920,
+        "sustain": 26,
+        "release": 780
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5.1,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 480
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.24,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.75
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.75
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 26
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 12
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "osc-b-level",
+          "amount": 23
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 16,
+          "mix": 26
+        },
+        "chorus": {
+          "rate": 0.27,
+          "depth": 28,
+          "mix": 17
+        },
+        "delay": {
+          "time": 440,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 42,
+          "damping": 35,
+          "pingPong": true,
+          "mix": 25
+        },
+        "reverb": {
+          "size": 83,
+          "decay": 6.8,
+          "damping": 55,
+          "preDelay": 42,
+          "mix": 27
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Neon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 13
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Comet Arc",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 11
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 10
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 0.55
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 0.55
+          }
+        ]
+      },
+      {
+        "name": "Light Trail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 17
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Midnight Skyline",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a neon comet singing above the city at night",
+    "explanation": "A vowel-shaped lead sings with delayed vibrato, while a glassy octave glints above it and stereo echoes leave a luminous tail. Neon brightens the glass and adds FM shimmer, while Comet Arc deepens the vowel sweep, vibrato, and glide between overlapping notes. Light Trail stretches the echoes, and Midnight Skyline deepens the dark space behind the lead.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,410 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Six Tines, Sixteen Steps",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -19,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 46
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 13,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 5,
+        "color": 34
+      },
+      "filter": {
+        "cutoff": 3100,
+        "resonance": 19,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 52,
+        "envAmount": 0.7,
+        "velocity": 0.38
+      },
+      "ampEnv": {
+        "attack": 1.8,
+        "decay": 350,
+        "sustain": 24,
+        "release": 230,
+        "velocity": 58
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 95,
+        "sustain": 0,
+        "release": 90
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.82,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 60
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.23,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 24
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 7
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 7
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2.5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 21
+        },
+        "chorus": {
+          "rate": 0.28,
+          "depth": 21,
+          "mix": 8
+        },
+        "delay": {
+          "time": 400,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 24,
+          "damping": 58,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 47,
+          "decay": 2.4,
+          "damping": 52,
+          "preDelay": 16,
+          "mix": 15
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Six Tines",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 16
+          },
+          {
+            "param": "oscA.position",
+            "amount": 15
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 8
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 5
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 11
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Step Striker",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 7
+          },
+          {
+            "param": "noise.color",
+            "amount": 13
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 9
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": -0.005
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.75
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": -14
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.45
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -0.25
+          }
+        ]
+      },
+      {
+        "name": "Chord Bloom",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.sustain",
+            "amount": 16
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 1.1
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 1.4
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 23
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 24
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "After Sixteen",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 10
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 10
+          },
+          {
+            "param": "mod[5].amount",
+            "amount": 3
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0,
+        7,
+        10,
+        14,
+        15,
+        21
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 12,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 89,
+          "gate": 86,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 52,
+          "gate": 38,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 63,
+          "gate": 51,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 54,
+          "gate": 42,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 68,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 50,
+          "gate": 34,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 84,
+          "gate": 81,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 49,
+          "gate": 36,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 70,
+          "gate": 65,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 75,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 56,
+          "gate": 44,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 67,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 79,
+          "gate": 94,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a 16-step sequence over a 6-note chord, with all 4 macros moving 8 parameters each",
+    "explanation": "The 16-step sequence strikes and transposes a six-note voicing as a block, with two rests that let the echoes through. A silent FM modulator gives each hit the bright edge of a struck metal tine, then backs off quickly to leave a rounder tone. Each macro moves eight parameters: Six Tines brings out the metallic ring, Step Striker makes the hits shorter and noisier, Chord Bloom widens and sustains the voicing, and After Sixteen sends it into darker stereo echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

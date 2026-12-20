@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Kontaktbrummen",
+    "tempo": 52,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 1.2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sub",
+        "position": 22,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 86,
+        "fm": 3
+      },
+      "oscB": {
+        "table": "harmonics",
+        "position": 24,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 19
+      },
+      "noise": {
+        "level": 2,
+        "color": -80
+      },
+      "filter": {
+        "cutoff": 320,
+        "resonance": 11,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 15,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 1100,
+        "decay": 2700,
+        "sustain": 93,
+        "release": 1650,
+        "velocity": 5
+      },
+      "modEnv": {
+        "attack": 1800,
+        "decay": 3000,
+        "sustain": 75,
+        "release": 1500
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.13,
+        "sync": false,
+        "division": "2/1",
+        "retrigger": false,
+        "fadeIn": 1800
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.08,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 1.8
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-level",
+          "amount": 3
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-pitch",
+          "amount": 0.04
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 13,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.15,
+          "depth": 8,
+          "mix": 0
+        },
+        "delay": {
+          "time": 240,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 0,
+          "damping": 86,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 4,
+          "decay": 0.24,
+          "damping": 96,
+          "preDelay": 0,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Schlaf",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 4
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": -0.15
+          }
+        ]
+      },
+      {
+        "name": "Schwungrad",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 12
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 15
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Felsdruck",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -0.85
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Gesteinshaut",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 5
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 6
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 0.55
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 29,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "ein tiefes Brummen wie von einer schlafenden Maschine im Berg",
+    "explanation": "Ein tiefer Dauerton hebt und senkt sich kaum merklich, als würde die Maschine im Schlaf atmen. Statt einer hallenden Berghöhle hörst du die Vibration trocken und aus nächster Nähe, wie durch ein Kontaktmikrofon am Fels. Schlaf vertieft und verlangsamt das Pulsieren, Schwungrad verstärkt die Obertöne und die Sättigung, und Felsdruck dämpft die Höhen. Gesteinshaut mischt etwas raues Rauschen und einen Hauch kurzen Nachhalls hinzu.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

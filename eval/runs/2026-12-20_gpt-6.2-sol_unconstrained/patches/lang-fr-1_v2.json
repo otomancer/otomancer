@@ -1,0 +1,287 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Forêt de porcelaine",
+    "tempo": 52,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 6,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 65
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 26,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 31,
+        "octave": 1,
+        "semitone": 7,
+        "fine": -4,
+        "level": 14
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2300,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.8,
+        "velocity": 0.5
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 560,
+        "sustain": 0,
+        "release": 710,
+        "velocity": 70
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 37,
+        "sustain": 0,
+        "release": 90
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.26,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 160
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.15,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 24
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 20
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 32
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 16
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 12,
+          "mix": 8
+        },
+        "delay": {
+          "time": 730,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 19,
+          "damping": 78,
+          "pingPong": true,
+          "mix": 7
+        },
+        "reverb": {
+          "size": 74,
+          "decay": 4.8,
+          "damping": 67,
+          "preDelay": 22,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": -1.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Givre",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 21
+          },
+          {
+            "param": "oscA.position",
+            "amount": 14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Ramure",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 14
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 8
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Poudre",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -6
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 19
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          }
+        ]
+      },
+      {
+        "name": "Clairière",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 11
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 23
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 50,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 12,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 50,
+          "gate": 37,
+          "probability": 92
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 32,
+          "gate": 24,
+          "probability": 38
+        },
+        {
+          "offset": 7,
+          "velocity": 42,
+          "gate": 28,
+          "probability": 72
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 53,
+          "gate": 36,
+          "probability": 73
+        },
+        {
+          "offset": 14,
+          "velocity": 28,
+          "gate": 22,
+          "probability": 45
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "une forêt sous la neige où les branches craquent doucement",
+    "explanation": "Au lieu d’imiter le bois avec du bruit, deux tables de verre et de cloche produisent un craquement cristallin qui s’éteint dans un halo doux. Le motif espace les notes et en laisse tomber certaines, comme des branches qui cèdent çà et là sous la neige. Givre accentue le tintement, Ramure durcit le craquement, Poudre adoucit les aigus et Clairière agrandit l’espace.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

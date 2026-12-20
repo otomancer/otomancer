@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Redline Cathedral",
+    "tempo": 240,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -1.3,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 45,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 65,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 20000,
+        "resonance": 100,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 20000,
+        "decay": 1000,
+        "sustain": 100,
+        "release": 1500,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 10,
+        "decay": 300,
+        "sustain": 0,
+        "release": 200
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.25,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 22,
+          "mix": 30
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 55,
+          "mix": 30
+        },
+        "delay": {
+          "time": 1270,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 58,
+          "damping": 65,
+          "pingPong": true,
+          "mix": 26
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 19,
+          "damping": 72,
+          "preDelay": 95,
+          "mix": 48
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ten Minute Hall",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 33
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "999 Reflections",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.time",
+            "amount": 30
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 30
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Ultrasonic Halo",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.chorus.depth",
+            "amount": 35
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": -25
+          }
+        ]
+      },
+      {
+        "name": "Redline",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 50
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 40
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "filter cutoff 90000 Hz, resonance 400 percent, attack of ten minutes, tempo 999",
+    "explanation": "Cutoff, resonance, attack, and tempo sit at the synth’s limits: 20 kHz, 100%, 20 seconds, and 240 BPM. Instead of making the space feel fast, the patch lets the slow swell hang in a dark cathedral with wide chorus and long, unsynced echoes. Ten Minute Hall extends the tail, 999 Reflections stretches and multiplies the echoes, Ultrasonic Halo widens and brightens the wash, and Redline adds saturation.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

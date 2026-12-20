@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Folded Silk Strings",
+    "tempo": 80,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -18.6,
+        "bendRange": 2,
+        "drift": 2.5,
+        "panSpread": 55
+      },
+      "oscA": {
+        "table": "fm-1-2",
+        "position": 21,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -7,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sine-fold",
+        "position": 15,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 8,
+        "level": 61
+      },
+      "noise": {
+        "level": 0,
+        "color": -65
+      },
+      "filter": {
+        "cutoff": 2100,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 0.45,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 1100,
+        "decay": 3400,
+        "sustain": 83,
+        "release": 7600,
+        "velocity": 25
+      },
+      "modEnv": {
+        "attack": 1800,
+        "decay": 3600,
+        "sustain": 48,
+        "release": 7100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.31,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 1900
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.14
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": -0.12
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 4
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 11
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 1.5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 28,
+          "mix": 19
+        },
+        "delay": {
+          "time": 420,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 20,
+          "damping": 60,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 66,
+          "decay": 4.7,
+          "damping": 65,
+          "preDelay": 19,
+          "mix": 20
+        },
+        "tone": {
+          "tilt": -1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rosin",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 15
+          },
+          {
+            "param": "oscB.position",
+            "amount": 8
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Loose Tuning",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fine",
+            "amount": -9
+          },
+          {
+            "param": "oscB.fine",
+            "amount": 9
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Velvet Bow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 5
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Last Thread",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 11
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a soft detuned string pad with a long release",
+    "explanation": "Instead of string wavetables, this pad layers a mellow FM table with a lightly folded sine, detuned in opposite directions for a soft ensemble shimmer. Rosin adds harmonic grain, Loose Tuning deepens the beating, and Velvet Bow softens the onset and darkens the tone. Last Thread stretches the already long release and lets it recede into a longer reverb tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

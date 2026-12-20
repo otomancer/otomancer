@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Glass Breath",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -16,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 45
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 8,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 22
+      },
+      "oscB": {
+        "table": "sine-fold",
+        "position": 4,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 4700,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.4,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 950,
+        "decay": 1600,
+        "sustain": 86,
+        "release": 2800,
+        "velocity": 20
+      },
+      "modEnv": {
+        "attack": 1800,
+        "decay": 2200,
+        "sustain": 50,
+        "release": 2400
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.17,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 700
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.31,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 24
+        },
+        {
+          "source": "lfo1",
+          "destination": "fm",
+          "amount": 14
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 22,
+          "mix": 14
+        },
+        "delay": {
+          "time": 520,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 20,
+          "damping": 60,
+          "pingPong": true,
+          "mix": 6
+        },
+        "reverb": {
+          "size": 73,
+          "decay": 4.6,
+          "damping": 46,
+          "preDelay": 24,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": 0.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Inhale",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Glimmer",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Held Breath",
+        "value": 0,
+        "targets": [
+          {
+            "param": "lfo1.rate",
+            "amount": -0.22
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Halo",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.chorus.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a shimmering texture that pulses like slow breathing",
+    "explanation": "Instead of a layered pad, a silent modulator makes a single near-sine oscillator bloom with glassy FM overtones. A six-second swell brings the brightness up and down with the volume, so held notes breathe without retriggering. Inhale deepens the swell, Glimmer brings out the overtones, Held Breath slows the pulse and lengthens the fade, and Halo widens the sound and extends its reverb tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

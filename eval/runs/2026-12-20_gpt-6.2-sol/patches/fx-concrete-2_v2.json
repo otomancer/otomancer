@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Metal Spark Zap",
+    "tempo": 120,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": 6,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "metallic",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 68,
+        "fm": 24
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 28,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 5,
+        "color": 55
+      },
+      "filter": {
+        "cutoff": 4800,
+        "resonance": 17,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 15,
+        "envAmount": 0.9,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 155,
+        "sustain": 0,
+        "release": 50,
+        "velocity": 35
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 72,
+        "sustain": 0,
+        "release": 38
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 8,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 92
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 92
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 19
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 26
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 95,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 12,
+          "damping": 64,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 19,
+          "decay": 0.42,
+          "damping": 55,
+          "preDelay": 5,
+          "mix": 7
+        },
+        "tone": {
+          "tilt": 0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Freefall",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 4
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 4
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -0.22
+          }
+        ]
+      },
+      {
+        "name": "Sparks",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 13
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Shrapnel",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 24
+          },
+          {
+            "param": "oscA.position",
+            "amount": 18
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Afterglow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 0.7
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a descending laser zap with a fast pitch drop",
+    "explanation": "Instead of a clean electronic whistle, this zap starts with a metallic wavetable phase-modulated by a bell, giving it the bite of struck metal. A 72 ms envelope drops both oscillators together by nearly two octaves, preserving their tuning relationship through the dive. Freefall steepens the drop, Sparks adds a burst of hiss, Shrapnel roughens the metallic edge, and Afterglow lets the zap ring into short echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

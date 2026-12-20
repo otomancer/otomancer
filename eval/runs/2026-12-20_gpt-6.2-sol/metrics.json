@@ -1,0 +1,212 @@
+{
+  "variations": 192,
+  "successAfterRetry": {
+    "ok": 192,
+    "total": 192,
+    "share": 1
+  },
+  "successFirstTry": {
+    "ok": 192,
+    "total": 192,
+    "share": 1
+  },
+  "failureClasses": {},
+  "attemptFailures": {},
+  "corrections": {},
+  "correctedVariations": {
+    "ok": 0,
+    "total": 192,
+    "share": 0
+  },
+  "nonSilent": {
+    "ok": 191,
+    "total": 192,
+    "share": 0.9947916666666666
+  },
+  "noClipping": {
+    "ok": 192,
+    "total": 192,
+    "share": 1
+  },
+  "noNaN": {
+    "ok": 192,
+    "total": 192,
+    "share": 1
+  },
+  "loudnessInWindow": {
+    "ok": 179,
+    "total": 192,
+    "share": 0.9322916666666666
+  },
+  "loudnessUncorrected": {
+    "ok": 99,
+    "total": 192,
+    "share": 0.515625
+  },
+  "levelled": {
+    "ok": 92,
+    "total": 192,
+    "share": 0.4791666666666667
+  },
+  "language": {
+    "en": {
+      "ok": 144,
+      "total": 144,
+      "share": 1
+    },
+    "it": {
+      "ok": 8,
+      "total": 8,
+      "share": 1
+    },
+    "fr": {
+      "ok": 8,
+      "total": 8,
+      "share": 1
+    },
+    "es": {
+      "ok": 8,
+      "total": 8,
+      "share": 1
+    },
+    "de": {
+      "ok": 8,
+      "total": 8,
+      "share": 1
+    },
+    "ja": {
+      "ok": 8,
+      "total": 8,
+      "share": 1
+    },
+    "zh-Hans": {
+      "ok": 8,
+      "total": 8,
+      "share": 1
+    }
+  },
+  "distinctness": {
+    "meanPairwise": 0.6006444216257837,
+    "noiseFloor": 0.32513273322259717,
+    "aboveNoise": {
+      "ok": 45,
+      "total": 48,
+      "share": 0.9375
+    },
+    "directions": {
+      "timbre": {
+        "distance": 0.5774822852125764,
+        "noiseFloor": 0.32513273322259717,
+        "generations": 48
+      },
+      "movement": {
+        "distance": 0.6273343396037859,
+        "noiseFloor": 0.32513273322259717,
+        "generations": 48
+      },
+      "space": {
+        "distance": 0.44432697319648984,
+        "noiseFloor": 0.32513273322259717,
+        "generations": 48
+      }
+    }
+  },
+  "latencyMs": {
+    "median": 11219.5,
+    "p90": 14318
+  },
+  "tokens": {
+    "input": 1667168,
+    "cachedInput": 1041111,
+    "output": 177152
+  },
+  "repeatTokens": {
+    "input": 416144,
+    "cachedInput": 416000,
+    "output": 44873
+  },
+  "cost": {
+    "total": 3.6183631
+  },
+  "listening": {
+    "rated": 220,
+    "items": 220,
+    "complete": true,
+    "usable": {
+      "ok": 108,
+      "total": 176,
+      "share": 0.6136363636363636
+    },
+    "fit": {
+      "model": 3.3421052631578947,
+      "baseline": 2.5,
+      "generations": 38
+    },
+    "refinementFit": {
+      "model": 3.375,
+      "baseline": 3.1666666666666665,
+      "generations": 6
+    },
+    "distinct": {
+      "ok": 40,
+      "total": 44,
+      "share": 0.9090909090909091
+    },
+    "distinctAsked": 44,
+    "distinctAnswered": 44,
+    "baseline": {
+      "candidates": 24,
+      "required": 24
+    }
+  },
+  "unconstrainedCalls": 0,
+  "refinementRestores": {
+    "ok": 0,
+    "total": 24,
+    "share": 0
+  },
+  "bars": {
+    "default": {
+      "verdict": "pass",
+      "criteria": [
+        {
+          "name": "success after retry",
+          "target": "≥ 98 %",
+          "measured": "100.0 % (192/192)",
+          "status": "pass"
+        },
+        {
+          "name": "loudness in window",
+          "target": "≥ 90 %",
+          "measured": "93.2 % (179/192)",
+          "status": "pass"
+        },
+        {
+          "name": "language, per language",
+          "target": "≥ 95 %",
+          "measured": "en 100.0 % (144/144), it 100.0 % (8/8), fr 100.0 % (8/8), es 100.0 % (8/8), de 100.0 % (8/8), ja 100.0 % (8/8), zh-Hans 100.0 % (8/8)",
+          "status": "pass"
+        },
+        {
+          "name": "usable",
+          "target": "≥ 60 %",
+          "measured": "61.4 % (108/176)",
+          "status": "pass"
+        },
+        {
+          "name": "mean fit",
+          "target": "≥ nearest-neighbour baseline + 0.5",
+          "measured": "3.34 against 2.50 (38 Generations)",
+          "status": "pass"
+        },
+        {
+          "name": "median latency per Variation",
+          "target": "≤ 20 s",
+          "measured": "11.2 s",
+          "status": "pass"
+        }
+      ]
+    },
+    "selectable": "pass"
+  }
+}

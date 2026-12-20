@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Ghosts in the Pocket",
+    "tempo": 94,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -3.8,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "fm-1-2",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 83,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": -15
+      },
+      "filter": {
+        "cutoff": 1050,
+        "resonance": 18,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 36,
+        "envAmount": 0.65,
+        "velocity": 0.9
+      },
+      "ampEnv": {
+        "attack": 1.5,
+        "decay": 148,
+        "sustain": 33,
+        "release": 38,
+        "velocity": 82
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 62,
+        "sustain": 0,
+        "release": 35
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 3.5,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.15,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 17
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 14
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-a-position",
+          "amount": 15
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "filter-cutoff",
+          "amount": 6
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 18,
+          "mix": 30
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 300,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 55,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 16,
+          "decay": 0.55,
+          "damping": 70,
+          "preDelay": 5,
+          "mix": 3
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Heel Drop",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": -12
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -3
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -10
+          }
+        ]
+      },
+      {
+        "name": "Knuckle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 23
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 7
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Ghost Step",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.velocity",
+            "amount": 18
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 17
+          },
+          {
+            "param": "filter.velocity",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Loose Pocket",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 0.23
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": 18
+          },
+          {
+            "param": "voice.glide",
+            "amount": 1.6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 44,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 82,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 26,
+          "gate": 22,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 84,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 91,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 29,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 79,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 95,
+          "gate": 84,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 23,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 83,
+          "gate": 67,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 27,
+          "gate": 22,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 78,
+          "gate": 57,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 62,
+          "gate": 42,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "syncopated funk bass with ghost notes and a lazy swing",
+    "explanation": "An FM struck-tine tone stands in for a plucked bass string: accents start with a metallic knock and settle into a round low note. Swung sixteenths tuck short, muted ghost notes between the louder syncopated hits. Heel Drop darkens the body, Knuckle sharpens the strike, and Ghost Step exaggerates the contrast between taps and accents. Loose Pocket lets the notes hang a little longer and adds a touch of slide.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

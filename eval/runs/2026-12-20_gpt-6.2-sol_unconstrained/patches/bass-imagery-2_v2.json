@@ -1,0 +1,239 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Neon Reed Comet",
+    "tempo": 108,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 145,
+        "level": -13,
+        "bendRange": 7,
+        "drift": 1.5,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "reed",
+        "position": 31,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 87,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 20,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 22
+      },
+      "noise": {
+        "level": 5,
+        "color": 24
+      },
+      "filter": {
+        "cutoff": 3200,
+        "resonance": 19,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 52,
+        "envAmount": 0.65,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 90,
+        "decay": 950,
+        "sustain": 79,
+        "release": 680,
+        "velocity": 46
+      },
+      "modEnv": {
+        "attack": 240,
+        "decay": 1100,
+        "sustain": 39,
+        "release": 760
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5.1,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 420
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.24,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.72
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.72
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 21
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": -4
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "filter-cutoff",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.28,
+          "depth": 18,
+          "mix": 11
+        },
+        "delay": {
+          "time": 410,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 41,
+          "damping": 41,
+          "pingPong": true,
+          "mix": 24
+        },
+        "reverb": {
+          "size": 78,
+          "decay": 4.6,
+          "damping": 47,
+          "preDelay": 34,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": 0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Neon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 11
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 15
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Comet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 12
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Night Air",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 9
+          },
+          {
+            "param": "oscB.level",
+            "amount": 15
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -6
+          }
+        ]
+      },
+      {
+        "name": "Skyline",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a neon comet singing above the city at night",
+    "explanation": "Instead of a choir or a glassy FM tone, the comet sings through a breathy reed layered with a hollow tone at the same pitch. Overlapping notes glide into one another, vibrato blooms on held notes, and stereo echoes trace the flight path. Neon brightens the reed, Comet stretches the glide and echo trail, Night Air brings out breath and hollow body, and Skyline opens up the space below.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

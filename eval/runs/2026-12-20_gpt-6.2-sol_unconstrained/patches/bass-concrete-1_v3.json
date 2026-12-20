@@ -1,0 +1,261 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Subcurrent",
+    "tempo": 108,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": 0.3,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sub",
+        "position": 0,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 90,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 380,
+        "resonance": 0,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 65,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 8,
+        "decay": 115,
+        "sustain": 25,
+        "release": 48,
+        "velocity": 58
+      },
+      "modEnv": {
+        "attack": 5,
+        "decay": 94,
+        "sustain": 0,
+        "release": 40
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5,
+        "sync": true,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 20
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": -1.8
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 250,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 60,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 20,
+          "decay": 0.5,
+          "damping": 70,
+          "preDelay": 0,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Undertow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": -2
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.3
+          }
+        ]
+      },
+      {
+        "name": "Ripple",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 9
+          },
+          {
+            "param": "lfo1.fadeIn",
+            "amount": -0.15
+          }
+        ]
+      },
+      {
+        "name": "Pebble",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.35
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.1
+          }
+        ]
+      },
+      {
+        "name": "Depth",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.level",
+            "amount": 8
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 26,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 82,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 72,
+          "gate": 54,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 87,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 63,
+          "gate": 46,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a deep round sine sub bass, short and clean",
+    "explanation": "A dry, centered sine sub plays one pitch in a swung rhythm, with short pulses and gaps instead of a static hit. Each pulse rises gently into tune from just below the note, while a shallow tremolo adds movement without adding grit. Undertow deepens the pitch scoop, Ripple brings out the tremolo, Pebble tightens the pulses, and Depth gives them more weight and sustain.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Harbour Before Dawn",
+    "tempo": 60,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -16,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 45
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 30,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 22
+      },
+      "noise": {
+        "level": 9,
+        "color": -62
+      },
+      "filter": {
+        "cutoff": 860,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 22,
+        "envAmount": 0.65,
+        "velocity": 0.15
+      },
+      "ampEnv": {
+        "attack": 3900,
+        "decay": 6500,
+        "sustain": 82,
+        "release": 7200,
+        "velocity": 18
+      },
+      "modEnv": {
+        "attack": 5700,
+        "decay": 8400,
+        "sustain": 42,
+        "release": 6800
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.12,
+        "sync": false,
+        "division": "4/1",
+        "retrigger": false,
+        "fadeIn": 2600
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.057,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-level",
+          "amount": 7
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 4,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.17,
+          "depth": 28,
+          "mix": 19
+        },
+        "delay": {
+          "time": 640,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 15,
+          "damping": 83,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 78,
+          "decay": 8.5,
+          "damping": 76,
+          "preDelay": 8,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": -2.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Fogbank",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 8
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -2.2
+          },
+          {
+            "param": "oscB.level",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Slow Tide",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 4
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 9
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Sleeping Harbour",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 14
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "First Light",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": -15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "fog rolling over a sleeping harbour before sunrise",
+    "explanation": "A soft, dark pad and a breath of low-passed noise swell slowly, with no beat or repeated notes to disturb the stillness. Fogbank thickens and darkens the haze, while Slow Tide deepens the gentle rise and fall and lets it drift across the stereo field. Sleeping Harbour stretches the muffled tail, and First Light lets a little brightness through.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

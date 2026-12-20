@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Harbour at Arm’s Length",
+    "tempo": 58,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 8
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 37,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 28,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 22
+      },
+      "noise": {
+        "level": 7,
+        "color": -58
+      },
+      "filter": {
+        "cutoff": 1050,
+        "resonance": 11,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 32,
+        "envAmount": 0.65,
+        "velocity": 0.15
+      },
+      "ampEnv": {
+        "attack": 2750,
+        "decay": 5600,
+        "sustain": 84,
+        "release": 3600,
+        "velocity": 15
+      },
+      "modEnv": {
+        "attack": 5100,
+        "decay": 6700,
+        "sustain": 53,
+        "release": 3800
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 2300
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.063,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 3
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 5
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 32,
+          "mix": 42
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 10,
+          "mix": 0
+        },
+        "delay": {
+          "time": 36,
+          "sync": false,
+          "division": "1/32",
+          "feedback": 0,
+          "damping": 85,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 12,
+          "decay": 0.42,
+          "damping": 88,
+          "preDelay": 2,
+          "mix": 5
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Fogbank",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 8
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 13
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "name": "Undertow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 16
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Weathered Pier",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 22
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "First Light",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 15
+          },
+          {
+            "param": "noise.level",
+            "amount": -4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "fog rolling over a sleeping harbour before sunrise",
+    "explanation": "A muted pad rolls in slowly over a hollow low tone, with a thin layer of noise drifting across it. Instead of a wide harbour wash, the sound stays close and nearly mono: a tiny, dark room replaces long tails, there are no echoes, and saturation brings the texture forward. Fogbank thickens the haze, Undertow swells the low layer, Weathered Pier adds grit, and First Light brightens the pad as the noise recedes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

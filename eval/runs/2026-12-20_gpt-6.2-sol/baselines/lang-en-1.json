@@ -1,0 +1,232 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Midnight Chandelier",
+    "tempo": 66,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 5.4,
+        "bendRange": 2,
+        "drift": 0.5,
+        "panSpread": 34
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 8
+      },
+      "oscB": {
+        "table": "chime",
+        "position": 28,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 3,
+        "level": 15
+      },
+      "noise": {
+        "level": 0,
+        "color": 30
+      },
+      "filter": {
+        "cutoff": 5200,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 0.65,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 2800,
+        "sustain": 0,
+        "release": 2200,
+        "velocity": 58
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 480,
+        "sustain": 0,
+        "release": 380
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.23,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 430
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.08,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 11
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 7
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 14,
+          "mix": 5
+        },
+        "delay": {
+          "time": 113,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 13,
+          "damping": 62,
+          "pingPong": true,
+          "mix": 7
+        },
+        "reverb": {
+          "size": 86,
+          "decay": 5.8,
+          "damping": 56,
+          "preDelay": 39,
+          "mix": 36
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Crystal",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 14
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 9
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Chandelier",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 10
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 7
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 24
+          }
+        ]
+      },
+      {
+        "name": "Ballroom",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 13
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Midnight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -16
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 20
+          },
+          {
+            "param": "voice.level",
+            "amount": -10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a crystal chandelier ringing softly in an empty ballroom at midnight"
+  }
+}

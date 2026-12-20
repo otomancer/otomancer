@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Porcelain Smile",
+    "tempo": 90,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -6.1,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 26,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "fm-1-1",
+        "position": 8,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 10,
+        "color": -38
+      },
+      "filter": {
+        "cutoff": 3100,
+        "resonance": 11,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 46,
+        "envAmount": 0.7,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 8,
+        "decay": 1400,
+        "sustain": 19,
+        "release": 880,
+        "velocity": 46
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 95,
+        "sustain": 0,
+        "release": 135
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.21,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 650
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.12,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 15
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 12
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 6
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 6
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 19,
+          "mix": 9
+        },
+        "delay": {
+          "time": 340,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 22,
+          "damping": 66,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 56,
+          "decay": 3.1,
+          "damping": 63,
+          "preDelay": 24,
+          "mix": 23
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Glaze",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 13
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Felt",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": -8
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 7
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.1
+          }
+        ]
+      },
+      {
+        "name": "Honey",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 5
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": 16
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -13
+          }
+        ]
+      },
+      {
+        "name": "Window Light",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "something nice",
+    "explanation": "A rounded bell table, a brief flash of octave-and-fifth FM, and a soft puff of noise make each note sound like a porcelain cup tapped with a felt mallet. Glaze brings out the glassy overtones, while Felt softens the strike and leaves more of its textured tap. Honey darkens the note and lets it ring longer, and Window Light adds a wider wash of reverb and stereo echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

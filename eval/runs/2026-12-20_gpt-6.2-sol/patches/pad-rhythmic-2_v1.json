@@ -1,0 +1,256 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Passing Train Windows",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 78
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -5,
+        "level": 75,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "strings",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 6,
+        "level": 42
+      },
+      "noise": {
+        "level": 2,
+        "color": -35
+      },
+      "filter": {
+        "cutoff": 2200,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 34,
+        "envAmount": 0.5,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 38,
+        "decay": 330,
+        "sustain": 87,
+        "release": 68,
+        "velocity": 28
+      },
+      "modEnv": {
+        "attack": 90,
+        "decay": 350,
+        "sustain": 40,
+        "release": 110
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.22,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 6
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 7,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 57,
+          "mix": 35
+        },
+        "delay": {
+          "time": 300,
+          "sync": true,
+          "division": "1/8",
+          "feedback": 15,
+          "damping": 70,
+          "pingPong": true,
+          "mix": 4
+        },
+        "reverb": {
+          "size": 55,
+          "decay": 2.4,
+          "damping": 66,
+          "preDelay": 14,
+          "mix": 15
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Panoramic Glass",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.panSpread",
+            "amount": 20
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 22
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Passing Light",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 13
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 13
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Soft Rails",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.22
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.15
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": -4
+          }
+        ]
+      },
+      {
+        "name": "Glass Reflections",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 6
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0,
+        7,
+        14,
+        15
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 87,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 81,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 85,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 81,
+          "gate": 62,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "wide pads gated in gentle eighth notes, like train windows",
+    "explanation": "A wide, softly detuned pad repeats the whole chord in straight eighth notes, with rounded edges and a short gap between pulses like windows passing by. Panoramic Glass widens the stereo image, and Passing Light brightens the pad and deepens its slow shimmer. Soft Rails rounds the gate edges further, while Glass Reflections adds a wash of reverb and quiet echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Silver Breath",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -3.7,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 72,
+        "color": 24
+      },
+      "filter": {
+        "cutoff": 2600,
+        "resonance": 49,
+        "morph": 50,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 0.25,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 950,
+        "decay": 2200,
+        "sustain": 92,
+        "release": 3400,
+        "velocity": 12
+      },
+      "modEnv": {
+        "attack": 1800,
+        "decay": 3000,
+        "sustain": 65,
+        "release": 3000
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.16,
+        "sync": false,
+        "division": "2/1",
+        "retrigger": false,
+        "fadeIn": 900
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.8,
+        "sync": false,
+        "division": "1/2"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 45
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-resonance",
+          "amount": 10
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 17
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 33,
+          "mix": 21
+        },
+        "delay": {
+          "time": 610,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 18,
+          "damping": 58,
+          "pingPong": true,
+          "mix": 7
+        },
+        "reverb": {
+          "size": 76,
+          "decay": 5.8,
+          "damping": 48,
+          "preDelay": 32,
+          "mix": 32
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Inhale",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 32
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Silver Dust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.color",
+            "amount": 22
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 18
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Exhale",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Air Currents",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": 26
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 22
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 60,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a shimmering texture that pulses like slow breathing",
+    "explanation": "Filtered noise alone makes the shimmer: a narrow band of hiss brightens as it swells, then softens over a six-second breath. The drone holds the texture open without adding a melody or beat. Inhale deepens the swell, Silver Dust sharpens the gleam, Exhale stretches the tail, and Air Currents widens the stereo motion.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

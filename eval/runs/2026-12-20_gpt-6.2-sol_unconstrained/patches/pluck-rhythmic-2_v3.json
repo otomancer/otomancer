@@ -1,0 +1,315 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Clockwork Slip",
+    "tempo": 108,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -2.1,
+        "bendRange": 2,
+        "drift": 0.5,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 23,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 58,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 28,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 33
+      },
+      "noise": {
+        "level": 6,
+        "color": 37
+      },
+      "filter": {
+        "cutoff": 1850,
+        "resonance": 19,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 32,
+        "envAmount": 1.25,
+        "velocity": 0.9
+      },
+      "ampEnv": {
+        "attack": 0.6,
+        "decay": 175,
+        "sustain": 0,
+        "release": 118,
+        "velocity": 76
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 26,
+        "sustain": 0,
+        "release": 19
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4.2,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sample-hold",
+        "rate": 3.4,
+        "sync": false,
+        "division": "1/8"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 21
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 12
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 19
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-level",
+          "amount": 8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 14,
+          "mix": 27
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 139,
+          "sync": true,
+          "division": "1/16",
+          "feedback": 11,
+          "damping": 63,
+          "pingPong": false,
+          "mix": 4
+        },
+        "reverb": {
+          "size": 22,
+          "decay": 0.75,
+          "damping": 53,
+          "preDelay": 7,
+          "mix": 12
+        },
+        "tone": {
+          "tilt": 0.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ratchet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 20
+          },
+          {
+            "param": "noise.color",
+            "amount": 14
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -0.08
+          }
+        ]
+      },
+      {
+        "name": "Cam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 27
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Gong Pin",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 17
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 1.2
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.75
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Loose Spring",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": 22
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 25
+          },
+          {
+            "param": "mod[5].amount",
+            "amount": 21
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 52,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16T",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": -12,
+          "velocity": 85,
+          "gate": 44,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 43,
+          "gate": 12,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 32,
+          "gate": 9,
+          "probability": 72
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 10,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 96,
+          "gate": 92,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 10,
+          "probability": 100
+        },
+        {
+          "offset": -9,
+          "velocity": 73,
+          "gate": 38,
+          "probability": 100
+        },
+        {
+          "offset": 17,
+          "velocity": 47,
+          "gate": 11,
+          "probability": 84
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 10,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 36,
+          "gate": 12,
+          "probability": 68
+        },
+        {
+          "offset": -12,
+          "velocity": 81,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 94,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 10,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a clockwork percussion loop of clicks, knocks and tiny gongs",
+    "explanation": "Short clicks, hollow knocks and tiny FM gongs share the same dry mechanical body, but the loop stutters and skips instead of ticking evenly. Triplet subdivisions, uneven accents and occasional missing strikes keep the cycle lurching. Ratchet sharpens the clicks, Cam brings up the hollow knock, Gong Pin adds metallic ring, and Loose Spring makes successive strikes less alike.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

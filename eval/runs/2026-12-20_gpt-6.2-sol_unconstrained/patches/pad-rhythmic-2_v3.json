@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Passing Train Windows",
+    "tempo": 96,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 78
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -5,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "strings",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 6,
+        "level": 49
+      },
+      "noise": {
+        "level": 2,
+        "color": -36
+      },
+      "filter": {
+        "cutoff": 2400,
+        "resonance": 13,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 34,
+        "envAmount": 0.65,
+        "velocity": 0.15
+      },
+      "ampEnv": {
+        "attack": 440,
+        "decay": 1700,
+        "sustain": 87,
+        "release": 2100,
+        "velocity": 20
+      },
+      "modEnv": {
+        "attack": 750,
+        "decay": 1500,
+        "sustain": 55,
+        "release": 2100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 3.2,
+        "sync": true,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 300
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.13,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 29
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 3.5
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 11
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": -9
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 13
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 7,
+          "mix": 14
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 43,
+          "mix": 27
+        },
+        "delay": {
+          "time": 455,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 21,
+          "damping": 65,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 74,
+          "decay": 4.2,
+          "damping": 62,
+          "preDelay": 24,
+          "mix": 27
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Passing Windows",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 24
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Glass Reflections",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 15
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Distant Carriage",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -6
+          }
+        ]
+      },
+      {
+        "name": "Long Tracks",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 8
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 13
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "wide pads gated in gentle eighth notes, like train windows",
+    "explanation": "Hold a chord and let the wide pad ring: instead of gating the volume, a synced sine sweeps the sound side to side and gently brightens and dims it every eighth note. Passing Windows deepens that sweep, while Glass Reflections brings up the string layer and chorus. Distant Carriage softens the highs and adds space, and Long Tracks stretches the release and echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

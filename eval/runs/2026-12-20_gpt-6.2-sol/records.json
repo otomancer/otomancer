@@ -1,0 +1,4950 @@
+[
+  {
+    "id": "pad-concrete-1",
+    "createdAt": 1797771059040,
+    "kind": "new",
+    "text": "a soft detuned string pad with a long release",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-concrete-1_v1"
+        },
+        "explanation": "Two string wavetables tuned seven cents apart on either side of pitch give held chords a gentle beating, while a low-pass filter softens the bow-like edge. Notes swell in slowly and fade over a 6.5-second release. Velvet softens the attack and darkens the tone, Twin Strings increases the detuning, Ensemble widens the sound, and Lingering Bow extends the fade and adds a little room.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8580,
+          "cachedInputTokens": 5469,
+          "outputTokens": 817
+        },
+        "latencyMs": 11730,
+        "retries": 0,
+        "costEstimate": 0.0149389
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-concrete-1_v2"
+        },
+        "explanation": "Instead of string wavetables, this pad layers a mellow FM table with a lightly folded sine, detuned in opposite directions for a soft ensemble shimmer. Rosin adds harmonic grain, Loose Tuning deepens the beating, and Velvet Bow softens the onset and darkens the tone. Last Thread stretches the already long release and lets it recede into a longer reverb tail.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -11.433006450497597,
+            "to": -17.744923515904123,
+            "level": {
+              "from": -12,
+              "to": -18.6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 0,
+          "outputTokens": 842
+        },
+        "latencyMs": 11159,
+        "retries": 0,
+        "costEstimate": 0.025616
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-concrete-1_v3"
+        },
+        "explanation": "Two softly filtered, detuned string layers fade in and linger after each chord. Instead of holding still, the layers trade emphasis on a dotted-eighth pulse, so the color keeps shifting even as the notes fade. Bowing deepens the pulse, Twin Strings widens the detuning and chorus, Velvet softens the top end, and Afterglow stretches the release and reverb tail.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 807
+        },
+        "latencyMs": 10516,
+        "retries": 0,
+        "costEstimate": 0.0148769
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-concrete-1_v4"
+        },
+        "explanation": "Two gently detuned string layers swell softly and take over seven seconds to release. Instead of a wide hall and lush chorus, the pad sits close and narrow, with a single short reflection and a touch of saturation; the long fade comes from the notes themselves. Velvet darkens the tone, Twin Bows deepens the detuning, Lingering Bow stretches the fade, and Rosin adds grain and brings the close reflection forward.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8597,
+          "cachedInputTokens": 5469,
+          "outputTokens": 804
+        },
+        "latencyMs": 10870,
+        "retries": 0,
+        "costEstimate": 0.0148429
+      }
+    ]
+  },
+  {
+    "id": "pad-concrete-2",
+    "createdAt": 1797771081959,
+    "kind": "new",
+    "text": "a dark, hollow choir pad with a slow filter sweep",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-concrete-2_v1"
+        },
+        "explanation": "A soft choir swells over a hollow undertone while a shared sine LFO sweeps the filter once every eighteen seconds. Shadow darkens the pad, and Hollow emphasizes the resonant cavity in the sound. Choir brings the voices forward and widens them, while Swell deepens the sweep and lengthens the fade in and out.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8581,
+          "cachedInputTokens": 5469,
+          "outputTokens": 800
+        },
+        "latencyMs": 9609,
+        "retries": 0,
+        "costEstimate": 0.0147709
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-concrete-2_v2"
+        },
+        "explanation": "Instead of starting with a choir wavetable, this pad builds a hollow vowel from an octave-up FM modulator and a trace of filtered noise. A slow filter sweep carries that vowel from a dark hum to an open, breathy tone and back. Shadow darkens the pad, Hollow Throat sharpens the vowel, Slow Tide makes the sweep wider and slower, and Choir Loft widens the ensemble and extends its tail.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 812
+        },
+        "latencyMs": 9876,
+        "retries": 0,
+        "costEstimate": 0.0149269
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-concrete-2_v3"
+        },
+        "explanation": "A dark, hollow choir swells into each chord and hangs in a long, muted reverb. The filter sweeps slowly, but small, irregular jumps in cutoff and vowel color make it sound as though the choir keeps changing its mouth shape mid-note. Crypt deepens the hollow tone, Broken Chant exaggerates the stepping, Candlelight brightens and widens the sweep, and Vault extends the reverb.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8600,
+          "cachedInputTokens": 5469,
+          "outputTokens": 755
+        },
+        "latencyMs": 9358,
+        "retries": 0,
+        "costEstimate": 0.014358899999999999
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-concrete-2_v4"
+        },
+        "explanation": "A dark choir pad swells gently as a slow filter sweep carries its hollow vowels in and out of focus. Instead of a cathedral wash, close saturation, a short slapback, and a damped booth reflection keep the voices right up against the listener. Shadow darkens the blend, Hollow Mouth emphasizes its cavity-like tone, and Slow Breath deepens the sweep while softening the entrance. Close Walls brings up the slapback and saturation without adding a long tail.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 812
+        },
+        "latencyMs": 10151,
+        "retries": 0,
+        "costEstimate": 0.0149249
+      }
+    ]
+  },
+  {
+    "id": "pad-imagery-1",
+    "createdAt": 1797771107227,
+    "kind": "new",
+    "text": "fog rolling over a sleeping harbour before sunrise",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-imagery-1_v1"
+        },
+        "explanation": "A soft, dark pad and a breath of low-passed noise swell slowly, with no beat or repeated notes to disturb the stillness. Fogbank thickens and darkens the haze, while Slow Tide deepens the gentle rise and fall and lets it drift across the stereo field. Sleeping Harbour stretches the muffled tail, and First Light lets a little brightness through.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8578,
+          "cachedInputTokens": 5469,
+          "outputTokens": 822
+        },
+        "latencyMs": 9780,
+        "retries": 0,
+        "costEstimate": 0.014984899999999999
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-imagery-1_v2"
+        },
+        "explanation": "Instead of wind noise or distant foghorns, two near-sine oscillators create a soft, bell-like FM glow that blooms slowly and hangs in a dark reverb tail. Fogbank slows and darkens the swell, while Tide deepens its gentle rise and fall across the stereo field. Quayside brings out distant echoes, and First Light lets brighter harmonics through.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8596,
+          "cachedInputTokens": 5469,
+          "outputTokens": 742
+        },
+        "latencyMs": 9208,
+        "retries": 0,
+        "costEstimate": 0.0142209
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-imagery-1_v3"
+        },
+        "explanation": "The tone stays dark and misty, but instead of one slow swell, the fog arrives in clipped, swung pulses, with gaps that let the harbour’s reverb show through. Fogbank adds breath and darkens the tone, while Mooring Lines makes the pulses more pronounced and shortens their tails. Outer Harbour widens and deepens the space, and First Light lets a little brilliance through.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8597,
+          "cachedInputTokens": 5469,
+          "outputTokens": 916
+        },
+        "latencyMs": 11315,
+        "retries": 0,
+        "costEstimate": 0.0159629
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-imagery-1_v4"
+        },
+        "explanation": "A dark pad swells and ebbs under a soft layer of misty noise. Instead of placing it in a wide, reverberant harbour, the effects keep it close and nearly dry, with a short, dark reflection and a touch of grain. Fogbank thickens the mist, Harbour Wall brings that close reflection forward, Mooring Rope adds saturation, and First Light brightens the upper harmonics.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8595,
+          "cachedInputTokens": 5469,
+          "outputTokens": 818
+        },
+        "latencyMs": 10372,
+        "retries": 0,
+        "costEstimate": 0.0149789
+      }
+    ]
+  },
+  {
+    "id": "pad-imagery-2",
+    "createdAt": 1797771139448,
+    "kind": "new",
+    "text": "lunar landscape with alien squirrels",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-imagery-2_v1"
+        },
+        "explanation": "High, pitch-bent chirps and fast little rattles evoke alien squirrels calling in short bursts across a barren lunar crater. A low hollow tone sits beneath each call, and the gaps let the imagined crater’s echoes ring. Alien Chatter roughens the calls, and Low Gravity stretches their pitch swoops and tails. Moon Dust adds a dark grain, while Far Crater pushes the colony deeper into the distance.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -33.06296574893405,
+            "to": -20.783047918541058,
+            "level": {
+              "from": -13,
+              "to": -0.6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8575,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1099
+        },
+        "latencyMs": 12749,
+        "retries": 0,
+        "costEstimate": 0.0177489
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-imagery-2_v2"
+        },
+        "explanation": "Instead of animal calls and dusty wind, struck glass and a brief FM flash suggest alien squirrels bounding across a wide, silent lunar plain. Moon Dust softens the glass and varies its color from note to note, while Crater Rim opens up the space around each strike. Alien Acorn makes the attack more metallic, and Low-G Leap deepens the little pitch scoop and sends echoes skipping from side to side.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -43.42972533752048,
+            "to": -25.818237909420997,
+            "level": {
+              "from": -14,
+              "to": 3.8
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8593,
+          "cachedInputTokens": 5469,
+          "outputTokens": 829
+        },
+        "latencyMs": 10295,
+        "retries": 0,
+        "costEstimate": 0.0150849
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-imagery-2_v3"
+        },
+        "explanation": "Hollow notes and glassy overtones ring across a wide, cold space. Instead of darting and pausing, the alien squirrels move in a perfectly timed carousel: the same four-note figure rises and falls as it circles the stereo field. Low Gravity softens the landings, Moon Dust adds a darker haze, Orbital Tails widens the sweep and echoes, and Crater Gleam brings out the glassy ring.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -24.435546900131047,
+            "to": -18.046339466501987,
+            "level": {
+              "from": -14,
+              "to": -7.6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8594,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1021
+        },
+        "latencyMs": 13477,
+        "retries": 0,
+        "costEstimate": 0.017006900000000002
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-imagery-2_v4"
+        },
+        "explanation": "Nasal chirps scoop downward into little claws-on-dust clicks. Instead of a vast lunar wash, the squirrels sound inches from the mic: narrow, gritty, and almost dry, with one short reflection. Alien Chatter makes the calls flutter and rasp, while Moon Dust adds grain. Squirrel Leap sharpens the pitch flick and clips the tail, and Crater Wall brings up the close slapback.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -32.195622768000526,
+            "to": -21.211671082133297,
+            "level": {
+              "from": -13,
+              "to": -1.8
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8592,
+          "cachedInputTokens": 5469,
+          "outputTokens": 746
+        },
+        "latencyMs": 9763,
+        "retries": 0,
+        "costEstimate": 0.014252899999999999
+      }
+    ]
+  },
+  {
+    "id": "pad-rhythmic-1",
+    "createdAt": 1797771162113,
+    "kind": "new",
+    "text": "a shimmering texture that pulses like slow breathing",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-rhythmic-1_v1"
+        },
+        "explanation": "Hold a note or chord and the texture swells brighter, then recedes, in a smooth cycle of about six seconds. An octave-up glass layer glints above the swell without breaking it into separate notes. Deep Breath slows and deepens the pulse, Shimmer brings the glass forward, Air lifts the soft hiss, and Exhale lets the sound linger after you release the keys.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -30.289884810990976,
+            "to": -17.989884651689888,
+            "level": {
+              "from": -16,
+              "to": -3.7
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8578,
+          "cachedInputTokens": 5469,
+          "outputTokens": 825
+        },
+        "latencyMs": 9876,
+        "retries": 0,
+        "costEstimate": 0.0150149
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-rhythmic-1_v2"
+        },
+        "explanation": "Instead of a layered pad, a silent modulator makes a single near-sine oscillator bloom with glassy FM overtones. A six-second swell brings the brightness up and down with the volume, so held notes breathe without retriggering. Inhale deepens the swell, Glimmer brings out the overtones, Held Breath slows the pulse and lengthens the fade, and Halo widens the sound and extends its reverb tail.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8596,
+          "cachedInputTokens": 5469,
+          "outputTokens": 794
+        },
+        "latencyMs": 9670,
+        "retries": 0,
+        "costEstimate": 0.0147409
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-rhythmic-1_v3"
+        },
+        "explanation": "A soft, glassy bed holds steady while the shimmer jumps between uneven levels every few seconds instead of rising and falling in a regular breathing cycle. Held Breath spaces those jumps farther apart and makes them more pronounced, while Glints brings the upper octave forward. Air Current deepens the slow stereo drift, and Afterbreath lets the sound linger after you release the keys.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -39.15013617933175,
+            "to": -19.33167669532704,
+            "level": {
+              "from": -14,
+              "to": 6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8597,
+          "cachedInputTokens": 5469,
+          "outputTokens": 742
+        },
+        "latencyMs": 9251,
+        "retries": 0,
+        "costEstimate": 0.0142229
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-rhythmic-1_v4"
+        },
+        "explanation": "Glassy overtones brighten and recede with a roughly six-second breath while you hold a note or chord. Instead of a wide, reverberant wash, the sound stays close and nearly dry, with a touch of saturation and a tiny room reflection. Inhale deepens the pulse, Glint brings out the upper harmonics, Exhale slows the cycle and softens the release, and Breath on Glass adds a little grit and hiss.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -27.298577998981585,
+            "to": -18.138296953307677,
+            "level": {
+              "from": -15,
+              "to": -5.7
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8595,
+          "cachedInputTokens": 5469,
+          "outputTokens": 817
+        },
+        "latencyMs": 10241,
+        "retries": 0,
+        "costEstimate": 0.0149689
+      }
+    ]
+  },
+  {
+    "id": "pad-rhythmic-2",
+    "createdAt": 1797771189262,
+    "kind": "new",
+    "text": "wide pads gated in gentle eighth notes, like train windows",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-rhythmic-2_v1"
+        },
+        "explanation": "A wide, softly detuned pad repeats the whole chord in straight eighth notes, with rounded edges and a short gap between pulses like windows passing by. Panoramic Glass widens the stereo image, and Passing Light brightens the pad and deepens its slow shimmer. Soft Rails rounds the gate edges further, while Glass Reflections adds a wash of reverb and quiet echoes.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8581,
+          "cachedInputTokens": 5469,
+          "outputTokens": 936
+        },
+        "latencyMs": 10893,
+        "retries": 0,
+        "costEstimate": 0.0161309
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-rhythmic-2_v2"
+        },
+        "explanation": "Instead of a conventional pad layer, sustained bell and glass wavetables with a touch of FM give the wide chords a translucent ring. A tempo-synced sine rounds off the eighth-note gates, so the chords pass like train windows without snapping shut. Passing Windows deepens the pulse, Glass Reflections brings out the metallic overtones, Wide Carriage spreads the chord, and Distant Platform darkens and lengthens the reverb.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 812
+        },
+        "latencyMs": 9806,
+        "retries": 0,
+        "costEstimate": 0.0149269
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-rhythmic-2_v3"
+        },
+        "explanation": "Instead of gating the whole pad, a smooth crossfade brings the warm and airy layers forward on alternating eighth notes, so the chord never goes silent. Passing Windows deepens the crossfade and stereo sway, while Window Glass brightens the passing highlights. Wide Carriage spreads the pad farther across the stereo field, and Distant Tracks lets the echoes linger.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8600,
+          "cachedInputTokens": 5469,
+          "outputTokens": 836
+        },
+        "latencyMs": 10271,
+        "retries": 0,
+        "costEstimate": 0.015168899999999999
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pad-rhythmic-2_v4"
+        },
+        "explanation": "Wide, soft chords pulse in straight eighth notes, with rounded attacks and a little breathing room between them. Instead of a spacious wash, the effects put you inside the carriage: a short glassy reflection and a tiny, dark room keep the gaps clear. Window Light brightens the pad, Passing Views adds movement across the stereo field, Glass Reflections brings up the short doubling, and Carriage warms the sound with saturation and a touch more room.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -10.274289809937263,
+            "to": -17.56872821502854,
+            "level": {
+              "from": -14,
+              "to": -21.7
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 919
+        },
+        "latencyMs": 11326,
+        "retries": 0,
+        "costEstimate": 0.0159949
+      }
+    ]
+  },
+  {
+    "id": "bass-concrete-1",
+    "createdAt": 1797771214793,
+    "kind": "new",
+    "text": "a deep round sine sub bass, short and clean",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-concrete-1_v1"
+        },
+        "explanation": "A single sine sub plays an octave below the key, with a short decay and a softened onset to keep it round and click-free. It stays centered and dry, with no saturation, drift, or stereo effects. Depth brings the low end forward, Roundness softens the note edges, Short Pulse trims the tail, and Clean Touch makes the bass more responsive to playing dynamics.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -29.469929430202985,
+            "to": -17.969927801265776,
+            "level": {
+              "from": -10,
+              "to": 1.5
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8580,
+          "cachedInputTokens": 5469,
+          "outputTokens": 747
+        },
+        "latencyMs": 9036,
+        "retries": 0,
+        "costEstimate": 0.014238899999999999
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-concrete-1_v2"
+        },
+        "explanation": "Instead of starting with a sine, this patch uses a pulse wave an octave down and strips away most of its harmonics with a steep low-pass filter. The short envelope and dry mono signal keep each hit clean and compact. Depth darkens and lifts the sub, Roundness softens the onset and shifts the pulse shape, Short Tap trims the tail, and Clean Edge lets a little more of the pulse through.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -50.86330047406085,
+            "to": -32.863298829113305,
+            "level": {
+              "from": -12,
+              "to": 6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 756
+        },
+        "latencyMs": 9368,
+        "retries": 0,
+        "costEstimate": 0.0143649
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-concrete-1_v3"
+        },
+        "explanation": "A dry, centered sine sub pulses in a swung, single-pitch rhythm, with short notes and a tiny downward pitch flick on each hit. Depth raises the level and flattens that flick, while Roundness softens the attack and release. Snap shortens the decay and exaggerates the pitch flick; Undertow speeds up and deepens the gentle volume movement beneath the rhythm.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -29.505495844822587,
+            "to": -18.005494959404242,
+            "level": {
+              "from": -12,
+              "to": -0.5
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1211
+        },
+        "latencyMs": 14396,
+        "retries": 0,
+        "costEstimate": 0.0189169
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-concrete-1_v4"
+        },
+        "explanation": "Each note starts as a short, clean sine pulse in the center, but instead of staying dry it leaves a cavernous tail and soft echoes that bounce from side to side. Deep End enlarges the cavern, and Round Halo adds a little chorus. Clean Edge pulls the ambience back, while Sub Ripples makes the echoes louder and longer.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -42.01681222293525,
+            "to": -25.10925402101635,
+            "level": {
+              "from": -14,
+              "to": 3.3
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8597,
+          "cachedInputTokens": 5469,
+          "outputTokens": 655
+        },
+        "latencyMs": 8497,
+        "retries": 0,
+        "costEstimate": 0.0133529
+      }
+    ]
+  },
+  {
+    "id": "bass-concrete-2",
+    "createdAt": 1797771235468,
+    "kind": "new",
+    "text": "a bright mono saw lead with glide and a little delay",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-concrete-2_v1"
+        },
+        "explanation": "A single bright saw plays one note at a time, with a quick attack, a short glide between pitches, and a quiet 280 ms echo. Glint adds brightness, Slide lengthens the glide and softens the attack, Saw Edge adds bite, and Afterimage brings the repeats forward.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8581,
+          "cachedInputTokens": 5469,
+          "outputTokens": 735
+        },
+        "latencyMs": 9044,
+        "retries": 0,
+        "costEstimate": 0.0141209
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-concrete-2_v2"
+        },
+        "explanation": "An FM wavetable and a quiet harmonic layer give this lead a bright, saw-like bite without using a saw wave. It stays mono, with a short glide between notes and a faint stereo echo. Glint sharpens the FM tone, Saw Edge brings up the harmonic layer and adds grit, Slip lengthens the glide and softens the attack, and Afterimage brings out the repeats.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 765
+        },
+        "latencyMs": 9451,
+        "retries": 0,
+        "costEstimate": 0.0144569
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-concrete-2_v3"
+        },
+        "explanation": "A bright mono saw slides between notes and leaves a faint stereo echo. Rather than holding steady, it throbs in eighth notes, with a new resonant accent each beat. Glare brightens the edge, Slide stretches the portamento, Strobe deepens the pulse, and Afterimage brings up the repeats.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8600,
+          "cachedInputTokens": 5469,
+          "outputTokens": 756
+        },
+        "latencyMs": 9599,
+        "retries": 0,
+        "costEstimate": 0.0143689
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-concrete-2_v4"
+        },
+        "explanation": "A bright mono saw glides between notes and stays clearly defined at the center. Instead of a little delay, wide dotted-eighth repeats bounce through a long hall, with enough pre-delay to keep the attack crisp. Saw Edge adds bite and Skate lengthens the glide, while Echo Trail builds the repeats and Bright Horizon widens and extends the wash.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -24.00756727256891,
+            "to": -18.03793291587801,
+            "level": {
+              "from": -12,
+              "to": -6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 776
+        },
+        "latencyMs": 9941,
+        "retries": 0,
+        "costEstimate": 0.0145649
+      }
+    ]
+  },
+  {
+    "id": "bass-imagery-1",
+    "createdAt": 1797771260587,
+    "kind": "new",
+    "text": "a grumpy old robot clearing its throat in a cellar",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-imagery-1_v1"
+        },
+        "explanation": "Each low note swells into a raspy vowel and then slumps into a grumble, like an old robot clearing its throat. Fast tremolo and a metallic oscillator give the rasp a mechanical rattle, while a short slap and dark reverb suggest bare cellar walls. Grumble darkens and roughens the voice, Rust brings out the metallic rattle, Throat exaggerates the noisy vowel sweep, and Cellar makes the reflections more audible.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -38.507784765905036,
+            "to": -21.303120670199608,
+            "level": {
+              "from": -13,
+              "to": 4.7
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8581,
+          "cachedInputTokens": 5469,
+          "outputTokens": 837
+        },
+        "latencyMs": 10012,
+        "retries": 0,
+        "costEstimate": 0.015140899999999999
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-imagery-1_v2"
+        },
+        "explanation": "Instead of metallic FM or static, a dry reed over a hollow octave gives the robot the sound of an old bass clarinet. Each note swells into a rattling cough, dips in pitch, and leaves a short reflection off the cellar walls. Grumble thickens the low rasp, Throat exaggerates the vowel-like sweep, Stutter roughens the pulse, and Cellar brings up the dark reflections.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 829
+        },
+        "latencyMs": 10505,
+        "retries": 0,
+        "costEstimate": 0.0150969
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-imagery-1_v3"
+        },
+        "explanation": "A low vowel growl, gritty FM, and dark reflections give the sound the rasp of an old robot in a cellar. Instead of one natural throat-clear, it repeats a rigid syncopated phrase: a bark, a quick double hit, then a low grunt. Rust roughens the buzz, Scowl adds low weight and resonance, Throat exaggerates the vowel snap, and Cellar brings up the dark reflections.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -34.16103243100972,
+            "to": -18.696087054313313,
+            "level": {
+              "from": -15,
+              "to": 1.2
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8600,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1005
+        },
+        "latencyMs": 12173,
+        "retries": 0,
+        "costEstimate": 0.016858900000000003
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-imagery-1_v4"
+        },
+        "explanation": "A low vowel growl swells into a noisy, metallic cough and falls back into a mutter. Instead of cramped cellar reflections, bright stereo echoes and a long hall tail throw each cough across an oversized space. Grumble hardens the growl, Throat Clear exaggerates the vowel sweep and rasp, Rust adds sputter and grit, and Cellar Door pushes the echoes and hall tail forward.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -29.810949468644704,
+            "to": -19.11256038754982,
+            "level": {
+              "from": -12,
+              "to": -0.7
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 825
+        },
+        "latencyMs": 10655,
+        "retries": 0,
+        "costEstimate": 0.0150549
+      }
+    ]
+  },
+  {
+    "id": "bass-imagery-2",
+    "createdAt": 1797771287201,
+    "kind": "new",
+    "text": "a neon comet singing above the city at night",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-imagery-2_v1"
+        },
+        "explanation": "A singing vowel lead glides between overlapping notes, with a glassy octave above it and stereo echoes trailing behind. Neon makes the glass layer brighter and louder, while Comet Tail stretches the release and adds more audible repeats. Sky Song deepens the delayed vibrato and vowel sweep, and Midnight City surrounds the lead with a longer, darker reverb.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -25.103323057437922,
+            "to": -18.06084059145592,
+            "level": {
+              "from": -12,
+              "to": -4.9
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8579,
+          "cachedInputTokens": 5469,
+          "outputTokens": 825
+        },
+        "latencyMs": 9868,
+        "retries": 0,
+        "costEstimate": 0.0150169
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-imagery-2_v2"
+        },
+        "explanation": "Instead of a choir or vowel table, a gently folded sine sings through delayed vibrato while a silent FM oscillator brings out a glassy overtone bloom. Overlap notes to make the lead glide, leaving stereo echoes behind it. Neon intensifies the fold and FM, Comet Arc lengthens the glide and deepens vibrato, City Lights brings out the flickering repeats, and Night Sky stretches the darker reverb tail.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8597,
+          "cachedInputTokens": 5469,
+          "outputTokens": 836
+        },
+        "latencyMs": 10567,
+        "retries": 0,
+        "costEstimate": 0.0151629
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-imagery-2_v3"
+        },
+        "explanation": "A glassy octave glints above a singing vowel lead. Instead of one smooth flyby, the comet makes two syncopated dives, sliding through tied notes before dropping out and leaving echoes in the gaps. Neon brightens the overtone, Comet lengthens the slides and deepens the vowel motion, Night darkens and extends the reverb, and City Lights spreads the motion and adds more bouncing echoes.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -24.886627060737514,
+            "to": -18.03173193481842,
+            "level": {
+              "from": -13,
+              "to": -6.1
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1012
+        },
+        "latencyMs": 12864,
+        "retries": 0,
+        "costEstimate": 0.016924900000000003
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-imagery-2_v4"
+        },
+        "explanation": "A glass-bright vowel lead glides between overlapping notes, with vibrato that blooms as each note holds. Instead of a vast sky and a trailing echo, the comet sings right up against the listener: nearly mono, lightly saturated, and almost dry. Neon brightens the overtones, Comet lengthens the glide and deepens the vowel sweep, and Night Song brings out the vibrato. City Glass adds grit and a single short reflection without opening up the space.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8596,
+          "cachedInputTokens": 5469,
+          "outputTokens": 829
+        },
+        "latencyMs": 10976,
+        "retries": 0,
+        "costEstimate": 0.015090899999999999
+      }
+    ]
+  },
+  {
+    "id": "bass-rhythmic-1",
+    "createdAt": 1797771318681,
+    "kind": "new",
+    "text": "a driving sixteenth-note acid bassline that keeps opening up",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-rhythmic-1_v1"
+        },
+        "explanation": "A dry, resonant saw bass drives straight sixteenths at 132 BPM, with hard accents and slides on tied steps. A slow ramp opens the filter over eight bars before snapping it shut for the next climb. Open Up raises the cutoff and deepens the sweep, Acid Bite adds resonance and saturation, Skid lengthens slides and note tails, and Push makes accents hit harder and keeps the filter open longer.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8582,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1136
+        },
+        "latencyMs": 13727,
+        "retries": 0,
+        "costEstimate": 0.0181329
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-rhythmic-1_v2"
+        },
+        "explanation": "A folded sine gets its bite from an inaudible octave-up FM partner rather than a classic saw or square. Accented sixteenths and occasional slides keep the bassline driving while an eight-bar ramp opens the resonant filter before snapping it shut. Open the Valve raises the cutoff and widens the sweep, Acid Bite adds FM and resonance, Overdrive pushes the saturation, and Sixteenth Snap tightens the filter pluck.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8600,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1162
+        },
+        "latencyMs": 14203,
+        "retries": 0,
+        "costEstimate": 0.0184289
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-rhythmic-1_v3"
+        },
+        "explanation": "A gritty mono acid bass drives in straight sixteenths, with accented stabs and tied slides. Instead of opening steadily, the filter opens and closes over two bars, with small cutoff jumps on each beat that make the sweep lurch against the clock. Valve raises and widens the sweep, Pressure sharpens the resonant accents, Skid lengthens the slides, and Corrosion adds grit and more abrupt cutoff jumps.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8601,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1037
+        },
+        "latencyMs": 12859,
+        "retries": 0,
+        "costEstimate": 0.017180900000000002
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-rhythmic-1_v4"
+        },
+        "explanation": "Accented sixteenths and occasional slides keep the acid line pushing forward while the resonant filter opens over eight bars, then snaps shut and starts again. Instead of a dry club sound, the centered bass throws dark echoes across a vast hall, with enough pre-delay to keep each attack clear. Acid Bloom pushes the filter further open, Tire Grip adds grit and pulls back the reverb, Afterimages strengthens the stereo repeats, and Vanishing Point stretches and widens the tail.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1064
+        },
+        "latencyMs": 13435,
+        "retries": 0,
+        "costEstimate": 0.0174469
+      }
+    ]
+  },
+  {
+    "id": "bass-rhythmic-2",
+    "createdAt": 1797771351236,
+    "kind": "new",
+    "text": "syncopated funk bass with ghost notes and a lazy swing",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-rhythmic-2_v1"
+        },
+        "explanation": "A rounded pulse and an octave-down sub give this mono bass weight, while a quick filter snap puts bite on the accents. Swung sixteenths lay back at 98 BPM, with short, quiet ghost notes tucked between offbeat accents. Pocket tightens the note tails, Ghost Touch makes the ghosts softer and darker relative to the accents, Funk Bite sharpens the filter snap, and Low Slung brings up the sub.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8582,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1127
+        },
+        "latencyMs": 13127,
+        "retries": 0,
+        "costEstimate": 0.0180429
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-rhythmic-2_v2"
+        },
+        "explanation": "Instead of a fingered electric bass, a low bell wavetable gives each accent a brief metallic ping over a round sub. Swung sixteenths leave space between the accents, with short, quiet ghost notes tucked into the gaps. Pocket brings up the sub, Ghost Touch makes the quiet taps easier to hear, Funk Snap sharpens the bell strike, and Lazy Lean lets the notes hang a little longer without changing the swing.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8600,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1166
+        },
+        "latencyMs": 13749,
+        "retries": 0,
+        "costEstimate": 0.0184689
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-rhythmic-2_v3"
+        },
+        "explanation": "Instead of snapping the filter open at the start of each note, this round pulse-and-sub bass starts dark and opens after the beat, so accents bloom while short ghost notes stay muffled. A swung sixteenth-note line leaves gaps around the accents and slips in muted taps and pickups. Back Pocket deepens and slows the swell, Ghost Steps brings the muted taps forward, Heel Drop adds low-end weight and grit, and Loose Knees adds slow timbral movement and slide.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8601,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1155
+        },
+        "latencyMs": 14028,
+        "retries": 0,
+        "costEstimate": 0.018360900000000003
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "bass-rhythmic-2_v4"
+        },
+        "explanation": "A round mono bass plays a syncopated, swung sixteenth-note riff, with short, soft ghost notes tucked between the accents. Instead of a dry funk sound, the centered attack leaves a wide trail of dark ping-pong echoes and a long room tail. Pocket pulls the ambience back, Ghost Step deepens the contrast between soft notes and accents, Lean Back adds glide and chorus, and Afterparty pushes the echoes and reverb further out.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -24.2038980018558,
+            "to": -18.315295987656775,
+            "level": {
+              "from": -13,
+              "to": -6.8
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1174
+        },
+        "latencyMs": 14343,
+        "retries": 0,
+        "costEstimate": 0.0185469
+      }
+    ]
+  },
+  {
+    "id": "pluck-concrete-1",
+    "createdAt": 1797771376143,
+    "kind": "new",
+    "text": "a bright nylon-string pluck with a small room reverb",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-concrete-1_v1"
+        },
+        "explanation": "A bright, fingertip-sized attack gives way to the rounded decay of a nylon string, with just a short reflection behind it. Fingernail sharpens the initial pluck, while Soundboard brings out the hollow body resonance. String Ring lets the note linger, and Small Room brings the reflections forward without washing out the attack.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8582,
+          "cachedInputTokens": 5469,
+          "outputTokens": 780
+        },
+        "latencyMs": 9437,
+        "retries": 0,
+        "costEstimate": 0.0145729
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-concrete-1_v2"
+        },
+        "explanation": "Instead of a pluck wavetable, an inaudible oscillator one octave up phase-modulates the main oscillator, giving each note a bright snap that quickly melts into a rounded tone. A short room reverb keeps the pluck close and distinct. Fingernail sharpens the attack, Nylon Give softens it, String Ring lets the note linger, and Room Walls brings up the reflections.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -25.5210878173945,
+            "to": -18.110101884759192,
+            "level": {
+              "from": -13,
+              "to": -5.5
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8600,
+          "cachedInputTokens": 5469,
+          "outputTokens": 802
+        },
+        "latencyMs": 9833,
+        "retries": 0,
+        "costEstimate": 0.014828899999999999
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-concrete-1_v3"
+        },
+        "explanation": "A bright nylon-like pluck with a hollow body and short room reflections skips through a rising and falling arpeggio, with swung sixteenths, rests, and alternating accents instead of isolated notes. Fingertip sharpens the attack, while Nylon Flex brings out a slight pitch flutter after the strike. Dancing Light deepens the rhythmic brightness and stereo motion, and Close Walls makes the room more audible without turning it into a long wash.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8601,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1043
+        },
+        "latencyMs": 12799,
+        "retries": 0,
+        "costEstimate": 0.0172409
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-concrete-1_v4"
+        },
+        "explanation": "The bright nylon pluck stays close and clear, but instead of a small room it opens into a cavernous tail with soft stereo echoes. Fingernail sharpens the attack, while Soundboard brings out the hollow body and lets the note ring longer. Back Wall strengthens and stretches the echoes, and Close Room pulls the sound back into a small room.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -26.02104436933244,
+            "to": -19.6210439294728,
+            "level": {
+              "from": -13,
+              "to": -6.6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 831
+        },
+        "latencyMs": 10665,
+        "retries": 0,
+        "costEstimate": 0.015116899999999999
+      }
+    ]
+  },
+  {
+    "id": "pluck-concrete-2",
+    "createdAt": 1797771397289,
+    "kind": "new",
+    "text": "a short metallic bell with a clear inharmonic ring",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-concrete-2_v1"
+        },
+        "explanation": "A sharp strike gives way to a short, clear metallic ring, with inharmonic overtones from a non-integer oscillator ratio. Clapper sharpens the strike, and Alloy brings out the dissonant partials. Damped Bell cuts the ring short and darkens it, while Ring lets it linger in a small room.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -26.173073388398524,
+            "to": -18.77307309773226,
+            "level": {
+              "from": -12,
+              "to": -4.6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8581,
+          "cachedInputTokens": 5469,
+          "outputTokens": 767
+        },
+        "latencyMs": 9532,
+        "retries": 0,
+        "costEstimate": 0.0144409
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-concrete-2_v2"
+        },
+        "explanation": "Instead of a bell wavetable, two simple oscillators at a roughly 3.15:1 frequency ratio use phase modulation to create a clear, inharmonic ring. The modulation drops quickly after the strike, leaving a short, cleaner tail. Clapper sharpens the strike, Alloy changes the metallic overtones, Afterring extends the decay, and Glint brightens the sound.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 760
+        },
+        "latencyMs": 9717,
+        "retries": 0,
+        "costEstimate": 0.0144069
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-concrete-2_v3"
+        },
+        "explanation": "A crisp metallic strike gives way to a brief inharmonic shimmer that swells after the hit, while the main pitch stays steady. Clapper softens the onset and makes harder strikes brighter; Alloy brings out the metallic overtones. Quiver exaggerates the flutter inside each note, and Afterring lets the bell hang a little longer.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -26.031448590676323,
+            "to": -19.03145012988324,
+            "level": {
+              "from": -13,
+              "to": -6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8600,
+          "cachedInputTokens": 5469,
+          "outputTokens": 799
+        },
+        "latencyMs": 10444,
+        "retries": 0,
+        "costEstimate": 0.0147989
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-concrete-2_v4"
+        },
+        "explanation": "A short, clean strike rings with inharmonic FM overtones, then gives way to a vast hall and echoes that bounce from side to side. The long pre-delay keeps the initial hit clear even as the space lingers for seconds. Hammer sharpens the strike, Bell Metal brightens the ring, Bell Tower lengthens the wash, and Distant Toll brings up the repeats.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -34.18322545264797,
+            "to": -26.687218586257615,
+            "level": {
+              "from": -12,
+              "to": -4.3
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 753
+        },
+        "latencyMs": 9819,
+        "retries": 0,
+        "costEstimate": 0.0143349
+      }
+    ]
+  },
+  {
+    "id": "pluck-imagery-1",
+    "createdAt": 1797771430501,
+    "kind": "new",
+    "text": "hailstones bouncing on a tin roof in a toy town",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-imagery-1_v1"
+        },
+        "explanation": "Tiny bursts of noise strike a short metallic ring, and uneven clusters of taps skip across the stereo field like hail on a miniature tin roof. Hailstones sharpens the impacts, while Tin Roof makes the metal ring longer and more brightly. Ricochet brings out the little rebounds, and Toy Town adds bright bell overtones and spreads the clatter across a small space.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -43.39267390539037,
+            "to": -25.50905661097928,
+            "level": {
+              "from": -12,
+              "to": 6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8581,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1052
+        },
+        "latencyMs": 12313,
+        "retries": 0,
+        "costEstimate": 0.0172909
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-imagery-1_v2"
+        },
+        "explanation": "Instead of metal strikes, a vowel wavetable over a soft sub makes each hailstone sound like a tiny rubber squeak. Irregular clusters of taps and short stereo echoes keep the bounce of hail hitting a roof. Hailstones sharpens the impact, Tin Roof brightens the space around it, Ricochet adds closer repeats, and Toy Town exaggerates the vowel sweep and plumps up the low end.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -33.96346178473092,
+            "to": -22.28061631539904,
+            "level": {
+              "from": -13,
+              "to": -1.2
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1177
+        },
+        "latencyMs": 14715,
+        "retries": 0,
+        "costEstimate": 0.0185769
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-imagery-1_v3"
+        },
+        "explanation": "Each hit keeps the sharp tick and hollow ring of hail on tin, but instead of scattering randomly, the impacts march through a fixed, syncopated toy-town tune. Tin Roof brings out the metallic ring, while Ice Pellets sharpens the initial crack and shortens the hit. Bouncing Eaves adds side-to-side echoes, and Toy Town brings up the little bell overtone and the space around it.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -37.51904275208224,
+            "to": -20.3114109265264,
+            "level": {
+              "from": -13,
+              "to": 4.3
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8600,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1164
+        },
+        "latencyMs": 14116,
+        "retries": 0,
+        "costEstimate": 0.0184489
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-imagery-1_v4"
+        },
+        "explanation": "Short metallic pings tumble in uneven clusters like hail bouncing on a toy tin roof, but their echoes cross a cavernous hall instead of dying just past the eaves. Hail Pellets sharpens the attack, and Tin Shingles makes the metal ring harder. Toy Streets sends the bounces farther across the stereo field, while Hail Cathedral stretches the already oversized reverb tail.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -40.63520576803506,
+            "to": -20.689896438058952,
+            "level": {
+              "from": -14,
+              "to": 6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 912
+        },
+        "latencyMs": 11510,
+        "retries": 0,
+        "costEstimate": 0.0159249
+      }
+    ]
+  },
+  {
+    "id": "pluck-imagery-2",
+    "createdAt": 1797771464555,
+    "kind": "new",
+    "text": "a music box found at the bottom of a frozen lake",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-imagery-2_v1"
+        },
+        "explanation": "A faint metal tick starts each note of a slow, repeating tune, then the bright edge falls away into a dark, watery tail. Tin Teeth brings out the pluck, Ice Lid muffles it further, and Lakebed lengthens and deepens the echoes. Tired Spring adds a slight pitch wobble and shortens the notes, like a worn mechanism running down.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -26.770494799295268,
+            "to": -18.004223037505692,
+            "level": {
+              "from": -14,
+              "to": -5.2
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8581,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1187
+        },
+        "latencyMs": 13821,
+        "retries": 0,
+        "costEstimate": 0.018640900000000002
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-imagery-2_v2"
+        },
+        "explanation": "Instead of struck metal tines, each note is a clipped choir vowel with a puff of breath an octave above. A steady, repeating tune keeps the wind-up feel, while dark echoes and a long reverb make it sound submerged. Ice Lid muffles the tune, Trapped Breath brings the puff forward, Lakebed deepens the space, and Frozen Spring makes the notes shorter and more sharply accented.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -33.07321870321843,
+            "to": -18.043245548400915,
+            "level": {
+              "from": -14,
+              "to": 1.1
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1034
+        },
+        "latencyMs": 12940,
+        "retries": 0,
+        "costEstimate": 0.017146900000000003
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-imagery-2_v3"
+        },
+        "explanation": "The bell and glass tones keep the music box’s metallic ring, but the melody moves backward in shape: each note swells into focus and cuts away instead of striking and decaying. Long steps and a full bar of silence let the muffled echoes hang beneath the ice. Ice Lid darkens the sound, Silver Teeth brings out the upper ring, Deep Water extends the echoes and reverb, and Undertow slows the swell and widens its sway.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8600,
+          "cachedInputTokens": 5469,
+          "outputTokens": 986
+        },
+        "latencyMs": 11974,
+        "retries": 0,
+        "costEstimate": 0.0166689
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-imagery-2_v4"
+        },
+        "explanation": "Bright metal tines pick out a winding melody, with a tiny mechanical tick at the start of each note. Instead of a muffled underwater wash, the box sounds inches from your ear, with almost no room around it. Frost sharpens the glint and Winding Key brings out the mechanism; Ice Cracks adds a short slap, while Glass Lid adds a little reflective space and stereo width.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -26.721439805807687,
+            "to": -18.054924061894038,
+            "level": {
+              "from": -13,
+              "to": -4.3
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 994
+        },
+        "latencyMs": 12284,
+        "retries": 0,
+        "costEstimate": 0.0167449
+      }
+    ]
+  },
+  {
+    "id": "pluck-rhythmic-1",
+    "createdAt": 1797771493067,
+    "kind": "new",
+    "text": "an interlocking marimba arpeggio in a fast triplet feel",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-rhythmic-1_v1"
+        },
+        "explanation": "A rounded wooden pluck has a brief upper partial and a soft mallet tick at each strike. The arpeggio alternates low and high notes while accenting every third step, so the two registers trade the beat in fast eighth-note triplets. Mallets sharpens the strike, Rosewood darkens the bars, Interlock widens the stereo spread and brings up the triplet echoes, and Ringing Bars lets the notes resonate longer.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -24.154982553502574,
+            "to": -18.000564296694552,
+            "level": {
+              "from": -13,
+              "to": -6.8
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8584,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1100
+        },
+        "latencyMs": 12835,
+        "retries": 0,
+        "costEstimate": 0.0177769
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-rhythmic-1_v2"
+        },
+        "explanation": "Instead of a pluck wavetable, two sine-like oscillators use a brief burst of FM for the mallet strike, then settle into a rounded ring. Fast eighth-note triplets alternate between registers, with staggered accents and quiet stereo echoes suggesting two interlocking hands. Hard Mallets sharpens the strike, Hollow Bars softens it and lengthens the ring, Crossed Hands spreads the voices and lifts the echoes, and Resonator Bells extends the tail.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8602,
+          "cachedInputTokens": 5469,
+          "outputTokens": 906
+        },
+        "latencyMs": 11218,
+        "retries": 0,
+        "costEstimate": 0.0158729
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-rhythmic-1_v3"
+        },
+        "explanation": "Short, woody strikes keep the marimba recognizable, but an eight-step accent and rest cycle slips across the fast triplet grid instead of regrouping on every beat. Octave jumps and quiet stereo echoes make the two registers sound like hands answering each other. Hard Mallets sharpens the strike, Wooden Bars brings out the lower ring, Crossed Hands widens the interplay, and Resonator Box gives the notes more room to ring.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8603,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1032
+        },
+        "latencyMs": 12548,
+        "retries": 0,
+        "costEstimate": 0.0171349
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-rhythmic-1_v4"
+        },
+        "explanation": "Short, woody strikes alternate between registers in fast eighth-note triplets, with staggered accents that suggest two players trading notes. Instead of a dry recital sound, the pattern throws dark ping-pong echoes into a nine-second hall, with enough pre-delay to keep the mallet attacks clear. Mallets sharpens the strike, Wood Grain softens the upper partials, Interlock spreads the answering echoes, and Triplet Wake lengthens and widens the wash.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8601,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1000
+        },
+        "latencyMs": 12250,
+        "retries": 0,
+        "costEstimate": 0.0168109
+      }
+    ]
+  },
+  {
+    "id": "pluck-rhythmic-2",
+    "createdAt": 1797771527177,
+    "kind": "new",
+    "text": "a clockwork percussion loop of clicks, knocks and tiny gongs",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-rhythmic-2_v1"
+        },
+        "explanation": "A straight sixteenth-note loop alternates short, high clicks with low hollow knocks and two longer metallic gong strikes. Escapement sharpens the clicks, while Wooden Cogs brings the knocks forward. Tiny Gongs adds metallic bite and ring, and Clock Case lets the whole mechanism resonate in a larger space.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -32.38010421251395,
+            "to": -19.28911290570708,
+            "level": {
+              "from": -12,
+              "to": 1.2
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8583,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1136
+        },
+        "latencyMs": 13996,
+        "retries": 0,
+        "costEstimate": 0.018134900000000002
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-rhythmic-2_v2"
+        },
+        "explanation": "Instead of layering click, wood, and gong sounds, one near-sine oscillator and a silent FM modulator make all three. The straight sixteenth-note loop uses short high ticks, low pitch-snapped knocks, and longer mid-high hits that let the inharmonic overtones ring. Ratchet sharpens the ticks, Hammer makes the knocks hit harder, Tiny Gongs adds metallic ring and length, and Brass Housing darkens the sound while emphasizing the filter resonance.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -24.01726937657298,
+            "to": -18.070669049261408,
+            "level": {
+              "from": -13,
+              "to": -7
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8601,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1169
+        },
+        "latencyMs": 14604,
+        "retries": 0,
+        "costEstimate": 0.0185009
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-rhythmic-2_v3"
+        },
+        "explanation": "Short noise bursts make the clicks, low plucks give the wooden knocks, and higher notes bring out the tiny metallic gongs. Instead of ticking evenly, the eleven-step loop lurches through swung gaps and sometimes drops a click, leaving the gongs to ring across the pulse. Escapement sharpens the ticks, Wooden Cogs brings the knocks forward, Brass Bells lets the gongs ring longer, and Loose Spring adds stereo wander and stray echoes.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -28.053428789710058,
+            "to": -19.886352922281905,
+            "level": {
+              "from": -12,
+              "to": -3.7
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8602,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1080
+        },
+        "latencyMs": 13361,
+        "retries": 0,
+        "costEstimate": 0.0176129
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "pluck-rhythmic-2_v4"
+        },
+        "explanation": "A rigid sixteenth-note loop alternates sharp clicks, low wooden knocks, and accented metallic pings. Instead of keeping the mechanism dry and close, a long cathedral tail blooms behind each strike while dotted echoes bounce across the stereo field. Escapement sharpens the clicks, Wooden Cogs thickens the knocks, Brass Bells brings out the gong ring, and Clock Tower makes the space and echoes swell.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -30.963572978182466,
+            "to": -19.24423131178327,
+            "level": {
+              "from": -15,
+              "to": -3.2
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8600,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1163
+        },
+        "latencyMs": 15263,
+        "retries": 0,
+        "costEstimate": 0.0184389
+      }
+    ]
+  },
+  {
+    "id": "fx-concrete-1",
+    "createdAt": 1797771548113,
+    "kind": "new",
+    "text": "a white noise riser that builds for several seconds",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-concrete-1_v1"
+        },
+        "explanation": "Hold a key and pure white noise swells from a muted hush to a bright rush over 4.8 seconds, with no pitched layer. Long Rise stretches the volume and filter sweeps together, White Crest brightens the peak, and Full Rush raises the level. Trailing Hiss softens the cutoff on key release and adds a little space.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -33.905936277603054,
+            "to": -18.005935505239446,
+            "level": {
+              "from": -12,
+              "to": 3.9
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8580,
+          "cachedInputTokens": 5469,
+          "outputTokens": 751
+        },
+        "latencyMs": 9312,
+        "retries": 0,
+        "costEstimate": 0.014278899999999999
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-concrete-1_v2"
+        },
+        "explanation": "The noise generator stays off: a noise-band wavetable phase-modulated by a silent chaos oscillator makes the hiss. Hold a note and the volume and filter open together over about five and a half seconds, turning a muffled rush into a bright wash. Long Climb stretches the build, White Crest brightens the peak, Grain Cloud roughens the hiss, and Wake extends the tail.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -38.26937528566729,
+            "to": -19.54439302650481,
+            "level": {
+              "from": -13,
+              "to": 6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 772
+        },
+        "latencyMs": 9753,
+        "retries": 0,
+        "costEstimate": 0.0145249
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-concrete-1_v3"
+        },
+        "explanation": "Pure white noise builds for about six seconds, but instead of one smooth sweep it comes in pulses that accelerate from slow gusts into a tight flutter. Whiteout brightens the hiss, and Gathering Gust stretches the buildup. Flutter makes the pulses deeper and faster, while Mist Trail leaves a longer wash after release.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -29.507735340496982,
+            "to": -18.225214829483622,
+            "level": {
+              "from": -12,
+              "to": -0.5
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 745
+        },
+        "latencyMs": 9553,
+        "retries": 0,
+        "costEstimate": 0.0142569
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-concrete-1_v4"
+        },
+        "explanation": "Hold one note for a 5.6-second rise in volume and brightness, sourced entirely from white noise. Instead of a dry sweep that cuts off at the peak, the rise spreads through stereo chorus and bouncing echoes, then hangs in a cathedral-sized tail. Higher Still slows the climb, White Crest brightens the peak, Spreading Plume widens the wash, and Aftercloud extends what lingers after release.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -32.269009312811484,
+            "to": -17.9690093749957,
+            "level": {
+              "from": -12,
+              "to": 2.3
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8597,
+          "cachedInputTokens": 5469,
+          "outputTokens": 776
+        },
+        "latencyMs": 10010,
+        "retries": 0,
+        "costEstimate": 0.0145629
+      }
+    ]
+  },
+  {
+    "id": "fx-concrete-2",
+    "createdAt": 1797771571945,
+    "kind": "new",
+    "text": "a descending laser zap with a fast pitch drop",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-concrete-2_v1"
+        },
+        "explanation": "Each note starts nearly two octaves high and dives to the played pitch in about 60 ms, with a bright FM bite that fades as the note falls. Plunge makes the drop faster and shallower, Beam adds harmonic edge, and Spark adds a flash of hiss and brightness at the attack. Afterglow adds a short echo and reverb tail.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -30.72476874271904,
+            "to": -18.98336944814026,
+            "level": {
+              "from": -12,
+              "to": 0
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8579,
+          "cachedInputTokens": 5469,
+          "outputTokens": 787
+        },
+        "latencyMs": 9468,
+        "retries": 0,
+        "costEstimate": 0.0146369
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-concrete-2_v2"
+        },
+        "explanation": "Instead of a clean electronic whistle, this zap starts with a metallic wavetable phase-modulated by a bell, giving it the bite of struck metal. A 72 ms envelope drops both oscillators together by nearly two octaves, preserving their tuning relationship through the dive. Freefall steepens the drop, Sparks adds a burst of hiss, Shrapnel roughens the metallic edge, and Afterglow lets the zap ring into short echoes.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -40.25334259691155,
+            "to": -22.366916553210263,
+            "level": {
+              "from": -12,
+              "to": 6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8597,
+          "cachedInputTokens": 5469,
+          "outputTokens": 732
+        },
+        "latencyMs": 9217,
+        "retries": 0,
+        "costEstimate": 0.014122899999999999
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-concrete-2_v3"
+        },
+        "explanation": "Instead of starting high and sweeping straight down, the zap kicks upward for 17 ms before plunging almost two octaves in 47 ms. Charge stretches and brightens the upward flick, while Plunge makes the fall faster and sharpens its initial edge. Beam Flicker chops the beam into more distinct pulses, and Afterimage leaves a trail of short echoes.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -30.309373764574318,
+            "to": -18.696889746502244,
+            "level": {
+              "from": -12,
+              "to": 0
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 772
+        },
+        "latencyMs": 10078,
+        "retries": 0,
+        "costEstimate": 0.0145249
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-concrete-2_v4"
+        },
+        "explanation": "A sharp laser zap dives two octaves in a fraction of a second, then ricochets across the stereo field and dissolves into an eleven-second reverb tail. The reverb’s pre-delay keeps the initial pitch drop clear. Beam sharpens the tone, Zap quickens the dive and adds bite, Ricochet brings up the repeats, and Afterglow widens and lengthens the wash.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -39.976238566459365,
+            "to": -24.06072947688373,
+            "level": {
+              "from": -12,
+              "to": 4.5
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8596,
+          "cachedInputTokens": 5469,
+          "outputTokens": 789
+        },
+        "latencyMs": 10407,
+        "retries": 0,
+        "costEstimate": 0.0146909
+      }
+    ]
+  },
+  {
+    "id": "fx-imagery-1",
+    "createdAt": 1797771603876,
+    "kind": "new",
+    "text": "a submarine sonar lost among curious whales",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-imagery-1_v1"
+        },
+        "explanation": "A bright sonar ping echoes across the stereo field, then longer notes swell into low, bending vowel tones like whales calling back. The sequence leaves gaps for the echoes and alternates short pings with longer calls. Sonar Beam sharpens the ping, Curious Pod exaggerates the whales’ pitch and vowel sweeps, Deep Water darkens and enlarges the space, and Lost Bearings makes the echoes linger and drift farther apart.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -31.842021538306025,
+            "to": -18.120350305773286,
+            "level": {
+              "from": -14,
+              "to": -0.2
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8577,
+          "cachedInputTokens": 5469,
+          "outputTokens": 995
+        },
+        "latencyMs": 12167,
+        "retries": 0,
+        "costEstimate": 0.016712900000000003
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-imagery-1_v2"
+        },
+        "explanation": "Instead of clean sonar tones and vocal whale calls, a resonant filter makes bursts of noise ring like pings, and a low comb wavetable bends into hollow replies. Short pulses alternate with longer, wavering answers that drift across the stereo field. Beacon sharpens the pings, Curious Pod brings the bending replies forward, Abyss darkens and deepens the space, and Lost Signal sends the echoes farther afield.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -49.11278712388537,
+            "to": -30.122822310289212,
+            "level": {
+              "from": -13,
+              "to": 6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8595,
+          "cachedInputTokens": 5469,
+          "outputTokens": 928
+        },
+        "latencyMs": 11332,
+        "retries": 0,
+        "costEstimate": 0.0160789
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-imagery-1_v3"
+        },
+        "explanation": "A clear sonar tone and a low, vowel-like whale voice keep their underwater character, but instead of repeating fixed pings, they glide together through two uneven phrases with pauses between them. Beacon brings the ringing signal forward, while Curiosity makes the lower voice bend and change vowels more noticeably. Undertow slows the swells and stretches the glides, and Lost at Sea lets the calls trail into darker echoes.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8596,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1042
+        },
+        "latencyMs": 13584,
+        "retries": 0,
+        "costEstimate": 0.0172209
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-imagery-1_v4"
+        },
+        "explanation": "A bright sonar ping gives way to lower, bending vowel tones, with gaps in the pattern that leave room for the whales to answer. Instead of echoing across open water, everything sounds as if it’s coming through a speaker inside the submarine: close, slightly saturated, and backed by a short metallic slap. Sonar Pulse sharpens the ping, Curious Whales brings the calls forward and deepens their bends, Steel Hull thickens the slap, and Listening Port opens up the stereo image without adding a long tail.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -27.86442621374978,
+            "to": -18.487881525761853,
+            "level": {
+              "from": -12,
+              "to": -2.1
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8594,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1021
+        },
+        "latencyMs": 13010,
+        "retries": 0,
+        "costEstimate": 0.017006900000000002
+      }
+    ]
+  },
+  {
+    "id": "fx-imagery-2",
+    "createdAt": 1797771633655,
+    "kind": "new",
+    "text": "a haunted elevator stopping between two floors",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-imagery-2_v1"
+        },
+        "explanation": "A low motor hum slides upward, shudders, then cuts out with a scrape of metal. After a beat of silence, a thin arrival chime rings in the empty shaft, even though the car never reaches a floor. Hoist Cable exaggerates the slide and vibration, Brake Shoe roughens the stop, False Chime brings out the metallic strike, and Empty Shaft lengthens the reflections.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8577,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1015
+        },
+        "latencyMs": 12331,
+        "retries": 0,
+        "costEstimate": 0.0169129
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-imagery-2_v2"
+        },
+        "explanation": "Instead of a motor or rattling cables, a wordless choir and a glass tone a semitone above it make the elevator feel haunted. On each note, both layers sag in pitch and settle into a held dissonance. Stalled Car deepens and prolongs the sag, Between Floors brings the glass note forward, Passengers makes the choir shift and thicken, and Empty Shaft lengthens the reflections.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8595,
+          "cachedInputTokens": 5469,
+          "outputTokens": 823
+        },
+        "latencyMs": 10320,
+        "retries": 0,
+        "costEstimate": 0.0150289
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-imagery-2_v3"
+        },
+        "explanation": "A low motor hum and a sour metallic overtone bend against each other inside a dark shaft. Instead of moving up or down and stopping, the sequence rocks between two pitches in progressively shorter, softer swells, then hangs in silence before trying again. Counterweight exaggerates the opposing bends, Steel Doors brings out the metal, Dead Floor softens the onset and lets the notes linger, and Empty Shaft lengthens the cabin’s echoes and reverb.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8596,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1003
+        },
+        "latencyMs": 12773,
+        "retries": 0,
+        "costEstimate": 0.016830900000000003
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-imagery-2_v4"
+        },
+        "explanation": "A metallic scrape slides down into a stalled motor hum, but instead of trapping it in a cramped elevator, the chorus and long stereo echoes throw it into a cavernous space. Brake Shoes roughens the scrape, while Suspended Car deepens the trembling hum. Vanishing Shaft lengthens the reverb, and Phantom Floors makes the echoes brighter and more persistent.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -30.38220032655788,
+            "to": -18.16119444353212,
+            "level": {
+              "from": -15,
+              "to": -2.6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8594,
+          "cachedInputTokens": 5469,
+          "outputTokens": 820
+        },
+        "latencyMs": 10741,
+        "retries": 0,
+        "costEstimate": 0.014996899999999999
+      }
+    ]
+  },
+  {
+    "id": "fx-rhythmic-1",
+    "createdAt": 1797771665640,
+    "kind": "new",
+    "text": "a stuttering computer printing random beeps in bursts",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-rhythmic-1_v1"
+        },
+        "explanation": "Dry pulse beeps and tiny noise ticks fire in short packets, with randomized pitches and skipped notes between hard pauses. Stutter chops each beep faster and deeper, while Print Head emphasizes the click at its start. Error Codes adds an erratic digital overtone, and Buffer Spill lets short repeats leak into the gaps.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -25.099258010331546,
+            "to": -18.090460503386492,
+            "level": {
+              "from": -14,
+              "to": -6.9
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8580,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1118
+        },
+        "latencyMs": 13375,
+        "retries": 0,
+        "costEstimate": 0.0179489
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-rhythmic-1_v2"
+        },
+        "explanation": "Neither oscillator is audible: a resonant band-pass filter squeezes raw noise into raspy, pitched beeps instead of clean digital tones. A randomized arpeggio spits out tight clusters of chirps separated by short gaps. Paper Jam makes the bursts choppier, Error Codes widens the pitch jumps, Toner Dust trades ringing for hiss, and Carbon Copies adds quick stereo repeats.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -46.275416096648854,
+            "to": -28.090245661647742,
+            "level": {
+              "from": -12,
+              "to": 6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1152
+        },
+        "latencyMs": 13888,
+        "retries": 0,
+        "costEstimate": 0.0183249
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-rhythmic-1_v3"
+        },
+        "explanation": "Dry digital beeps keep the computer-printer tone, but instead of random bursts they rise and fall in an exact, uninterrupted stream of sixteenths. Print Head sharpens each beep’s onset, Ink Ribbon adds grit, and Paper Feed deepens the smooth timbre and stereo motion. Carbon Copy adds clocked echoes without breaking the steady pulse.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -26.249290716595507,
+            "to": -18.08842388491608,
+            "level": {
+              "from": -12,
+              "to": -3.8
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 942
+        },
+        "latencyMs": 11889,
+        "retries": 0,
+        "costEstimate": 0.0162269
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-rhythmic-1_v4"
+        },
+        "explanation": "Short digital beeps skip between pitches in uneven bursts, like a computer printing in fits and starts. Instead of a close, dry machine sound, each burst throws stereo echoes into a vast hall; the late reverb leaves the first clicks sharp and fills the gaps after them. Buffer Jam makes the beeps flicker and vary in tone, Print Head sharpens their click, Carbon Copy adds repeats, and Paper Hall lengthens and widens the wash.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -32.646090264990725,
+            "to": -18.13404130335205,
+            "level": {
+              "from": -14,
+              "to": 0.6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8597,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1153
+        },
+        "latencyMs": 14371,
+        "retries": 0,
+        "costEstimate": 0.018332900000000003
+      }
+    ]
+  },
+  {
+    "id": "fx-rhythmic-2",
+    "createdAt": 1797771692843,
+    "kind": "new",
+    "text": "a spaceship engine throbbing faster and slower",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-rhythmic-2_v1"
+        },
+        "explanation": "A low drone mixes a steady sub rumble with a gritty growl and a hiss that swells on each throb. A slow LFO speeds up and slows down the pulse without retriggering the note. Throttle raises the baseline speed and adds grit, while Reactor Cycle makes the acceleration and slowdown more pronounced. Hull Rattle roughens the pulse, and Engine Bay lets it resonate in a larger chamber.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8579,
+          "cachedInputTokens": 5469,
+          "outputTokens": 866
+        },
+        "latencyMs": 10405,
+        "retries": 0,
+        "costEstimate": 0.0154269
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-rhythmic-2_v2"
+        },
+        "explanation": "Instead of machinery or exhaust noise, a low choir and an octave-down vowel layer make the engine sound like a giant throat. A slow sine wave speeds up and slows down the volume pulse continuously while the pitch holds steady. Throttle sets the pace and widens the speed swing, Thrust makes each pulse hit harder, Hull brings out the darker lower voice, and Deep Space lengthens and widens the tail.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8597,
+          "cachedInputTokens": 5469,
+          "outputTokens": 869
+        },
+        "latencyMs": 10797,
+        "retries": 0,
+        "costEstimate": 0.0154929
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-rhythmic-2_v3"
+        },
+        "explanation": "A deep engine drone throbs at one speed for a moment, then lurches into another instead of smoothly speeding up and slowing down. Gear Skip makes those jumps wider and more frequent, while Afterburner adds a brighter, rougher edge. Hull Shake deepens the bass pulse, and Exhaust Trail adds a wash of noise and space behind it.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 853
+        },
+        "latencyMs": 11147,
+        "retries": 0,
+        "costEstimate": 0.0153349
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fx-rhythmic-2_v4"
+        },
+        "explanation": "A slow LFO speeds up and slows down the pulse of a steady, low engine rumble. Instead of a dry mechanical throb, the engine rings out as if inside a vast cathedral, with dark stereo echoes trailing each pulse. Throttle pushes the pulse faster and widens its speed swings, while Pistons deepens the throb. Cathedral Hull opens up the space, and Flight Trail brings the echoes forward.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8596,
+          "cachedInputTokens": 5469,
+          "outputTokens": 846
+        },
+        "latencyMs": 11502,
+        "retries": 0,
+        "costEstimate": 0.015260899999999999
+      }
+    ]
+  },
+  {
+    "id": "lang-en-1",
+    "createdAt": 1797771718565,
+    "kind": "new",
+    "text": "warm sunlight through the windows of an empty library",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-en-1_v1"
+        },
+        "explanation": "A soft, warm pad with a hollow wooden undertone blooms gently into a quiet room, with no repeating rhythm. Sunbeam lets more light through the filter, while Oak Shelves brings out the woodier layer and adds a touch of saturation. Dust Motes adds a faint grain and slow timbral movement, and Empty Aisles widens the voices and lets the room linger.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8579,
+          "cachedInputTokens": 5469,
+          "outputTokens": 810
+        },
+        "latencyMs": 9953,
+        "retries": 0,
+        "costEstimate": 0.014866899999999999
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-en-1_v2"
+        },
+        "explanation": "Instead of literal room sounds or a layered acoustic pad, two sine waves use gentle FM to make a soft electric tone with a golden edge that fades as the note settles. Sunbeam brings out that glow, while Oak Shelves adds mild saturation and softens the highs. Tall Windows widens the stereo image and gives the reverb more room to open, while Empty Aisles lets the notes and their reflections linger.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8597,
+          "cachedInputTokens": 5469,
+          "outputTokens": 744
+        },
+        "latencyMs": 9220,
+        "retries": 0,
+        "costEstimate": 0.0142429
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-en-1_v3"
+        },
+        "explanation": "Warm, soft-edged notes keep the library quiet in tone, but instead of hanging still, they skip up and down in swung sixteenths with a gap that lets the room ring. Sunbeams brightens each attack, and Windowpanes deepens the rhythmic pulse and side-to-side sway. Paper Dust adds a soft grain and hollow body, while Empty Aisles lets the echoes travel farther.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1005
+        },
+        "latencyMs": 12407,
+        "retries": 0,
+        "costEstimate": 0.016854900000000003
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-en-1_v4"
+        },
+        "explanation": "A softly swelling pad with a woody undertone keeps the warmth of sunlight on the shelves. Instead of a quiet library room, the sound opens into a cathedral-sized tail, with dark echoes crossing the stereo field behind the dry notes. Sunbeam brightens the tone and Oak Shelves brings out the woody layer and saturation; Dust Motes thickens the chorus and echoes, while Tall Windows lengthens the gap before the reverb and extends its tail.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8596,
+          "cachedInputTokens": 5469,
+          "outputTokens": 818
+        },
+        "latencyMs": 10462,
+        "retries": 0,
+        "costEstimate": 0.0149809
+      }
+    ]
+  },
+  {
+    "id": "lang-en-2",
+    "createdAt": 1797771751843,
+    "kind": "new",
+    "text": "a mischievous little creature hopping across wet stones",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-en-2_v1"
+        },
+        "explanation": "Short hollow taps land with a glassy splash, while quick downward pitch flicks and gaps in the sequence make the creature sound like it’s picking its way across slick stones. Little Paws exaggerates the pitch flick, and Stepping Stones brings out the hard tap and the brief splash of noise. Puddle Splash adds brighter droplets and wetter reflections, while Sneaky Grin makes each hop vary more in tone and stereo position.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -28.329612231038762,
+            "to": -18.125524000948932,
+            "level": {
+              "from": -13,
+              "to": -2.7
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8580,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1209
+        },
+        "latencyMs": 14437,
+        "retries": 0,
+        "costEstimate": 0.0188589
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-en-2_v2"
+        },
+        "explanation": "Instead of footsteps or splashes, each hop is a pitched FM chirp that bends upward as its bright edge fades. The swung sequence skips over two rests, with a high last hop that sometimes drops out. Spring Heels exaggerates the pitch scoop, Side Eye gives the chirps more bite, Slick Stones lets them ring a little brighter and longer, and Puddle Rings spreads the echoes.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -25.836507843730605,
+            "to": -18.106323479866834,
+            "level": {
+              "from": -13,
+              "to": -5.2
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1034
+        },
+        "latencyMs": 12636,
+        "retries": 0,
+        "costEstimate": 0.0171449
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-en-2_v3"
+        },
+        "explanation": "A small, hollow tone with a glassy edge keeps the wet-stone sound, but tied notes make the creature skid from pitch to pitch instead of landing in separate hops. Slick Stones lengthens the slides and widens the sway, while Wet Glint brings out the glassy octave. Little Trickster makes the timbre less predictable, and Puddles adds more echo and reverb.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 994
+        },
+        "latencyMs": 12298,
+        "retries": 0,
+        "costEstimate": 0.016746900000000002
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-en-2_v4"
+        },
+        "explanation": "Short, rubbery plucks with a damp little tick hop in uneven bursts. Instead of a close-up splash, each landing ricochets through an enormous grotto, trailing stereo echoes and a long, wavering wash. Pounce exaggerates the pitch flick, Wet Stones sharpens the landing, Skitter brings up the ricochets, and Hidden Grotto deepens and darkens the tail.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -28.032705449217563,
+            "to": -18.092184885128066,
+            "level": {
+              "from": -15,
+              "to": -5
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8597,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1023
+        },
+        "latencyMs": 13223,
+        "retries": 0,
+        "costEstimate": 0.0170329
+      }
+    ]
+  },
+  {
+    "id": "lang-it-1",
+    "createdAt": 1797771788373,
+    "kind": "new",
+    "text": "una piazza d'estate al tramonto, con le rondini che volano basse",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-it-1_v1"
+        },
+        "explanation": "Stridii brevi e acuti attraversano la piazza da un lato all’altro, con picchiate legate e pause irregolari tra un passaggio e l’altro. Un soffio leggero e poche riflessioni scure suggeriscono l’aria della sera e le facciate di pietra. Rondini accentua i richiami, Volo radente allunga le scivolate e allarga le traiettorie, Pietra calda avvicina le riflessioni e Ultima luce smorza gli acuti lasciando emergere il soffio.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -36.96069523904655,
+            "to": -18.04999336632474,
+            "level": {
+              "from": -15,
+              "to": 4
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8588,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1224
+        },
+        "latencyMs": 14530,
+        "retries": 0,
+        "costEstimate": 0.0190249
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-it-1_v2"
+        },
+        "explanation": "Niente cinguettii o rumori di piazza: due oscillatori FM fanno risuonare un vetro caldo, con note che scendono appena d’intonazione e attraversano lo stereo come rondini in volo basso. L’arpeggio sale e scende a piccoli gruppi, lasciando pause in cui si sentono gli echi. Rondini accentua le picchiate e i passaggi laterali, Ultimo Sole accende i riflessi del vetro, Piazza allarga lo spazio e Calura smussa gli attacchi metallici lasciando durare di più le note.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -36.53480956358066,
+            "to": -18.519530516923204,
+            "level": {
+              "from": -14,
+              "to": 4.1
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8606,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1074
+        },
+        "latencyMs": 13688,
+        "retries": 0,
+        "costEstimate": 0.0175609
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-it-1_v3"
+        },
+        "explanation": "Un timbro caldo d’ancia, sostenuto da un pad morbido, lascia risuonare l’accordo come sotto i portici al tramonto. Invece di imitare le traiettorie delle rondini con saliscendi di note, la sequenza ribatte lo stesso accordo a gruppi di tre, con una pausa regolare. Rondini accentua il tremolo e il movimento stereo, Ultimo sole schiarisce il timbro, Pietra calda dà corpo all’accordo e Portici allunga la risonanza della piazza.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8607,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1052
+        },
+        "latencyMs": 12839,
+        "retries": 0,
+        "costEstimate": 0.0173429
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-it-1_v4"
+        },
+        "explanation": "Un timbro caldo d’ancia fa da corpo a fischi brevi che scendono e attraversano la piazza come rondini in volo radente. Invece dell’acustica aperta di una piazza, gli echi alternati e il lungo riverbero fanno sentire una volta di pietra immaginaria sopra il tramonto. Tramonto scalda il timbro e Volo radente accentua le picchiate e i passaggi laterali; Pietra sonora fa risaltare gli echi e Cielo di volta prolunga e allarga la coda.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -29.190999279986812,
+            "to": -18.02891354027423,
+            "level": {
+              "from": -14,
+              "to": -2.8
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8605,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1166
+        },
+        "latencyMs": 15145,
+        "retries": 0,
+        "costEstimate": 0.018478900000000003
+      }
+    ]
+  },
+  {
+    "id": "lang-it-2",
+    "createdAt": 1797771820187,
+    "kind": "new",
+    "text": "un basso gommoso che rimbalza come una palla in un corridoio",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-it-2_v1"
+        },
+        "explanation": "Un basso rotondo con un piccolo scatto d’intonazione all’attacco imita il tonfo di una palla di gomma; la sequenza avvicina i colpi e li rende via via più deboli. Gomma accentua lo scatto e la risonanza, mentre Palla dà più corpo al tonfo. Rimbalzo infittisce gli echi tra le pareti e Corridoio allunga la coda del riverbero.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8588,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1044
+        },
+        "latencyMs": 12510,
+        "retries": 0,
+        "costEstimate": 0.0172249
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-it-2_v2"
+        },
+        "explanation": "Il colpo nasce dalla modulazione di fase, non da una coppia di oscillatori miscelati: il secondo oscillatore non si sente direttamente e rende più brillante solo l’attacco. Una breve discesa d’intonazione e quattro colpi sempre più ravvicinati e deboli evocano una palla che perde slancio. Gomma arrotonda il basso e lo fa durare di più, Rimbalzo accentua la discesa d’intonazione e Pavimento indurisce l’impatto. Corridoio allunga e mette in risalto le riflessioni tra le pareti.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -24.98936556440286,
+            "to": -18.08384410183043,
+            "level": {
+              "from": -12,
+              "to": -5
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8606,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1075
+        },
+        "latencyMs": 13353,
+        "retries": 0,
+        "costEstimate": 0.0175709
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-it-2_v3"
+        },
+        "explanation": "Invece di scandire una serie di colpi, il basso resta tondo e sostenuto: tenendo premuta una nota, il timbro si comprime e si distende al rallentatore, come una palla vista da vicino. Gomma accentua la deformazione del timbro e Palla allarga il movimento del filtro e la piccola flessione d’intonazione all’attacco. Corridoio mette in risalto le riflessioni, mentre In fondo accentua l’oscillazione stereo e di volume e scurisce il suono.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -11.021754091475783,
+            "to": -17.52430789599879,
+            "level": {
+              "from": -12,
+              "to": -19
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8607,
+          "cachedInputTokens": 5469,
+          "outputTokens": 851
+        },
+        "latencyMs": 11645,
+        "retries": 0,
+        "costEstimate": 0.0153329
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-it-2_v4"
+        },
+        "explanation": "È un basso tondo e gommoso: a ogni colpo il filtro scatta e l’intonazione ricade appena, mentre le note più deboli imitano i rimbalzi successivi. Il corridoio è immaginato con pareti imbottite: suono quasi asciutto, al centro e senza echi. Gomma rinforza il sub, Rimbalzo accentua lo scatto, Palla rende più elastici timbro e passaggi tra le note, e Pareti Imbottite elimina l’ultima traccia di riverbero aggiungendo saturazione.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -24.203265491461245,
+            "to": -18.169764239498647,
+            "level": {
+              "from": -12,
+              "to": -5.8
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8605,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1059
+        },
+        "latencyMs": 14269,
+        "retries": 0,
+        "costEstimate": 0.0174089
+      }
+    ]
+  },
+  {
+    "id": "lang-fr-1",
+    "createdAt": 1797771852850,
+    "kind": "new",
+    "text": "une forêt sous la neige où les branches craquent doucement",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-fr-1_v1"
+        },
+        "explanation": "De petits éclats de bruit ouvrent chaque craquement, puis laissent entendre une résonance de bois creux, vite étouffée comme sous la neige. Les silences et les déclenchements irréguliers laissent chaque branche craquer à son tour, tantôt à gauche, tantôt à droite. Poudreuse assourdit le son, Brindilles accentue les craquements, Bois gelé renforce la résonance du bois et Sous-bois élargit l’espace entre les arbres.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -44.05634031377638,
+            "to": -24.62446382340999,
+            "level": {
+              "from": -15,
+              "to": 4.6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8581,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1151
+        },
+        "latencyMs": 13741,
+        "retries": 0,
+        "costEstimate": 0.018280900000000003
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-fr-1_v2"
+        },
+        "explanation": "Plutôt que d’imiter le bois avec du bruit, cette forêt fait craquer de fines lames de verre : une brève poussée de FM à l’attaque laisse place à une résonance feutrée. Branches accentue les petits craquements et Neige en étouffe les aigus. Sous-bois élargit l’espace autour des notes, tandis que Givre rend leur résonance plus cristalline.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -45.8347061267898,
+            "to": -25.427619877720613,
+            "level": {
+              "from": -16,
+              "to": 4.6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 839
+        },
+        "latencyMs": 10334,
+        "retries": 0,
+        "costEstimate": 0.0151969
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-fr-1_v3"
+        },
+        "explanation": "Le bois sonne mat, avec un bref filet de bruit à l’attaque pour évoquer une branche qui cède doucement sous la neige. Au lieu de surgir au hasard, les craquements dessinent un motif régulier de huit pas, avec trois silences qui reviennent toujours au même endroit. Bois gelé renforce le creux et le craquement, tandis que Neige fraîche étouffe les aigus. Branches souples prolonge les notes et accentue leur balancement stéréo, tandis que Clairière agrandit l’espace autour d’elles.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -34.1010729749147,
+            "to": -19.081503974228987,
+            "level": {
+              "from": -16,
+              "to": -0.9
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8600,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1047
+        },
+        "latencyMs": 13059,
+        "retries": 0,
+        "costEstimate": 0.0172789
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-fr-1_v4"
+        },
+        "explanation": "Un bref souffle de bruit fend chaque note creuse, comme une brindille qui cède doucement. Au lieu d’être étouffés par la neige, les craquements rebondissent dans une immense voûte réverbérante, avec des échos qui passent d’un côté à l’autre. Brindilles souligne le craquement, Poudreuse en adoucit les aigus, Clairière agrandit la résonance et Branches lointaines prolonge les échos.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -35.8468028537467,
+            "to": -21.689649481031353,
+            "level": {
+              "from": -16,
+              "to": -1.6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 845
+        },
+        "latencyMs": 11398,
+        "retries": 0,
+        "costEstimate": 0.0152549
+      }
+    ]
+  },
+  {
+    "id": "lang-fr-2",
+    "createdAt": 1797771886652,
+    "kind": "new",
+    "text": "des gouttes de pluie qui dansent sur les vitres d'un vieux café",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-fr-2_v1"
+        },
+        "explanation": "De petits impacts secs font résonner la vitre, tantôt à gauche, tantôt à droite, avec des silences et des grappes de gouttes. Vitres accentue le tintement du verre, tandis qu’Averse fait ressortir les éclaboussures et les disperse dans la stéréo. Rebonds prolonge les petits échos et Vieux café ajoute une résonance chaude et feutrée, comme si on écoutait la pluie depuis l’intérieur.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -46.12682246892786,
+            "to": -26.584372272667817,
+            "level": {
+              "from": -16,
+              "to": 3.7
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8586,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1119
+        },
+        "latencyMs": 14278,
+        "retries": 0,
+        "costEstimate": 0.0179709
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-fr-2_v2"
+        },
+        "explanation": "Au lieu d’imiter le verre avec des tintements, une anche d’accordéon doublée d’un petit orgue joue les gouttes. L’arpège monte et redescend avec du swing, des accents et des silences qui évoquent les impacts irréguliers sur la vitre. Buée voile le timbre et adoucit la pièce, tandis qu’Averse éparpille les notes et prolonge les échos. Vieux comptoir fait ressortir l’orgue et son tremblement, et Gouttes sur la vitre raccourcit les notes tout en accentuant leur attaque.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8604,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1080
+        },
+        "latencyMs": 14817,
+        "retries": 0,
+        "costEstimate": 0.0176169
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-fr-2_v3"
+        },
+        "explanation": "Le timbre garde le tintement du verre dans l’acoustique feutrée d’un vieux café. Au lieu de crépiter, les gouttes se fondent en vagues d’accords qui descendent lentement et se recouvrent. Buée voile les aigus, Reflets avive le tintement, Filets de pluie allonge les fondus et accentue leur balancement, et Fond du café ajoute de la résonance à la pièce.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -25.18814125732301,
+            "to": -18.037266871114106,
+            "level": {
+              "from": -14,
+              "to": -6.8
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8605,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1006
+        },
+        "latencyMs": 12996,
+        "retries": 0,
+        "costEstimate": 0.016878900000000002
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-fr-2_v4"
+        },
+        "explanation": "Des notes vitreuses et brèves dansent sur un arpège irrégulier, avec des accents et des silences qui évoquent les gouttes sur la vitre. Au lieu de résonner dans un petit café, elles se répondent d’un côté à l’autre sous une verrière immense, dans une longue réverbération. Perles rend l’impact plus net, Buée adoucit les aigus, Ruisselets prolonge les échos et Verrière allonge et élargit la traîne.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -34.033704954882616,
+            "to": -18.084844250397314,
+            "level": {
+              "from": -13,
+              "to": 3
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8603,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1060
+        },
+        "latencyMs": 15177,
+        "retries": 0,
+        "costEstimate": 0.0174149
+      }
+    ]
+  },
+  {
+    "id": "lang-es-1",
+    "createdAt": 1797771917885,
+    "kind": "new",
+    "text": "un faro solitario en medio de una tormenta de invierno",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-es-1_v1"
+        },
+        "explanation": "Sobre un viento continuo de ráfagas irregulares, una nota grave y hueca emerge y se desvanece con cada vuelta del faro. Haz giratorio realza esa señal y acentúa su barrido estéreo; Vendaval hace más fuertes y marcadas las ráfagas. Escarcha vuelve el siseo más cortante y Costa desierta alarga los ecos y la reverberación.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -11.73395851704013,
+            "to": -17.99891084460136,
+            "level": {
+              "from": -13,
+              "to": -19.3
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8583,
+          "cachedInputTokens": 5469,
+          "outputTokens": 885
+        },
+        "latencyMs": 10484,
+        "retries": 0,
+        "costEstimate": 0.015624899999999999
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-es-1_v2"
+        },
+        "explanation": "En vez de imitar el viento y las olas con ruido, una campana y una capa de vidrio convierten la tormenta en un temblor de armónicos. Una nota aislada regresa cada dos compases, hinchándose como el haz de un faro al pasar. Haz del faro acentúa el destello y Escarcha realza el filo cristalino. Vendaval agita el timbre y lo desplaza en estéreo, mientras Mar oscuro alarga la reverberación y oscurece los ecos.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -24.36441912614198,
+            "to": -18.039789860647893,
+            "level": {
+              "from": -13,
+              "to": -6.6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8601,
+          "cachedInputTokens": 5469,
+          "outputTokens": 926
+        },
+        "latencyMs": 11426,
+        "retries": 0,
+        "costEstimate": 0.0160709
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-es-1_v3"
+        },
+        "explanation": "En vez de girar despacio, el faro lanza dos destellos de vidrio seguidos de un pulso más largo, con silencios en los que aún se oye la cola. Haz helado afila los destellos y Ventisca hace que el siseo y el filtro cambien a saltos. Acantilado refuerza el cuerpo grave y Mar de invierno alarga la estela de ecos y reverberación.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -40.17852728346214,
+            "to": -21.985476019165898,
+            "level": {
+              "from": -14,
+              "to": 4.3
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8602,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1164
+        },
+        "latencyMs": 14054,
+        "retries": 0,
+        "costEstimate": 0.0184529
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-es-1_v4"
+        },
+        "explanation": "Un tono grave y sostenido gana brillo y se apaga lentamente, como el haz de un faro que vuelve a pasar entre ráfagas de nieve. En vez de abrirse sobre el mar, la escena se oye desde dentro de una caseta: centrada, casi seca y con un reflejo muy corto. Haz acentúa el giro y Ventisca levanta las ráfagas; Cristal helado aviva el reflejo y Caseta añade saturación y un poco de resonancia de cuarto.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8600,
+          "cachedInputTokens": 5469,
+          "outputTokens": 896
+        },
+        "latencyMs": 12355,
+        "retries": 0,
+        "costEstimate": 0.0157689
+      }
+    ]
+  },
+  {
+    "id": "lang-es-2",
+    "createdAt": 1797771946099,
+    "kind": "new",
+    "text": "campanas de cristal que suben y bajan como una escalera",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-es-2_v1"
+        },
+        "explanation": "Campanas de cristal con un ataque nítido y una resonancia que se desvanece mientras el arpegio sube y baja por seis notas consecutivas, en corcheas regulares. Cristal realza el brillo y Peldaños recorta las colas para distinguir cada nota. Repique acentúa el golpe y prolonga la resonancia, mientras que Hueco de escalera añade eco y profundidad.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8584,
+          "cachedInputTokens": 5469,
+          "outputTokens": 900
+        },
+        "latencyMs": 11325,
+        "retries": 0,
+        "costEstimate": 0.0157769
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-es-2_v2"
+        },
+        "explanation": "En vez de usar tablas de campana o cristal, dos osciladores de subgrave generan por FM un golpe de parciales brillantes que se apagan antes que la nota. El arpegio sube y baja por seis notas consecutivas en corcheas rectas, como si pisara un peldaño a la vez. Facetas acentúa el repique, Peldaños separa las notas, Destello añade brillo y Bóveda de cristal alarga la reverberación.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8602,
+          "cachedInputTokens": 5469,
+          "outputTokens": 871
+        },
+        "latencyMs": 10893,
+        "retries": 0,
+        "costEstimate": 0.0155229
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-es-2_v3"
+        },
+        "explanation": "Cada nota arranca con un golpe de cristal y, en vez de recorrer peldaños discretos, se desliza suavemente hacia arriba y hacia abajo mientras resuena. Peldaños amplía y acelera ese vaivén; Cristal realza el brillo y Repique acentúa el golpe inicial. Hueco de escalera prolonga la reverberación y deja oír más ecos.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -34.79206535314919,
+            "to": -21.49206520598627,
+            "level": {
+              "from": -13,
+              "to": 0.3
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8603,
+          "cachedInputTokens": 5469,
+          "outputTokens": 840
+        },
+        "latencyMs": 10592,
+        "retries": 0,
+        "costEstimate": 0.0152149
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-es-2_v4"
+        },
+        "explanation": "Las campanas de cristal suben y bajan a corcheas rectas, un peldaño por nota. En vez de una resonancia amplia y luminosa, suenan muy cerca, con un eco cortísimo y una saturación que les da un borde áspero. Arista acentúa el brillo del golpe, Peldaño recorta la cola, Barandilla añade aspereza y Hueco de escalera refuerza el rebote de las paredes.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -43.493992178312595,
+            "to": -24.67436214459469,
+            "level": {
+              "from": -13,
+              "to": 6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8601,
+          "cachedInputTokens": 5469,
+          "outputTokens": 879
+        },
+        "latencyMs": 11717,
+        "retries": 0,
+        "costEstimate": 0.0156009
+      }
+    ]
+  },
+  {
+    "id": "lang-de-1",
+    "createdAt": 1797771979853,
+    "kind": "new",
+    "text": "ein verlassener Jahrmarkt, auf dem nachts das Karussell weiterläuft",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-de-1_v1"
+        },
+        "explanation": "Eine leicht verstimmte Jahrmarktsorgel spielt einen kurzen Mollwalzer, der unermüdlich von vorn beginnt. Die Melodie schwillt an, wandert durchs Stereobild und wird wieder leiser, als drehe sich die Orgel auf dem Karussell mit. Drehorgel bringt den hellen Pfeifenton nach vorn, Rost verstärkt das Kratzen und Leiern, Karussellrunde betont das Vorbeiziehen und Leerer Platz lässt den Klang dunkler und länger nachhallen.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8586,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1151
+        },
+        "latencyMs": 14336,
+        "retries": 0,
+        "costEstimate": 0.018290900000000002
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-de-1_v2"
+        },
+        "explanation": "Der Walzertakt dreht unbeirrt seine Runden, doch statt einer Jahrmarktsorgel erklingen gläserne FM-Töne mit einem kurzen metallischen Anschlag. Blechpferde verschärft den Anschlag, während Lose Achse die Töne stärker in der Tonhöhe und im Stereobild schwanken lässt. Letzte Glühbirne verdunkelt den Klang, und Leerer Platz lässt die Echos länger über den verlassenen Platz ziehen.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8604,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1143
+        },
+        "latencyMs": 14672,
+        "retries": 0,
+        "costEstimate": 0.0182469
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-de-1_v3"
+        },
+        "explanation": "Eine matte Jahrmarktsorgel mit dünnem Glockenanschlag spielt keinen gleichmäßigen Walzer: Die Elf-Schritt-Figur stockt, setzt zweimal kurz an und lässt einzelne Töne unerwartet lange stehen. Rost verstärkt das Eiern der Tonhöhe und die Sättigung, während Lichterkette den Glockenanschlag hervorholt. Geisterpferde lässt Lautstärke und Stereoposition sprunghafter wechseln, und Leerer Platz zieht einen längeren, dunkleren Hall hinter den Tönen her.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -24.67751214327625,
+            "to": -18.017519348924452,
+            "level": {
+              "from": -14,
+              "to": -7.3
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8605,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1110
+        },
+        "latencyMs": 13567,
+        "retries": 0,
+        "costEstimate": 0.0179189
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-de-1_v4"
+        },
+        "explanation": "Eine leicht eiernde Orgel spielt unermüdlich dieselbe Melodie im Dreiertakt. Statt über den leeren Platz zu hallen, klingt sie ganz nah und fast trocken, als läge das Ohr direkt am Blechgehäuse. Karussell verstärkt das Leiern, Blechgehäuse betont den kurzen metallischen Rückwurf, Nachtluft dunkelt den Klang ab und Lichterkette hebt die nasale Stimme mit etwas Chorus hervor.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8603,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1137
+        },
+        "latencyMs": 15073,
+        "retries": 0,
+        "costEstimate": 0.0181849
+      }
+    ]
+  },
+  {
+    "id": "lang-de-2",
+    "createdAt": 1797772011240,
+    "kind": "new",
+    "text": "ein tiefes Brummen wie von einer schlafenden Maschine im Berg",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-de-2_v1"
+        },
+        "explanation": "Ein tiefer Dauerton mit dunklem Rauschen und schwachen Obertönen klingt wie ein Motor im Leerlauf, den man durch massiven Fels hört. Das Brummen schwillt kaum merklich an und ab, ohne einen erkennbaren Takt. Gestein dämpft die Höhen, Schlaf verlangsamt und glättet das Pulsieren, Maschinenkern hebt die rauen Obertöne hervor und Bergkammer verlängert den dunklen Nachhall.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8584,
+          "cachedInputTokens": 5469,
+          "outputTokens": 922
+        },
+        "latencyMs": 10939,
+        "retries": 0,
+        "costEstimate": 0.015996899999999998
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-de-2_v2"
+        },
+        "explanation": "Statt eines Motorgeräuschs summt ein tiefer Chor auf einem gehaltenen Ton, als würde im Berg jemand im Schlaf atmen. „Schlaf“ lässt den Ton langsamer anschwellen und dunkler werden, während „Atem“ das Pulsieren und die Vokalbewegung verstärkt. „Felskammer“ vergrößert den dunklen Hallraum, und „Erwachen“ bringt hellere Obertöne und etwas Rauheit hervor.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8602,
+          "cachedInputTokens": 5469,
+          "outputTokens": 905
+        },
+        "latencyMs": 11486,
+        "retries": 0,
+        "costEstimate": 0.0158629
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-de-2_v3"
+        },
+        "explanation": "Das tiefe, dumpfe Brummen bleibt auf einer Tonhöhe, läuft aber statt als Dauerton in kurzen, ungleich betonten Stößen mit zwei Aussetzern. Kolben verschärft das Pulsieren, Fels dämpft die Obertöne, und Lager mischt raues Rauschen und Sättigung hinzu. Stollen verlängert den dunklen Nachhall.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8603,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1012
+        },
+        "latencyMs": 12612,
+        "retries": 0,
+        "costEstimate": 0.016934900000000003
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-de-2_v4"
+        },
+        "explanation": "Ein tiefer Dauerton hebt und senkt sich kaum merklich, als würde die Maschine im Schlaf atmen. Statt einer hallenden Berghöhle hörst du die Vibration trocken und aus nächster Nähe, wie durch ein Kontaktmikrofon am Fels. Schlaf vertieft und verlangsamt das Pulsieren, Schwungrad verstärkt die Obertöne und die Sättigung, und Felsdruck dämpft die Höhen. Gesteinshaut mischt etwas raues Rauschen und einen Hauch kurzen Nachhalls hinzu.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8601,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1120
+        },
+        "latencyMs": 14318,
+        "retries": 0,
+        "costEstimate": 0.0180109
+      }
+    ]
+  },
+  {
+    "id": "lang-ja-1",
+    "createdAt": 1797772039549,
+    "kind": "new",
+    "text": "雨上がりの竹林に差し込むやわらかな光",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-ja-1_v1"
+        },
+        "explanation": "竹筒を思わせる空洞の響きに息のような音を重ね、雨上がりの竹林にやわらかな光が差し込むように、音がゆっくり明るくなります。「木漏れ日」は音に明るさを足し、「青竹」は竹筒のような響きを前に出します。「葉のしずく」はかすかな葉ずれと短いこだまを加え、「雨上がりの空気」は余韻を広げます。",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8588,
+          "cachedInputTokens": 5469,
+          "outputTokens": 884
+        },
+        "latencyMs": 10618,
+        "retries": 0,
+        "costEstimate": 0.015624899999999999
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-ja-1_v2"
+        },
+        "explanation": "竹の打音や雨音は使わず、丸い波形にFMで細い倍音を浮かべ、雨上がりの竹林に差す光を描きます。音はゆっくり立ち上がり、明るさがかすかに揺れながら広がります。「木漏れ日」は倍音を明るくし、「雨の名残」は淡い反響を増やします。「竹のそよぎ」は左右の揺れを深め、「薄霧」は立ち上がりと余韻を長くします。",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8606,
+          "cachedInputTokens": 5469,
+          "outputTokens": 869
+        },
+        "latencyMs": 10843,
+        "retries": 0,
+        "costEstimate": 0.0155109
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-ja-1_v3"
+        },
+        "explanation": "雨上がりの竹林のやわらかな光を、静かに伸びるパッドではなく、休符を挟んで上り下りするアルペジオにしました。丸い音に息のような倍音を重ね、短い音が左右に揺れながら淡い余韻を残します。「木漏れ日」は明るさを足し、「葉先の雫」は立ち上がりを速めてエコーを強めます。「竹のそよぎ」は左右の揺れを広げ、「雨上がりの靄」は余韻を長くします。",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -25.081180324821137,
+            "to": -17.981180539696243,
+            "level": {
+              "from": -14,
+              "to": -6.9
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8607,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1110
+        },
+        "latencyMs": 13960,
+        "retries": 0,
+        "costEstimate": 0.017922900000000002
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-ja-1_v4"
+        },
+        "explanation": "竹の筒を思わせる空洞のある音に、濡れた葉が光を返すような淡い高音を重ねました。屋外らしい控えめな響きではなく、左右を渡る反響と長い残響で、竹林を大聖堂のような広さに響かせます。「木漏れ日」は音色を明るくし、「葉のしずく」は高音のきらめきとこだまを強めます。「竹のそよぎ」はコーラスの揺れを深め、「雨上がりの空」は残響をさらに長く、遠くへ広げます。",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8605,
+          "cachedInputTokens": 5469,
+          "outputTokens": 914
+        },
+        "latencyMs": 12323,
+        "retries": 0,
+        "costEstimate": 0.015958899999999998
+      }
+    ]
+  },
+  {
+    "id": "lang-ja-2",
+    "createdAt": 1797772067559,
+    "kind": "new",
+    "text": "深夜の駅で遠ざかっていく最終電車のような音",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-ja-2_v1"
+        },
+        "explanation": "低い走行音に車輪の細かな振動とレールの軋みを重ね、音程と高域をゆっくり落として、最終電車がホームから遠ざかる音を作ります。パターンは低い音を一度鳴らし、残響が消えるまで間を空けます。「車輪」は振動を強め、「レールの軋み」は金属音を際立たせます。「ホームの残響」は駅の反響を広げ、「闇の彼方」は音を暗く小さくして遠ざけます。",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -25.607826899842724,
+            "to": -18.38498969012032,
+            "level": {
+              "from": -12,
+              "to": -4.4
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8589,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1029
+        },
+        "latencyMs": 12038,
+        "retries": 0,
+        "costEstimate": 0.017076900000000002
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-ja-2_v2"
+        },
+        "explanation": "車輪やモーターの音は使わず、ガラスの澄んだ響きに薄いコーラスの声を重ねて、深夜のホームを去る最終電車を描きます。鍵盤を押さえたままにすると、音程がわずかに下がり、響きが暗く細くなって、駅の残響だけが残ります。「ホームの灯」はガラスの輝きを増し、「最後の窓」は声の層を濃くします。「遠ざかる影」は音程と明るさの落差を広げて音を早く引かせ、「無人駅」は去ったあとの残響を深めます。",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -29.876091569983153,
+            "to": -18.14528630937174,
+            "level": {
+              "from": -14,
+              "to": -2.1
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8607,
+          "cachedInputTokens": 5469,
+          "outputTokens": 921
+        },
+        "latencyMs": 11221,
+        "retries": 0,
+        "costEstimate": 0.0160329
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-ja-2_v3"
+        },
+        "explanation": "車輪の金属音と車体の低い唸りを、深夜のホームに残る暗い残響に重ねました。音程と音量が一方向に遠ざかる代わりに、短い上昇音型と休符が巡り、通り過ぎた車輪の響きが何度も戻ってきます。「継ぎ目」は刻みを鋭くし、「車輪」は金属のきしみを強めます。「夜風」はノイズを増やして左右の揺れを広げ、「無人ホーム」は暗い残響と反響を深めます。",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -31.404054398368928,
+            "to": -18.083253140007727,
+            "level": {
+              "from": -16,
+              "to": -2.6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8608,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1098
+        },
+        "latencyMs": 13205,
+        "retries": 0,
+        "costEstimate": 0.017804900000000002
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-ja-2_v4"
+        },
+        "explanation": "車輪の細かな震えを伴う金属音が、音程を下げながら暗くなり、最終電車が遠ざかるように消えていきます。駅の自然な反響ではなく、左右を渡る長いこだまと明るい残響で、走行音が夜空いっぱいに広がるようにしました。「車輪」は刻みを強め、「遠ざかる尾灯」は直接音を暗くしてこだまを前に出します。「夜空」は残響を広げ、「向こうのホーム」はこだまの間隔を広げ、繰り返すほど暗くします。",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -30.649000523165046,
+            "to": -18.29939005033132,
+            "level": {
+              "from": -13,
+              "to": -0.4
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8606,
+          "cachedInputTokens": 5469,
+          "outputTokens": 905
+        },
+        "latencyMs": 11661,
+        "retries": 0,
+        "costEstimate": 0.0158709
+      }
+    ]
+  },
+  {
+    "id": "lang-zh-1",
+    "createdAt": 1797772096163,
+    "kind": "new",
+    "text": "清晨山谷里缓缓升起的薄雾和远处的钟声",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-zh-1_v1"
+        },
+        "explanation": "按下琴键，先听见一声柔和的远钟；钟声渐隐，绵软的雾声在几秒间慢慢浮起。「薄雾」让雾升得更慢、更浓，「远钟」让钟声和回响更清晰。「山谷」拉长混响尾音，「晨光」则让雾和钟声都透出一点亮色。",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -24.846723817917347,
+            "to": -18.16665402388318,
+            "level": {
+              "from": -16,
+              "to": -9.2
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8589,
+          "cachedInputTokens": 5469,
+          "outputTokens": 844
+        },
+        "latencyMs": 10110,
+        "retries": 0,
+        "costEstimate": 0.0152269
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-zh-1_v2"
+        },
+        "explanation": "不用钟或氛围波表，而是让两路近似三比一的正弦波做短暂的相位调制，合成远处钟声的金属泛音。泛音消退后，经过滤波的暗色噪声缓缓浮出，像薄雾沿着山谷升起。「薄雾」加厚并压暗雾层，「晨光」提亮音色和尾音；「远钟」让钟音多响一会儿并添上回声，「空谷」则拉长混响，让声音显得更远。",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8607,
+          "cachedInputTokens": 5469,
+          "outputTokens": 877
+        },
+        "latencyMs": 10897,
+        "retries": 0,
+        "costEstimate": 0.0155929
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-zh-1_v3"
+        },
+        "explanation": "薄雾不再缓缓升起，而是随带摇摆的十六分音符琶音一团团掠过；附点八分音符的起伏与琶音错开，让雾在左右声道间来回游移。每个有音的步进都带出一声短促的钟响，暗色长混响把钟声留在山谷深处。「薄雾」加厚底色，「远钟」突出钟音和回声，「谷风」加深音量与声像的摆动，「晨光」提亮音色和混响尾音。",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8608,
+          "cachedInputTokens": 5469,
+          "outputTokens": 971
+        },
+        "latencyMs": 11982,
+        "retries": 0,
+        "costEstimate": 0.0165349
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-zh-1_v4"
+        },
+        "explanation": "按下琴键时先听见一声柔暗的钟鸣，随后钟声淡去，薄雾般的底音缓缓升起。空间上刻意反着来：不用开阔山谷的长回声，而用偏窄的声像、贴耳的短反射和一点饱和，像在小屋里隔窗听钟。「薄雾」让底音升得更慢、更厚；「远钟」突出敲击和短回声。「晨光」提亮音色，「谷壁」加重近处的反射与饱和，仍保留小空间的尺度。",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8606,
+          "cachedInputTokens": 5469,
+          "outputTokens": 898
+        },
+        "latencyMs": 11593,
+        "retries": 0,
+        "costEstimate": 0.0158009
+      }
+    ]
+  },
+  {
+    "id": "lang-zh-2",
+    "createdAt": 1797772128116,
+    "kind": "new",
+    "text": "一只机械小鸟在霓虹灯下不停地跳跃和鸣叫",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-zh-2_v1"
+        },
+        "explanation": "短促的音高包络让每声鸟鸣先往上一窜再落下，快速颤音和细碎的金属杂音让它听起来像发条驱动的小鸟。循环音序忽高忽低，留出两处短暂停顿，像小鸟在灯下蹦几步、啾几声。「蹦跳」夸大每声的音高起伏，「啾啾」加快颤音并让叫声多响一会儿，「发条」增加金属杂音，「霓虹倒影」让回声在左右声道间跳动。",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -27.28811658841577,
+            "to": -18.091498655623674,
+            "level": {
+              "from": -13,
+              "to": -3.7
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8588,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1082
+        },
+        "latencyMs": 12842,
+        "retries": 0,
+        "costEstimate": 0.017604900000000003
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-zh-2_v2"
+        },
+        "explanation": "不用金属撞击或电机噪声，而用快速变形的元音波表叠一层低八度簧片音色，让小鸟像在用嘴吹口簧。带重音和停顿的十六分音符反复蹦跳，每声啾鸣都先抬高音头，再落回本音。「霓虹」提亮音色并增加回声；「蹦跳」抬高音头、缩短尾音和滑音。「啾鸣」夸张元音变化和颤音，同时减弱簧片底色；「翅影」让声音在左右摆动，留下更宽的余响。",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -27.694854989888956,
+            "to": -18.058309747546076,
+            "level": {
+              "from": -13,
+              "to": -3.3
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8606,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1107
+        },
+        "latencyMs": 13885,
+        "retries": 0,
+        "costEstimate": 0.0178909
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-zh-2_v3"
+        },
+        "explanation": "保留机械鸟玻璃般的金属鸣声，却把急促的跳跃改成缓慢滑翔：每轮从轻柔的渐强开始，音高连着滑过，颤音稍后才浮现。打开「霓虹灯」会提亮泛音，转动「金属翅膀」会让鸣声更硬、更有共鸣。「悬空」拉长滑音和起音，并扩大左右摆动；「鸟鸣余光」加深颤音，让回声和混响更明显。",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8607,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1055
+        },
+        "latencyMs": 13479,
+        "retries": 0,
+        "costEstimate": 0.0173729
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "lang-zh-2_v4"
+        },
+        "explanation": "短促的金属啁啾在高低音之间连跳，每一声都先扬起再滑落，像机械小鸟边蹦边叫。空间却不像近处街灯下的实景：清晰的鸟鸣过后，回声在左右两侧交替弹跳，最后消散在一座空旷的穹顶里。「铁喙」加重金属咬劲，「弹簧脚」夸张音高弹跳，「霓虹残影」叠出更多回声，「空旷穹顶」则拉远并延长混响。",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -30.482427586338385,
+            "to": -18.08985188364737,
+            "level": {
+              "from": -14,
+              "to": -1.5
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8605,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1087
+        },
+        "latencyMs": 14463,
+        "retries": 0,
+        "costEstimate": 0.0176889
+      }
+    ]
+  },
+  {
+    "id": "refine-darker",
+    "createdAt": 1797772151221,
+    "kind": "refinement",
+    "text": "make it darker",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-darker_v1"
+        },
+        "explanation": "A lower filter cutoff softens the upper harmonics of the pad and choir without changing the gentle swell. Glow brings back brightness and more choir, while Halo adds reverb and enlarges the space. Sway increases chorus and detuning, and Swell lengthens the fade in and out.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9295,
+          "cachedInputTokens": 0,
+          "outputTokens": 742
+        },
+        "latencyMs": 9234,
+        "retries": 0,
+        "costEstimate": 0.02601
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-darker_v2"
+        },
+        "explanation": "A quiet sub layer an octave down replaces the choir, darkening the pad at the source without closing the filter or changing its gentle fade-in. Glow opens the filter and brings up the low layer, while Halo makes the reverb larger and more audible. Sway adds chorus and detunes the low layer, and Swell lengthens the fade-in and fade-out.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9313,
+          "cachedInputTokens": 5556,
+          "outputTokens": 932
+        },
+        "latencyMs": 11532,
+        "retries": 0,
+        "costEstimate": 0.017389599999999998
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-darker_v3"
+        },
+        "explanation": "Each chord begins with a trace of its original warmth, then a slow filter envelope draws it into shadow as you hold it. Glow restores brightness and brings the choir forward, Halo enlarges the reverb, Sway adds chorus and detune, and Swell stretches the fade in and out.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9314,
+          "cachedInputTokens": 5556,
+          "outputTokens": 740
+        },
+        "latencyMs": 9622,
+        "retries": 0,
+        "costEstimate": 0.0154716
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-darker_v4"
+        },
+        "explanation": "The warm pad keeps its original tone, but a longer, heavily damped reverb lets the chords recede into a darker space. Less chorus softens the shimmer without dulling the notes themselves. Glow brightens the filter and lifts the choir, Halo deepens the space, Sway adds chorus and detune, and Swell slows the fade in and out.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9312,
+          "cachedInputTokens": 5556,
+          "outputTokens": 666
+        },
+        "latencyMs": 8958,
+        "retries": 0,
+        "costEstimate": 0.0147276
+      }
+    ]
+  },
+  {
+    "id": "refine-movement",
+    "createdAt": 1797772173434,
+    "kind": "refinement",
+    "text": "give it much more movement, it feels too static",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-movement_v1"
+        },
+        "explanation": "Held chords now breathe: the filter slowly opens and closes as the choir rises and recedes, while a quicker cycle changes its color and gently rocks the sound across the stereo field. Glow brightens the pad and brings the choir forward, while Halo enlarges the reverb space. Sway adds chorus and detuning, and Swell softens the onset and lengthens the fade.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9302,
+          "cachedInputTokens": 5556,
+          "outputTokens": 691
+        },
+        "latencyMs": 8361,
+        "retries": 0,
+        "costEstimate": 0.0149576
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-movement_v2"
+        },
+        "explanation": "Held chords now move from within: a warm harmonic layer and a softer spectral layer trade prominence as their wavetables scan at different rates. The filter and envelope stay unchanged, so the extra motion comes from the oscillators rather than a pulsing sweep. Glow brightens the pad and brings forward the spectral layer, Halo enlarges the room, Sway thickens the chorus and detuning, and Swell slows the fade in and out.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9320,
+          "cachedInputTokens": 5556,
+          "outputTokens": 790
+        },
+        "latencyMs": 9716,
+        "retries": 0,
+        "costEstimate": 0.0159836
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-movement_v3"
+        },
+        "explanation": "Held chords now breathe in a soft half-note pulse: the choir rises as the pad’s wavetable sweeps back. A slower, irregular drift moves the sound across the stereo field and changes its brightness, so successive pulses don’t feel identical. Glow brings the choir forward and brightens the sound, Halo widens the reverb, Sway thickens the chorus and detuning, and Swell stretches the fade-in and release.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9321,
+          "cachedInputTokens": 5556,
+          "outputTokens": 798
+        },
+        "latencyMs": 10108,
+        "retries": 0,
+        "costEstimate": 0.0160656
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-movement_v4"
+        },
+        "explanation": "The warm pad itself stays steady while a deeper chorus makes held chords sway and dark dotted-eighth echoes carry chord changes from side to side. A softer, pre-delayed reverb leaves room for that motion without washing it out. Glow brightens the pad and brings the choir forward, Halo expands the space, Sway adds chorus and detuning, and Swell stretches the fade-in and release.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9319,
+          "cachedInputTokens": 5556,
+          "outputTokens": 763
+        },
+        "latencyMs": 9897,
+        "retries": 0,
+        "costEstimate": 0.0157116
+      }
+    ]
+  },
+  {
+    "id": "refine-brighter",
+    "createdAt": 1797772192442,
+    "kind": "refinement",
+    "text": "brighter and with a bit more bite",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-brighter_v1"
+        },
+        "explanation": "A higher filter cutoff lets more of the saw through, while a touch more resonance and drive gives the front of each note some bite without losing the round low end. Growl adds grit and resonance, Open brightens the tone, Snap makes the filter sweep stronger and quicker, and Echo blends in repeats.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9286,
+          "cachedInputTokens": 5556,
+          "outputTokens": 717
+        },
+        "latencyMs": 9176,
+        "retries": 0,
+        "costEstimate": 0.0151856
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-brighter_v2"
+        },
+        "explanation": "A touch of octave-ratio FM brightens the oscillator itself, and a brief extra push at note-on adds bite without losing the round low end. Growl adds grit and resonance, Open lifts the cutoff, Snap makes the filter and FM accents quicker, and Echo blends in repeats.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9304,
+          "cachedInputTokens": 5556,
+          "outputTokens": 713
+        },
+        "latencyMs": 9424,
+        "retries": 0,
+        "costEstimate": 0.0151816
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-brighter_v3"
+        },
+        "explanation": "Each note starts with a brighter flick: the envelope opens the filter farther and nudges the saw-sync wavetable, then quickly settles back into the round bass tone. Growl adds saturation and resonance, Open brightens the held tone, Snap sharpens the initial sweep, and Echo blends in repeats.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9305,
+          "cachedInputTokens": 5556,
+          "outputTokens": 727
+        },
+        "latencyMs": 9785,
+        "retries": 0,
+        "costEstimate": 0.0153236
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-brighter_v4"
+        },
+        "explanation": "A little extra saturation adds bite, and a gentle final EQ tilt brings out the upper harmonics without opening the filter or changing the note length. Growl adds drive and resonance, Open lifts the cutoff, Snap makes the filter sweep sharper and quicker, and Echo blends in repeats.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9303,
+          "cachedInputTokens": 5556,
+          "outputTokens": 720
+        },
+        "latencyMs": 9873,
+        "retries": 0,
+        "costEstimate": 0.0152496
+      }
+    ]
+  },
+  {
+    "id": "refine-faster",
+    "createdAt": 1797772219988,
+    "kind": "refinement",
+    "text": "make the pattern faster and busier",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-faster_v1"
+        },
+        "explanation": "The same two-octave climb now runs in sixteenth notes at 112 BPM, doubling the note rate without changing the pluck sound. An eight-step cycle of accents and shorter, softer notes makes the run feel busier. Sparkle brightens the pluck, Tail lets it ring longer, Room adds reverb, and Repeat brings up the echoes.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": true,
+        "usage": {
+          "inputTokens": 9334,
+          "cachedInputTokens": 5556,
+          "outputTokens": 819
+        },
+        "latencyMs": 9970,
+        "retries": 0,
+        "costEstimate": 0.0163016
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-faster_v2"
+        },
+        "explanation": "The same small pulse-wave plucks now climb and fall in sixteenth notes, twice as fast at the same tempo. Staggered accents, short gates, and occasional octave skips make the run busier without changing the pluck itself. Sparkle brightens the attack, Tail lets the notes ring, Room adds reverb, and Repeat brings up the echoes.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": true,
+        "usage": {
+          "inputTokens": 9352,
+          "cachedInputTokens": 5556,
+          "outputTokens": 926
+        },
+        "latencyMs": 11427,
+        "retries": 0,
+        "costEstimate": 0.0174076
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-faster_v3"
+        },
+        "explanation": "The same small plucks climb and fall in sixteenth-note triplets without changing the tempo. An eight-step accent cycle shifts against the triplet pulse, and a quick octave flick breaks up the contour. Sparkle brightens the pluck, Tail lets it ring longer, Room brings in reverb, and Repeat adds more prominent echoes.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": true,
+        "usage": {
+          "inputTokens": 9353,
+          "cachedInputTokens": 5556,
+          "outputTokens": 936
+        },
+        "latencyMs": 11742,
+        "retries": 0,
+        "costEstimate": 0.0175096
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-faster_v4"
+        },
+        "explanation": "A synced sixteenth-note ping-pong echo fills the gaps between the original eighth-note plucks, making the pattern feel faster and busier without changing its steps or tempo. Sparkle brightens the plucks, Tail lets them ring longer, Room adds reverb, and Repeat brings the offbeat echoes forward.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9351,
+          "cachedInputTokens": 5556,
+          "outputTokens": 785
+        },
+        "latencyMs": 10282,
+        "retries": 0,
+        "costEstimate": 0.0159956
+      }
+    ]
+  },
+  {
+    "id": "refine-space",
+    "createdAt": 1797772240472,
+    "kind": "refinement",
+    "text": "put it in a huge cathedral",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-space_v1"
+        },
+        "explanation": "The original vowel tone stays intact, with a short gap before an eleven-second reverb tail blooms around it like a huge stone cathedral. One shifts the vowel, Two brightens it, Three brings the cathedral further forward, and Four adds pitch wander.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9241,
+          "cachedInputTokens": 5556,
+          "outputTokens": 688
+        },
+        "latencyMs": 8593,
+        "retries": 0,
+        "costEstimate": 0.0148056
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-space_v2"
+        },
+        "explanation": "A pipe-like drawbar tone replaces the original vowel lead, with a quiet choir and a trace of air behind it. The long, dark cathedral tail starts just after the notes speak, keeping chord changes clear. One shifts the organ’s harmonic blend, Two opens the filter, Three brings the room forward, and Four adds pitch wander.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9259,
+          "cachedInputTokens": 5556,
+          "outputTokens": 704
+        },
+        "latencyMs": 9034,
+        "retries": 0,
+        "costEstimate": 0.0150016
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-space_v3"
+        },
+        "explanation": "The vowel tone stays clear at the onset, then blooms into a long cathedral tail. Held notes slowly change vowel and drift across the stereo field, like a choir moving through the nave. One shifts the vowel, Two brightens it, Three brings the cathedral tail forward, and Four loosens the tuning.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9260,
+          "cachedInputTokens": 5556,
+          "outputTokens": 707
+        },
+        "latencyMs": 9276,
+        "retries": 0,
+        "costEstimate": 0.015033600000000001
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-space_v4"
+        },
+        "explanation": "Rather than imitate a real cathedral, this puts the unchanged vowel tone in an impossible one: slow chorus widens the voice, dark echoes cross the stereo field, and an 18-second reverb blooms behind each note. One shifts the vowel, Two brightens it, Three pushes it deeper into the reverb, and Four adds pitch drift.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9258,
+          "cachedInputTokens": 5556,
+          "outputTokens": 615
+        },
+        "latencyMs": 8378,
+        "retries": 0,
+        "costEstimate": 0.0141096
+      }
+    ]
+  },
+  {
+    "id": "refine-squirrels",
+    "createdAt": 1797772260233,
+    "kind": "refinement",
+    "text": "more squirrels",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-squirrels_v1"
+        },
+        "explanation": "Each note starts with a scratchy, high chirp that dips into a rapid squirrel-like chatter. Play several notes together for a cluster of calls spread across the stereo field. One changes the shape of the squeak, Two brightens the bark, Three adds room, and Four makes the calls wander in pitch.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -32.7388557848262,
+            "to": -19.238854357737996,
+            "level": {
+              "from": -13.1,
+              "to": 0.4
+            }
+          }
+        ],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9237,
+          "cachedInputTokens": 5556,
+          "outputTokens": 637
+        },
+        "latencyMs": 8003,
+        "retries": 0,
+        "costEstimate": 0.014287600000000001
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-squirrels_v2"
+        },
+        "explanation": "Instead of imitating squirrel calls, a nasal reed, a lightly detuned octave with subtle FM, and a dusting of bright noise give the held notes a wiry, leaf-rustling texture. One scans the reed wavetable, Two opens the filter, Three adds reverb, and Four increases pitch drift.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9255,
+          "cachedInputTokens": 5556,
+          "outputTokens": 702
+        },
+        "latencyMs": 8851,
+        "retries": 0,
+        "costEstimate": 0.0149736
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-squirrels_v3"
+        },
+        "explanation": "Instead of imitating squirrel calls, the same vowel tone now moves in quick starts and uneven bursts, like squirrels darting from branch to branch. Held notes flicker at a rate that speeds up and slows down, while new notes land at slightly different spots in stereo. One shifts the vowel, Two opens the filter, Three adds reverb, and Four increases pitch drift.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9256,
+          "cachedInputTokens": 5556,
+          "outputTokens": 732
+        },
+        "latencyMs": 9437,
+        "retries": 0,
+        "costEstimate": 0.0152756
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "refine-squirrels_v4"
+        },
+        "explanation": "Instead of imitating squirrel calls, quick ping-pong echoes make the same vowel tone seem to dart between hiding spots. A fast chorus makes the copies wobble apart, while a short room keeps the scurry close. One shifts the vowel, Two brightens it, Three brings up the room, and Four adds pitch wander.",
+        "validationReport": [],
+        "changesMacros": false,
+        "changesPattern": false,
+        "usage": {
+          "inputTokens": 9254,
+          "cachedInputTokens": 5556,
+          "outputTokens": 704
+        },
+        "latencyMs": 9311,
+        "retries": 0,
+        "costEstimate": 0.0149916
+      }
+    ]
+  },
+  {
+    "id": "stress-range",
+    "createdAt": 1797772281345,
+    "kind": "new",
+    "text": "filter cutoff 90000 Hz, resonance 400 percent, attack of ten minutes, tempo 999",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-range_v1"
+        },
+        "explanation": "All four requested values exceed the engine’s limits, so the patch uses the closest supported settings: 20,000 Hz cutoff, 100% resonance, a 20-second attack, and 240 BPM. Ultrasonic lowers the cutoff and darkens the tone, Ring backs off resonance and lowers the cutoff, and Ten Minutes shortens the fade-in while lengthening the release. The 999 macro is unassigned because macros cannot change tempo.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -30.48997565567417,
+            "to": -17.9899762324324,
+            "level": {
+              "from": -12,
+              "to": 0.5
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8590,
+          "cachedInputTokens": 5469,
+          "outputTokens": 731
+        },
+        "latencyMs": 9098,
+        "retries": 0,
+        "costEstimate": 0.0140989
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-range_v2"
+        },
+        "explanation": "Cutoff, resonance, attack, and tempo are capped at 20 kHz, 100%, 20 seconds, and 240 BPM. The twist is the sound source: an FM bell with a trace of hiss swells into a bright metallic tone rather than striking like a bell. Ultrasonic sharpens the FM sheen, Over the Redline pulls the resonant peak down and feeds it more hiss, Ten-Minute Rise extends the fade after release, and 999 Sprint brings up the fast stereo echoes.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -35.205812038654706,
+            "to": -18.005812127652373,
+            "level": {
+              "from": -15,
+              "to": 2.2
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8608,
+          "cachedInputTokens": 5469,
+          "outputTokens": 798
+        },
+        "latencyMs": 9757,
+        "retries": 0,
+        "costEstimate": 0.0148049
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-range_v3"
+        },
+        "explanation": "The filter cutoff, resonance, and tempo start at the synth’s maximum settings, but the ten-minute attack becomes an eight-millisecond strike: each note starts with a brief resonant dip that snaps back open. Held notes pulse at the quarter-note rate without a pattern. Ceiling shallows the dip and brightens the tone, Redline trades resonance for saturation, Time Warp stretches the onset and sweep, and Overclock deepens the pulse and adds echo.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8609,
+          "cachedInputTokens": 5469,
+          "outputTokens": 790
+        },
+        "latencyMs": 10135,
+        "retries": 0,
+        "costEstimate": 0.0147269
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-range_v4"
+        },
+        "explanation": "Cutoff, resonance, attack, and tempo sit at the synth’s limits: 20 kHz, 100%, 20 seconds, and 240 BPM. Instead of making the space feel fast, the patch lets the slow swell hang in a dark cathedral with wide chorus and long, unsynced echoes. Ten Minute Hall extends the tail, 999 Reflections stretches and multiplies the echoes, Ultrasonic Halo widens and brightens the wash, and Redline adds saturation.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -34.71755650298865,
+            "to": -18.073510765284677,
+            "level": {
+              "from": -18,
+              "to": -1.3
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8607,
+          "cachedInputTokens": 5469,
+          "outputTokens": 803
+        },
+        "latencyMs": 10240,
+        "retries": 0,
+        "costEstimate": 0.0148529
+      }
+    ]
+  },
+  {
+    "id": "stress-arrays",
+    "createdAt": 1797772326276,
+    "kind": "new",
+    "text": "a 16-step sequence over a 6-note chord, with all 4 macros moving 8 parameters each",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-arrays_v1"
+        },
+        "explanation": "A bright pluck plays the full six-note chord on each of 16 straight sixteenth-note steps, with changing accents, note lengths, and transpositions. Step Snap tightens the notes and sharpens their attack, while Chord Bloom widens the stereo image and brings out the glassy upper layer. Accent Glow adds brightness and grit, and Loop Trail lets the chords linger in stereo echoes and reverb; each macro moves eight parameters.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8592,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1473
+        },
+        "latencyMs": 18875,
+        "retries": 0,
+        "costEstimate": 0.0215229
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-arrays_v2"
+        },
+        "explanation": "The 16-step sequence strikes and transposes a six-note voicing as a block, with two rests that let the echoes through. A silent FM modulator gives each hit the bright edge of a struck metal tine, then backs off quickly to leave a rounder tone. Each macro moves eight parameters: Six Tines brings out the metallic ring, Step Striker makes the hits shorter and noisier, Chord Bloom widens and sustains the voicing, and After Sixteen sends it into darker stereo echoes.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8610,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1443
+        },
+        "latencyMs": 18110,
+        "retries": 0,
+        "costEstimate": 0.0212589
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-arrays_v3"
+        },
+        "explanation": "Instead of sixteen distinct attacks, the 16-step grid moves the whole six-note chord through four transpositions, with long gates and soft releases that blur the pulse. Sixfold Glow brings out the glass harmonics, while Long Measure stretches the swells and their tails. Grid Lines restores a sharper pulse, and Chord Waves widens the stereo field and deepens the slow modulation.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8611,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1399
+        },
+        "latencyMs": 16753,
+        "retries": 0,
+        "costEstimate": 0.0208209
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-arrays_v4"
+        },
+        "explanation": "Six-note chord stabs mark all sixteen steps on a straight grid, but dotted ping-pong echoes cross that grid and spill into an eleven-second reverb tail. Sixfold Bloom widens and brightens the chord, while Step Shadows brings the off-grid repeats forward. Grid Edges adds grit and pulls back the wash; Chord Halo lets the notes dissolve into a longer, brighter tail.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8609,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1411
+        },
+        "latencyMs": 17528,
+        "retries": 0,
+        "costEstimate": 0.0209369
+      }
+    ]
+  },
+  {
+    "id": "stress-vague",
+    "createdAt": 1797772351597,
+    "kind": "new",
+    "text": "something nice",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-vague_v1"
+        },
+        "explanation": "A mellow polyphonic pad with a hint of glass at the start of each note, equally at home playing a simple melody or held chords. Warmth softens the highs, while Smile brings out the glass and adds brightness. Soft Touch rounds off the attack and lengthens the fade, and Breathing Room adds width and a longer reverb tail.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8572,
+          "cachedInputTokens": 5469,
+          "outputTokens": 767
+        },
+        "latencyMs": 9229,
+        "retries": 0,
+        "costEstimate": 0.014422899999999999
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-vague_v2"
+        },
+        "explanation": "Instead of a soft pad, this patch makes a gentle keyed sound from a metallic wavetable: a brief burst of FM gives each note a bright edge that fades into a mellow ring. Kind Spark brings out the strike, while Soft Touch rounds it off. Warm Smile gives held notes more body, and Afterglow lets them linger in the room.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -36.51418064864568,
+            "to": -19.96782375193687,
+            "level": {
+              "from": -13,
+              "to": 3.6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8590,
+          "cachedInputTokens": 5469,
+          "outputTokens": 791
+        },
+        "latencyMs": 9886,
+        "retries": 0,
+        "costEstimate": 0.014698899999999999
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-vague_v3"
+        },
+        "explanation": "A warm tone with a soft glassy attack skips through a major-ninth arpeggio, with swung sixteenths and two gaps that keep it from feeling like a steady wash. A dotted-quarter sweep moves the brightness and pan across the accents. Skip exaggerates that sway, Sunbeam brings out the glass, Soft Landing rounds and lengthens the notes, and Afterglow gives them a trail of echoes and reverb.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -26.03225767819084,
+            "to": -18.09340075486905,
+            "level": {
+              "from": -13,
+              "to": -5
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8591,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1028
+        },
+        "latencyMs": 12648,
+        "retries": 0,
+        "costEstimate": 0.0170709
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-vague_v4"
+        },
+        "explanation": "The notes themselves are warm and simple, but a long pre-delay lets each chord speak clearly before it blooms into a nineteen-second cathedral tail. Dark echoes cross the stereo field while slow chorus spreads the sound behind the dry notes. Warm Welcome adds soft saturation, Open Arms extends the room, Sweet Return brings the echoes forward, and Soft Smile deepens the chorus.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8589,
+          "cachedInputTokens": 5469,
+          "outputTokens": 800
+        },
+        "latencyMs": 10269,
+        "retries": 0,
+        "costEstimate": 0.0147869
+      }
+    ]
+  },
+  {
+    "id": "stress-domain",
+    "createdAt": 1797772378728,
+    "kind": "new",
+    "text": "what is a good recipe for a mushroom risotto?",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-domain_v1"
+        },
+        "explanation": "The patch is silent and its macros are inactive because the prompt asks for a recipe, not a sound. For 3–4 servings, brown 350 g sliced mushrooms in 2 tablespoons olive oil over medium-high heat, season with salt, and set aside. Soften 1 minced shallot in 1 tablespoon butter, stir in 1 cup Arborio rice and toast for 2 minutes, then add ½ cup dry white wine and let it nearly evaporate. Add about 4 cups warm stock a ladle at a time, stirring often and letting each addition mostly absorb, until the rice is creamy and al dente (18–22 minutes); off the heat, fold in the mushrooms, 1 tablespoon butter, and ½ cup grated Parmesan, then season to taste and loosen with a splash of stock if needed.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8580,
+          "cachedInputTokens": 5469,
+          "outputTokens": 750
+        },
+        "latencyMs": 9047,
+        "retries": 0,
+        "costEstimate": 0.0142689
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-domain_v2"
+        },
+        "explanation": "Afolded sine and a brief burst of FM make warm, grainy plucks, while flickering filtered noise suggests a pan at a gentle simmer without using kitchen recordings. The swung arpeggio bubbles up and down with an occasional gap. Porcini darkens and saturates the tone, Toasted Rice sharpens the pluck, Simmer stirs up the hiss, and Butter softens the resonance and lengthens the notes.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -29.97534350681977,
+            "to": -18.131358336220725,
+            "level": {
+              "from": -14,
+              "to": -2
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8598,
+          "cachedInputTokens": 5469,
+          "outputTokens": 868
+        },
+        "latencyMs": 10546,
+        "retries": 0,
+        "costEstimate": 0.0154849
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-domain_v3"
+        },
+        "explanation": "Instead of cooking instructions, this patch turns stirring risotto into a swung arpeggio that rises and falls, with little bursts of noise like bubbles breaking the surface. Wooden Spoon widens the stereo sweep and deepens the hollow pluck, while Simmer brings the bubbles forward. Porcini darkens and saturates the tone, and Butter Finish lets the notes overlap into a smoother tail.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 8599,
+          "cachedInputTokens": 5469,
+          "outputTokens": 1024
+        },
+        "latencyMs": 12597,
+        "retries": 0,
+        "costEstimate": 0.0170469
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "stress-domain_v4"
+        },
+        "explanation": "Earthy wooden plucks and a soft grainy attack suggest mushrooms and rice, but the sound opens into a cathedral instead of staying in the kitchen. Porcini adds toasted saturation, Butter thickens the chorus, Ladle brings up the alternating echoes, and Steam lifts the notes into a longer reverb tail.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -31.476183028026977,
+            "to": -22.89597702024165,
+            "level": {
+              "from": -13,
+              "to": -3.7
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 8597,
+          "cachedInputTokens": 5469,
+          "outputTokens": 741
+        },
+        "latencyMs": 9589,
+        "retries": 0,
+        "costEstimate": 0.014212899999999999
+      }
+    ]
+  }
+]

@@ -1,0 +1,224 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Radio Static",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -1.3,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 20
+      },
+      "oscA": {
+        "table": "digital",
+        "position": 40,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 50,
+        "fm": 40
+      },
+      "oscB": {
+        "table": "chaos",
+        "position": 50,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 7,
+        "level": 0
+      },
+      "noise": {
+        "level": 45,
+        "color": 20
+      },
+      "filter": {
+        "cutoff": 1500,
+        "resonance": 60,
+        "morph": 50,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 20,
+        "decay": 500,
+        "sustain": 80,
+        "release": 1500,
+        "velocity": 50
+      },
+      "modEnv": {
+        "attack": 5,
+        "decay": 500,
+        "sustain": 0,
+        "release": 500
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 9,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "saw",
+        "rate": 0.2,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 30
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 30
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 50
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 40
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 50,
+          "mix": 70
+        },
+        "chorus": {
+          "rate": 0.5,
+          "depth": 40,
+          "mix": 0
+        },
+        "delay": {
+          "time": 375,
+          "sync": true,
+          "division": "1/8",
+          "feedback": 70,
+          "damping": 30,
+          "pingPong": true,
+          "mix": 35
+        },
+        "reverb": {
+          "size": 40,
+          "decay": 2.5,
+          "damping": 40,
+          "preDelay": 10,
+          "mix": 25
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Interference",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 30
+          },
+          {
+            "param": "noise.level",
+            "amount": 30
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Tuning",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 40
+          },
+          {
+            "param": "filter.morph",
+            "amount": -30
+          }
+        ]
+      },
+      {
+        "name": "Storm",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 30
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "name": "Echoes",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 30
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a broken radio hunting for a station in the middle of a storm"
+  }
+}

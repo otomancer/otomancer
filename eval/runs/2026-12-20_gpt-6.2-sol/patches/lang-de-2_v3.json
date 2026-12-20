@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Kolben im Berg",
+    "tempo": 108,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sub",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 86,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 27,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 22
+      },
+      "noise": {
+        "level": 5,
+        "color": -84
+      },
+      "filter": {
+        "cutoff": 300,
+        "resonance": 23,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 20,
+        "envAmount": 1.2,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 16,
+        "decay": 135,
+        "sustain": 45,
+        "release": 78,
+        "velocity": 48
+      },
+      "modEnv": {
+        "attack": 9,
+        "decay": 105,
+        "sustain": 15,
+        "release": 75
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 4,
+        "sync": true,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.16,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 19
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-level",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 6
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 5
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 19,
+          "mix": 34
+        },
+        "chorus": {
+          "rate": 0.2,
+          "depth": 14,
+          "mix": 0
+        },
+        "delay": {
+          "time": 310,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 15,
+          "damping": 83,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 75,
+          "decay": 2.7,
+          "damping": 84,
+          "preDelay": 23,
+          "mix": 13
+        },
+        "tone": {
+          "tilt": -2.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Kolben",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 26
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 8
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.35
+          }
+        ]
+      },
+      {
+        "name": "Fels",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": -18
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -0.8
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -17
+          }
+        ]
+      },
+      {
+        "name": "Lager",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 14
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 22
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Stollen",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 7
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 33,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 12,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 87,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 47,
+          "gate": 49,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 71,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 85,
+          "gate": 81,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 56,
+          "gate": 54,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 63,
+          "gate": 67,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "ein tiefes Brummen wie von einer schlafenden Maschine im Berg",
+    "explanation": "Das tiefe, dumpfe Brummen bleibt auf einer Tonhöhe, läuft aber statt als Dauerton in kurzen, ungleich betonten Stößen mit zwei Aussetzern. Kolben verschärft das Pulsieren, Fels dämpft die Obertöne, und Lager mischt raues Rauschen und Sättigung hinzu. Stollen verlängert den dunklen Nachhall.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

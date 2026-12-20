@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Bell in the Vault",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -2.6,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 15
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 33,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 14
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 6,
+        "fine": 17,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 18
+      },
+      "filter": {
+        "cutoff": 6600,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 57,
+        "envAmount": 0.45,
+        "velocity": 0.5
+      },
+      "ampEnv": {
+        "attack": 0.7,
+        "decay": 290,
+        "sustain": 0,
+        "release": 170,
+        "velocity": 65
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 140,
+        "sustain": 0,
+        "release": 90
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 2,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 16
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 7
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 10,
+          "mix": 0
+        },
+        "delay": {
+          "time": 410,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 37,
+          "damping": 58,
+          "pingPong": true,
+          "mix": 18
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 8.4,
+          "damping": 62,
+          "preDelay": 82,
+          "mix": 36
+        },
+        "tone": {
+          "tilt": 0.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Hammer",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 15
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Alloy",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 17
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Bell Tower",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Afterring",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": -15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a short metallic bell with a clear inharmonic ring",
+    "explanation": "The bell itself is short and crisp, with inharmonic sidebands from an oscillator tuned away from the harmonic series. A long reverb with generous pre-delay and alternating echoes makes the space sound enormous without blurring the initial strike. Hammer sharpens the impact, Alloy changes the metallic ring, Bell Tower opens up the vault, and Afterring brings the echoes forward.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

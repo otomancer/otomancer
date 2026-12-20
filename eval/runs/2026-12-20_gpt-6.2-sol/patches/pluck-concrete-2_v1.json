@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Bright Metal Bell",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -4.6,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 27,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 80,
+        "fm": 10
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 6,
+        "fine": 8,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 35
+      },
+      "filter": {
+        "cutoff": 7800,
+        "resonance": 5,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.35,
+        "velocity": 0.5
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 490,
+        "sustain": 0,
+        "release": 330,
+        "velocity": 48
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 105,
+        "sustain": 0,
+        "release": 90
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 13
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 5
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 250,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 50,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 20,
+          "decay": 0.65,
+          "damping": 43,
+          "preDelay": 9,
+          "mix": 6
+        },
+        "tone": {
+          "tilt": 0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Clapper",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 17
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "name": "Alloy",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 13
+          },
+          {
+            "param": "oscA.position",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Damped Bell",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -1.6
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.75
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -14
+          }
+        ]
+      },
+      {
+        "name": "Ring",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 2
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 1
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a short metallic bell with a clear inharmonic ring",
+    "explanation": "A sharp strike gives way to a short, clear metallic ring, with inharmonic overtones from a non-integer oscillator ratio. Clapper sharpens the strike, and Alloy brings out the dissonant partials. Damped Bell cuts the ring short and darkens it, while Ring lets it linger in a small room.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

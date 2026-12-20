@@ -1,0 +1,241 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Passing Train Windows",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -21.7,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 78
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -5,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "soft-pad",
+        "position": 58,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 6,
+        "level": 62
+      },
+      "noise": {
+        "level": 2,
+        "color": -44
+      },
+      "filter": {
+        "cutoff": 2350,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 0.4,
+        "velocity": 0.15
+      },
+      "ampEnv": {
+        "attack": 32,
+        "decay": 240,
+        "sustain": 86,
+        "release": 62,
+        "velocity": 25
+      },
+      "modEnv": {
+        "attack": 75,
+        "decay": 340,
+        "sustain": 46,
+        "release": 100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.18,
+        "sync": false,
+        "division": "2/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.08,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 10
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": -7
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 15
+        },
+        "chorus": {
+          "rate": 0.26,
+          "depth": 53,
+          "mix": 37
+        },
+        "delay": {
+          "time": 290,
+          "sync": true,
+          "division": "1/4",
+          "feedback": 16,
+          "damping": 69,
+          "pingPong": true,
+          "mix": 5
+        },
+        "reverb": {
+          "size": 62,
+          "decay": 2.4,
+          "damping": 64,
+          "preDelay": 12,
+          "mix": 15
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Window Glow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Passing Scenery",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 13
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": -9
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Soft Focus",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.22
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.24
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Panorama",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.panSpread",
+            "amount": 20
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 24
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0,
+        7,
+        14,
+        16,
+        23
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 90,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 83,
+          "gate": 62,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "wide pads gated in gentle eighth notes, like train windows",
+    "explanation": "Two gently detuned pad layers spread across the stereo field while the pattern pulses the whole chord in straight eighth notes. Soft attacks and short releases round each pulse without closing the gaps. Window Glow brightens the pad, Passing Scenery deepens its slow timbral and stereo movement, Soft Focus blurs the edges, and Panorama widens the image.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

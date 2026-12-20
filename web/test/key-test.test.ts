@@ -27,7 +27,7 @@ test('Anthropic: GET /v1/models with the browser-access header, and nothing in t
   assert.equal(calls[0]!.headers['x-api-key'], 'sk-ant-1');
   assert.equal(calls[0]!.headers['anthropic-dangerous-direct-browser-access'], 'true');
   assert.ok(calls[0]!.headers['anthropic-version']);
-  assert.deepEqual(result, { kind: 'ok', usable: ['claude-sonnet-5-5'] });
+  assert.deepEqual(result, { kind: 'ok', usable: [] }); // no Anthropic model is curated: untested (ticket 34)
 });
 
 test('OpenAI: GET /v1/models with a bearer token; the curated models the key can use are reported', async () => {
@@ -44,7 +44,7 @@ test('Gemini: GET /v1beta/models with the key in a header; model ids lose their 
   assert.equal(calls[0]!.url, 'https://generativelanguage.googleapis.com/v1beta/models');
   assert.equal(calls[0]!.headers['x-goog-api-key'], 'AIza1');
   assert.equal(calls[0]!.url.includes('AIza1'), false);
-  assert.deepEqual(result, { kind: 'ok', usable: [DEFAULT_MODEL.gemini] });
+  assert.deepEqual(result, { kind: 'ok', usable: [] }); // no Gemini model is curated: untested (ticket 34)
 });
 
 test('a success whose body is unreadable is still ok, with no model information', async () => {
@@ -77,10 +77,13 @@ test('a fetch that throws (CORS, offline) is "network"; so is any other failing 
   assert.deepEqual(await testKey('openai', 'k', fake({ status: 503 }).fetchFn), { kind: 'network' });
 });
 
-test('the curated list starts as the documented defaults; anything else is untested', () => {
+test('only the evaluated default is curated; anything else is untested', () => {
   assert.equal(DEFAULT_MODEL.openai, 'gpt-6.2-sol');
   assert.equal(DEFAULT_MODEL.anthropic, 'claude-sonnet-5-5');
-  for (const p of PROVIDERS) assert.deepEqual(CURATED_MODELS[p], [DEFAULT_MODEL[p]]);
+  assert.deepEqual(CURATED_MODELS.openai, [DEFAULT_MODEL.openai]);
+  assert.deepEqual(CURATED_MODELS.anthropic, []);
+  assert.deepEqual(CURATED_MODELS.gemini, []);
+  assert.equal(isCurated('anthropic', DEFAULT_MODEL.anthropic), false);
   assert.equal(isCurated('openai', 'gpt-6.2-sol'), true);
   assert.equal(isCurated('openai', 'gpt-6-luna'), false);
   assert.equal(isCurated('openai', 'claude-sonnet-5-5'), false);

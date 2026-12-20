@@ -1,0 +1,281 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sunny Side Step",
+    "tempo": 108,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -5,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 30
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 35,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 74,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 3,
+        "level": 22
+      },
+      "noise": {
+        "level": 1,
+        "color": -35
+      },
+      "filter": {
+        "cutoff": 2600,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 40,
+        "envAmount": 0.9,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 12,
+        "decay": 195,
+        "sustain": 15,
+        "release": 170,
+        "velocity": 52
+      },
+      "modEnv": {
+        "attack": 3,
+        "decay": 135,
+        "sustain": 0,
+        "release": 120
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 2,
+        "sync": true,
+        "division": "1/4D",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.18,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 6
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 21
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 13
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-position",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.35,
+          "depth": 24,
+          "mix": 14
+        },
+        "delay": {
+          "time": 330,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 26,
+          "damping": 59,
+          "pingPong": true,
+          "mix": 14
+        },
+        "reverb": {
+          "size": 42,
+          "decay": 2.4,
+          "damping": 55,
+          "preDelay": 16,
+          "mix": 17
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Skip",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 19
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.35
+          }
+        ]
+      },
+      {
+        "name": "Sunbeam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Soft Landing",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.3
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.85
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": -4
+          }
+        ]
+      },
+      {
+        "name": "Afterglow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 7
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 60,
+      "chord": [
+        0,
+        4,
+        7,
+        11,
+        14
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 24,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 62,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 61,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 87,
+          "gate": 79,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 57,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 71,
+          "gate": 58,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "something nice",
+    "explanation": "A warm tone with a soft glassy attack skips through a major-ninth arpeggio, with swung sixteenths and two gaps that keep it from feeling like a steady wash. A dotted-quarter sweep moves the brightness and pan across the accents. Skip exaggerates that sway, Sunbeam brings out the glass, Soft Landing rounds and lengthens the notes, and Afterglow gives them a trail of echoes and reverb.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

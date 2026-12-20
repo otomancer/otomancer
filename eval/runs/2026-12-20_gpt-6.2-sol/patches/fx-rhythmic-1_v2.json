@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Dot-Matrix Stutter",
+    "tempo": 132,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": 6,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "noise-band",
+        "position": 45,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 75,
+        "color": 12
+      },
+      "filter": {
+        "cutoff": 1050,
+        "resonance": 91,
+        "morph": 50,
+        "slope": "12db",
+        "keytrack": 100,
+        "envAmount": 0.18,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 65,
+        "sustain": 25,
+        "release": 24,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 22,
+        "sustain": 0,
+        "release": 18
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 15,
+        "sync": false,
+        "division": "1/32",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 2.2,
+        "sync": false,
+        "division": "1/8"
+      },
+      "mod": [
+        {
+          "source": "note-random",
+          "destination": "filter-cutoff",
+          "amount": 8
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 16
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 13,
+          "mix": 28
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 10,
+          "mix": 0
+        },
+        "delay": {
+          "time": 90,
+          "sync": true,
+          "division": "1/32",
+          "feedback": 14,
+          "damping": 42,
+          "pingPong": true,
+          "mix": 6
+        },
+        "reverb": {
+          "size": 18,
+          "decay": 0.48,
+          "damping": 55,
+          "preDelay": 3,
+          "mix": 7
+        },
+        "tone": {
+          "tilt": 0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Paper Jam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 24
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": 18
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.25
+          }
+        ]
+      },
+      {
+        "name": "Error Codes",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 15
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Toner Dust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.color",
+            "amount": 20
+          },
+          {
+            "param": "filter.resonance",
+            "amount": -24
+          },
+          {
+            "param": "noise.level",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Carbon Copies",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 27
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 26
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 60,
+      "chord": [
+        0,
+        3,
+        7,
+        11,
+        16
+      ],
+      "order": "random",
+      "octaves": 1,
+      "division": "1/32",
+      "swing": 9,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 54,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 72,
+          "gate": 29,
+          "probability": 86
+        },
+        {
+          "offset": 0,
+          "velocity": 81,
+          "gate": 44,
+          "probability": 92
+        },
+        {
+          "offset": 0,
+          "velocity": 62,
+          "gate": 25,
+          "probability": 58
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 90,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 34,
+          "probability": 90
+        },
+        {
+          "offset": 0,
+          "velocity": 85,
+          "gate": 47,
+          "probability": 82
+        },
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 28,
+          "probability": 64
+        },
+        {
+          "offset": 0,
+          "velocity": 77,
+          "gate": 38,
+          "probability": 48
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 58,
+          "probability": 78
+        },
+        {
+          "offset": 0,
+          "velocity": 71,
+          "gate": 30,
+          "probability": 67
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a stuttering computer printing random beeps in bursts",
+    "explanation": "Neither oscillator is audible: a resonant band-pass filter squeezes raw noise into raspy, pitched beeps instead of clean digital tones. A randomized arpeggio spits out tight clusters of chirps separated by short gaps. Paper Jam makes the bursts choppier, Error Codes widens the pitch jumps, Toner Dust trades ringing for hiss, and Carbon Copies adds quick stereo repeats.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

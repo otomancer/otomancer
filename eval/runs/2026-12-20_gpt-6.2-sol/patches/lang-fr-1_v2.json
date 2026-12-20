@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Forêt de verre",
+    "tempo": 62,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 4.6,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 52
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 4
+      },
+      "oscB": {
+        "table": "fm-1-2",
+        "position": 21,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2200,
+        "resonance": 12,
+        "morph": 6,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 1.2,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 4,
+        "decay": 780,
+        "sustain": 24,
+        "release": 1600,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 64,
+        "sustain": 0,
+        "release": 75
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 2.1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 320
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.16,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 17
+        },
+        {
+          "source": "lfo1",
+          "destination": "fm",
+          "amount": 4
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 13
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 3
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 7,
+          "mix": 14
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 19,
+          "mix": 9
+        },
+        "delay": {
+          "time": 390,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 18,
+          "damping": 72,
+          "pingPong": true,
+          "mix": 5
+        },
+        "reverb": {
+          "size": 68,
+          "decay": 3.8,
+          "damping": 68,
+          "preDelay": 14,
+          "mix": 27
+        },
+        "tone": {
+          "tilt": -1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Branches",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 5
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.26
+          }
+        ]
+      },
+      {
+        "name": "Neige",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Sous-bois",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 15
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Givre",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 17
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 7
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "une forêt sous la neige où les branches craquent doucement",
+    "explanation": "Plutôt que d’imiter le bois avec du bruit, cette forêt fait craquer de fines lames de verre : une brève poussée de FM à l’attaque laisse place à une résonance feutrée. Branches accentue les petits craquements et Neige en étouffe les aigus. Sous-bois élargit l’espace autour des notes, tandis que Givre rend leur résonance plus cristalline.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

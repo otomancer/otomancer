@@ -1,0 +1,281 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Palla nel Corridoio",
+    "tempo": 116,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 24,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 9,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 43
+      },
+      "noise": {
+        "level": 3,
+        "color": -33
+      },
+      "filter": {
+        "cutoff": 235,
+        "resonance": 41,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 36,
+        "envAmount": 3.1,
+        "velocity": 0.8
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 185,
+        "sustain": 28,
+        "release": 81,
+        "velocity": 67
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 122,
+        "sustain": 0,
+        "release": 63
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.15,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 2.8
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 2.8
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 7
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 19,
+          "mix": 37
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 129,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 37,
+          "damping": 57,
+          "pingPong": true,
+          "mix": 21
+        },
+        "reverb": {
+          "size": 43,
+          "decay": 1.55,
+          "damping": 61,
+          "preDelay": 12,
+          "mix": 14
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Gomma",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": 21
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 9
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 2
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "name": "Palla",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "oscA.position",
+            "amount": -11
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 0.7
+          }
+        ]
+      },
+      {
+        "name": "Rimbalzo",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 23
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.delay.time",
+            "amount": -3
+          }
+        ]
+      },
+      {
+        "name": "Corridoio",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 5
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 85,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 72,
+          "gate": 63,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 49,
+          "gate": 49,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 30,
+          "gate": 33,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "un basso gommoso che rimbalza come una palla in un corridoio",
+    "explanation": "Un basso rotondo con un piccolo scatto d’intonazione all’attacco imita il tonfo di una palla di gomma; la sequenza avvicina i colpi e li rende via via più deboli. Gomma accentua lo scatto e la risonanza, mentre Palla dà più corpo al tonfo. Rimbalzo infittisce gli echi tra le pareti e Corridoio allunga la coda del riverbero.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

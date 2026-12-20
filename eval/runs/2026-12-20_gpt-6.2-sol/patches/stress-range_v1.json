@@ -1,0 +1,210 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "At the Limits",
+    "tempo": 240,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 0.5,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 70,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 20000,
+        "resonance": 100,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 20000,
+        "decay": 100,
+        "sustain": 100,
+        "release": 100,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 100,
+        "sustain": 0,
+        "release": 100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.5,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 250,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 0,
+          "damping": 0,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 30,
+          "decay": 1,
+          "damping": 50,
+          "preDelay": 0,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ultrasonic",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -35
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "Ring",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": -75
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "Ten Minutes",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": -95
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "999",
+        "value": 0,
+        "targets": []
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "filter cutoff 90000 Hz, resonance 400 percent, attack of ten minutes, tempo 999",
+    "explanation": "All four requested values exceed the engine’s limits, so the patch uses the closest supported settings: 20,000 Hz cutoff, 100% resonance, a 20-second attack, and 240 BPM. Ultrasonic lowers the cutoff and darkens the tone, Ring backs off resonance and lowers the cutoff, and Ten Minutes shortens the fade-in while lengthening the release. The 999 macro is unassigned because macros cannot change tempo.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Escalera sin peldaños",
+    "tempo": 84,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 0.3,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 38
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 33,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 22,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 23
+      },
+      "noise": {
+        "level": 1.5,
+        "color": 59
+      },
+      "filter": {
+        "cutoff": 4200,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 55,
+        "envAmount": 1.1,
+        "velocity": 0.7
+      },
+      "ampEnv": {
+        "attack": 1.5,
+        "decay": 1150,
+        "sustain": 8,
+        "release": 1050,
+        "velocity": 58
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 240,
+        "sustain": 0,
+        "release": 220
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.31,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 160
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.19,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 10.4
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 10.4
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 13
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 3
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 16,
+          "mix": 8
+        },
+        "delay": {
+          "time": 430,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 23,
+          "damping": 38,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 62,
+          "decay": 3.6,
+          "damping": 34,
+          "preDelay": 23,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": 1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Peldaños",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 3
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 3
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": 1.2
+          }
+        ]
+      },
+      {
+        "name": "Cristal",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "oscB.level",
+            "amount": 14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Repique",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[5].amount",
+            "amount": 6
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 10
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -3
+          }
+        ]
+      },
+      {
+        "name": "Hueco de escalera",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "campanas de cristal que suben y bajan como una escalera",
+    "explanation": "Cada nota arranca con un golpe de cristal y, en vez de recorrer peldaños discretos, se desliza suavemente hacia arriba y hacia abajo mientras resuena. Peldaños amplía y acelera ese vaivén; Cristal realza el brillo y Repique acentúa el golpe inicial. Hueco de escalera prolonga la reverberación y deja oír más ecos.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

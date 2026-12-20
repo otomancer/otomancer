@@ -1,0 +1,305 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Karussell nach Mitternacht",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 8,
+        "panSpread": 20
+      },
+      "oscA": {
+        "table": "drawbar",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -4,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "reed",
+        "position": 42,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 5,
+        "level": 42
+      },
+      "noise": {
+        "level": 5,
+        "color": -32
+      },
+      "filter": {
+        "cutoff": 2600,
+        "resonance": 18,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 32,
+        "envAmount": 0.6,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 24,
+        "decay": 280,
+        "sustain": 78,
+        "release": 190,
+        "velocity": 48
+      },
+      "modEnv": {
+        "attack": 8,
+        "decay": 145,
+        "sustain": 12,
+        "release": 170
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.78,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.18,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.62
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.85
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 32
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 16
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3.8
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 16,
+          "mix": 30
+        },
+        "chorus": {
+          "rate": 0.42,
+          "depth": 27,
+          "mix": 15
+        },
+        "delay": {
+          "time": 470,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 18,
+          "damping": 74,
+          "pingPong": false,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 70,
+          "decay": 3.8,
+          "damping": 68,
+          "preDelay": 31,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -1.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Drehorgel",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 23
+          },
+          {
+            "param": "oscA.position",
+            "amount": 15
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Rost",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 10
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 24
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 1.1
+          }
+        ]
+      },
+      {
+        "name": "Karussellrunde",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 30
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 22
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "name": "Leerer Platz",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 60,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 91,
+          "gate": 94,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 56,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 73,
+          "gate": 90,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 53,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 15,
+          "velocity": 69,
+          "gate": 96,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 54,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": -1,
+          "velocity": 86,
+          "gate": 94,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 54,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 71,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 51,
+          "gate": 70,
+          "probability": 100
+        },
+        {
+          "offset": 14,
+          "velocity": 65,
+          "gate": 92,
+          "probability": 100
+        },
+        {
+          "offset": 11,
+          "velocity": 55,
+          "gate": 74,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "ein verlassener Jahrmarkt, auf dem nachts das Karussell weiterläuft",
+    "explanation": "Eine leicht verstimmte Jahrmarktsorgel spielt einen kurzen Mollwalzer, der unermüdlich von vorn beginnt. Die Melodie schwillt an, wandert durchs Stereobild und wird wieder leiser, als drehe sich die Orgel auf dem Karussell mit. Drehorgel bringt den hellen Pfeifenton nach vorn, Rost verstärkt das Kratzen und Leiern, Karussellrunde betont das Vorbeiziehen und Leerer Platz lässt den Klang dunkler und länger nachhallen.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

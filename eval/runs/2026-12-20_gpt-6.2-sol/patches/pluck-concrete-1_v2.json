@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "FM Nylon Pluck",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -5.5,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 86,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 20
+      },
+      "filter": {
+        "cutoff": 5200,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 0.65,
+        "velocity": 0.5
+      },
+      "ampEnv": {
+        "attack": 1.5,
+        "decay": 470,
+        "sustain": 0,
+        "release": 125,
+        "velocity": 65
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 95,
+        "sustain": 0,
+        "release": 55
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4.5,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 150
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 33
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "fm",
+          "amount": 2
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "osc-a-pitch",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 5,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.5,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 120,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 60,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 20,
+          "decay": 0.68,
+          "damping": 49,
+          "preDelay": 8,
+          "mix": 15
+        },
+        "tone": {
+          "tilt": 1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Fingernail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 17
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Nylon Give",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": -16
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.04
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          }
+        ]
+      },
+      {
+        "name": "String Ring",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 2.2
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.5
+          }
+        ]
+      },
+      {
+        "name": "Room Walls",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 1.2
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a bright nylon-string pluck with a small room reverb",
+    "explanation": "Instead of a pluck wavetable, an inaudible oscillator one octave up phase-modulates the main oscillator, giving each note a bright snap that quickly melts into a rounded tone. A short room reverb keeps the pluck close and distinct. Fingernail sharpens the attack, Nylon Give softens it, String Ring lets the note linger, and Room Walls brings up the reflections.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

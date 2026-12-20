@@ -1,0 +1,249 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Train Windows",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -20.3,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 88
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -5,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "strings",
+        "position": 31,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 5,
+        "level": 43
+      },
+      "noise": {
+        "level": 2,
+        "color": -45
+      },
+      "filter": {
+        "cutoff": 2600,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 32,
+        "envAmount": 0.32,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 28,
+        "decay": 145,
+        "sustain": 82,
+        "release": 48,
+        "velocity": 22
+      },
+      "modEnv": {
+        "attack": 48,
+        "decay": 150,
+        "sustain": 28,
+        "release": 60
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.28,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 6
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.21,
+          "depth": 16,
+          "mix": 8
+        },
+        "delay": {
+          "time": 280,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 80,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 14,
+          "decay": 0.38,
+          "damping": 76,
+          "preDelay": 5,
+          "mix": 7
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Window Glass",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Passing Lights",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 14
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Carriage",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 11
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 15
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Side by Side",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.panSpread",
+            "amount": 12
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 12
+          },
+          {
+            "param": "oscB.level",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 53,
+      "chord": [
+        0,
+        7,
+        12,
+        16,
+        21
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 82,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 80,
+          "gate": 72,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "wide pads gated in gentle eighth notes, like train windows",
+    "explanation": "A wide chord pulses in soft, straight eighths, with the edges rounded just enough to leave a clear gap between windows. Instead of a long wash, the pad sits in a close, nearly dry carriage: stereo voice spread supplies the width, with no echoes to fill the gaps. Window Glass brightens the chord, and Passing Lights adds a glint to each pulse. Carriage brings up short reflections and warmth, while Side by Side thickens the stereo layer.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

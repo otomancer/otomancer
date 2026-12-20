@@ -1,0 +1,283 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Neither Floor",
+    "tempo": 108,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -4.1,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 28
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 35,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 29,
+        "octave": -1,
+        "semitone": 0,
+        "fine": -3,
+        "level": 39
+      },
+      "noise": {
+        "level": 5,
+        "color": -62
+      },
+      "filter": {
+        "cutoff": 2300,
+        "resonance": 24,
+        "morph": 12,
+        "slope": "12db",
+        "keytrack": 34,
+        "envAmount": 0.7,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 7,
+        "decay": 540,
+        "sustain": 22,
+        "release": 430,
+        "velocity": 56
+      },
+      "modEnv": {
+        "attack": 2,
+        "decay": 310,
+        "sustain": 8,
+        "release": 380
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4.6,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 95
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.23,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 17
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.35
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 9
+        },
+        {
+          "source": "velocity",
+          "destination": "noise-level",
+          "amount": 5
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 17,
+          "mix": 30
+        },
+        "chorus": {
+          "rate": 0.41,
+          "depth": 23,
+          "mix": 12
+        },
+        "delay": {
+          "time": 265,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 17,
+          "damping": 66,
+          "pingPong": false,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 57,
+          "decay": 3.1,
+          "damping": 62,
+          "preDelay": 16,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Floor Light",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 12
+          },
+          {
+            "param": "oscA.level",
+            "amount": 17
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Counterweight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 25
+          },
+          {
+            "param": "noise.level",
+            "amount": 8
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Loose Cable",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 1.1
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 16
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "Empty Shaft",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 13
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 39,
+          "probability": 100
+        },
+        {
+          "offset": 1,
+          "velocity": 69,
+          "gate": 28,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 83,
+          "gate": 36,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 1,
+          "velocity": 91,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 58,
+          "gate": 22,
+          "probability": 100
+        },
+        {
+          "offset": 1,
+          "velocity": 75,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a haunted elevator stopping between two floors",
+    "explanation": "A tarnished arrival bell rings over a hollow motor hum. Instead of rising and stopping, the nine-step pattern keeps knocking between two adjacent pitches, with uneven accents and gaps where the next chime should be. Floor Light sharpens the bell, Counterweight brings up the motor, Loose Cable adds a pitch shiver, and Empty Shaft lets each knock ring farther.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

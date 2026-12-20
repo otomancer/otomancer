@@ -1,0 +1,219 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Switchback Riser",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": 5.1,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 77,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 750,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 4,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 7200,
+        "decay": 600,
+        "sustain": 82,
+        "release": 550,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 7200,
+        "decay": 600,
+        "sustain": 90,
+        "release": 550
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.65,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 250
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.21,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "lfo1-rate",
+          "amount": 72
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 47
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 28
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 220,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 50,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 35,
+          "decay": 1.3,
+          "damping": 55,
+          "preDelay": 12,
+          "mix": 6
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ascent",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 18
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Switchbacks",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 32
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Rush",
+        "value": 0,
+        "targets": [
+          {
+            "param": "lfo1.rate",
+            "amount": 2
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "White Crest",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a white noise riser that builds for several seconds",
+    "explanation": "Hold a note for about seven seconds: pure white noise grows louder and brighter, but instead of sweeping smoothly, it surges and recedes in pulses that accelerate into a flutter. Ascent stretches the build, Switchbacks deepens the dips, Rush speeds up the pulses, and White Crest brightens the peak.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

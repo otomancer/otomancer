@@ -1,0 +1,281 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sunlit Stacks",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 28
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 42,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "drawbar",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 26
+      },
+      "noise": {
+        "level": 2,
+        "color": -62
+      },
+      "filter": {
+        "cutoff": 2400,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 0.8,
+        "velocity": 0.32
+      },
+      "ampEnv": {
+        "attack": 38,
+        "decay": 310,
+        "sustain": 49,
+        "release": 285,
+        "velocity": 42
+      },
+      "modEnv": {
+        "attack": 27,
+        "decay": 250,
+        "sustain": 16,
+        "release": 300
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 1.5,
+        "sync": true,
+        "division": "1/4D",
+        "retrigger": false,
+        "fadeIn": 80
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.14,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 17
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 11
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 16,
+          "mix": 30
+        },
+        "chorus": {
+          "rate": 0.28,
+          "depth": 20,
+          "mix": 13
+        },
+        "delay": {
+          "time": 390,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 22,
+          "damping": 68,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 63,
+          "decay": 3.1,
+          "damping": 63,
+          "preDelay": 24,
+          "mix": 27
+        },
+        "tone": {
+          "tilt": -1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sunbeam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 17
+          },
+          {
+            "param": "oscB.level",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Turning Pages",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 25
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 6
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": -21
+          }
+        ]
+      },
+      {
+        "name": "Dust Motes",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 5
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 19
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Empty Aisles",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 11
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 48,
+      "chord": [
+        0,
+        7,
+        11,
+        14,
+        16
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 26,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 87,
+          "gate": 73,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 56,
+          "gate": 44,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 74,
+          "gate": 67,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 81,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 53,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 68,
+          "gate": 61,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "warm sunlight through the windows of an empty library",
+    "explanation": "Soft pad and drawbar tones keep the warmth of sunlight on wood, with a subdued reverb that leaves the room feeling empty. Instead of a still wash, a swung major-ninth arpeggio skips through the silence while a slower pulse cuts across its accents. Sunbeam brightens the tone, and Turning Pages makes the pulse more pronounced. Dust Motes adds a little air and stereo drift, while Empty Aisles lets the notes linger farther into the room.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

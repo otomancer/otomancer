@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Through Train Glass",
+    "tempo": 96,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -4.4,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 78
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 22,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 13
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": -20
+      },
+      "filter": {
+        "cutoff": 2600,
+        "resonance": 10,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 0.25,
+        "velocity": 0.1
+      },
+      "ampEnv": {
+        "attack": 135,
+        "decay": 1800,
+        "sustain": 92,
+        "release": 520,
+        "velocity": 22
+      },
+      "modEnv": {
+        "attack": 780,
+        "decay": 1800,
+        "sustain": 60,
+        "release": 700
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 3.2,
+        "sync": true,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.13,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 37
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 2.4
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 6
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 7,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.28,
+          "depth": 43,
+          "mix": 29
+        },
+        "delay": {
+          "time": 465,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 16,
+          "damping": 62,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 65,
+          "decay": 3.2,
+          "damping": 58,
+          "preDelay": 22,
+          "mix": 19
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Window Frames",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "name": "Glass Reflections",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Passing Fields",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.panSpread",
+            "amount": 20
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 17
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Distant Lights",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 8
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "wide pads gated in gentle eighth notes, like train windows",
+    "explanation": "Instead of a lush oscillator stack, a single glass wavetable gets its soft metallic sheen from an inaudible octave-up FM modulator. Held chords stay wide while a tempo-synced triangle rounds the eighth-note gates, like a view briefly dimming behind each passing window frame. Window Frames deepens the pulse, Glass Reflections brightens the shimmer, Passing Fields widens the stereo image, and Distant Lights lets the echoes and reverb linger.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

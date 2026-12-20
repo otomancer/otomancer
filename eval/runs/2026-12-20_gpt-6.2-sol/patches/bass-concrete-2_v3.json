@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Strobe Saw",
+    "tempo": 118,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 85,
+        "level": -11,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 67,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 88,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 5400,
+        "resonance": 19,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 0.7,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 4,
+        "decay": 200,
+        "sustain": 88,
+        "release": 90,
+        "velocity": 28
+      },
+      "modEnv": {
+        "attack": 2,
+        "decay": 130,
+        "sustain": 0,
+        "release": 95
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 4,
+        "sync": true,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sample-hold",
+        "rate": 2,
+        "sync": true,
+        "division": "1/4"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 14
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 17
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-resonance",
+          "amount": 11
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "filter-cutoff",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 285,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 19,
+          "damping": 48,
+          "pingPong": true,
+          "mix": 11
+        },
+        "reverb": {
+          "size": 24,
+          "decay": 0.7,
+          "damping": 60,
+          "preDelay": 8,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 0.9
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Glare",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Slide",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 8
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.4
+          }
+        ]
+      },
+      {
+        "name": "Strobe",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 22
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Afterimage",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 10
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a bright mono saw lead with glide and a little delay",
+    "explanation": "A bright mono saw slides between notes and leaves a faint stereo echo. Rather than holding steady, it throbs in eighth notes, with a new resonant accent each beat. Glare brightens the edge, Slide stretches the portamento, Strobe deepens the pulse, and Afterimage brings up the repeats.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

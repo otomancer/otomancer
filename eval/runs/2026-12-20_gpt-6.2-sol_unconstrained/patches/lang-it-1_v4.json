@@ -1,0 +1,321 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Rondini Sotto i Portici",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "reed",
+        "position": 31,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 42,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 21
+      },
+      "noise": {
+        "level": 5,
+        "color": 23
+      },
+      "filter": {
+        "cutoff": 2700,
+        "resonance": 19,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 46,
+        "envAmount": 0.8,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 16,
+        "decay": 310,
+        "sustain": 42,
+        "release": 130,
+        "velocity": 58
+      },
+      "modEnv": {
+        "attack": 28,
+        "decay": 125,
+        "sustain": 0,
+        "release": 110
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5.2,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 55
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.43,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": -4.5
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": -4.5
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.38
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 16
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 9
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 12
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 37,
+          "mix": 48
+        },
+        "chorus": {
+          "rate": 0.28,
+          "depth": 8,
+          "mix": 0
+        },
+        "delay": {
+          "time": 66,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 7,
+          "damping": 78,
+          "pingPong": false,
+          "mix": 11
+        },
+        "reverb": {
+          "size": 13,
+          "decay": 0.38,
+          "damping": 77,
+          "preDelay": 3,
+          "mix": 8
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ultimo Sole",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Volo Radente",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": -3
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": -3
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Pietra Calda",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 30
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Ali Sottili",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 20
+          },
+          {
+            "param": "noise.level",
+            "amount": 7
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 0.8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 69,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 14,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 60,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 82,
+          "gate": 54,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 71,
+          "gate": 49,
+          "probability": 92
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 53,
+          "gate": 70,
+          "probability": 86
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 76,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 67,
+          "gate": 61,
+          "probability": 95
+        },
+        {
+          "offset": 0,
+          "velocity": 51,
+          "gate": 72,
+          "probability": 88
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -3,
+          "velocity": 44,
+          "gate": 81,
+          "probability": 65
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "una piazza d'estate al tramonto, con le rondini che volano basse",
+    "explanation": "Brevi richiami d’ancia e d’aria salgono e ricadono a gruppi irregolari, come rondini che sfiorano la piazza al tramonto. Invece di aprirsi in uno spazio ampio, il suono resta vicino e quasi asciutto, con un solo rimbalzo corto e la grana della saturazione. Ultimo Sole schiarisce il timbro, Volo Radente accentua le scivolate e gli spostamenti laterali, Pietra Calda rinforza grana e rimbalzo, mentre Ali Sottili fa emergere il soffio e il tremito acuto.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

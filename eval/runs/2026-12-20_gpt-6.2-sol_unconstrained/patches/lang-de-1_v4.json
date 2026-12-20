@@ -1,0 +1,301 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Karussell im Blechkasten",
+    "tempo": 84,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 5,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "drawbar",
+        "position": 37,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 79,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "reed",
+        "position": 31,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 35
+      },
+      "noise": {
+        "level": 2,
+        "color": -22
+      },
+      "filter": {
+        "cutoff": 3200,
+        "resonance": 18,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 55,
+        "envAmount": 0.55,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 7,
+        "decay": 240,
+        "sustain": 62,
+        "release": 85,
+        "velocity": 38
+      },
+      "modEnv": {
+        "attack": 3,
+        "decay": 135,
+        "sustain": 0,
+        "release": 80
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.66,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.18,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.33
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.37
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 5
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 11
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 3
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 29,
+          "mix": 23
+        },
+        "chorus": {
+          "rate": 0.48,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 23,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 9,
+          "damping": 69,
+          "pingPong": false,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 7,
+          "decay": 0.28,
+          "damping": 76,
+          "preDelay": 0,
+          "mix": 5
+        },
+        "tone": {
+          "tilt": -0.9
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Kurbel",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 0.65
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 0.65
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Lackpferd",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Blechkasten",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 29
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 26
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Nachtlicht",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -9
+          },
+          {
+            "param": "oscB.level",
+            "amount": -16
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 60,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 93,
+          "gate": 86,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 61,
+          "gate": 63,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 72,
+          "gate": 80,
+          "probability": 100
+        },
+        {
+          "offset": 15,
+          "velocity": 79,
+          "gate": 82,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 59,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 66,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 89,
+          "gate": 85,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 60,
+          "gate": 66,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 73,
+          "gate": 80,
+          "probability": 100
+        },
+        {
+          "offset": 14,
+          "velocity": 80,
+          "gate": 82,
+          "probability": 100
+        },
+        {
+          "offset": 11,
+          "velocity": 63,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 67,
+          "gate": 72,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "ein verlassener Jahrmarkt, auf dem nachts das Karussell weiterläuft",
+    "explanation": "Eine leicht eiernde Jahrmarktsorgel dreht unbeirrt ihre Mollwalzer-Runden. Statt über den leeren Platz zu hallen, klingt sie fast trocken und aus nächster Nähe, als steckte das Ohr direkt am Blechgehäuse. Kurbel verstärkt das Leiern, Lackpferd hebt den hellen Zungenton hervor, Blechkasten lässt das Gehäuse durch Sättigung und eine kurze Reflexion scheppern, und Nachtlicht dimmt den Klang, ohne ihn in Hall zu tauchen.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

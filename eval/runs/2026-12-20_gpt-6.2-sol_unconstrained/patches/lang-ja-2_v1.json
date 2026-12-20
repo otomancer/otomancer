@@ -1,0 +1,257 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "終電の残響",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 90,
+        "level": -3.4,
+        "bendRange": 3,
+        "drift": 4,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "metallic",
+        "position": 34,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 64,
+        "fm": 8
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 16,
+        "octave": -2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 48
+      },
+      "noise": {
+        "level": 32,
+        "color": -24
+      },
+      "filter": {
+        "cutoff": 460,
+        "resonance": 22,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 8,
+        "envAmount": 2.6,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 650,
+        "decay": 8500,
+        "sustain": 4,
+        "release": 4500,
+        "velocity": 18
+      },
+      "modEnv": {
+        "attack": 540,
+        "decay": 5100,
+        "sustain": 0,
+        "release": 2300
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 5.4,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 250
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.38,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 7
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 7
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 16
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-level",
+          "amount": 23
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 18,
+          "mix": 34
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 14,
+          "mix": 7
+        },
+        "delay": {
+          "time": 245,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 21,
+          "damping": 72,
+          "pingPong": true,
+          "mix": 11
+        },
+        "reverb": {
+          "size": 74,
+          "decay": 5.3,
+          "damping": 68,
+          "preDelay": 33,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "車輪",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 18
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 14
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "レール",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 17
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 14
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "遠ざかる灯",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.level",
+            "amount": -18
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -1.5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -20
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "無人のホーム",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 11
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 90,
+          "gate": 185,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 1,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 1,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 1,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "深夜の駅で遠ざかっていく最終電車のような音",
+    "explanation": "低い走行音に車輪のがたつきとレールの金属音が重なり、音程と明るさが落ちていくにつれて、終電がホームの先へ遠ざかっていきます。パターンは一度長く鳴ったあとに休符を置き、静けさの中に反響だけを残します。「車輪」は刻みを強め、「レール」は金属の響きを際立たせます。「遠ざかる灯」は音を小さくこもらせ、「無人のホーム」は残響を広げます。",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

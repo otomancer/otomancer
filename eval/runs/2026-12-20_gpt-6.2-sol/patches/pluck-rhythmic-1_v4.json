@@ -1,0 +1,270 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Marimba Afterimage",
+    "tempo": 148,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 0.6,
+        "panSpread": 24
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 84,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "harmonics",
+        "position": 18,
+        "octave": 2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 14
+      },
+      "noise": {
+        "level": 4,
+        "color": -25
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 65,
+        "envAmount": 1.15,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 0.7,
+        "decay": 245,
+        "sustain": 0,
+        "release": 145,
+        "velocity": 65
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 32,
+        "sustain": 0,
+        "release": 26
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.16,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 5
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 11
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 13
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.16,
+          "depth": 31,
+          "mix": 17
+        },
+        "delay": {
+          "time": 136,
+          "sync": true,
+          "division": "1/8T",
+          "feedback": 37,
+          "damping": 66,
+          "pingPong": true,
+          "mix": 23
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 9,
+          "damping": 65,
+          "preDelay": 57,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Mallets",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 8
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 6
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Wood Grain",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": -13
+          },
+          {
+            "param": "oscB.level",
+            "amount": -10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Interlock",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 12
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Triplet Wake",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 17
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 60,
+      "chord": [
+        0,
+        7,
+        4,
+        12,
+        9,
+        16
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8T",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 46,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 81,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 72,
+          "gate": 47,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 90,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 63,
+          "gate": 42,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "an interlocking marimba arpeggio in a fast triplet feel",
+    "explanation": "Short, woody strikes alternate between registers in fast eighth-note triplets, with staggered accents that suggest two players trading notes. Instead of a dry recital sound, the pattern throws dark ping-pong echoes into a nine-second hall, with enough pre-delay to keep the mallet attacks clear. Mallets sharpens the strike, Wood Grain softens the upper partials, Interlock spreads the answering echoes, and Triplet Wake lengthens and widens the wash.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

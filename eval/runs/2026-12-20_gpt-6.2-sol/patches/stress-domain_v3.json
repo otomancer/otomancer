@@ -1,0 +1,281 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Porcini Simmer",
+    "tempo": 88,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 34
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -4,
+        "level": 33
+      },
+      "noise": {
+        "level": 8,
+        "color": -36
+      },
+      "filter": {
+        "cutoff": 1450,
+        "resonance": 20,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 32,
+        "envAmount": 1.25,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 7,
+        "decay": 330,
+        "sustain": 23,
+        "release": 230,
+        "velocity": 48
+      },
+      "modEnv": {
+        "attack": 38,
+        "decay": 190,
+        "sustain": 8,
+        "release": 180
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.5,
+        "sync": true,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 1.8,
+        "sync": false,
+        "division": "1/4"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 6
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 16,
+          "mix": 34
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 24,
+          "mix": 14
+        },
+        "delay": {
+          "time": 330,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 18,
+          "damping": 70,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 32,
+          "decay": 1.5,
+          "damping": 68,
+          "preDelay": 12,
+          "mix": 15
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Wooden Spoon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 19
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 4
+          },
+          {
+            "param": "oscB.level",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Simmer",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 9
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 10
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Porcini",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.position",
+            "amount": 20
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 19
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Butter Finish",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 1.4
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 48,
+      "chord": [
+        0,
+        3,
+        7,
+        10,
+        14
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 26,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 82,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 57,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 74,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 43,
+          "gate": 44,
+          "probability": 76
+        },
+        {
+          "offset": 0,
+          "velocity": 79,
+          "gate": 90,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 54,
+          "gate": 52,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 66,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 40,
+          "gate": 38,
+          "probability": 68
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "what is a good recipe for a mushroom risotto?",
+    "explanation": "Instead of cooking instructions, this patch turns stirring risotto into a swung arpeggio that rises and falls, with little bursts of noise like bubbles breaking the surface. Wooden Spoon widens the stereo sweep and deepens the hollow pluck, while Simmer brings the bubbles forward. Porcini darkens and saturates the tone, and Butter Finish lets the notes overlap into a smoother tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

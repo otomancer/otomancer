@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Neon Comet, Close Up",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 95,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "vowels",
+        "position": 39,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 28,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 19
+      },
+      "noise": {
+        "level": 1,
+        "color": 38
+      },
+      "filter": {
+        "cutoff": 3950,
+        "resonance": 18,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 0.65,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 54,
+        "decay": 680,
+        "sustain": 79,
+        "release": 165,
+        "velocity": 28
+      },
+      "modEnv": {
+        "attack": 180,
+        "decay": 700,
+        "sustain": 35,
+        "release": 175
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5.2,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 340
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.43,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.55
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.55
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 19
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 6
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "osc-b-level",
+          "amount": 20
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 7
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 16,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 54,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 0,
+          "damping": 78,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 8,
+          "decay": 0.28,
+          "damping": 78,
+          "preDelay": 2,
+          "mix": 3
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Neon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 9
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Comet Arc",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 9
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Night Song",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 0.45
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 0.45
+          },
+          {
+            "param": "lfo1.fadeIn",
+            "amount": -2.5
+          }
+        ]
+      },
+      {
+        "name": "Rooftops",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 8
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 11
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a neon comet singing above the city at night",
+    "explanation": "A sliding vowel lead sings with a glassy octave above it and vibrato that blooms on held notes. Instead of a vast night sky, the effects keep it close and centered, with a trace of room and no audible echo at the default settings. Neon brightens the glass edge, Comet Arc lengthens the glide and deepens the vowel sweep, and Night Song brings the vibrato forward. Rooftops adds a single short reflection and a little room.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

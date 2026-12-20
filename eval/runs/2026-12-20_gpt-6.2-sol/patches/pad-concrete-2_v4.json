@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Choir in a Booth",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 30,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 81,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 35,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 3,
+        "level": 24
+      },
+      "noise": {
+        "level": 2,
+        "color": -45
+      },
+      "filter": {
+        "cutoff": 950,
+        "resonance": 25,
+        "morph": 22,
+        "slope": "12db",
+        "keytrack": 30,
+        "envAmount": 0.45,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 1500,
+        "decay": 3200,
+        "sustain": 85,
+        "release": 2400,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 3500,
+        "decay": 5500,
+        "sustain": 52,
+        "release": 2800
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.065,
+        "sync": false,
+        "division": "4/1",
+        "retrigger": false,
+        "fadeIn": 800
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.043,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 14
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 32,
+          "mix": 36
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 15,
+          "mix": 5
+        },
+        "delay": {
+          "time": 57,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 8,
+          "damping": 78,
+          "pingPong": false,
+          "mix": 17
+        },
+        "reverb": {
+          "size": 13,
+          "decay": 0.48,
+          "damping": 80,
+          "preDelay": 1,
+          "mix": 8
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Shadow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -2
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "Hollow Mouth",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "filter.morph",
+            "amount": 16
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Slow Breath",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Close Walls",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 15
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a dark, hollow choir pad with a slow filter sweep",
+    "explanation": "A dark choir pad swells gently as a slow filter sweep carries its hollow vowels in and out of focus. Instead of a cathedral wash, close saturation, a short slapback, and a damped booth reflection keep the voices right up against the listener. Shadow darkens the blend, Hollow Mouth emphasizes its cavity-like tone, and Slow Breath deepens the sweep while softening the entrance. Close Walls brings up the slapback and saturation without adding a long tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Valse sur la vitre",
+    "tempo": 118,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -4.5,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 26,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 6
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 22,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -4,
+        "level": 32
+      },
+      "noise": {
+        "level": 4,
+        "color": 24
+      },
+      "filter": {
+        "cutoff": 2850,
+        "resonance": 19,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 44,
+        "envAmount": 1.1,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 42,
+        "decay": 310,
+        "sustain": 46,
+        "release": 380,
+        "velocity": 44
+      },
+      "modEnv": {
+        "attack": 115,
+        "decay": 190,
+        "sustain": 14,
+        "release": 270
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 3,
+        "sync": true,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 75
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.3,
+        "sync": true,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 22
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 18
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 13,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.34,
+          "depth": 19,
+          "mix": 9
+        },
+        "delay": {
+          "time": 255,
+          "sync": true,
+          "division": "1/8",
+          "feedback": 23,
+          "damping": 65,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 38,
+          "decay": 1.9,
+          "damping": 63,
+          "preDelay": 16,
+          "mix": 22
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Vitre",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 10
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Pas de danse",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 20
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 21
+          }
+        ]
+      },
+      {
+        "name": "Buée",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -8
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.65
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Boiseries",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 26
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 60,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8T",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 92,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 53,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 72,
+          "gate": 80,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 88,
+          "gate": 91,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 49,
+          "gate": 70,
+          "probability": 100
+        },
+        {
+          "offset": 9,
+          "velocity": 67,
+          "gate": 85,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "des gouttes de pluie qui dansent sur les vitres d'un vieux café",
+    "explanation": "Le timbre reste vitré, avec une résonance creuse et chaude qui rappelle les boiseries d’un vieux café. Au lieu de tomber au hasard, les gouttes gonflent doucement et se répondent en deux groupes de trois, comme des pas de valse. Vitre accentue l’éclat, Pas de danse amplifie le balancement, Buée adoucit les attaques et Boiseries renforce la résonance chaude.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

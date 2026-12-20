@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Starship Engine",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 90,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "growl",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 68,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 18,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 62
+      },
+      "noise": {
+        "level": 17,
+        "color": -64
+      },
+      "filter": {
+        "cutoff": 470,
+        "resonance": 27,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 15,
+        "envAmount": 0.6,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 380,
+        "decay": 1800,
+        "sustain": 92,
+        "release": 1300,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 900,
+        "decay": 1800,
+        "sustain": 55,
+        "release": 900
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 3,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 450
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.085,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "lfo1-rate",
+          "amount": 40
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 48
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "fm",
+          "amount": 6
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 31,
+          "mix": 45
+        },
+        "chorus": {
+          "rate": 0.21,
+          "depth": 16,
+          "mix": 12
+        },
+        "delay": {
+          "time": 280,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 12,
+          "damping": 70,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 65,
+          "decay": 3.4,
+          "damping": 72,
+          "preDelay": 21,
+          "mix": 16
+        },
+        "tone": {
+          "tilt": -1.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Throttle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "lfo1.rate",
+            "amount": 8
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 1.8
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Reactor Cycle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 18
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Hull Rattle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 17
+          },
+          {
+            "param": "noise.level",
+            "amount": 12
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Engine Bay",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a spaceship engine throbbing faster and slower",
+    "explanation": "A low drone mixes a steady sub rumble with a gritty growl and a hiss that swells on each throb. A slow LFO speeds up and slows down the pulse without retriggering the note. Throttle raises the baseline speed and adds grit, while Reactor Cycle makes the acceleration and slowdown more pronounced. Hull Rattle roughens the pulse, and Engine Bay lets it resonate in a larger chamber.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

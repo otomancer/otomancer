@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Faro en la borrasca",
+    "tempo": 48,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 10
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 66,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 43,
+        "octave": 1,
+        "semitone": 0,
+        "fine": -5,
+        "level": 12
+      },
+      "noise": {
+        "level": 28,
+        "color": -30
+      },
+      "filter": {
+        "cutoff": 780,
+        "resonance": 28,
+        "morph": 16,
+        "slope": "12db",
+        "keytrack": 12,
+        "envAmount": 0.5,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 1800,
+        "decay": 2600,
+        "sustain": 91,
+        "release": 4400,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 2400,
+        "decay": 4200,
+        "sustain": 60,
+        "release": 4800
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.31,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 1400
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": true,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 23
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-resonance",
+          "amount": 10
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-level",
+          "amount": 32
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 23
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 14
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 15,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 20,
+          "mix": 11
+        },
+        "delay": {
+          "time": 730,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 19,
+          "damping": 70,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 84,
+          "decay": 7.4,
+          "damping": 61,
+          "preDelay": 34,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Haz de luz",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 19
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 7
+          },
+          {
+            "param": "oscB.level",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Ráfaga",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 24
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Hielo",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.color",
+            "amount": 22
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 19
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Costa desierta",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 15
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "un faro solitario en medio de una tormenta de invierno",
+    "explanation": "Una nota grave y hueca se sostiene entre ráfagas irregulares de ruido, mientras su brillo y su posición estéreo cambian despacio como el haz giratorio de un faro. Haz de luz acentúa ese barrido y Ráfaga levanta el viento. Hielo afila el silbido y Costa desierta alarga los ecos y la reverberación.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

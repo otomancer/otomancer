@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "霓虹穹顶里的机械雀",
+    "tempo": 126,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 22,
+        "level": -1.5,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 83,
+        "fm": 16
+      },
+      "oscB": {
+        "table": "fm-1-2",
+        "position": 12,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 8
+      },
+      "noise": {
+        "level": 3,
+        "color": 60
+      },
+      "filter": {
+        "cutoff": 4800,
+        "resonance": 20,
+        "morph": 9,
+        "slope": "12db",
+        "keytrack": 60,
+        "envAmount": 0.65,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 100,
+        "sustain": 9,
+        "release": 48,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 9,
+        "decay": 68,
+        "sustain": 0,
+        "release": 40
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 20,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 24
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.36,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 17
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 17
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 1.5
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 12
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 12
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 19
+        },
+        "chorus": {
+          "rate": 0.27,
+          "depth": 24,
+          "mix": 12
+        },
+        "delay": {
+          "time": 370,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 43,
+          "damping": 48,
+          "pingPong": true,
+          "mix": 29
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 9.6,
+          "damping": 61,
+          "preDelay": 76,
+          "mix": 36
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "铁喙",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 24
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 18
+          },
+          {
+            "param": "noise.level",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "弹簧脚",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 10
+          },
+          {
+            "param": "voice.glide",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "name": "霓虹残影",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "空旷穹顶",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 79,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 14,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 90,
+          "gate": 47,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 71,
+          "gate": 36,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 84,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 67,
+          "gate": 37,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 9,
+          "velocity": 83,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 72,
+          "gate": 38,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "一只机械小鸟在霓虹灯下不停地跳跃和鸣叫",
+    "explanation": "短促的金属啁啾在高低音之间连跳，每一声都先扬起再滑落，像机械小鸟边蹦边叫。空间却不像近处街灯下的实景：清晰的鸟鸣过后，回声在左右两侧交替弹跳，最后消散在一座空旷的穹顶里。「铁喙」加重金属咬劲，「弹簧脚」夸张音高弹跳，「霓虹残影」叠出更多回声，「空旷穹顶」则拉远并延长混响。",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

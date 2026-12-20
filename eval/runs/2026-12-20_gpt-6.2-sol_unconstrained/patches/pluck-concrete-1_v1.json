@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Bright Nylon",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -7.2,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 44,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 86,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 15
+      },
+      "noise": {
+        "level": 1.5,
+        "color": 15
+      },
+      "filter": {
+        "cutoff": 3800,
+        "resonance": 7,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 1.15,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 1.3,
+        "decay": 760,
+        "sustain": 0,
+        "release": 135,
+        "velocity": 68
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 105,
+        "sustain": 0,
+        "release": 70
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 4
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": -8
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 2
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.35,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 250,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 50,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 22,
+          "decay": 0.62,
+          "damping": 58,
+          "preDelay": 8,
+          "mix": 14
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Fingernail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 7
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Soundboard",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 20
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -6
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 1.5
+          }
+        ]
+      },
+      {
+        "name": "Palm",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -3
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.4
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": -4
+          }
+        ]
+      },
+      {
+        "name": "Room Walls",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 1.4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a bright nylon-string pluck with a small room reverb",
+    "explanation": "A crisp, velocity-sensitive pluck with a trace of nail noise settles quickly into a rounded nylon-string tone, with a short room reverb close behind it. Fingernail sharpens the attack, Soundboard brings out the hollow body, Palm shortens and softens the pluck, and Room Walls makes the room a little more audible.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Lone Valley Whistle",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 230,
+        "level": -15.7,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 7
+      },
+      "noise": {
+        "level": 3,
+        "color": 20
+      },
+      "filter": {
+        "cutoff": 3800,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 55,
+        "envAmount": 0.25,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 70,
+        "decay": 480,
+        "sustain": 80,
+        "release": 260,
+        "velocity": 36
+      },
+      "modEnv": {
+        "attack": 85,
+        "decay": 320,
+        "sustain": 15,
+        "release": 240
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4.7,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 550
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.29,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.36
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.36
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 4
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 680,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 14,
+          "damping": 66,
+          "pingPong": false,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 88,
+          "decay": 4.8,
+          "damping": 64,
+          "preDelay": 72,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Across the Valley",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 16
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.65
+          }
+        ]
+      },
+      {
+        "name": "Cold Air",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 6
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "name": "Lone Call",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 0.55
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 0.55
+          },
+          {
+            "param": "lfo1.fadeIn",
+            "amount": -3
+          }
+        ]
+      },
+      {
+        "name": "Far Ridge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 11
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a single lonely whistle sliding from note to note across a quiet valley"
+  }
+}

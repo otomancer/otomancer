@@ -1,0 +1,184 @@
+{
+  "variations": 192,
+  "successAfterRetry": {
+    "ok": 192,
+    "total": 192,
+    "share": 1
+  },
+  "successFirstTry": {
+    "ok": 191,
+    "total": 192,
+    "share": 0.9947916666666666
+  },
+  "failureClasses": {},
+  "attemptFailures": {
+    "timeout": 1
+  },
+  "corrections": {},
+  "correctedVariations": {
+    "ok": 0,
+    "total": 192,
+    "share": 0
+  },
+  "nonSilent": {
+    "ok": 192,
+    "total": 192,
+    "share": 1
+  },
+  "noClipping": {
+    "ok": 192,
+    "total": 192,
+    "share": 1
+  },
+  "noNaN": {
+    "ok": 192,
+    "total": 192,
+    "share": 1
+  },
+  "loudnessInWindow": {
+    "ok": 184,
+    "total": 192,
+    "share": 0.9583333333333334
+  },
+  "loudnessUncorrected": {
+    "ok": 91,
+    "total": 192,
+    "share": 0.4739583333333333
+  },
+  "levelled": {
+    "ok": 101,
+    "total": 192,
+    "share": 0.5260416666666666
+  },
+  "language": {
+    "en": {
+      "ok": 144,
+      "total": 144,
+      "share": 1
+    },
+    "it": {
+      "ok": 8,
+      "total": 8,
+      "share": 1
+    },
+    "fr": {
+      "ok": 8,
+      "total": 8,
+      "share": 1
+    },
+    "es": {
+      "ok": 8,
+      "total": 8,
+      "share": 1
+    },
+    "de": {
+      "ok": 8,
+      "total": 8,
+      "share": 1
+    },
+    "ja": {
+      "ok": 8,
+      "total": 8,
+      "share": 1
+    },
+    "zh-Hans": {
+      "ok": 8,
+      "total": 8,
+      "share": 1
+    }
+  },
+  "distinctness": {
+    "meanPairwise": 0.6074914700825249,
+    "noiseFloor": 0.3042586637886962,
+    "aboveNoise": {
+      "ok": 48,
+      "total": 48,
+      "share": 1
+    },
+    "directions": {
+      "timbre": {
+        "distance": 0.5508532329706303,
+        "noiseFloor": 0.3042586637886962,
+        "generations": 48
+      },
+      "movement": {
+        "distance": 0.6309952899624964,
+        "noiseFloor": 0.3042586637886962,
+        "generations": 48
+      },
+      "space": {
+        "distance": 0.4665904867103639,
+        "noiseFloor": 0.3042586637886962,
+        "generations": 48
+      }
+    }
+  },
+  "latencyMs": {
+    "median": 11340.5,
+    "p90": 14413
+  },
+  "tokens": {
+    "input": 1656992,
+    "cachedInput": 1023326,
+    "output": 178902
+  },
+  "repeatTokens": {
+    "input": 413600,
+    "cachedInput": 413456,
+    "output": 44698
+  },
+  "cost": {
+    "total": 3.6472982000000016
+  },
+  "listening": null,
+  "unconstrainedCalls": 192,
+  "refinementRestores": {
+    "ok": 0,
+    "total": 24,
+    "share": 0
+  },
+  "bars": {
+    "default": {
+      "verdict": "not judged",
+      "criteria": [
+        {
+          "name": "success after retry",
+          "target": "≥ 98 %",
+          "measured": "100.0 % (192/192)",
+          "status": "not judged"
+        },
+        {
+          "name": "loudness in window",
+          "target": "≥ 90 %",
+          "measured": "95.8 % (184/192)",
+          "status": "not judged"
+        },
+        {
+          "name": "language, per language",
+          "target": "≥ 95 %",
+          "measured": "en 100.0 % (144/144), it 100.0 % (8/8), fr 100.0 % (8/8), es 100.0 % (8/8), de 100.0 % (8/8), ja 100.0 % (8/8), zh-Hans 100.0 % (8/8)",
+          "status": "not judged"
+        },
+        {
+          "name": "usable",
+          "target": "≥ 60 %",
+          "measured": "needs blind listening (pnpm eval:listen)",
+          "status": "not judged"
+        },
+        {
+          "name": "mean fit",
+          "target": "≥ nearest-neighbour baseline + 0.5",
+          "measured": "needs blind listening (pnpm eval:listen)",
+          "status": "not judged"
+        },
+        {
+          "name": "median latency per Variation",
+          "target": "≤ 20 s",
+          "measured": "11.3 s",
+          "status": "not judged"
+        }
+      ]
+    },
+    "selectable": "pass"
+  }
+}

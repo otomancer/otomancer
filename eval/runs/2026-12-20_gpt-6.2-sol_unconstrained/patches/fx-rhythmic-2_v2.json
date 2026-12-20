@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Choir Drive",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 82,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "vowels",
+        "position": 26,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 4,
+        "level": 18
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 1250,
+        "resonance": 16,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 24,
+        "envAmount": 0.25,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 540,
+        "decay": 2100,
+        "sustain": 90,
+        "release": 1900,
+        "velocity": 10
+      },
+      "modEnv": {
+        "attack": 1600,
+        "decay": 2600,
+        "sustain": 50,
+        "release": 1900
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 3.2,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 400
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.085,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "lfo1-rate",
+          "amount": 43
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 53
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 6
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 17
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": -14
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 28,
+          "mix": 18
+        },
+        "delay": {
+          "time": 330,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 15,
+          "damping": 68,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 72,
+          "decay": 3.6,
+          "damping": 57,
+          "preDelay": 26,
+          "mix": 17
+        },
+        "tone": {
+          "tilt": -1.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Throttle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "lfo1.rate",
+            "amount": 8
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 17
+          },
+          {
+            "param": "voice.level",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Orbital Cycle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 17
+          },
+          {
+            "param": "lfo2.rate",
+            "amount": -0.11
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Ion Glow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "oscB.position",
+            "amount": 22
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Hull",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a spaceship engine throbbing faster and slower",
+    "explanation": "Instead of a mechanical rumble, a low choir and a high vowel overtone make the engine sound like it’s humming on one breath. The held note throbs as a slow LFO speeds up and slows down the pulse. Throttle makes the pulse faster and deeper, while Orbital Cycle stretches the time between surges and widens the speed swing. Ion Glow brings out the high vowel, and Hull lets the hum ring in a larger space.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

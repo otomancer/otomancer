@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Hail in a Giant Hall",
+    "tempo": 134,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 6,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 30
+      },
+      "oscA": {
+        "table": "metallic",
+        "position": 35,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 77,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 22,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 4,
+        "level": 18
+      },
+      "noise": {
+        "level": 17,
+        "color": 48
+      },
+      "filter": {
+        "cutoff": 3900,
+        "resonance": 24,
+        "morph": 26,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 1.2,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 146,
+        "sustain": 0,
+        "release": 85,
+        "velocity": 72
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 31,
+        "sustain": 0,
+        "release": 40
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.5,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 17
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 13
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 14
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.17,
+          "depth": 28,
+          "mix": 15
+        },
+        "delay": {
+          "time": 336,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 56,
+          "damping": 29,
+          "pingPong": true,
+          "mix": 29
+        },
+        "reverb": {
+          "size": 96,
+          "decay": 12.5,
+          "damping": 36,
+          "preDelay": 63,
+          "mix": 46
+        },
+        "tone": {
+          "tilt": 1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Hailstones",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 17
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "filter.velocity",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Tin Roof",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 21
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 18
+          },
+          {
+            "param": "oscB.level",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Ricochet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "Toy Town",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": -37
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": -37
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": -65
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": -12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 72,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 12,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 51,
+          "gate": 32,
+          "probability": 83
+        },
+        {
+          "offset": 4,
+          "velocity": 72,
+          "gate": 48,
+          "probability": 95
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 87,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 44,
+          "gate": 32,
+          "probability": 70
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 66,
+          "gate": 43,
+          "probability": 92
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "hailstones bouncing on a tin roof in a toy town",
+    "explanation": "Short metallic pings and bursts of grit scatter in uneven clusters like hail bouncing on a tiny tin roof. Instead of a close, dry miniature, the roof sits in a cavernous hall where long reverb and left-right echoes carry each hit far beyond the town. Hailstones sharpens the impact, Tin Roof brings out the metallic ring, Ricochet adds repeats, and Toy Town shrinks the hall back to miniature scale.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

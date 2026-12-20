@@ -1,0 +1,270 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Interlocking Marimba",
+    "tempo": 142,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -10,
+        "bendRange": 2,
+        "drift": 0.8,
+        "panSpread": 34
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 84,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "harmonics",
+        "position": 16,
+        "octave": 2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": -20
+      },
+      "filter": {
+        "cutoff": 3200,
+        "resonance": 7,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 64,
+        "envAmount": 0.8,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 0.8,
+        "decay": 250,
+        "sustain": 0,
+        "release": 110,
+        "velocity": 58
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 38,
+        "sustain": 0,
+        "release": 25
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 22
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 5
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 15
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 10,
+          "mix": 0
+        },
+        "delay": {
+          "time": 141,
+          "sync": true,
+          "division": "1/8T",
+          "feedback": 13,
+          "damping": 47,
+          "pingPong": true,
+          "mix": 14
+        },
+        "reverb": {
+          "size": 28,
+          "decay": 0.75,
+          "damping": 57,
+          "preDelay": 8,
+          "mix": 10
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rosewood",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -6
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 0.9
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -11
+          }
+        ]
+      },
+      {
+        "name": "Mallet Tips",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 6
+          },
+          {
+            "param": "filter.velocity",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Crossed Hands",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.panSpread",
+            "amount": 24
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Resonator Tubes",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 0.65
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 3
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 55,
+      "chord": [
+        0,
+        16,
+        7,
+        21,
+        12,
+        19
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16T",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 83,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 73,
+          "gate": 67,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 82,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 81,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 70,
+          "gate": 65,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 85,
+          "gate": 74,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "an interlocking marimba arpeggio in a fast triplet feel",
+    "explanation": "A rounded wooden pluck and a brief flash of upper harmonics give each note a distinct mallet strike. The arpeggio alternates low and high notes in fast sixteenth-note triplets, with an accent every three strikes and a quiet stereo echo that answers the main line. Rosewood warms and lengthens the notes, Mallet Tips sharpens the strike, Crossed Hands widens the interplay, and Resonator Tubes lets the notes ring longer.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

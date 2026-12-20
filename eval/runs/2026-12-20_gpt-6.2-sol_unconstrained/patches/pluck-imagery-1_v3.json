@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Clockwork Hail",
+    "tempo": 114,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 6,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 34
+      },
+      "oscA": {
+        "table": "metallic",
+        "position": 36,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 74,
+        "fm": 16
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 22,
+        "octave": 0,
+        "semitone": 7,
+        "fine": 3,
+        "level": 24
+      },
+      "noise": {
+        "level": 7,
+        "color": 39
+      },
+      "filter": {
+        "cutoff": 4200,
+        "resonance": 24,
+        "morph": 22,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.9,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 1.8,
+        "decay": 155,
+        "sustain": 0,
+        "release": 115,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 56,
+        "sustain": 0,
+        "release": 75
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1.2,
+        "sync": true,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.25,
+        "sync": true,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 14
+        },
+        {
+          "source": "velocity",
+          "destination": "noise-level",
+          "amount": 6
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 11,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.65,
+          "depth": 12,
+          "mix": 5
+        },
+        "delay": {
+          "time": 180,
+          "sync": true,
+          "division": "1/16T",
+          "feedback": 22,
+          "damping": 46,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 23,
+          "decay": 0.85,
+          "damping": 38,
+          "preDelay": 8,
+          "mix": 14
+        },
+        "tone": {
+          "tilt": 1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Tin Roof",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 19
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 16
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Ice Pellets",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 16
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 12
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.4
+          }
+        ]
+      },
+      {
+        "name": "Clockwork",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 28
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 10
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Toy Square",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 28
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 62,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 36,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 57,
+          "gate": 26,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 77,
+          "gate": 32,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 50,
+          "gate": 22,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 93,
+          "gate": 36,
+          "probability": 100
+        },
+        {
+          "offset": 9,
+          "velocity": 56,
+          "gate": 26,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 73,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 48,
+          "gate": 22,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "hailstones bouncing on a tin roof in a toy town",
+    "explanation": "Short metallic pings have the bright tick of hail on tin, but instead of scattering at random, they march through a perfectly repeating eight-note tune with alternating heavy and light taps. Tin Roof brings out the ring, and Ice Pellets sharpens each strike. Clockwork exaggerates the tempo-locked side-to-side motion and echoes, while Toy Square gives the miniature street more space.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "runFormat": 1,
+  "identity": {
+    "promptSetVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "schemaVersion": 1,
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low"
+  },
+  "unconstrained": true,
+  "partial": false,
+  "noiseFloor": true,
+  "price": {
+    "input": 2,
+    "cachedInput": 0.1,
+    "output": 10
+  },
+  "startedAt": "2026-12-20T13:13:06.380Z",
+  "complete": true,
+  "finishedAt": "2026-12-20T13:36:09.106Z"
+}

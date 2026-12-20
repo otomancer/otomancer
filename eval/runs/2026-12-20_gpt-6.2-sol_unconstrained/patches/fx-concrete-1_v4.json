@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Whiteout Ascent",
+    "tempo": 110,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": 6,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 82,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 280,
+        "resonance": 4,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 5.8,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 6200,
+        "decay": 500,
+        "sustain": 100,
+        "release": 180,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 5800,
+        "decay": 500,
+        "sustain": 100,
+        "release": 220
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 16,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 56,
+          "mix": 34
+        },
+        "delay": {
+          "time": 710,
+          "sync": false,
+          "division": "1/4D",
+          "feedback": 53,
+          "damping": 38,
+          "pingPong": true,
+          "mix": 31
+        },
+        "reverb": {
+          "size": 96,
+          "decay": 13,
+          "damping": 29,
+          "preDelay": 86,
+          "mix": 57
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ascent",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 17
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "White Crest",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 7
+          },
+          {
+            "param": "noise.level",
+            "amount": 12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Afterimage",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 23
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 24
+          }
+        ]
+      },
+      {
+        "name": "Cloudbank",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.chorus.depth",
+            "amount": 22
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a white noise riser that builds for several seconds",
+    "explanation": "Hold a note for about six seconds and pure white noise swells from a low rush into a broadband hiss. Instead of cutting off cleanly at the crest, it spills into wide ping-pong echoes and a long, bright reverb tail. Ascent stretches the build, White Crest brightens and strengthens the peak, Afterimage prolongs the repeats and tail, and Cloudbank makes the space wider and wetter.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

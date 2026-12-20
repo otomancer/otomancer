@@ -1,0 +1,219 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "FM Razor Lead",
+    "tempo": 120,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 85,
+        "level": -11,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "fm-1-1",
+        "position": 46,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 85,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "harmonics",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 16
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 7600,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.35,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 4,
+        "decay": 240,
+        "sustain": 86,
+        "release": 85,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 2,
+        "decay": 150,
+        "sustain": 0,
+        "release": 80
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5.4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 350
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.25,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.14
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.14
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 245,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 19,
+          "damping": 44,
+          "pingPong": true,
+          "mix": 10
+        },
+        "reverb": {
+          "size": 20,
+          "decay": 0.6,
+          "damping": 55,
+          "preDelay": 8,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 1.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Glint",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 23
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Saw Edge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Slip",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 6
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.04
+          }
+        ]
+      },
+      {
+        "name": "Afterimage",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a bright mono saw lead with glide and a little delay",
+    "explanation": "An FM wavetable and a quiet harmonic layer give this lead a bright, saw-like bite without using a saw wave. It stays mono, with a short glide between notes and a faint stereo echo. Glint sharpens the FM tone, Saw Edge brings up the harmonic layer and adds grit, Slip lengthens the glide and softens the attack, and Afterimage brings out the repeats.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

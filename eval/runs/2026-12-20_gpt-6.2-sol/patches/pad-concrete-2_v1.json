@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Hollow Choir",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 32
+      },
+      "noise": {
+        "level": 0,
+        "color": -55
+      },
+      "filter": {
+        "cutoff": 1050,
+        "resonance": 24,
+        "morph": 20,
+        "slope": "12db",
+        "keytrack": 28,
+        "envAmount": 0.35,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 1900,
+        "decay": 4800,
+        "sustain": 87,
+        "release": 4500,
+        "velocity": 25
+      },
+      "modEnv": {
+        "attack": 3900,
+        "decay": 5600,
+        "sustain": 55,
+        "release": 4300
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.24,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 2200
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.055,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 12
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 3
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 5,
+          "mix": 15
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 30,
+          "mix": 19
+        },
+        "delay": {
+          "time": 460,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 20,
+          "damping": 65,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 72,
+          "decay": 6.3,
+          "damping": 72,
+          "preDelay": 24,
+          "mix": 28
+        },
+        "tone": {
+          "tilt": -2.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Shadow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -2.5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -18
+          }
+        ]
+      },
+      {
+        "name": "Hollow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 23
+          },
+          {
+            "param": "filter.morph",
+            "amount": 22
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Choir",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 16
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Swell",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 9
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a dark, hollow choir pad with a slow filter sweep",
+    "explanation": "A soft choir swells over a hollow undertone while a shared sine LFO sweeps the filter once every eighteen seconds. Shadow darkens the pad, and Hollow emphasizes the resonant cavity in the sound. Choir brings the voices forward and widens them, while Swell deepens the sweep and lengthens the fade in and out.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

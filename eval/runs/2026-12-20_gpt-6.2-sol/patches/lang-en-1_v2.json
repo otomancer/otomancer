@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sunlit Stacks",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 32
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 16
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": -65
+      },
+      "filter": {
+        "cutoff": 2850,
+        "resonance": 7,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 46,
+        "envAmount": 0.65,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 190,
+        "decay": 2400,
+        "sustain": 71,
+        "release": 2850,
+        "velocity": 35
+      },
+      "modEnv": {
+        "attack": 55,
+        "decay": 1150,
+        "sustain": 12,
+        "release": 1800
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.23,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 1600
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.085,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 19
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "fm",
+          "amount": 3
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 5
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 10,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 19,
+          "mix": 13
+        },
+        "delay": {
+          "time": 420,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 19,
+          "damping": 72,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 66,
+          "decay": 3.8,
+          "damping": 68,
+          "preDelay": 29,
+          "mix": 25
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sunbeam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 14
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 8
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Oak Shelves",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 17
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "Tall Windows",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.panSpread",
+            "amount": 27
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Empty Aisles",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 10
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "warm sunlight through the windows of an empty library",
+    "explanation": "Instead of literal room sounds or a layered acoustic pad, two sine waves use gentle FM to make a soft electric tone with a golden edge that fades as the note settles. Sunbeam brings out that glow, while Oak Shelves adds mild saturation and softens the highs. Tall Windows widens the stereo image and gives the reverb more room to open, while Empty Aisles lets the notes and their reflections linger.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

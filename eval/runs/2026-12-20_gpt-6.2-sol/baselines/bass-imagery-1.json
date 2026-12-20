@@ -1,0 +1,322 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Concrete Afterhours",
+    "tempo": 126,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 58,
+        "level": -11.5,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 14,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 1.5,
+        "color": -62
+      },
+      "filter": {
+        "cutoff": 540,
+        "resonance": 38,
+        "morph": 5,
+        "slope": "12db",
+        "keytrack": 27,
+        "envAmount": 1.15,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 215,
+        "sustain": 63,
+        "release": 67,
+        "velocity": 38
+      },
+      "modEnv": {
+        "attack": 3,
+        "decay": 145,
+        "sustain": 8,
+        "release": 80
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.25,
+        "sync": true,
+        "division": "2/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.19,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 29
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 23
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 11
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 26,
+          "mix": 52
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 15,
+          "mix": 0
+        },
+        "delay": {
+          "time": 350,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 27,
+          "damping": 83,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 75,
+          "decay": 3.1,
+          "damping": 82,
+          "preDelay": 32,
+          "mix": 8
+        },
+        "tone": {
+          "tilt": -1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Wet Concrete",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 19
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 14
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Blackout",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -1.6
+          },
+          {
+            "param": "oscA.fm",
+            "amount": -9
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -16
+          }
+        ]
+      },
+      {
+        "name": "Back Corridor",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 15
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Last Strobe",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 3
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -0.5
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 26
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 16,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 98,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 73,
+          "gate": 61,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 83,
+          "gate": 125,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 69,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 89,
+          "gate": 82,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 64,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 69,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 88,
+          "gate": 130,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 67,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 79,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 68,
+          "gate": 48,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a squelchy hypnotic low groove winding through a dark warehouse at 3am"
+  }
+}

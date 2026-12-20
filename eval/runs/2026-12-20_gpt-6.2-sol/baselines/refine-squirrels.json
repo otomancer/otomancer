@@ -1,0 +1,202 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "My Sound",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13.1,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 20
+      },
+      "oscA": {
+        "table": "vowels",
+        "position": 45,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 80,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 50,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 7,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 1800,
+        "resonance": 35,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 50,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 30,
+        "decay": 300,
+        "sustain": 80,
+        "release": 500,
+        "velocity": 50
+      },
+      "modEnv": {
+        "attack": 5,
+        "decay": 500,
+        "sustain": 0,
+        "release": 500
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.1,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 100
+        },
+        "chorus": {
+          "rate": 0.5,
+          "depth": 40,
+          "mix": 0
+        },
+        "delay": {
+          "time": 375,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 35,
+          "damping": 30,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 50,
+          "decay": 2.5,
+          "damping": 40,
+          "preDelay": 10,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "One",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 40
+          }
+        ]
+      },
+      {
+        "name": "Two",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 30
+          }
+        ]
+      },
+      {
+        "name": "Three",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 30
+          }
+        ]
+      },
+      {
+        "name": "Four",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.drift",
+            "amount": 40
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "refinements": [
+      "more squirrels"
+    ]
+  }
+}

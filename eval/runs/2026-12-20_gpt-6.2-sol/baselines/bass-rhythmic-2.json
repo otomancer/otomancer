@@ -1,0 +1,224 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Rubber Bass",
+    "tempo": 122,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 40,
+        "level": -17.4,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 50,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 80,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 20,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 60
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 220,
+        "resonance": 45,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 30,
+        "envAmount": 3.5,
+        "velocity": 1
+      },
+      "ampEnv": {
+        "attack": 1,
+        "decay": 400,
+        "sustain": 70,
+        "release": 90,
+        "velocity": 40
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 280,
+        "sustain": 10,
+        "release": 150
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.1,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 25,
+          "mix": 100
+        },
+        "chorus": {
+          "rate": 0.5,
+          "depth": 40,
+          "mix": 0
+        },
+        "delay": {
+          "time": 375,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 35,
+          "damping": 30,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 50,
+          "decay": 2.5,
+          "damping": 40,
+          "preDelay": 10,
+          "mix": 5
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Stretch",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": 30
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Bounce",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -25
+          },
+          {
+            "param": "voice.glide",
+            "amount": 25
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -20
+          }
+        ]
+      },
+      {
+        "name": "Round",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 30
+          },
+          {
+            "param": "oscA.level",
+            "amount": -20
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "Funk",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 45
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "fat rubbery bass that bounces, funky and round"
+  }
+}

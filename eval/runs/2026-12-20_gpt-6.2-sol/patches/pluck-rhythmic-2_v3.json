@@ -1,0 +1,291 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Stumbling Clockwork",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -3.7,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 22
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 31,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "metallic",
+        "position": 43,
+        "octave": 1,
+        "semitone": 5,
+        "fine": 0,
+        "level": 23
+      },
+      "noise": {
+        "level": 3,
+        "color": 44
+      },
+      "filter": {
+        "cutoff": 2600,
+        "resonance": 18,
+        "morph": 5,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 1.1,
+        "velocity": 1.25
+      },
+      "ampEnv": {
+        "attack": 0.6,
+        "decay": 340,
+        "sustain": 0,
+        "release": 155,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 23,
+        "sustain": 0,
+        "release": 35
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.8,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.18,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 28
+        },
+        {
+          "source": "note",
+          "destination": "osc-b-level",
+          "amount": 36
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 18
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 13
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 14,
+          "mix": 32
+        },
+        "chorus": {
+          "rate": 0.5,
+          "depth": 14,
+          "mix": 0
+        },
+        "delay": {
+          "time": 180,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 14,
+          "damping": 65,
+          "pingPong": true,
+          "mix": 5
+        },
+        "reverb": {
+          "size": 22,
+          "decay": 0.9,
+          "damping": 50,
+          "preDelay": 8,
+          "mix": 13
+        },
+        "tone": {
+          "tilt": 0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Escapement",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 23
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.15
+          }
+        ]
+      },
+      {
+        "name": "Wooden Cogs",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 18
+          },
+          {
+            "param": "oscB.level",
+            "amount": -15
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -16
+          }
+        ]
+      },
+      {
+        "name": "Brass Bells",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 15
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 1.1
+          }
+        ]
+      },
+      {
+        "name": "Loose Spring",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": 19
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 15
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 45,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 39,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 93,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 42,
+          "gate": 12,
+          "probability": 82
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 10,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 86,
+          "gate": 128,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 51,
+          "gate": 10,
+          "probability": 75
+        },
+        {
+          "offset": -5,
+          "velocity": 80,
+          "gate": 59,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 43,
+          "gate": 15,
+          "probability": 65
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 10,
+          "probability": 100
+        },
+        {
+          "offset": 24,
+          "velocity": 92,
+          "gate": 158,
+          "probability": 88
+        },
+        {
+          "offset": 12,
+          "velocity": 48,
+          "gate": 10,
+          "probability": 73
+        },
+        {
+          "offset": -2,
+          "velocity": 84,
+          "gate": 60,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a clockwork percussion loop of clicks, knocks and tiny gongs",
+    "explanation": "Short noise bursts make the clicks, low plucks give the wooden knocks, and higher notes bring out the tiny metallic gongs. Instead of ticking evenly, the eleven-step loop lurches through swung gaps and sometimes drops a click, leaving the gongs to ring across the pulse. Escapement sharpens the ticks, Wooden Cogs brings the knocks forward, Brass Bells lets the gongs ring longer, and Loose Spring adds stereo wander and stray echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

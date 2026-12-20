@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sunlit Stacks",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 38
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 27,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 26
+      },
+      "noise": {
+        "level": 2,
+        "color": -46
+      },
+      "filter": {
+        "cutoff": 1750,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 0.55,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 540,
+        "decay": 2200,
+        "sustain": 76,
+        "release": 1550,
+        "velocity": 28
+      },
+      "modEnv": {
+        "attack": 880,
+        "decay": 2700,
+        "sustain": 28,
+        "release": 1550
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.22,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 900
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.08,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 58,
+          "mix": 29
+        },
+        "delay": {
+          "time": 710,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 39,
+          "damping": 59,
+          "pingPong": true,
+          "mix": 19
+        },
+        "reverb": {
+          "size": 97,
+          "decay": 13,
+          "damping": 49,
+          "preDelay": 94,
+          "mix": 43
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sunbeam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Oak Shelves",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 17
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Dust Motes",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.chorus.depth",
+            "amount": 20
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Tall Windows",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "warm sunlight through the windows of an empty library",
+    "explanation": "A softly swelling pad with a woody undertone keeps the warmth of sunlight on the shelves. Instead of a quiet library room, the sound opens into a cathedral-sized tail, with dark echoes crossing the stereo field behind the dry notes. Sunbeam brightens the tone and Oak Shelves brings out the woody layer and saturation; Dust Motes thickens the chorus and echoes, while Tall Windows lengthens the gap before the reverb and extends its tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

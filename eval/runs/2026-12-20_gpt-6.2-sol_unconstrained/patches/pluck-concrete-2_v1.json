@@ -1,0 +1,219 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Silver Strike",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -4.9,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 15
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 29,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 14
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 6,
+        "fine": -12,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 20
+      },
+      "filter": {
+        "cutoff": 7300,
+        "resonance": 5,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.35,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 0.8,
+        "decay": 430,
+        "sustain": 0,
+        "release": 170,
+        "velocity": 64
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 65,
+        "sustain": 0,
+        "release": 70
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 18
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 7
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.35,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 220,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 50,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 24,
+          "decay": 0.7,
+          "damping": 44,
+          "preDelay": 11,
+          "mix": 9
+        },
+        "tone": {
+          "tilt": 0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Clapper",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 22
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.4
+          }
+        ]
+      },
+      {
+        "name": "Alloy",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 19
+          },
+          {
+            "param": "oscB.fine",
+            "amount": -16
+          }
+        ]
+      },
+      {
+        "name": "Afterring",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 3
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.8
+          }
+        ]
+      },
+      {
+        "name": "Polished Rim",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 16
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a short metallic bell with a clear inharmonic ring",
+    "explanation": "A sharp metallic strike settles into a short, clear ring, with an off-ratio FM oscillator supplying inharmonic overtones. Clapper hardens the initial hit, while Alloy brings out more of the metallic overtones in the ring. Afterring lets the bell linger a little longer, and Polished Rim adds brightness.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

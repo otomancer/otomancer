@@ -1,0 +1,932 @@
+{
+  "scoresFormat": 1,
+  "session": "b313356cab14acfc",
+  "ratings": {
+    "2afe222b5b3d41e0": {
+      "fit": 5,
+      "usable": true
+    },
+    "4ca15e63181dae15": {
+      "fit": 4,
+      "usable": true
+    },
+    "f53f6e250b6b5faa": {
+      "fit": 4,
+      "usable": true
+    },
+    "e34c634044d6eecc": {
+      "fit": 3,
+      "usable": false
+    },
+    "71d24194f60b6ab5": {
+      "fit": 1,
+      "usable": false
+    },
+    "d44ddc067e99661a": {
+      "fit": 5,
+      "usable": true
+    },
+    "514fc56106990e8f": {
+      "fit": 4,
+      "usable": true
+    },
+    "0874ae943ea1932d": {
+      "fit": 1,
+      "usable": false
+    },
+    "194b40a6eeac730f": {
+      "fit": 2,
+      "usable": false
+    },
+    "9ac10371cc78b414": {
+      "fit": 4,
+      "usable": true
+    },
+    "7e31be51ab4b1902": {
+      "fit": 4,
+      "usable": true
+    },
+    "5079838dca830a05": {
+      "fit": 5,
+      "usable": true
+    },
+    "898e6cc7cd869ad6": {
+      "fit": 3,
+      "usable": true
+    },
+    "a2d120884f768fd2": {
+      "fit": 3,
+      "usable": true
+    },
+    "b00e78982ddbf799": {
+      "fit": 3,
+      "usable": true
+    },
+    "74048d927b0c190b": {
+      "fit": 3,
+      "usable": false
+    },
+    "493bd0cf104c1d77": {
+      "fit": 3,
+      "usable": false
+    },
+    "ddcfff34dda95cc8": {
+      "fit": 4,
+      "usable": true
+    },
+    "61ba07a5a5be5fab": {
+      "fit": 5,
+      "usable": true
+    },
+    "53aba6ea01c89f77": {
+      "fit": 4,
+      "usable": true
+    },
+    "c25226dea9f99b01": {
+      "usable": true,
+      "fit": 4
+    },
+    "a3ef4f448d63efa2": {
+      "fit": 1,
+      "usable": false
+    },
+    "9d29f30a2e3aa1a7": {
+      "fit": 4,
+      "usable": false
+    },
+    "6cba6ed9fa24434f": {
+      "fit": 5,
+      "usable": true
+    },
+    "49529bf7c124a71d": {
+      "fit": 2,
+      "usable": false
+    },
+    "ad4027b47ad9fba7": {
+      "fit": 5,
+      "usable": true
+    },
+    "63aa8ef70bd6c442": {
+      "fit": 2,
+      "usable": false
+    },
+    "e977890bff3b66e3": {
+      "fit": 3,
+      "usable": true
+    },
+    "dda7520ca43625b3": {
+      "usable": true,
+      "fit": 3
+    },
+    "bed13f7074ecc19f": {
+      "fit": 3,
+      "usable": true
+    },
+    "ee57aeb58aa21f5f": {
+      "usable": true,
+      "fit": 4
+    },
+    "3a54e6e6579ba53f": {
+      "fit": 2,
+      "usable": false
+    },
+    "d66bafe89d4e078f": {
+      "fit": 3,
+      "usable": false
+    },
+    "787ae54505bdc95c": {
+      "fit": 1,
+      "usable": false
+    },
+    "07b10910b5a5b0cc": {
+      "fit": 3,
+      "usable": true
+    },
+    "26fec2e72dce9bad": {
+      "fit": 3,
+      "usable": false
+    },
+    "20e2d2a6764e0c35": {
+      "fit": 3,
+      "usable": false
+    },
+    "ae599cb41ad42407": {
+      "usable": true,
+      "fit": 5
+    },
+    "ec061233ff53d16d": {
+      "fit": 2,
+      "usable": false
+    },
+    "cc64b5b6293be095": {
+      "fit": 4,
+      "usable": true
+    },
+    "0a04a5e2a64d71ff": {
+      "usable": true,
+      "fit": 4
+    },
+    "33774ec2b3cf9629": {
+      "fit": 2,
+      "usable": false
+    },
+    "7505c306e74325f4": {
+      "usable": false,
+      "fit": 3
+    },
+    "ae30950ece12b4af": {
+      "fit": 4,
+      "usable": true
+    },
+    "7be5b692a5ac9c3f": {
+      "fit": 4,
+      "usable": true
+    },
+    "57d1b7d1326d2273": {
+      "usable": true,
+      "fit": 5
+    },
+    "b83286773a127323": {
+      "fit": 2,
+      "usable": false
+    },
+    "7ed7a960e65a40ab": {
+      "fit": 2,
+      "usable": false
+    },
+    "0da9d6b1b85c5f8b": {
+      "fit": 2,
+      "usable": false
+    },
+    "98994ebaf4b83cb7": {
+      "fit": 4,
+      "usable": true
+    },
+    "459440db2cc9c5fa": {
+      "fit": 2,
+      "usable": false
+    },
+    "69a063fc5acb16b8": {
+      "fit": 3,
+      "usable": false
+    },
+    "7584d55fc9d32113": {
+      "usable": false,
+      "fit": 2
+    },
+    "581b6d2dcfe6b78b": {
+      "fit": 4,
+      "usable": true
+    },
+    "5789cbd258048524": {
+      "fit": 4,
+      "usable": true
+    },
+    "03f0e5d27ec47ed8": {
+      "usable": false,
+      "fit": 2
+    },
+    "aec61aab06457a83": {
+      "usable": true,
+      "fit": 4
+    },
+    "72a4c2b37c54094f": {
+      "fit": 2,
+      "usable": false
+    },
+    "e54e312c6a64e41f": {
+      "fit": 2,
+      "usable": false
+    },
+    "046f509397540ab7": {
+      "fit": 4,
+      "usable": true
+    },
+    "842f7f76af62d47c": {
+      "fit": 4,
+      "usable": true
+    },
+    "5991b2183dca0e3b": {
+      "fit": 2,
+      "usable": false
+    },
+    "c5840d3942f00ef8": {
+      "usable": false,
+      "fit": 3
+    },
+    "c2ed9d17d2d9af7a": {
+      "fit": 4,
+      "usable": true
+    },
+    "7934a25fa8803950": {
+      "fit": 2,
+      "usable": false
+    },
+    "89d3ddab19bc6360": {
+      "usable": false,
+      "fit": 2
+    },
+    "9ea1b698553d7b34": {
+      "fit": 2,
+      "usable": false
+    },
+    "6108d3cfff69eea5": {
+      "fit": 4,
+      "usable": true
+    },
+    "8d450463e96595e2": {
+      "fit": 3,
+      "usable": true
+    },
+    "1dc6d05adcacd2fe": {
+      "fit": 2,
+      "usable": false
+    },
+    "7544c68774732ab8": {
+      "fit": 4,
+      "usable": true
+    },
+    "95a0689223bb4c71": {
+      "fit": 2,
+      "usable": false
+    },
+    "2ccbe9d9c2e3329d": {
+      "fit": 4,
+      "usable": true
+    },
+    "b706333ca422a862": {
+      "fit": 3,
+      "usable": false
+    },
+    "6fac6762bd3fb40e": {
+      "usable": true,
+      "fit": 5
+    },
+    "5af9b9018ce4d519": {
+      "fit": 3,
+      "usable": false
+    },
+    "2b2ec0519975fcda": {
+      "fit": 4,
+      "usable": true
+    },
+    "7457813e6f852504": {
+      "fit": 4,
+      "usable": true
+    },
+    "fe07149f85a1141c": {
+      "fit": 5,
+      "usable": true
+    },
+    "24ac60e7d062b381": {
+      "fit": 4,
+      "usable": true
+    },
+    "14b3f6fa4dc97984": {
+      "fit": 4,
+      "usable": true
+    },
+    "9560f683932f95df": {
+      "fit": 4,
+      "usable": true
+    },
+    "7283c8b763132144": {
+      "fit": 2,
+      "usable": false
+    },
+    "964f11346dca7b20": {
+      "fit": 3,
+      "usable": false
+    },
+    "a0b5c7db6b52411d": {
+      "fit": 3,
+      "usable": false
+    },
+    "35f92d27df308973": {
+      "usable": false,
+      "fit": 2
+    },
+    "1d9d383ea2d7e531": {
+      "fit": 4,
+      "usable": true
+    },
+    "fe249b0e7f363005": {
+      "fit": 1,
+      "usable": false
+    },
+    "deac472ae74c5c77": {
+      "fit": 4,
+      "usable": true
+    },
+    "47d1bc87409a2f1e": {
+      "fit": 3,
+      "usable": false
+    },
+    "f8f372f1d467f6de": {
+      "usable": true,
+      "fit": 4
+    },
+    "4a54bceba012c579": {
+      "fit": 2,
+      "usable": false
+    },
+    "d4fbea609464d4cf": {
+      "fit": 2,
+      "usable": false
+    },
+    "b19f6cdba4e805ac": {
+      "fit": 3,
+      "usable": true
+    },
+    "ee67501417dde0d9": {
+      "fit": 4,
+      "usable": true
+    },
+    "7d85fec74f32f9a0": {
+      "fit": 4,
+      "usable": true
+    },
+    "9d24cc542e156fca": {
+      "fit": 2,
+      "usable": false
+    },
+    "357a029b2a00c79a": {
+      "fit": 4,
+      "usable": true
+    },
+    "49e949cbd64bf26c": {
+      "fit": 4,
+      "usable": true
+    },
+    "636c6bc763783025": {
+      "fit": 3,
+      "usable": false
+    },
+    "f0ef3de65910f73e": {
+      "fit": 4,
+      "usable": true
+    },
+    "6c453abb903f0f3b": {
+      "fit": 2,
+      "usable": false
+    },
+    "ccfc7bd1915dc406": {
+      "fit": 4,
+      "usable": true
+    },
+    "1672bad34e84222a": {
+      "fit": 2,
+      "usable": false
+    },
+    "348d3d17dcc13c1b": {
+      "fit": 4,
+      "usable": true
+    },
+    "f10fcb03ee372a9c": {
+      "fit": 2,
+      "usable": false
+    },
+    "bea346780e67811b": {
+      "fit": 2,
+      "usable": false
+    },
+    "19afde5328f78c86": {
+      "fit": 4,
+      "usable": true
+    },
+    "38004156b7681eb4": {
+      "fit": 3,
+      "usable": false
+    },
+    "81d0f7d702f25249": {
+      "fit": 4,
+      "usable": true
+    },
+    "6178ad5246964976": {
+      "fit": 2,
+      "usable": false
+    },
+    "acbee137682a424f": {
+      "fit": 4,
+      "usable": true
+    },
+    "249a57848ce1931d": {
+      "fit": 2,
+      "usable": false
+    },
+    "50ac0c43fe07e636": {
+      "fit": 2,
+      "usable": false
+    },
+    "ab5f1335904589b7": {
+      "fit": 4,
+      "usable": true
+    },
+    "eaddaae40efdabfa": {
+      "fit": 4,
+      "usable": true
+    },
+    "ab96b1a9180ab2ff": {
+      "usable": true,
+      "fit": 3
+    },
+    "09fd5c328525fca9": {
+      "fit": 2,
+      "usable": false
+    },
+    "8a95a231b86de274": {
+      "fit": 4,
+      "usable": true
+    },
+    "ae1d9eea988754ce": {
+      "fit": 3,
+      "usable": true
+    },
+    "1fbcbe2706a64a52": {
+      "usable": true,
+      "fit": 4
+    },
+    "154cb50bbb29fa3e": {
+      "fit": 3,
+      "usable": false
+    },
+    "5990b97a432430f0": {
+      "fit": 3,
+      "usable": false
+    },
+    "5ab8da229aea0070": {
+      "fit": 3,
+      "usable": false
+    },
+    "54fbffde574660eb": {
+      "fit": 4,
+      "usable": true
+    },
+    "2c3171d2d8003ec0": {
+      "usable": false,
+      "fit": 3
+    },
+    "9ec160b83139a56b": {
+      "fit": 3,
+      "usable": false
+    },
+    "9d04c3522062d430": {
+      "fit": 4,
+      "usable": true
+    },
+    "f9b32b62a00b551a": {
+      "fit": 4,
+      "usable": true
+    },
+    "6fa45a21c78288e2": {
+      "fit": 4,
+      "usable": true
+    },
+    "010d16e179f52f6f": {
+      "fit": 3,
+      "usable": false
+    },
+    "9fa5d8b1b02a0899": {
+      "fit": 2,
+      "usable": false
+    },
+    "30644c92f2531748": {
+      "fit": 5,
+      "usable": true
+    },
+    "032c42b00a8680ea": {
+      "fit": 2,
+      "usable": false
+    },
+    "b8474547b4a9a3e9": {
+      "fit": 2,
+      "usable": false
+    },
+    "0b01cfe106a593f8": {
+      "fit": 4,
+      "usable": true
+    },
+    "cf5f02d5caa322e7": {
+      "fit": 5,
+      "usable": true
+    },
+    "1b91fe83b1d5ad32": {
+      "fit": 3,
+      "usable": false
+    },
+    "d8b33a8b05f0fc72": {
+      "fit": 1,
+      "usable": false
+    },
+    "bcacb3195383658a": {
+      "fit": 4,
+      "usable": true
+    },
+    "a0fcd6c7f6df09bb": {
+      "fit": 4,
+      "usable": true
+    },
+    "d1b0e71dc8a36b8c": {
+      "fit": 3,
+      "usable": false
+    },
+    "4bdca87e5285eec6": {
+      "fit": 1,
+      "usable": false
+    },
+    "a2b7367faeaf8975": {
+      "fit": 5,
+      "usable": true
+    },
+    "6042a3282a597e4a": {
+      "fit": 2,
+      "usable": false
+    },
+    "8a0ee42e92df33ed": {
+      "fit": 3,
+      "usable": false
+    },
+    "71d1a5e6ef233b07": {
+      "fit": 4,
+      "usable": true
+    },
+    "9f5f445de1e143cb": {
+      "fit": 3,
+      "usable": false
+    },
+    "a07c592eae2578e5": {
+      "fit": 4,
+      "usable": true
+    },
+    "2b13a589dea05afe": {
+      "fit": 1,
+      "usable": false
+    },
+    "c9f8f3ae8aee6505": {
+      "fit": 4,
+      "usable": true
+    },
+    "45e519ceaabcc1e8": {
+      "fit": 2,
+      "usable": false
+    },
+    "876a4ea6558fb6e0": {
+      "fit": 4,
+      "usable": true
+    },
+    "6de1946c30154551": {
+      "fit": 2,
+      "usable": false
+    },
+    "a83e7dcd187e5b21": {
+      "fit": 3,
+      "usable": false
+    },
+    "760fa6d7641ed73b": {
+      "fit": 3,
+      "usable": false
+    },
+    "d6ceeca05e940fd6": {
+      "fit": 2,
+      "usable": false
+    },
+    "e4335103911605d3": {
+      "fit": 2,
+      "usable": false
+    },
+    "f8a0f78a8f5fe937": {
+      "fit": 3,
+      "usable": false
+    },
+    "cab4f9a73a8bed9f": {
+      "fit": 4,
+      "usable": true
+    },
+    "9d2bf7b2feaaa721": {
+      "fit": 5,
+      "usable": true
+    },
+    "07983ac8465732a1": {
+      "fit": 3,
+      "usable": false
+    },
+    "aab9d7223fad5d53": {
+      "fit": 3,
+      "usable": false
+    },
+    "52f2b91c30e93757": {
+      "fit": 3,
+      "usable": false
+    },
+    "24c0dab58b300e01": {
+      "fit": 4,
+      "usable": true
+    },
+    "ecab55b25e871b93": {
+      "fit": 3,
+      "usable": false
+    },
+    "89e8f4b59484b505": {
+      "fit": 4,
+      "usable": true
+    },
+    "8822941dc6a44541": {
+      "fit": 4,
+      "usable": true
+    },
+    "ab27f2ff5b844f3b": {
+      "fit": 2,
+      "usable": false
+    },
+    "1555f8a59f73fa9b": {
+      "fit": 2,
+      "usable": false
+    },
+    "341eb1ce546fc164": {
+      "fit": 2,
+      "usable": false
+    },
+    "655cf7cb2362a028": {
+      "fit": 4,
+      "usable": true
+    },
+    "995c6e0f6819bfb0": {
+      "fit": 4,
+      "usable": true
+    },
+    "0a4ea7805976d99d": {
+      "fit": 3,
+      "usable": true
+    },
+    "4b8efc8b3dc3738b": {
+      "fit": 3,
+      "usable": false
+    },
+    "9d47139ba4c4b1c4": {
+      "usable": true,
+      "fit": 4
+    },
+    "e37093d36ae774a6": {
+      "fit": 2,
+      "usable": false
+    },
+    "8c0375a4ab5ededf": {
+      "fit": 4,
+      "usable": true
+    },
+    "a3eccda8d36cdd30": {
+      "usable": true,
+      "fit": 4
+    },
+    "db5a71785f29585d": {
+      "fit": 3,
+      "usable": true
+    },
+    "945bf53c9911f2bc": {
+      "fit": 3,
+      "usable": false
+    },
+    "d99179d82119876f": {
+      "fit": 4,
+      "usable": true
+    },
+    "0cafe7dcf1615c86": {
+      "fit": 3,
+      "usable": true
+    },
+    "6db2e31e87728e56": {
+      "fit": 3,
+      "usable": true
+    },
+    "87422027850cdf20": {
+      "fit": 4,
+      "usable": true
+    },
+    "98f4f4ba1340b379": {
+      "fit": 3,
+      "usable": false
+    },
+    "49c641f4d759da57": {
+      "fit": 4,
+      "usable": true
+    },
+    "7125c1e5dbf1bda5": {
+      "fit": 2,
+      "usable": false
+    },
+    "9ec3ad4eab707c13": {
+      "usable": true,
+      "fit": 4
+    },
+    "c76e3a8f5bc501f0": {
+      "fit": 4,
+      "usable": true
+    },
+    "004d30a3b96e14f8": {
+      "fit": 5,
+      "usable": true
+    },
+    "c5dadb1f7d71e9bb": {
+      "fit": 4,
+      "usable": true
+    },
+    "2af46179cfaea10f": {
+      "fit": 4,
+      "usable": true
+    },
+    "ce71210bfb386c7d": {
+      "fit": 3,
+      "usable": true
+    },
+    "1de55cf45e38f3c7": {
+      "usable": false,
+      "fit": 2
+    },
+    "e65d62a86d39e1b4": {
+      "fit": 3,
+      "usable": true
+    },
+    "71573668c2761bd8": {
+      "fit": 4,
+      "usable": true
+    },
+    "264ae784cd019309": {
+      "fit": 1,
+      "usable": false
+    },
+    "730eba99ec8b6857": {
+      "fit": 4,
+      "usable": true
+    },
+    "0ec2ac91cffc2157": {
+      "fit": 4,
+      "usable": true
+    },
+    "deaf370208441c08": {
+      "fit": 4,
+      "usable": true
+    },
+    "8d0c88fc6d670724": {
+      "fit": 4,
+      "usable": true
+    },
+    "8721269637cf6c7f": {
+      "fit": 3,
+      "usable": false
+    },
+    "b0458d89727a074d": {
+      "fit": 4,
+      "usable": true
+    },
+    "b5d1994d1eacfb56": {
+      "fit": 1,
+      "usable": false
+    },
+    "ce586b20b7147e3f": {
+      "usable": true,
+      "fit": 3
+    },
+    "6ceccc9465f00b00": {
+      "fit": 1,
+      "usable": false
+    },
+    "9b8590ed9f608158": {
+      "fit": 2,
+      "usable": false
+    },
+    "d6d3835f9ada68cd": {
+      "fit": 2,
+      "usable": false
+    },
+    "deb86bb27988f2bd": {
+      "fit": 4,
+      "usable": true
+    },
+    "4451cd421a06f392": {
+      "fit": 3,
+      "usable": true
+    },
+    "ad4d5928c056d7e0": {
+      "fit": 4,
+      "usable": true
+    },
+    "ed534238d951ab1b": {
+      "fit": 3,
+      "usable": true
+    },
+    "09687da44ac12eb8": {
+      "fit": 4,
+      "usable": true
+    },
+    "a164e9c0b7f4ba16": {
+      "fit": 3,
+      "usable": true
+    },
+    "bce8456964fcfc4b": {
+      "fit": 4,
+      "usable": true
+    },
+    "58f12992bd18446d": {
+      "fit": 2,
+      "usable": false
+    },
+    "212df3240e946832": {
+      "fit": 4,
+      "usable": true
+    },
+    "deccbb6e26030258": {
+      "fit": 4,
+      "usable": true
+    },
+    "f067d59985e0e876": {
+      "fit": 3,
+      "usable": true
+    }
+  },
+  "distinct": {
+    "lang-es-2": true,
+    "pluck-concrete-1": true,
+    "pluck-rhythmic-2": true,
+    "refine-movement": false,
+    "bass-concrete-1": true,
+    "pluck-concrete-2": true,
+    "bass-rhythmic-2": true,
+    "bass-imagery-2": true,
+    "pluck-rhythmic-1": true,
+    "pluck-imagery-2": true,
+    "pad-rhythmic-1": true,
+    "lang-ja-1": true,
+    "bass-imagery-1": true,
+    "pad-imagery-2": true,
+    "refine-faster": true,
+    "pad-concrete-1": true,
+    "bass-concrete-2": true,
+    "lang-it-2": true,
+    "lang-fr-2": true,
+    "fx-rhythmic-2": true,
+    "lang-en-1": true,
+    "lang-fr-1": true,
+    "lang-it-1": true,
+    "fx-concrete-1": true,
+    "lang-zh-1": true,
+    "lang-zh-2": true,
+    "fx-imagery-2": true,
+    "pad-rhythmic-2": true,
+    "lang-es-1": true,
+    "refine-squirrels": true,
+    "fx-rhythmic-1": true,
+    "refine-brighter": false,
+    "fx-imagery-1": true,
+    "lang-ja-2": true,
+    "lang-en-2": true,
+    "lang-de-2": true,
+    "pad-concrete-2": false,
+    "pad-imagery-1": true,
+    "bass-rhythmic-1": true,
+    "lang-de-1": true,
+    "pluck-imagery-1": true,
+    "fx-concrete-2": true,
+    "refine-darker": false,
+    "refine-space": true
+  }
+}

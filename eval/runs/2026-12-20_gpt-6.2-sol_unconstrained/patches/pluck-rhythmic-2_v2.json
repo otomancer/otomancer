@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Brass Escapement",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -10,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 22
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 14
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 6,
+        "fine": 8,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2600,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 28,
+        "envAmount": 0.7,
+        "velocity": 0.9
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 235,
+        "sustain": 0,
+        "release": 175,
+        "velocity": 44
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 32,
+        "sustain": 0,
+        "release": 22
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 37
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 12
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 24
+        },
+        {
+          "source": "note",
+          "destination": "fm",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 130,
+          "sync": true,
+          "division": "1/16",
+          "feedback": 12,
+          "damping": 65,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 24,
+          "decay": 0.75,
+          "damping": 45,
+          "preDelay": 7,
+          "mix": 13
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Escapement",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 18
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -0.1
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Pawl",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 7
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -6
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Brass Disc",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 20
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 1.2
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Clock Case",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": -9,
+          "velocity": 78,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 65,
+          "gate": 5,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 0,
+          "gate": 5,
+          "probability": 100
+        },
+        {
+          "offset": 15,
+          "velocity": 51,
+          "gate": 4,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 94,
+          "gate": 86,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 51,
+          "gate": 4,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 71,
+          "gate": 44,
+          "probability": 100
+        },
+        {
+          "offset": 17,
+          "velocity": 58,
+          "gate": 5,
+          "probability": 100
+        },
+        {
+          "offset": -12,
+          "velocity": 83,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 56,
+          "gate": 4,
+          "probability": 100
+        },
+        {
+          "offset": 9,
+          "velocity": 89,
+          "gate": 79,
+          "probability": 100
+        },
+        {
+          "offset": 15,
+          "velocity": 49,
+          "gate": 4,
+          "probability": 100
+        },
+        {
+          "offset": -7,
+          "velocity": 72,
+          "gate": 46,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 62,
+          "gate": 5,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 5,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 58,
+          "gate": 5,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a clockwork percussion loop of clicks, knocks and tiny gongs",
+    "explanation": "Instead of layering mechanical noises or percussion tables, this loop makes every hit from a single phase-modulated oscillator. Short high notes click, low notes drop in pitch for a knock, and longer accented notes let the inharmonic sidebands ring like tiny gongs. Escapement sharpens the ticks, Pawl gives the knocks more bite, Brass Disc extends the metallic ring, and Clock Case adds darker reflections.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

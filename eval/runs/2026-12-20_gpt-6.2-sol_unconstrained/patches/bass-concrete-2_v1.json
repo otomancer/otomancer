@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Bright Saw Glide",
+    "tempo": 115,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 85,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 66.7,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 85,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 8200,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 220,
+        "sustain": 100,
+        "release": 85,
+        "velocity": 15
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 180,
+        "sustain": 0,
+        "release": 80
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.35,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 260,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 19,
+          "damping": 48,
+          "pingPong": false,
+          "mix": 11
+        },
+        "reverb": {
+          "size": 25,
+          "decay": 0.8,
+          "damping": 55,
+          "preDelay": 0,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sunbeam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 22
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Skate",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 10
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.5
+          }
+        ]
+      },
+      {
+        "name": "Sawtooth",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": 17
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 20
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "name": "Afterimage",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a bright mono saw lead with glide and a little delay",
+    "explanation": "A single bright saw plays one note at a time, sliding between pitches while keeping each attack crisp. A quiet 260 ms delay adds a short trail without blurring the lead. Sunbeam brightens the tone, Skate lengthens the slides, Sawtooth adds bite, and Afterimage brings up the repeats.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

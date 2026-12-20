@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sonar in the Cabin",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -2.1,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 23,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "vowels",
+        "position": 35,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 36
+      },
+      "noise": {
+        "level": 1.5,
+        "color": -65
+      },
+      "filter": {
+        "cutoff": 3600,
+        "resonance": 14,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 0.4,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 620,
+        "sustain": 22,
+        "release": 240,
+        "velocity": 45
+      },
+      "modEnv": {
+        "attack": 180,
+        "decay": 560,
+        "sustain": 12,
+        "release": 210
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1.15,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 180
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.24,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-level",
+          "amount": -62
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 34
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 6
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 19
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 6
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 24,
+          "mix": 38
+        },
+        "chorus": {
+          "rate": 0.8,
+          "depth": 9,
+          "mix": 0
+        },
+        "delay": {
+          "time": 24,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 12,
+          "damping": 64,
+          "pingPong": false,
+          "mix": 11
+        },
+        "reverb": {
+          "size": 8,
+          "decay": 0.28,
+          "damping": 81,
+          "preDelay": 0,
+          "mix": 5
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sonar Pulse",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 19
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 7
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Curious Whales",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 23
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 5
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Steel Hull",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 27
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Listening Port",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 11
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 18
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 22
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 69,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 31,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 58,
+          "gate": 92,
+          "probability": 100
+        },
+        {
+          "offset": -8,
+          "velocity": 43,
+          "gate": 80,
+          "probability": 72
+        },
+        {
+          "offset": 0,
+          "velocity": 87,
+          "gate": 28,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -3,
+          "velocity": 55,
+          "gate": 95,
+          "probability": 85
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a submarine sonar lost among curious whales",
+    "explanation": "A bright sonar ping gives way to lower, bending vowel tones, with gaps in the pattern that leave room for the whales to answer. Instead of echoing across open water, everything sounds as if it’s coming through a speaker inside the submarine: close, slightly saturated, and backed by a short metallic slap. Sonar Pulse sharpens the ping, Curious Whales brings the calls forward and deepens their bends, Steel Hull thickens the slap, and Listening Port opens up the stereo image without adding a long tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

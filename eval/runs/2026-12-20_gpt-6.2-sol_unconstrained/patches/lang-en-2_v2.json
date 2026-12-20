@@ -1,0 +1,269 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Puddle Imp",
+    "tempo": 116,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 34
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 14,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 83,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2850,
+        "resonance": 22,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 0.8,
+        "velocity": 0.5
+      },
+      "ampEnv": {
+        "attack": 2.5,
+        "decay": 156,
+        "sustain": 17,
+        "release": 85,
+        "velocity": 65
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 58,
+        "sustain": 0,
+        "release": 45
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.7,
+        "sync": false,
+        "division": "1/2"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 29
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": -3
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 13
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 23
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 115,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 18,
+          "damping": 61,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 32,
+          "decay": 1.15,
+          "damping": 45,
+          "preDelay": 9,
+          "mix": 19
+        },
+        "tone": {
+          "tilt": 0.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Imp",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": -3
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Skipping Stones",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.55
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Wet Glint",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Puddle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 60,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 20,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 90,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 70,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 9,
+          "velocity": 61,
+          "gate": 38,
+          "probability": 88
+        },
+        {
+          "offset": 2,
+          "velocity": 94,
+          "gate": 66,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 76,
+          "gate": 46,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 56,
+          "gate": 35,
+          "probability": 78
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a mischievous little creature hopping across wet stones",
+    "explanation": "Instead of footfalls or splashes, a burst of FM makes each hop sound like a tiny glassy chirp that springs up into pitch. Uneven accents and little gaps give the sequence a mischievous skip. Imp exaggerates the pitch flick and varies the timbre, Skipping Stones makes the hops shorter and spreads them across stereo, Wet Glint brightens the chirps, and Puddle deepens the reflections.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

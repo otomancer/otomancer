@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Crater Carousel",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -7.6,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 44
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 76,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 28,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 22
+      },
+      "noise": {
+        "level": 3,
+        "color": -36
+      },
+      "filter": {
+        "cutoff": 2550,
+        "resonance": 18,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 0.85,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 12,
+        "decay": 430,
+        "sustain": 36,
+        "release": 480,
+        "velocity": 61
+      },
+      "modEnv": {
+        "attack": 68,
+        "decay": 230,
+        "sustain": 8,
+        "release": 300
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.7,
+        "sync": true,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.23,
+        "sync": true,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 37
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 14
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 11
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 5,
+          "mix": 16
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 24,
+          "mix": 12
+        },
+        "delay": {
+          "time": 340,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 22,
+          "damping": 62,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 82,
+          "decay": 5.6,
+          "damping": 49,
+          "preDelay": 36,
+          "mix": 29
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Low Gravity",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.65
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 3.5
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 1.2
+          }
+        ]
+      },
+      {
+        "name": "Moon Dust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 23
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Orbital Tails",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 29
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Crater Gleam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 10
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 57,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 70,
+          "gate": 86,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 52,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 81,
+          "gate": 77,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 55,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 66,
+          "gate": 89,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 48,
+          "gate": 53,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "lunar landscape with alien squirrels",
+    "explanation": "Hollow notes and glassy overtones ring across a wide, cold space. Instead of darting and pausing, the alien squirrels move in a perfectly timed carousel: the same four-note figure rises and falls as it circles the stereo field. Low Gravity softens the landings, Moon Dust adds a darker haze, Orbital Tails widens the sweep and echoes, and Crater Gleam brings out the glassy ring.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

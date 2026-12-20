@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Kindness in a Cathedral",
+    "tempo": 80,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 24
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 18,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 2,
+        "level": 24
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2700,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 36,
+        "envAmount": 0.5,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 95,
+        "decay": 1100,
+        "sustain": 76,
+        "release": 420,
+        "velocity": 42
+      },
+      "modEnv": {
+        "attack": 170,
+        "decay": 680,
+        "sustain": 24,
+        "release": 360
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.22,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 500
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 64,
+          "mix": 38
+        },
+        "delay": {
+          "time": 737,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 62,
+          "damping": 72,
+          "pingPong": true,
+          "mix": 28
+        },
+        "reverb": {
+          "size": 96,
+          "decay": 19,
+          "damping": 56,
+          "preDelay": 83,
+          "mix": 49
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Warm Welcome",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 19
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -9
+          }
+        ]
+      },
+      {
+        "name": "Open Arms",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Sweet Return",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 17
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": -22
+          }
+        ]
+      },
+      {
+        "name": "Soft Smile",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.chorus.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 20
+          },
+          {
+            "param": "fx.chorus.rate",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "something nice",
+    "explanation": "The notes themselves are warm and simple, but a long pre-delay lets each chord speak clearly before it blooms into a nineteen-second cathedral tail. Dark echoes cross the stereo field while slow chorus spreads the sound behind the dry notes. Warm Welcome adds soft saturation, Open Arms extends the room, Sweet Return brings the echoes forward, and Soft Smile deepens the chorus.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

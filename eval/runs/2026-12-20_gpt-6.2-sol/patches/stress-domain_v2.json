@@ -1,0 +1,260 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Porcini Simmer",
+    "tempo": 88,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -2,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 38
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 18,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 74,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "harmonics",
+        "position": 24,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 14,
+        "color": 22
+      },
+      "filter": {
+        "cutoff": 2250,
+        "resonance": 24,
+        "morph": 18,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 1.4,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 410,
+        "sustain": 22,
+        "release": 360,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 115,
+        "sustain": 0,
+        "release": 140
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 7,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 60
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.19,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 21
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 12
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 14
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 16,
+          "mix": 34
+        },
+        "chorus": {
+          "rate": 0.25,
+          "depth": 21,
+          "mix": 12
+        },
+        "delay": {
+          "time": 330,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 22,
+          "damping": 66,
+          "pingPong": true,
+          "mix": 10
+        },
+        "reverb": {
+          "size": 29,
+          "decay": 1.6,
+          "damping": 62,
+          "preDelay": 12,
+          "mix": 13
+        },
+        "tone": {
+          "tilt": -1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Porcini",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 13
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 17
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Toasted Rice",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 23
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 9
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Simmer",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 19
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 13
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Butter",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 2
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": 24
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 18
+          },
+          {
+            "param": "filter.resonance",
+            "amount": -14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 53,
+      "chord": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 24,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 51,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 66,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 42,
+          "gate": 42,
+          "probability": 80
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "what is a good recipe for a mushroom risotto?",
+    "explanation": "Afolded sine and a brief burst of FM make warm, grainy plucks, while flickering filtered noise suggests a pan at a gentle simmer without using kitchen recordings. The swung arpeggio bubbles up and down with an occasional gap. Porcini darkens and saturates the tone, Toasted Rice sharpens the pluck, Simmer stirs up the hiss, and Butter softens the resonance and lengthens the notes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

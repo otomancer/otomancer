@@ -1,0 +1,237 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Harbour Before Dawn",
+    "tempo": 48,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 5,
+        "panSpread": 52
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 68,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 20,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 24
+      },
+      "noise": {
+        "level": 12,
+        "color": -64
+      },
+      "filter": {
+        "cutoff": 820,
+        "resonance": 13,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 22,
+        "envAmount": 0.65,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 4900,
+        "decay": 7800,
+        "sustain": 86,
+        "release": 11000,
+        "velocity": 12
+      },
+      "modEnv": {
+        "attack": 7200,
+        "decay": 9000,
+        "sustain": 65,
+        "release": 11500
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.058,
+        "sync": false,
+        "division": "4/1",
+        "retrigger": false,
+        "fadeIn": 3800
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.042,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 7
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 7
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 14
+        },
+        "chorus": {
+          "rate": 0.13,
+          "depth": 28,
+          "mix": 21
+        },
+        "delay": {
+          "time": 863,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 19,
+          "damping": 78,
+          "pingPong": true,
+          "mix": 7
+        },
+        "reverb": {
+          "size": 88,
+          "decay": 11,
+          "damping": 77,
+          "preDelay": 37,
+          "mix": 39
+        },
+        "tone": {
+          "tilt": -2.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sea Fog",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 14
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -2
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Far Breakwater",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 11
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Quiet Moorings",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": -7
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "First Light",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 19
+          },
+          {
+            "param": "noise.level",
+            "amount": -7
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 43,
+      "chord": [
+        0,
+        7,
+        14
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "fog rolling over a sleeping harbour before sunrise",
+    "explanation": "Dark noise rolls in unevenly over a low, held drone, and a hollow tone swells through it like a distant foghorn. Sea Fog thickens the hiss, while Far Breakwater brings the low call and its muffled echoes forward. Quiet Moorings stills the stereo motion and lengthens the wash, while First Light lifts the murk without breaking the drone.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

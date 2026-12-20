@@ -1,0 +1,281 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Pluie à l’accordéon",
+    "tempo": 113,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 45
+      },
+      "oscA": {
+        "table": "reed",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 75,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "drawbar",
+        "position": 25,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 3,
+        "level": 26
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 1550,
+        "resonance": 14,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.9,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 14,
+        "decay": 240,
+        "sustain": 21,
+        "release": 145,
+        "velocity": 64
+      },
+      "modEnv": {
+        "attack": 6,
+        "decay": 110,
+        "sustain": 0,
+        "release": 90
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4.6,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 100
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.38,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 7
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 17
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 17,
+          "mix": 28
+        },
+        "chorus": {
+          "rate": 0.62,
+          "depth": 22,
+          "mix": 13
+        },
+        "delay": {
+          "time": 398,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 23,
+          "damping": 66,
+          "pingPong": true,
+          "mix": 14
+        },
+        "reverb": {
+          "size": 33,
+          "decay": 1.8,
+          "damping": 63,
+          "preDelay": 16,
+          "mix": 19
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Buée",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -16
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Averse",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 25
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Vieux comptoir",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 25
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 24
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Gouttes sur la vitre",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 10
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.7
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.25
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 57,
+      "chord": [
+        0,
+        3,
+        7,
+        10,
+        14
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 34,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 84,
+          "gate": 52,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 49,
+          "gate": 40,
+          "probability": 86
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 67,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 57,
+          "gate": 46,
+          "probability": 93
+        },
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 65,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 43,
+          "gate": 35,
+          "probability": 73
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 45,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "des gouttes de pluie qui dansent sur les vitres d'un vieux café",
+    "explanation": "Au lieu d’imiter le verre avec des tintements, une anche d’accordéon doublée d’un petit orgue joue les gouttes. L’arpège monte et redescend avec du swing, des accents et des silences qui évoquent les impacts irréguliers sur la vitre. Buée voile le timbre et adoucit la pièce, tandis qu’Averse éparpille les notes et prolonge les échos. Vieux comptoir fait ressortir l’orgue et son tremblement, et Gouttes sur la vitre raccourcit les notes tout en accentuant leur attaque.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

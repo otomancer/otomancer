@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Neon Comet",
+    "tempo": 118,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -2.6,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 52
+      },
+      "oscA": {
+        "table": "vowels",
+        "position": 46,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 76,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 32,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 24
+      },
+      "noise": {
+        "level": 2,
+        "color": 42
+      },
+      "filter": {
+        "cutoff": 3100,
+        "resonance": 24,
+        "morph": 13,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.6,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 8,
+        "decay": 230,
+        "sustain": 38,
+        "release": 180,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 15,
+        "decay": 165,
+        "sustain": 18,
+        "release": 140
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 5.2,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 35
+      },
+      "lfo2": {
+        "shape": "square",
+        "rate": 2,
+        "sync": true,
+        "division": "1/8D"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 15
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.28
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 23
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 13
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 17
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 13,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.48,
+          "depth": 29,
+          "mix": 19
+        },
+        "delay": {
+          "time": 320,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 36,
+          "damping": 45,
+          "pingPong": true,
+          "mix": 24
+        },
+        "reverb": {
+          "size": 76,
+          "decay": 4.7,
+          "damping": 42,
+          "preDelay": 32,
+          "mix": 28
+        },
+        "tone": {
+          "tilt": 1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Neon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 23
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Comet Tail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Skyline",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 24
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 27
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Night Song",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 22
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 0.65
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -7
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 64,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 8,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 72,
+          "gate": 37,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 83,
+          "gate": 71,
+          "probability": 100
+        },
+        {
+          "offset": 14,
+          "velocity": 91,
+          "gate": 49,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 63,
+          "gate": 43,
+          "probability": 85
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 78,
+          "gate": 91,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a neon comet singing above the city at night",
+    "explanation": "A glassy upper octave lights up a synthetic singing voice, with stereo echoes trailing behind it. Instead of one smooth flyby, the comet sings in syncopated jumps, with abrupt vowel changes and gaps that let the echoes answer. Neon sharpens the glow, Comet Tail lengthens the echoes and reverb, Skyline widens the stereo jumps, and Night Song deepens the vowel shifts and vibrato while darkening the tone.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

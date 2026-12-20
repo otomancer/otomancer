@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Saw Across the Hall",
+    "tempo": 122,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 82,
+        "level": -6,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "saw-sync",
+        "position": 7,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 88,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 6800,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.7,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 4,
+        "decay": 260,
+        "sustain": 84,
+        "release": 95,
+        "velocity": 30
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 145,
+        "sustain": 0,
+        "release": 75
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5.2,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 420
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.18,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.22
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "filter-cutoff",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.26,
+          "depth": 43,
+          "mix": 23
+        },
+        "delay": {
+          "time": 370,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 63,
+          "damping": 32,
+          "pingPong": true,
+          "mix": 39
+        },
+        "reverb": {
+          "size": 91,
+          "decay": 9,
+          "damping": 49,
+          "preDelay": 65,
+          "mix": 37
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Saw Edge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 10
+          },
+          {
+            "param": "oscA.position",
+            "amount": 12
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Skate",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 8
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 0.25
+          }
+        ]
+      },
+      {
+        "name": "Echo Trail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Bright Horizon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 18
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a bright mono saw lead with glide and a little delay",
+    "explanation": "A bright mono saw glides between notes and stays clearly defined at the center. Instead of a little delay, wide dotted-eighth repeats bounce through a long hall, with enough pre-delay to keep the attack crisp. Saw Edge adds bite and Skate lengthens the glide, while Echo Trail builds the repeats and Bright Horizon widens and extends the wash.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

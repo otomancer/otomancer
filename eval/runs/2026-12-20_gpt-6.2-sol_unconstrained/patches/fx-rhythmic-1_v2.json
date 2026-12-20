@@ -1,0 +1,330 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Porcelain Printer",
+    "tempo": 132,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -1.9,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 18,
+        "octave": -1,
+        "semitone": 0,
+        "fine": -3,
+        "level": 23
+      },
+      "noise": {
+        "level": 2,
+        "color": -25
+      },
+      "filter": {
+        "cutoff": 3900,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.85,
+        "velocity": 0.7
+      },
+      "ampEnv": {
+        "attack": 1.2,
+        "decay": 86,
+        "sustain": 9,
+        "release": 37,
+        "velocity": 65
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 31,
+        "sustain": 0,
+        "release": 42
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 8,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.3,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 7
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 10,
+          "mix": 0
+        },
+        "delay": {
+          "time": 76,
+          "sync": false,
+          "division": "1/32",
+          "feedback": 12,
+          "damping": 65,
+          "pingPong": true,
+          "mix": 7
+        },
+        "reverb": {
+          "size": 19,
+          "decay": 0.48,
+          "damping": 58,
+          "preDelay": 4,
+          "mix": 10
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Print Head",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 26
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 9
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Paper Jam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.29
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.09
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 23
+          }
+        ]
+      },
+      {
+        "name": "Status Light",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 19
+          },
+          {
+            "param": "oscA.position",
+            "amount": 24
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 21
+          }
+        ]
+      },
+      {
+        "name": "Output Tray",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 69,
+      "chord": [
+        0,
+        3,
+        7,
+        10,
+        14,
+        19
+      ],
+      "order": "random",
+      "octaves": 1,
+      "division": "1/32",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 98,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 64,
+          "gate": 28,
+          "probability": 92
+        },
+        {
+          "offset": 0,
+          "velocity": 82,
+          "gate": 38,
+          "probability": 72
+        },
+        {
+          "offset": 0,
+          "velocity": 57,
+          "gate": 24,
+          "probability": 62
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 89,
+          "gate": 51,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 71,
+          "gate": 33,
+          "probability": 80
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 40,
+          "probability": 60
+        },
+        {
+          "offset": 0,
+          "velocity": 59,
+          "gate": 25,
+          "probability": 77
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a stuttering computer printing random beeps in bursts",
+    "explanation": "Instead of square-wave beeps, tiny bell tones and hollow knocks sound like a print head tapping porcelain. A random-order arpeggio spits out short bursts, with skipped hits and silent gaps that make it stutter. Print Head brings up the knock and click, Paper Jam clips the notes and makes their timbre less predictable, Status Light brightens the strikes, and Output Tray adds short echoes and room sound.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

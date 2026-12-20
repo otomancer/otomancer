@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Alternating Bows",
+    "tempo": 84,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 55
+      },
+      "oscA": {
+        "table": "strings",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -8,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "strings",
+        "position": 43,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 9,
+        "level": 62
+      },
+      "noise": {
+        "level": 0,
+        "color": -30
+      },
+      "filter": {
+        "cutoff": 1700,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 0.35,
+        "velocity": 0.18
+      },
+      "ampEnv": {
+        "attack": 950,
+        "decay": 2600,
+        "sustain": 87,
+        "release": 8500,
+        "velocity": 22
+      },
+      "modEnv": {
+        "attack": 2300,
+        "decay": 3500,
+        "sustain": 58,
+        "release": 7200
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 2.8,
+        "sync": true,
+        "division": "1/8D",
+        "retrigger": false,
+        "fadeIn": 700
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.23,
+        "sync": true,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-level",
+          "amount": 25
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": -25
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 7
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 18
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 24,
+          "mix": 18
+        },
+        "delay": {
+          "time": 380,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 15,
+          "damping": 65,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 58,
+          "decay": 4.6,
+          "damping": 64,
+          "preDelay": 17,
+          "mix": 22
+        },
+        "tone": {
+          "tilt": -1.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Bowing",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 20
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": -20
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Rosin",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 5
+          },
+          {
+            "param": "oscA.position",
+            "amount": 14
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Silk",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fine",
+            "amount": -6
+          },
+          {
+            "param": "oscB.fine",
+            "amount": 6
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Afterglow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a soft detuned string pad with a long release",
+    "explanation": "Two softly filtered, detuned string layers trade places on a dotted-eighth pulse while the chord itself stays held. A slower swell crosses that pulse, and the strings keep moving through the long release. Bowing deepens the exchange and stereo sway, Rosin brightens the strokes, Silk widens the detuning, and Afterglow extends the fade.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

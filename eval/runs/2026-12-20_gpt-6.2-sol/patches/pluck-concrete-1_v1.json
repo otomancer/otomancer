@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Nylon in a Small Room",
+    "tempo": 100,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 0.6,
+        "panSpread": 10
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 35,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 85,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 19
+      },
+      "noise": {
+        "level": 1,
+        "color": 18
+      },
+      "filter": {
+        "cutoff": 3450,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 60,
+        "envAmount": 1.15,
+        "velocity": 0.85
+      },
+      "ampEnv": {
+        "attack": 1.8,
+        "decay": 1100,
+        "sustain": 0,
+        "release": 135,
+        "velocity": 68
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 120,
+        "sustain": 0,
+        "release": 65
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.15,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 3
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": -8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 180,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 50,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 19,
+          "decay": 0.58,
+          "damping": 56,
+          "preDelay": 7,
+          "mix": 13
+        },
+        "tone": {
+          "tilt": 0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Fingernail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Soundboard",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 21
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -5
+          }
+        ]
+      },
+      {
+        "name": "String Ring",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 4
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 1.2
+          }
+        ]
+      },
+      {
+        "name": "Small Room",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 1.1
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a bright nylon-string pluck with a small room reverb",
+    "explanation": "A bright, fingertip-sized attack gives way to the rounded decay of a nylon string, with just a short reflection behind it. Fingernail sharpens the initial pluck, while Soundboard brings out the hollow body resonance. String Ring lets the note linger, and Small Room brings the reflections forward without washing out the attack.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

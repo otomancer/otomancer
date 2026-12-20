@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Choir Drive",
+    "tempo": 84,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 140,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "vowels",
+        "position": 55,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 49
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 1600,
+        "resonance": 17,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 28,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 220,
+        "decay": 700,
+        "sustain": 100,
+        "release": 1350,
+        "velocity": 12
+      },
+      "modEnv": {
+        "attack": 950,
+        "decay": 1800,
+        "sustain": 35,
+        "release": 1200
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 2.2,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 180
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.085,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 57
+        },
+        {
+          "source": "lfo2",
+          "destination": "lfo1-rate",
+          "amount": 48
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 15
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 16
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 10
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 29,
+          "mix": 18
+        },
+        "delay": {
+          "time": 380,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 18,
+          "damping": 70,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 60,
+          "decay": 3.4,
+          "damping": 64,
+          "preDelay": 24,
+          "mix": 17
+        },
+        "tone": {
+          "tilt": -1.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Throttle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "lfo1.rate",
+            "amount": 8
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Thrust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 5
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Hull",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "Deep Space",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 14
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 45,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a spaceship engine throbbing faster and slower",
+    "explanation": "Instead of machinery or exhaust noise, a low choir and an octave-down vowel layer make the engine sound like a giant throat. A slow sine wave speeds up and slows down the volume pulse continuously while the pitch holds steady. Throttle sets the pace and widens the speed swing, Thrust makes each pulse hit harder, Hull brings out the darker lower voice, and Deep Space lengthens and widens the tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Starship Engine",
+    "tempo": 60,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 100,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "growl",
+        "position": 34,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 67,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 49
+      },
+      "noise": {
+        "level": 11,
+        "color": -48
+      },
+      "filter": {
+        "cutoff": 440,
+        "resonance": 23,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 15,
+        "envAmount": 0.4,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 620,
+        "decay": 1900,
+        "sustain": 94,
+        "release": 2200,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 1500,
+        "decay": 2300,
+        "sustain": 66,
+        "release": 2100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 2.4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 500
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.08,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 43
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "lfo1-rate",
+          "amount": 47
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 11
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 6
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 33,
+          "mix": 47
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 24,
+          "mix": 13
+        },
+        "delay": {
+          "time": 310,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 20,
+          "damping": 68,
+          "pingPong": true,
+          "mix": 4
+        },
+        "reverb": {
+          "size": 64,
+          "decay": 3.8,
+          "damping": 68,
+          "preDelay": 27,
+          "mix": 15
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Throttle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "lfo1.rate",
+            "amount": 7
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 2
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 23
+          }
+        ]
+      },
+      {
+        "name": "Engine Surge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 17
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Exhaust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 19
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 18
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Hull",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a spaceship engine throbbing faster and slower",
+    "explanation": "A deep, gritty drone throbs as its volume and filter rise and fall together. A second, slower LFO speeds up and slows down the throb roughly every twelve seconds, like an engine revving and easing back. Throttle raises the baseline speed and drive, Engine Surge exaggerates the speed swings and pulse, Exhaust adds hiss and metallic grit, and Hull deepens the rumble and darkens its reflections.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Kickback Laser",
+    "tempo": 120,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": 0,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 18,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 7
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 2,
+        "color": 35
+      },
+      "filter": {
+        "cutoff": 5200,
+        "resonance": 19,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 25,
+        "envAmount": 1.1,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 0.8,
+        "decay": 155,
+        "sustain": 0,
+        "release": 48,
+        "velocity": 30
+      },
+      "modEnv": {
+        "attack": 17,
+        "decay": 47,
+        "sustain": 0,
+        "release": 40
+      },
+      "lfo1": {
+        "shape": "square",
+        "rate": 45,
+        "sync": false,
+        "division": "1/32",
+        "retrigger": true,
+        "fadeIn": 8
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 94
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 94
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 16
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 17
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 13,
+          "mix": 30
+        },
+        "chorus": {
+          "rate": 0.25,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 74,
+          "sync": false,
+          "division": "1/32",
+          "feedback": 12,
+          "damping": 42,
+          "pingPong": true,
+          "mix": 5
+        },
+        "reverb": {
+          "size": 20,
+          "decay": 0.55,
+          "damping": 55,
+          "preDelay": 9,
+          "mix": 6
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Charge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "modEnv.attack",
+            "amount": 0.18
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Plunge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "modEnv.decay",
+            "amount": -0.19
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Beam Flicker",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": 24
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": -28
+          }
+        ]
+      },
+      {
+        "name": "Afterimage",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 11
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a descending laser zap with a fast pitch drop",
+    "explanation": "Instead of starting high and sweeping straight down, the zap kicks upward for 17 ms before plunging almost two octaves in 47 ms. Charge stretches and brightens the upward flick, while Plunge makes the fall faster and sharpens its initial edge. Beam Flicker chops the beam into more distinct pulses, and Afterimage leaves a trail of short echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

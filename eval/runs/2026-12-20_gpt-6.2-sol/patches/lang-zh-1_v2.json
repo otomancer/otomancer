@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "雾起钟隐",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 58
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 70,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": -9,
+        "level": 0
+      },
+      "noise": {
+        "level": 18,
+        "color": -40
+      },
+      "filter": {
+        "cutoff": 1600,
+        "resonance": 18,
+        "morph": 24,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 0.5,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 85,
+        "decay": 3700,
+        "sustain": 47,
+        "release": 5700,
+        "velocity": 38
+      },
+      "modEnv": {
+        "attack": 4,
+        "decay": 1100,
+        "sustain": 0,
+        "release": 950
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.18,
+        "sync": false,
+        "division": "2/1",
+        "retrigger": false,
+        "fadeIn": 900
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.055,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 39
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": -17
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 7
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 3,
+          "mix": 10
+        },
+        "chorus": {
+          "rate": 0.16,
+          "depth": 29,
+          "mix": 13
+        },
+        "delay": {
+          "time": 690,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 26,
+          "damping": 74,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 88,
+          "decay": 9.2,
+          "damping": 65,
+          "preDelay": 46,
+          "mix": 42
+        },
+        "tone": {
+          "tilt": -1.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "薄雾",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 18
+          },
+          {
+            "param": "noise.color",
+            "amount": -11
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "晨光",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "远钟",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 21
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 4
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "空谷",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 27
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "清晨山谷里缓缓升起的薄雾和远处的钟声",
+    "explanation": "不用钟或氛围波表，而是让两路近似三比一的正弦波做短暂的相位调制，合成远处钟声的金属泛音。泛音消退后，经过滤波的暗色噪声缓缓浮出，像薄雾沿着山谷升起。「薄雾」加厚并压暗雾层，「晨光」提亮音色和尾音；「远钟」让钟音多响一会儿并添上回声，「空谷」则拉长混响，让声音显得更远。",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

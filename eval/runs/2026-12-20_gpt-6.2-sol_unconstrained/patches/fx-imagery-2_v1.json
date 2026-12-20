@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Stalled Between Floors",
+    "tempo": 60,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -2.3,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "comb",
+        "position": 37,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 13
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 48
+      },
+      "noise": {
+        "level": 11,
+        "color": -24
+      },
+      "filter": {
+        "cutoff": 760,
+        "resonance": 35,
+        "morph": 16,
+        "slope": "12db",
+        "keytrack": 8,
+        "envAmount": 1.5,
+        "velocity": 0.15
+      },
+      "ampEnv": {
+        "attack": 65,
+        "decay": 1580,
+        "sustain": 27,
+        "release": 390,
+        "velocity": 22
+      },
+      "modEnv": {
+        "attack": 5,
+        "decay": 1250,
+        "sustain": 0,
+        "release": 290
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 7.8,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 90
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.32,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 24
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 24
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.75
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 24
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 19
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 26,
+          "mix": 39
+        },
+        "chorus": {
+          "rate": 0.21,
+          "depth": 16,
+          "mix": 9
+        },
+        "delay": {
+          "time": 92,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 19,
+          "damping": 63,
+          "pingPong": false,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 62,
+          "decay": 4.3,
+          "damping": 61,
+          "preDelay": 18,
+          "mix": 28
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Emergency Brake",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": 22
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -4
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Loose Cable",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 1.8
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 16
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Empty Shaft",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Between Floors",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": 19
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a haunted elevator stopping between two floors",
+    "explanation": "Hold a low key to hear the motor whine and scrape as it slows, leaving a faint, unsteady hum instead of an arrival chime. Emergency Brake makes the scrape harsher and the stop quicker, while Loose Cable adds metallic chatter. Empty Shaft lets the sound ring farther, and Between Floors deepens the hum that stays behind.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

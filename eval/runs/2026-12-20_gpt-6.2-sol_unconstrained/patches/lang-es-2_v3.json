@@ -1,0 +1,273 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Escalera sin peldaños",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 4.4,
+        "bendRange": 2,
+        "drift": 0.8,
+        "panSpread": 42
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 37,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 24,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 1.5,
+        "level": 14
+      },
+      "noise": {
+        "level": 2,
+        "color": 52
+      },
+      "filter": {
+        "cutoff": 4200,
+        "resonance": 16,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 1.2,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 1.4,
+        "decay": 1550,
+        "sustain": 12,
+        "release": 1900,
+        "velocity": 48
+      },
+      "modEnv": {
+        "attack": 0.7,
+        "decay": 160,
+        "sustain": 0,
+        "release": 230
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.21,
+        "sync": false,
+        "division": "2/1",
+        "retrigger": false,
+        "fadeIn": 180
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.125,
+        "sync": true,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "osc-a-pitch",
+          "amount": 12.5
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-pitch",
+          "amount": 12.5
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 16
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 3,
+          "mix": 8
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 16,
+          "mix": 9
+        },
+        "delay": {
+          "time": 360,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 24,
+          "damping": 42,
+          "pingPong": true,
+          "mix": 14
+        },
+        "reverb": {
+          "size": 69,
+          "decay": 4.2,
+          "damping": 38,
+          "preDelay": 24,
+          "mix": 25
+        },
+        "tone": {
+          "tilt": 0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Peldaños",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 6
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Arista",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 18
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Vidriera",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 14
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Hueco de escalera",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 67,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 74,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 66,
+          "gate": 46,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 56,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "campanas de cristal que suben y bajan como una escalera",
+    "explanation": "Las campanas conservan un golpe breve y cristalino, pero en vez de recorrer notas escalonadas, repiten una sola nota mientras la afinación se desliza hacia arriba y hacia abajo, incluso durante la cola. Peldaños amplía ese recorrido y Arista realza el destello metálico del golpe. Vidriera hace más audibles los armónicos agudos, y Hueco de escalera prolonga la resonancia y los ecos.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

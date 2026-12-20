@@ -1,0 +1,270 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Marimba in the Vault",
+    "tempo": 144,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 0.8,
+        "panSpread": 36
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 13,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 83,
+        "fm": 6
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 3,
+        "color": -28
+      },
+      "filter": {
+        "cutoff": 3100,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 72,
+        "envAmount": 1.15,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 0.7,
+        "decay": 260,
+        "sustain": 0,
+        "release": 155,
+        "velocity": 63
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 42,
+        "sustain": 0,
+        "release": 55
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.26,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 17
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 4
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.21,
+          "depth": 29,
+          "mix": 13
+        },
+        "delay": {
+          "time": 278,
+          "sync": true,
+          "division": "1/4T",
+          "feedback": 49,
+          "damping": 53,
+          "pingPong": true,
+          "mix": 33
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 8.7,
+          "damping": 53,
+          "preDelay": 58,
+          "mix": 41
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rosewood",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": -11
+          },
+          {
+            "param": "oscA.fm",
+            "amount": -5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Mallet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 6
+          },
+          {
+            "param": "filter.velocity",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Lattice",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 22
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 25
+          }
+        ]
+      },
+      {
+        "name": "Vault",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 26
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 34
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 17
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 53,
+      "chord": [
+        0,
+        12,
+        3,
+        15,
+        7,
+        19
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8T",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 95,
+          "gate": 69,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 63,
+          "gate": 49,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 79,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 60,
+          "gate": 46,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 55,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "an interlocking marimba arpeggio in a fast triplet feel",
+    "explanation": "Low and high marimba notes alternate in fast eighth-note triplets, with a brief burst of octave-rich overtones giving each strike a wooden knock. Instead of a close recital-room sound, alternating stereo echoes carry the interlocking figures into a vast, slowly fading vault. Rosewood softens the overtones, Mallet sharpens the strike, Lattice brings the stereo repeats forward, and Vault lengthens and widens the wash.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

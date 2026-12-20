@@ -1,0 +1,273 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Schlafwerk im Berg",
+    "tempo": 108,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 95,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "growl",
+        "position": 22,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 8
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 10,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72
+      },
+      "noise": {
+        "level": 5,
+        "color": -85
+      },
+      "filter": {
+        "cutoff": 310,
+        "resonance": 24,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 28,
+        "envAmount": 1.15,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 8,
+        "decay": 270,
+        "sustain": 73,
+        "release": 105,
+        "velocity": 60
+      },
+      "modEnv": {
+        "attack": 16,
+        "decay": 185,
+        "sustain": 14,
+        "release": 125
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 4,
+        "sync": true,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.22,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 4.5
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 11
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 10
+        },
+        {
+          "source": "velocity",
+          "destination": "noise-level",
+          "amount": 6
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 30,
+          "mix": 43
+        },
+        "chorus": {
+          "rate": 0.25,
+          "depth": 16,
+          "mix": 0
+        },
+        "delay": {
+          "time": 240,
+          "sync": true,
+          "division": "1/8",
+          "feedback": 16,
+          "damping": 84,
+          "pingPong": false,
+          "mix": 5
+        },
+        "reverb": {
+          "size": 84,
+          "decay": 4.2,
+          "damping": 86,
+          "preDelay": 24,
+          "mix": 16
+        },
+        "tone": {
+          "tilt": -2.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Schwungrad",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 5
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Felslast",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 23
+          },
+          {
+            "param": "oscA.level",
+            "amount": -13
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Kolbenstoß",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 9
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 14
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Bergkammer",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 6,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 140,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 68,
+          "gate": 54,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 42,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 90,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 42,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 82,
+          "gate": 145,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 61,
+          "gate": 56,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "ein tiefes Brummen wie von einer schlafenden Maschine im Berg",
+    "explanation": "Das tiefe, dumpfe Brummen bleibt erhalten, läuft aber nicht gleichmäßig durch: Eine Sechzehntelfolge mit Aussetzern und kurzen Tonrutschen lässt die schlafende Maschine im Takt zucken. Schwungrad verstärkt das periodische Pulsieren, Felslast schiebt mehr Gewicht in den Subbass. Kolbenstoß macht die Anschläge bissiger, und Bergkammer lässt sie länger im Fels nachhallen.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

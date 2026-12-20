@@ -1,0 +1,270 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "FM Marimba Weave",
+    "tempo": 144,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 46
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 84,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 2,
+        "color": -28
+      },
+      "filter": {
+        "cutoff": 3900,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 64,
+        "envAmount": 0.65,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 0.8,
+        "decay": 235,
+        "sustain": 0,
+        "release": 125,
+        "velocity": 63
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 32,
+        "sustain": 0,
+        "release": 20
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.28,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.12,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 29
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 3
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 14,
+          "mix": 0
+        },
+        "delay": {
+          "time": 140,
+          "sync": true,
+          "division": "1/8T",
+          "feedback": 17,
+          "damping": 57,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 31,
+          "decay": 0.95,
+          "damping": 55,
+          "preDelay": 8,
+          "mix": 12
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Hard Mallets",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 9
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Hollow Bars",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": -4
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 0.9
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          }
+        ]
+      },
+      {
+        "name": "Crossed Hands",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.panSpread",
+            "amount": 30
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Resonator Bells",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 0.65
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 55,
+      "chord": [
+        0,
+        7,
+        4,
+        9,
+        2,
+        12
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8T",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 67,
+          "gate": 54,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 81,
+          "gate": 63,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 87,
+          "gate": 66,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 72,
+          "gate": 57,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 76,
+          "gate": 60,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "an interlocking marimba arpeggio in a fast triplet feel",
+    "explanation": "Instead of a pluck wavetable, two sine-like oscillators use a brief burst of FM for the mallet strike, then settle into a rounded ring. Fast eighth-note triplets alternate between registers, with staggered accents and quiet stereo echoes suggesting two interlocking hands. Hard Mallets sharpens the strike, Hollow Bars softens it and lengthens the ring, Crossed Hands spreads the voices and lifts the echoes, and Resonator Bells extends the tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Craquements en cadence",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -2.3,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 34
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 74,
+        "fm": 4
+      },
+      "oscB": {
+        "table": "comb",
+        "position": 29,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 22
+      },
+      "noise": {
+        "level": 9,
+        "color": -45
+      },
+      "filter": {
+        "cutoff": 1860,
+        "resonance": 23,
+        "morph": 12,
+        "slope": "12db",
+        "keytrack": 37,
+        "envAmount": 1.1,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 2.5,
+        "decay": 185,
+        "sustain": 0,
+        "release": 135,
+        "velocity": 57
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 41,
+        "sustain": 0,
+        "release": 48
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 3,
+        "sync": true,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.2,
+        "sync": true,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 16
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 8
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 16
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 14,
+          "mix": 7
+        },
+        "delay": {
+          "time": 310,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 21,
+          "damping": 74,
+          "pingPong": true,
+          "mix": 11
+        },
+        "reverb": {
+          "size": 63,
+          "decay": 3.8,
+          "damping": 78,
+          "preDelay": 23,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Poudreuse",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -5
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 15
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -10
+          }
+        ]
+      },
+      {
+        "name": "Écorce",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "oscB.level",
+            "amount": 14
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Ramures",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 12
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 23
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Sous-bois",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 74,
+          "gate": 52,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 40,
+          "gate": 33,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 57,
+          "gate": 41,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 65,
+          "gate": 47,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 37,
+          "gate": 34,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 53,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "une forêt sous la neige où les branches craquent doucement",
+    "explanation": "Au lieu de craquer au hasard, les branches jouent un motif régulier en doubles croches, avec deux silences qui ponctuent la boucle. Une brève bouffée de bruit donne à chaque note son attaque sèche, suivie d’une résonance boisée et feutrée. Poudreuse assourdit les attaques, Écorce accentue le craquement, Ramures élargit le mouvement stéréo et Sous-bois prolonge la réverbération.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

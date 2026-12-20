@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Puddle Sneak",
+    "tempo": 84,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 35,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 29,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 20
+      },
+      "noise": {
+        "level": 5,
+        "color": 32
+      },
+      "filter": {
+        "cutoff": 1750,
+        "resonance": 24,
+        "morph": 9,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 1.1,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 165,
+        "decay": 520,
+        "sustain": 78,
+        "release": 185,
+        "velocity": 45
+      },
+      "modEnv": {
+        "attack": 205,
+        "decay": 210,
+        "sustain": 22,
+        "release": 210
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 3.4,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 120
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.23,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": -4.5
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": -4.5
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 17
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 8
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 6
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 16,
+          "mix": 8
+        },
+        "delay": {
+          "time": 270,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 23,
+          "damping": 56,
+          "pingPong": true,
+          "mix": 14
+        },
+        "reverb": {
+          "size": 36,
+          "decay": 1.7,
+          "damping": 32,
+          "preDelay": 17,
+          "mix": 19
+        },
+        "tone": {
+          "tilt": 0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sneak",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 1.4
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 1
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          }
+        ]
+      },
+      {
+        "name": "Skid",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 3
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": -4
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": -4
+          }
+        ]
+      },
+      {
+        "name": "Wet Stone",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": -17
+          }
+        ]
+      },
+      {
+        "name": "Caught You",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": -0.7
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 7
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": -10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 57,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 75,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 91,
+          "gate": 94,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 83,
+          "gate": 82,
+          "probability": 100
+        },
+        {
+          "offset": -4,
+          "velocity": 57,
+          "gate": 72,
+          "probability": 65
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a mischievous little creature hopping across wet stones",
+    "explanation": "Hollow stone tones carry a thin, glassy sheen, but instead of hopping upward they swell late, sag in pitch, and slide downhill through uneven gaps. Sneak softens the onset, while Skid deepens the pitch dip and adds glide. Wet Stone brings out the glassy ring and reflections; Caught You makes the creature break cover with a quicker, brighter attack.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

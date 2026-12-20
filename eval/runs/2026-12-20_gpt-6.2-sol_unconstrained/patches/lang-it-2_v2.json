@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Palla nel Corridoio",
+    "tempo": 108,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 22,
+        "level": -2.2,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 86,
+        "fm": 7
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 1650,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 30,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 285,
+        "sustain": 19,
+        "release": 82,
+        "velocity": 42
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 105,
+        "sustain": 0,
+        "release": 65
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 3,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 31
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 3.2
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 3.2
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 178,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 39,
+          "damping": 64,
+          "pingPong": true,
+          "mix": 23
+        },
+        "reverb": {
+          "size": 37,
+          "decay": 1.65,
+          "damping": 63,
+          "preDelay": 22,
+          "mix": 14
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Gomma",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 22
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 2.4
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 2.4
+          }
+        ]
+      },
+      {
+        "name": "Rimbalzo",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 14
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": -14
+          }
+        ]
+      },
+      {
+        "name": "Corridoio",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.time",
+            "amount": 6
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 7
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Pavimento",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": 22
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "un basso gommoso che rimbalza come una palla in un corridoio",
+    "explanation": "Il basso nasce da una sinusoide modulata in fase da una seconda sinusoide inudibile nel mix: all’impatto il timbro si increspa e l’intonazione scende subito, lasciando un fondo rotondo. Gli echi alternati simulano rimbalzi che si allontanano lungo il corridoio. Gomma accentua la flessione dell’attacco, Rimbalzo moltiplica i colpi, Corridoio allunga la distanza tra le riflessioni e Pavimento ne smorza gli acuti.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

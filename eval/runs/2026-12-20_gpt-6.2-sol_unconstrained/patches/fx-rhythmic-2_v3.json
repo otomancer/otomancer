@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Stuck Throttle",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "growl",
+        "position": 26,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 65,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 8,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 55
+      },
+      "noise": {
+        "level": 12,
+        "color": -62
+      },
+      "filter": {
+        "cutoff": 480,
+        "resonance": 33,
+        "morph": 5,
+        "slope": "12db",
+        "keytrack": 12,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 340,
+        "decay": 1100,
+        "sustain": 95,
+        "release": 1250,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 650,
+        "decay": 1800,
+        "sustain": 35,
+        "release": 1500
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 2.1,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 300
+      },
+      "lfo2": {
+        "shape": "sample-hold",
+        "rate": 0.38,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "lfo1-rate",
+          "amount": 57
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 32
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 16
+        },
+        {
+          "source": "lfo2",
+          "destination": "fm",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 11
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 32,
+          "mix": 48
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 17,
+          "mix": 8
+        },
+        "delay": {
+          "time": 137,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 14,
+          "damping": 72,
+          "pingPong": false,
+          "mix": 6
+        },
+        "reverb": {
+          "size": 34,
+          "decay": 1.45,
+          "damping": 74,
+          "preDelay": 13,
+          "mix": 12
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Gear Skip",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 23
+          },
+          {
+            "param": "lfo2.rate",
+            "amount": 1.4
+          }
+        ]
+      },
+      {
+        "name": "Hull Shake",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 24
+          },
+          {
+            "param": "oscB.level",
+            "amount": 20
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Plasma Leak",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 21
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 15
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "name": "Engine Bay",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 23
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a spaceship engine throbbing faster and slower",
+    "explanation": "A low engine drone jumps between pulse speeds without ramping, lurching from isolated thuds to a fast shudder as if the throttle were sticking. Gear Skip makes those changes more sudden and frequent, while Hull Shake deepens the throb and adds sub weight. Plasma Leak brings up the hiss and metallic rasp, and Engine Bay adds reflections around the motor.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

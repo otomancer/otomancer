@@ -1,0 +1,321 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sinework Clock",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -7,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 5,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 85,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "sine-fold",
+        "position": 3,
+        "octave": 1,
+        "semitone": 6,
+        "fine": 9,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 30
+      },
+      "filter": {
+        "cutoff": 2200,
+        "resonance": 16,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 1.1,
+        "velocity": 1
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 310,
+        "sustain": 0,
+        "release": 210,
+        "velocity": 72
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 23,
+        "sustain": 0,
+        "release": 18
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.5,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.13,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 37
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 13
+        },
+        {
+          "source": "note",
+          "destination": "fm",
+          "amount": 27
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 13
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 7
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 23
+        },
+        "chorus": {
+          "rate": 0.26,
+          "depth": 15,
+          "mix": 0
+        },
+        "delay": {
+          "time": 135,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 10,
+          "damping": 65,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 22,
+          "decay": 0.75,
+          "damping": 54,
+          "preDelay": 5,
+          "mix": 12
+        },
+        "tone": {
+          "tilt": -0.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ratchet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 24
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -0.08
+          }
+        ]
+      },
+      {
+        "name": "Hammer",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 14
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 24
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Tiny Gongs",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 15
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 1.8
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Brass Housing",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -7
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 24
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 52,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": -12,
+          "velocity": 93,
+          "gate": 26,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 53,
+          "gate": 6,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 0,
+          "gate": 12,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 66,
+          "gate": 8,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 77,
+          "gate": 24,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 48,
+          "gate": 6,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 85,
+          "gate": 95,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 56,
+          "gate": 7,
+          "probability": 100
+        },
+        {
+          "offset": -12,
+          "velocity": 88,
+          "gate": 27,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 52,
+          "gate": 6,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 71,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 58,
+          "gate": 7,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 0,
+          "gate": 12,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 63,
+          "gate": 8,
+          "probability": 100
+        },
+        {
+          "offset": 16,
+          "velocity": 92,
+          "gate": 100,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 46,
+          "gate": 5,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a clockwork percussion loop of clicks, knocks and tiny gongs",
+    "explanation": "Instead of layering click, wood, and gong sounds, one near-sine oscillator and a silent FM modulator make all three. The straight sixteenth-note loop uses short high ticks, low pitch-snapped knocks, and longer mid-high hits that let the inharmonic overtones ring. Ratchet sharpens the ticks, Hammer makes the knocks hit harder, Tiny Gongs adds metallic ring and length, and Brass Housing darkens the sound while emphasizing the filter resonance.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Porcini simmer",
+    "tempo": 88,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 32
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "soft-pad",
+        "position": 27,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 33
+      },
+      "noise": {
+        "level": 7,
+        "color": -43
+      },
+      "filter": {
+        "cutoff": 1150,
+        "resonance": 19,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 33,
+        "envAmount": 0.85,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 18,
+        "decay": 370,
+        "sustain": 42,
+        "release": 230,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 9,
+        "decay": 185,
+        "sustain": 8,
+        "release": 180
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.4,
+        "sync": true,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.55,
+        "sync": false,
+        "division": "1/2"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 8
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 15
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 19,
+          "mix": 28
+        },
+        "chorus": {
+          "rate": 0.31,
+          "depth": 23,
+          "mix": 13
+        },
+        "delay": {
+          "time": 300,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 20,
+          "damping": 68,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 32,
+          "decay": 1.45,
+          "damping": 65,
+          "preDelay": 14,
+          "mix": 15
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Wooden Spoon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 19
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Porcini",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 18
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 24
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -13
+          }
+        ]
+      },
+      {
+        "name": "Simmer",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 11
+          },
+          {
+            "param": "noise.level",
+            "amount": 8
+          },
+          {
+            "param": "lfo2.rate",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "name": "Butter",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 25
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 1.3
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 48,
+      "chord": [
+        0,
+        7,
+        10,
+        14
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 29,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 55,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 74,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 45,
+          "gate": 42,
+          "probability": 83
+        },
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 77,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 58,
+          "gate": 55,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 71,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 41,
+          "gate": 40,
+          "probability": 77
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "what is a good recipe for a mushroom risotto?",
+    "explanation": "A warm, hollow pluck circles through swung eighth notes like a spoon stirring risotto, while soft bursts of noise suggest bubbles breaking the surface. Wooden Spoon deepens the recurring filter and stereo sweep, and Simmer adds faster, more audible bubbling. Porcini darkens and saturates the pluck, while Butter blends in more of the soft layer and lets each note linger.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Nylon Finger Roll",
+    "tempo": 108,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 86,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "harmonics",
+        "position": 16,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 12
+      },
+      "noise": {
+        "level": 2,
+        "color": 18
+      },
+      "filter": {
+        "cutoff": 4100,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 46,
+        "envAmount": 0.95,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 1.8,
+        "decay": 690,
+        "sustain": 0,
+        "release": 160,
+        "velocity": 62
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 120,
+        "sustain": 0,
+        "release": 100
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 4,
+        "sync": true,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 65
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.3,
+        "sync": true,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 17
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 23
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 15
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 5,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.36,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 200,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 65,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 19,
+          "decay": 0.62,
+          "damping": 57,
+          "preDelay": 7,
+          "mix": 13
+        },
+        "tone": {
+          "tilt": 1.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Fingertip",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 17
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 6
+          },
+          {
+            "param": "noise.level",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "name": "Finger Roll",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 30
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 5
+          },
+          {
+            "param": "lfo1.fadeIn",
+            "amount": -0.6
+          }
+        ]
+      },
+      {
+        "name": "Nylon Glow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 14
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Close Walls",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 1.5
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 57,
+      "chord": [
+        0,
+        7,
+        12,
+        16
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 16,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 97,
+          "gate": 90,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 64,
+          "gate": 46,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 79,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 89,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 57,
+          "gate": 44,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 77,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 68,
+          "gate": 52,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a bright nylon-string pluck with a small room reverb",
+    "explanation": "A bright nylon-like pluck keeps its crisp attack and short, close room reflections. Instead of ringing out as a single pluck, it rolls through an accented, swung arpeggio, with a sixteenth-note flutter that fades in just after each attack. Fingertip sharpens the initial strike, Finger Roll deepens the flutter, Nylon Glow brightens the string harmonics, and Close Walls brings up the small room.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

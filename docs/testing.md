@@ -169,7 +169,17 @@ The open levers of the [Generation contract](generation-contract.md) are judged 
 2. **Every new `contractVersion`**: a full run on each provider's default model, with automatic metrics. Blind listening is added when the change aims at quality.
 3. **Before each release**: a full run with blind listening on every curated model.
 
-Indicative cost: about $5–10 per mid-tier model per full run.
+Indicative cost: about $5–10 per mid-tier model per full run (the first release run cost about $3.6 for `gpt-6.2-sol`).
+
+#### Release evaluation, v1 (ticket 34)
+
+`eval/runs/2026-12-20_gpt-6.2-sol/` (constrained, with blind listening by the project owner) and `eval/runs/2026-12-20_gpt-6.2-sol_unconstrained/` (the schema-rejection fallback, no bar verdict). `promptSetVersion` 1, `contractVersion` c1-e7a4fab0.
+
+- **Default bar: every criterion passes.** Success after retry 100 % (192/192); loudness in the window 93.2 % after the level correction (51.6 % without it); language 100 % in each of the seven languages; usable **61.4 %** (108/176); mean fit 3.34 against 2.50 for the nearest-neighbour baseline (+0.84, 38 Generations); median latency 11.2 s.
+- **Levers**: Directions clear the noise floor (0.60 against 0.33) and 90.9 % (40/44) of Generations are clearly distinct by ear (needs ≥ 80 %); the schema-rejection fallback reaches 100 % (192/192); Refinement restores 0 of 24; Refinements fit 3.38 against 3.17 for the keyword baseline (reported, not judged); no runaway aborts.
+- **Not judged**: the leading "design intent" field and mid-tier vs cheap (each needs more runs).
+- **Decision**: `gpt-6.2-sol` stays the OpenAI default and is curated; no contract change. Usable passes by 1.4 points on one listener, so a new `contractVersion` that aims at quality must show it did not lose ground.
+- **Anthropic and Gemini** were not run (no credentials; left to the community, ticket 23). Their defaults stay as the pre-selected ids and ship **untested**: `CURATED_MODELS` in `web/src/providers/models.ts` lists only OpenAI's default.
 
 ## DSP core and app
 

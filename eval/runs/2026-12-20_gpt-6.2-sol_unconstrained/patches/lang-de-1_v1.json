@@ -1,0 +1,301 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Karussell nach Mitternacht",
+    "tempo": 96,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 10,
+        "panSpread": 26
+      },
+      "oscA": {
+        "table": "drawbar",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -4,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "reed",
+        "position": 31,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 6,
+        "level": 34
+      },
+      "noise": {
+        "level": 5,
+        "color": -35
+      },
+      "filter": {
+        "cutoff": 2400,
+        "resonance": 19,
+        "morph": 9,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 0.75,
+        "velocity": 0.38
+      },
+      "ampEnv": {
+        "attack": 16,
+        "decay": 290,
+        "sustain": 64,
+        "release": 180,
+        "velocity": 44
+      },
+      "modEnv": {
+        "attack": 7,
+        "decay": 170,
+        "sustain": 12,
+        "release": 220
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.73,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.18,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.65
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.82
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3.5
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 3
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-position",
+          "amount": 12
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 19,
+          "mix": 36
+        },
+        "chorus": {
+          "rate": 0.64,
+          "depth": 26,
+          "mix": 17
+        },
+        "delay": {
+          "time": 460,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 23,
+          "damping": 64,
+          "pingPong": true,
+          "mix": 11
+        },
+        "reverb": {
+          "size": 78,
+          "decay": 4.3,
+          "damping": 66,
+          "preDelay": 39,
+          "mix": 30
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Drehkranz",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 0.7
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 1
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Rost",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 11
+          },
+          {
+            "param": "oscB.level",
+            "amount": 20
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 28
+          }
+        ]
+      },
+      {
+        "name": "Lichterkette",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Leerer Platz",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 13
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 55,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 5,
+      "steps": [
+        {
+          "offset": -12,
+          "velocity": 89,
+          "gate": 91,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 56,
+          "gate": 61,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 77,
+          "gate": 84,
+          "probability": 100
+        },
+        {
+          "offset": 15,
+          "velocity": 56,
+          "gate": 67,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 69,
+          "gate": 82,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 49,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": -7,
+          "velocity": 85,
+          "gate": 92,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 52,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 11,
+          "velocity": 75,
+          "gate": 85,
+          "probability": 100
+        },
+        {
+          "offset": 14,
+          "velocity": 55,
+          "gate": 65,
+          "probability": 100
+        },
+        {
+          "offset": 11,
+          "velocity": 67,
+          "gate": 81,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 46,
+          "gate": 57,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "ein verlassener Jahrmarkt, auf dem nachts das Karussell weiterläuft",
+    "explanation": "Eine leicht verstimmte Jahrmarktsorgel spielt unablässig eine kleine Mollfigur im Dreiertakt, während ihr Klang langsam von links nach rechts und zurück wandert. Drehkranz verstärkt das Leiern und die Bewegung, Rost mischt rauere Zungenklänge und Rauschen dazu. Lichterkette hellt den Orgelton auf, und Leerer Platz lässt die Melodie länger über den verlassenen Jahrmarkt nachhallen.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Ghost in the Pocket",
+    "tempo": 94,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 28,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "pulse-width",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 80,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 44
+      },
+      "noise": {
+        "level": 2,
+        "color": -38
+      },
+      "filter": {
+        "cutoff": 540,
+        "resonance": 31,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 38,
+        "envAmount": 1.4,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 210,
+        "sustain": 76,
+        "release": 78,
+        "velocity": 52
+      },
+      "modEnv": {
+        "attack": 2,
+        "decay": 135,
+        "sustain": 15,
+        "release": 85
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 4,
+        "sync": true,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.4,
+        "sync": true,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 10
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 22
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-resonance",
+          "amount": 7
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 14
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 28,
+          "mix": 58
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 280,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 60,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 24,
+          "decay": 0.65,
+          "damping": 68,
+          "preDelay": 7,
+          "mix": 3
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ghost",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 5
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 24
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Lean Back",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 0.45
+          },
+          {
+            "param": "voice.glide",
+            "amount": 2.5
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.6
+          }
+        ]
+      },
+      {
+        "name": "Pocket",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 23
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -1.4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Strut",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 23
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 6
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 45,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 34,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 98,
+          "gate": 192,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 84,
+          "gate": 176,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 90,
+          "gate": 176,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "syncopated funk bass with ghost notes and a lazy swing",
+    "explanation": "A round, driven pulse bass leans into a sparse swung riff, holding its accented notes instead of playing separate muted taps. Tempo-locked dips in volume and brightness carve ghost-note-like pulses into those held notes. Ghost deepens the dips, Lean Back lets transitions linger, Pocket adds sub weight, and Strut brings out the filter snap and grit.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Kalimba Ripples",
+    "tempo": 96,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -8.1,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 50
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 40,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 80,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 30,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 7,
+        "level": 30
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 4500,
+        "resonance": 10,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 60,
+        "envAmount": 1.5,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 1,
+        "decay": 700,
+        "sustain": 0,
+        "release": 500,
+        "velocity": 60
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 250,
+        "sustain": 0,
+        "release": 250
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.35,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 30
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 15
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 100
+        },
+        "chorus": {
+          "rate": 0.5,
+          "depth": 40,
+          "mix": 10
+        },
+        "delay": {
+          "time": 375,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 45,
+          "damping": 50,
+          "pingPong": true,
+          "mix": 20
+        },
+        "reverb": {
+          "size": 45,
+          "decay": 2.2,
+          "damping": 40,
+          "preDelay": 10,
+          "mix": 20
+        },
+        "tone": {
+          "tilt": 0
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ripple",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 30
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Wood",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 25
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -25
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -20
+          }
+        ]
+      },
+      {
+        "name": "Droplets",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 25
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Pond",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 60,
+      "chord": [
+        0,
+        4,
+        7,
+        9,
+        12
+      ],
+      "order": "up-down",
+      "octaves": 2,
+      "division": "1/8",
+      "swing": 20,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 90,
+          "gate": 45,
+          "probability": 95
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "wooden kalimba notes rippling up and down like water drops"
+  }
+}

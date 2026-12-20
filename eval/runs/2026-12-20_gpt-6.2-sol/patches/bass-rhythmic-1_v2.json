@@ -1,0 +1,321 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Folded Acid",
+    "tempo": 132,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 55,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 8,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 88,
+        "fm": 24
+      },
+      "oscB": {
+        "table": "fm-1-1",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 310,
+        "resonance": 70,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 35,
+        "envAmount": 2.7,
+        "velocity": 1.1
+      },
+      "ampEnv": {
+        "attack": 1.2,
+        "decay": 148,
+        "sustain": 68,
+        "release": 28,
+        "velocity": 36
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 102,
+        "sustain": 9,
+        "release": 44
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "saw",
+        "rate": 0.065,
+        "sync": true,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 19
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 16
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "filter-cutoff",
+          "amount": 14
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 29,
+          "mix": 70
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 240,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 24,
+          "damping": 64,
+          "pingPong": true,
+          "mix": 7
+        },
+        "reverb": {
+          "size": 19,
+          "decay": 0.65,
+          "damping": 71,
+          "preDelay": 5,
+          "mix": 4
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Open the Valve",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Acid Bite",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 24
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 14
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Overdrive",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 32
+          },
+          {
+            "param": "voice.level",
+            "amount": -4
+          }
+        ]
+      },
+      {
+        "name": "Sixteenth Snap",
+        "value": 0,
+        "targets": [
+          {
+            "param": "modEnv.decay",
+            "amount": -0.32
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.06
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 5,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 81,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 72,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 88,
+          "gate": 118,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 83,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 80,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 70,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 98,
+          "gate": 84,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 73,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 89,
+          "gate": 115,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 94,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 81,
+          "gate": 69,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 74,
+          "gate": 114,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 91,
+          "gate": 80,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 70,
+          "gate": 55,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a driving sixteenth-note acid bassline that keeps opening up",
+    "explanation": "A folded sine gets its bite from an inaudible octave-up FM partner rather than a classic saw or square. Accented sixteenths and occasional slides keep the bassline driving while an eight-bar ramp opens the resonant filter before snapping it shut. Open the Valve raises the cutoff and widens the sweep, Acid Bite adds FM and resonance, Overdrive pushes the saturation, and Sixteenth Snap tightens the filter pluck.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

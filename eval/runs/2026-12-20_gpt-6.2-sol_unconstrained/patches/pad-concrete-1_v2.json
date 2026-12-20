@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sine Silk",
+    "tempo": 76,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 16,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -7,
+        "level": 72,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "fm-1-1",
+        "position": 12,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 7,
+        "level": 47
+      },
+      "noise": {
+        "level": 2,
+        "color": -57
+      },
+      "filter": {
+        "cutoff": 2250,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 49,
+        "envAmount": 0.48,
+        "velocity": 0.12
+      },
+      "ampEnv": {
+        "attack": 1700,
+        "decay": 4800,
+        "sustain": 83,
+        "release": 9600,
+        "velocity": 21
+      },
+      "modEnv": {
+        "attack": 2450,
+        "decay": 4800,
+        "sustain": 56,
+        "release": 8900
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.29,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 2000
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.17
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 1.2
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 5,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 33,
+          "mix": 20
+        },
+        "delay": {
+          "time": 420,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 18,
+          "damping": 65,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 68,
+          "decay": 4.6,
+          "damping": 64,
+          "preDelay": 24,
+          "mix": 18
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Velvet Bow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 8
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Frayed Silk",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fine",
+            "amount": -6
+          },
+          {
+            "param": "oscB.fine",
+            "amount": 6
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Rosin Dust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 6
+          },
+          {
+            "param": "oscA.position",
+            "amount": 9
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Trailing Thread",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 27
+          },
+          {
+            "param": "modEnv.release",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a soft detuned string pad with a long release",
+    "explanation": "Instead of a string wavetable, two gently detuned, sine-derived oscillators use light phase modulation to give the pad a soft bowed texture. Chords swell slowly and take nearly ten seconds to fade after you let go. Velvet Bow softens the entrance and adds harmonic color, Frayed Silk deepens the detuned beating, Rosin Dust adds a faint grain, and Trailing Thread stretches the fade.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

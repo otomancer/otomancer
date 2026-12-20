@@ -1,0 +1,281 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Puddle Imp",
+    "tempo": 116,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -5.2,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 38
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 12,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 77,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 20,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 52,
+        "envAmount": 1.4,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 145,
+        "sustain": 0,
+        "release": 88,
+        "velocity": 66
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 62,
+        "sustain": 0,
+        "release": 48
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5.1,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 35
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.8,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 39
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": -6.5
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": -6.5
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 22
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 10
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 6
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.7,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 155,
+          "sync": true,
+          "division": "1/16D",
+          "feedback": 23,
+          "damping": 47,
+          "pingPong": true,
+          "mix": 16
+        },
+        "reverb": {
+          "size": 34,
+          "decay": 1.35,
+          "damping": 39,
+          "preDelay": 13,
+          "mix": 19
+        },
+        "tone": {
+          "tilt": 0.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Spring Heels",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": -4
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": -4
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.25
+          }
+        ]
+      },
+      {
+        "name": "Side Eye",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 17
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 16
+          },
+          {
+            "param": "oscA.position",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Slick Stones",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 21
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 0.65
+          }
+        ]
+      },
+      {
+        "name": "Puddle Rings",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 65,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 22,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 90,
+          "gate": 54,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 58,
+          "gate": 37,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 9,
+          "velocity": 82,
+          "gate": 46,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 63,
+          "gate": 41,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 72,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 52,
+          "gate": 34,
+          "probability": 75
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a mischievous little creature hopping across wet stones",
+    "explanation": "Instead of footsteps or splashes, each hop is a pitched FM chirp that bends upward as its bright edge fades. The swung sequence skips over two rests, with a high last hop that sometimes drops out. Spring Heels exaggerates the pitch scoop, Side Eye gives the chirps more bite, Slick Stones lets them ring a little brighter and longer, and Puddle Rings spreads the echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

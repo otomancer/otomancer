@@ -1,0 +1,262 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Karussell im Rücklauf",
+    "tempo": 76,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 42
+      },
+      "oscA": {
+        "table": "drawbar",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -4,
+        "level": 72,
+        "fm": 3
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 26,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 6,
+        "level": 22
+      },
+      "noise": {
+        "level": 5,
+        "color": -35
+      },
+      "filter": {
+        "cutoff": 2700,
+        "resonance": 19,
+        "morph": 12,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 0.7,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 410,
+        "decay": 620,
+        "sustain": 78,
+        "release": 105,
+        "velocity": 42
+      },
+      "modEnv": {
+        "attack": 370,
+        "decay": 540,
+        "sustain": 60,
+        "release": 170
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 1.7,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.11,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.7
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.7
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 27
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 16
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "note-random",
+          "destination": "filter-cutoff",
+          "amount": 2
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 18,
+          "mix": 26
+        },
+        "chorus": {
+          "rate": 0.32,
+          "depth": 24,
+          "mix": 16
+        },
+        "delay": {
+          "time": 370,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 27,
+          "damping": 61,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 64,
+          "decay": 4.2,
+          "damping": 56,
+          "preDelay": 23,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rücklauf",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 2
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 1.5
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.24
+          }
+        ]
+      },
+      {
+        "name": "Rost",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 1.2
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 1.2
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "Lampenkette",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 20
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Leerer Platz",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 57,
+      "chord": [
+        12,
+        8,
+        3,
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 63,
+          "gate": 66,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 65,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 79,
+          "gate": 91,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 57,
+          "gate": 73,
+          "probability": 83
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "ein verlassener Jahrmarkt, auf dem nachts das Karussell weiterläuft",
+    "explanation": "Eine leicht verstimmte Orgel und ein dünner Glockenton erinnern an das alte Karussell, doch statt eines gleichmäßigen Walzers läuft die Figur abwärts und stolpert über Leerstellen. Die Töne schwellen an und brechen dann ab, als liefe die Musik rückwärts. Rücklauf verstärkt diese Bewegung, Rost lässt die Tonhöhe stärker eiern und Lampenkette bringt die Glocke nach vorn. Leerer Platz lässt den Klang weiter durch das Stereobild ziehen und länger nachhallen.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

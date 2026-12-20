@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Something Nice",
+    "tempo": 90,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 36
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 19,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 15
+      },
+      "noise": {
+        "level": 0,
+        "color": -25
+      },
+      "filter": {
+        "cutoff": 2850,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 40,
+        "envAmount": 0.42,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 95,
+        "decay": 1250,
+        "sustain": 76,
+        "release": 1050,
+        "velocity": 38
+      },
+      "modEnv": {
+        "attack": 25,
+        "decay": 720,
+        "sustain": 0,
+        "release": 650
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.24,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 550
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 10
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 1.6
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.29,
+          "depth": 23,
+          "mix": 17
+        },
+        "delay": {
+          "time": 360,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 22,
+          "damping": 58,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 46,
+          "decay": 2.4,
+          "damping": 56,
+          "preDelay": 18,
+          "mix": 19
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Glow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 15
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Velvet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -8
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 1.5
+          },
+          {
+            "param": "oscB.level",
+            "amount": -10
+          }
+        ]
+      },
+      {
+        "name": "Breeze",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.chorus.depth",
+            "amount": 20
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 13
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Afterglow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 5
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "something nice",
+    "explanation": "A warm, softly swelling pad with a hint of glass at the start of each note, voiced to stay gentle when you play chords. Glow adds sparkle, while Velvet softens the attack and darkens the tone. Breeze adds a light chorus sway, and Afterglow lets the notes linger in reverb.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

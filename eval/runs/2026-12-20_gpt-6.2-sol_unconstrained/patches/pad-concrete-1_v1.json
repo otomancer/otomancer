@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Velvet Strings",
+    "tempo": 80,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "strings",
+        "position": 33,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -7,
+        "level": 70,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "strings",
+        "position": 39,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 7,
+        "level": 61
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2300,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 0.3,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 680,
+        "decay": 2200,
+        "sustain": 89,
+        "release": 6700,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 1100,
+        "decay": 2500,
+        "sustain": 55,
+        "release": 6100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.24,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 1000
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.13,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 2
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.28,
+          "depth": 23,
+          "mix": 17
+        },
+        "delay": {
+          "time": 400,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 20,
+          "damping": 60,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 54,
+          "decay": 3.4,
+          "damping": 67,
+          "preDelay": 16,
+          "mix": 14
+        },
+        "tone": {
+          "tilt": -0.9
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Velvet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Unison",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fine",
+            "amount": -8
+          },
+          {
+            "param": "oscB.fine",
+            "amount": 8
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Bow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 4
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "name": "Afterglow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a soft detuned string pad with a long release",
+    "explanation": "Two gently detuned string layers swell into a soft pad and fade for several seconds after you lift your fingers. Velvet darkens and softens the swell, Unison spreads the tuning, and Bow gives the entrance a little more definition. Afterglow lengthens both the note release and the room tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

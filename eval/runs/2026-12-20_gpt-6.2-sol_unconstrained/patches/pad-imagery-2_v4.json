@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Squirrels in a Vacuum",
+    "tempo": 118,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 0,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 46,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 34,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 17
+      },
+      "noise": {
+        "level": 5,
+        "color": 35
+      },
+      "filter": {
+        "cutoff": 2600,
+        "resonance": 29,
+        "morph": 18,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 1.7,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 0.8,
+        "decay": 145,
+        "sustain": 9,
+        "release": 56,
+        "velocity": 64
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 42,
+        "sustain": 0,
+        "release": 36
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 14,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 12
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 2.5,
+        "sync": false,
+        "division": "1/8"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 4.5
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 15
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 14
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 11
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 23
+        },
+        "chorus": {
+          "rate": 0.2,
+          "depth": 8,
+          "mix": 0
+        },
+        "delay": {
+          "time": 19,
+          "sync": false,
+          "division": "1/32",
+          "feedback": 0,
+          "damping": 70,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 7,
+          "decay": 0.24,
+          "damping": 82,
+          "preDelay": 0,
+          "mix": 2
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Moon Dust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 11
+          },
+          {
+            "param": "mod[5].amount",
+            "amount": 16
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -8
+          }
+        ]
+      },
+      {
+        "name": "Tail Flick",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 7
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 14
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Odd Acorn",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 28
+          },
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Helmet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 57,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 14,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 91,
+          "gate": 34,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 65,
+          "gate": 29,
+          "probability": 100
+        },
+        {
+          "offset": 13,
+          "velocity": 78,
+          "gate": 37,
+          "probability": 85
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 88,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 15,
+          "velocity": 57,
+          "gate": 25,
+          "probability": 72
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 72,
+          "gate": 54,
+          "probability": 86
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "lunar landscape with alien squirrels",
+    "explanation": "Pitch-flicked plucks and off-kilter bursts of notes suggest alien squirrels darting across the lunar surface. Instead of a vast space wash, the sound is close and nearly dry, like chatter picked up inside a helmet. Moon Dust adds grit, Tail Flick exaggerates the chirps, Odd Acorn brings out the metallic overtones, and Helmet adds a short reflection without opening up a long tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

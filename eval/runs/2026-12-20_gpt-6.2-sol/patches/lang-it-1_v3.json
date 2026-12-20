@@ -1,0 +1,275 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Piazza a intermittenza",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 42
+      },
+      "oscA": {
+        "table": "reed",
+        "position": 22,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 74,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "soft-pad",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 47
+      },
+      "noise": {
+        "level": 3,
+        "color": -28
+      },
+      "filter": {
+        "cutoff": 2100,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 0.7,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 180,
+        "decay": 1100,
+        "sustain": 78,
+        "release": 1650,
+        "velocity": 35
+      },
+      "modEnv": {
+        "attack": 600,
+        "decay": 1300,
+        "sustain": 28,
+        "release": 1500
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 2,
+        "sync": true,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 45
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.22,
+        "sync": true,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 18
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 15
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 9
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 14,
+          "mix": 25
+        },
+        "chorus": {
+          "rate": 0.32,
+          "depth": 26,
+          "mix": 15
+        },
+        "delay": {
+          "time": 280,
+          "sync": true,
+          "division": "1/8",
+          "feedback": 16,
+          "damping": 65,
+          "pingPong": false,
+          "mix": 7
+        },
+        "reverb": {
+          "size": 56,
+          "decay": 2.8,
+          "damping": 58,
+          "preDelay": 28,
+          "mix": 22
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rondini",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 4
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Ultimo sole",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          },
+          {
+            "param": "oscA.position",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Pietra calda",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Portici",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 6
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 11
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 57,
+      "chord": [
+        0,
+        7,
+        14
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 85,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 80,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 77,
+          "gate": 84,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 82,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 67,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 75,
+          "gate": 85,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "una piazza d'estate al tramonto, con le rondini che volano basse",
+    "explanation": "Un timbro caldo d’ancia, sostenuto da un pad morbido, lascia risuonare l’accordo come sotto i portici al tramonto. Invece di imitare le traiettorie delle rondini con saliscendi di note, la sequenza ribatte lo stesso accordo a gruppi di tre, con una pausa regolare. Rondini accentua il tremolo e il movimento stereo, Ultimo sole schiarisce il timbro, Pietra calda dà corpo all’accordo e Portici allunga la risonanza della piazza.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

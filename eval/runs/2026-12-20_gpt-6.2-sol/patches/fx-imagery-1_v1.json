@@ -1,0 +1,265 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sonar in the Pod",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -0.2,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 45
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 12,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 66,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "vowels",
+        "position": 30,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 3,
+        "color": -80
+      },
+      "filter": {
+        "cutoff": 1600,
+        "resonance": 13,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 25,
+        "envAmount": 0.5,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 4,
+        "decay": 600,
+        "sustain": 43,
+        "release": 950,
+        "velocity": 48
+      },
+      "modEnv": {
+        "attack": 580,
+        "decay": 1600,
+        "sustain": 72,
+        "release": 850
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.48,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": true,
+        "fadeIn": 420
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.27,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-level",
+          "amount": -85
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 76
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 19
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 21
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 26
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-pitch",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 24,
+          "mix": 11
+        },
+        "delay": {
+          "time": 730,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 49,
+          "damping": 67,
+          "pingPong": true,
+          "mix": 28
+        },
+        "reverb": {
+          "size": 91,
+          "decay": 7.8,
+          "damping": 72,
+          "preDelay": 48,
+          "mix": 35
+        },
+        "tone": {
+          "tilt": -1.3
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sonar Beam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 19
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Curious Pod",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 10
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 12
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Deep Water",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Lost Bearings",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 23
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 15
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 60,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/2",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 91,
+          "gate": 94,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 60,
+          "gate": 89,
+          "probability": 85
+        },
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 22,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -9,
+          "velocity": 68,
+          "gate": 98,
+          "probability": 92
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a submarine sonar lost among curious whales",
+    "explanation": "A bright sonar ping echoes across the stereo field, then longer notes swell into low, bending vowel tones like whales calling back. The sequence leaves gaps for the echoes and alternates short pings with longer calls. Sonar Beam sharpens the ping, Curious Pod exaggerates the whales’ pitch and vowel sweeps, Deep Water darkens and enlarges the space, and Lost Bearings makes the echoes linger and drift farther apart.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

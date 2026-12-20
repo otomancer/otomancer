@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Bells Beneath the Fog",
+    "tempo": 58,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 55
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 1250,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 0.65,
+        "velocity": 0.15
+      },
+      "ampEnv": {
+        "attack": 3600,
+        "decay": 6800,
+        "sustain": 87,
+        "release": 7400,
+        "velocity": 16
+      },
+      "modEnv": {
+        "attack": 5800,
+        "decay": 7600,
+        "sustain": 58,
+        "release": 8100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.08,
+        "sync": false,
+        "division": "4/1",
+        "retrigger": false,
+        "fadeIn": 2200
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.033,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3.5
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 14
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.16,
+          "depth": 28,
+          "mix": 18
+        },
+        "delay": {
+          "time": 850,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 24,
+          "damping": 76,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 88,
+          "decay": 10,
+          "damping": 69,
+          "preDelay": 28,
+          "mix": 42
+        },
+        "tone": {
+          "tilt": -1.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Fogbank",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 12
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Harbour Lights",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 13
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Incoming Tide",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 5
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 17
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Empty Quay",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 19
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "fog rolling over a sleeping harbour before sunrise",
+    "explanation": "Instead of a breathy pad or foghorn, a phase-modulated bell swells in without a strike, its metallic overtones softened by a dark filter. Held chords drift slowly across the stereo field and fade into a long, muted harbour reverb. Fogbank softens and blurs the swell, Harbour Lights brings out the metallic glints, Incoming Tide deepens the slow motion, and Empty Quay lets the echoes linger.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

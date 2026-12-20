@@ -1,0 +1,318 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Printer Stutter",
+    "tempo": 136,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -6.9,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "pulse-width",
+        "position": 27,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "digital",
+        "position": 36,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 12
+      },
+      "noise": {
+        "level": 0,
+        "color": 42
+      },
+      "filter": {
+        "cutoff": 3300,
+        "resonance": 13,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 0.6,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 70,
+        "sustain": 62,
+        "release": 8,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 14,
+        "sustain": 0,
+        "release": 8
+      },
+      "lfo1": {
+        "shape": "square",
+        "rate": 29,
+        "sync": false,
+        "division": "1/32",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sample-hold",
+        "rate": 6,
+        "sync": false,
+        "division": "1/16"
+      },
+      "mod": [
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 22
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-level",
+          "amount": 8
+        },
+        {
+          "source": "note-random",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 30
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 34,
+          "sync": false,
+          "division": "1/32",
+          "feedback": 12,
+          "damping": 25,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 9,
+          "decay": 0.3,
+          "damping": 70,
+          "preDelay": 0,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Stutter",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 47
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": 36
+          }
+        ]
+      },
+      {
+        "name": "Print Head",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 28
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "Error Codes",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 30
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Buffer Spill",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 26
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 69,
+      "chord": [
+        0,
+        2,
+        5,
+        9,
+        12,
+        17
+      ],
+      "order": "random",
+      "octaves": 1,
+      "division": "1/32",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 74,
+          "gate": 34,
+          "probability": 93
+        },
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 61,
+          "probability": 84
+        },
+        {
+          "offset": 0,
+          "velocity": 65,
+          "gate": 31,
+          "probability": 66
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 91,
+          "gate": 66,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 80,
+          "gate": 42,
+          "probability": 94
+        },
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 31,
+          "probability": 75
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 46,
+          "probability": 52
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a stuttering computer printing random beeps in bursts",
+    "explanation": "Dry pulse beeps and tiny noise ticks fire in short packets, with randomized pitches and skipped notes between hard pauses. Stutter chops each beep faster and deeper, while Print Head emphasizes the click at its start. Error Codes adds an erratic digital overtone, and Buffer Spill lets short repeats leak into the gaps.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

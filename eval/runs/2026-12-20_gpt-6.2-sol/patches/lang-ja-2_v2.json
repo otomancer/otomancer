@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "最終電車の残光",
+    "tempo": 66,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -2.1,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 74,
+        "fm": 6
+      },
+      "oscB": {
+        "table": "choir",
+        "position": 35,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 26
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 920,
+        "resonance": 11,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 28,
+        "envAmount": 2.2,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 380,
+        "decay": 7800,
+        "sustain": 0,
+        "release": 5200,
+        "velocity": 28
+      },
+      "modEnv": {
+        "attack": 160,
+        "decay": 5400,
+        "sustain": 0,
+        "release": 3000
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.24,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": true,
+        "fadeIn": 650
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.08,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 1.7
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 1.7
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 14
+        },
+        {
+          "source": "mod-env",
+          "destination": "pan",
+          "amount": -32
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-level",
+          "amount": 3
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 23,
+          "mix": 12
+        },
+        "delay": {
+          "time": 430,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 21,
+          "damping": 74,
+          "pingPong": false,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 72,
+          "decay": 5.8,
+          "damping": 64,
+          "preDelay": 36,
+          "mix": 27
+        },
+        "tone": {
+          "tilt": -1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "ホームの灯",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 16
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 3.5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "最後の窓",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "遠ざかる影",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 2
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 2
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 8
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "無人駅",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 7
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "深夜の駅で遠ざかっていく最終電車のような音",
+    "explanation": "車輪やモーターの音は使わず、ガラスの澄んだ響きに薄いコーラスの声を重ねて、深夜のホームを去る最終電車を描きます。鍵盤を押さえたままにすると、音程がわずかに下がり、響きが暗く細くなって、駅の残響だけが残ります。「ホームの灯」はガラスの輝きを増し、「最後の窓」は声の層を濃くします。「遠ざかる影」は音程と明るさの落差を広げて音を早く引かせ、「無人駅」は去ったあとの残響を深めます。",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

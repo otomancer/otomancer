@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Between Floors",
+    "tempo": 66,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 30
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 78,
+        "fm": 2
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 24,
+        "octave": 0,
+        "semitone": 1,
+        "fine": 3,
+        "level": 28
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 1450,
+        "resonance": 20,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 1.4,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 620,
+        "decay": 780,
+        "sustain": 64,
+        "release": 2900,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 550,
+        "decay": 950,
+        "sustain": 0,
+        "release": 1800
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4.2,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 1300
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.16,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": -3
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": -3
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.24
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 18
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 27,
+          "mix": 16
+        },
+        "delay": {
+          "time": 171,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 23,
+          "damping": 63,
+          "pingPong": false,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 52,
+          "decay": 4.8,
+          "damping": 61,
+          "preDelay": 14,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": -1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Stalled Car",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": -1.5
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": -1.5
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Between Floors",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 23
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Passengers",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 24
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 10
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Empty Shaft",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a haunted elevator stopping between two floors",
+    "explanation": "Instead of a motor or rattling cables, a wordless choir and a glass tone a semitone above it make the elevator feel haunted. On each note, both layers sag in pitch and settle into a held dissonance. Stalled Car deepens and prolongs the sag, Between Floors brings the glass note forward, Passengers makes the choir shift and thicken, and Empty Shaft lengthens the reflections.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

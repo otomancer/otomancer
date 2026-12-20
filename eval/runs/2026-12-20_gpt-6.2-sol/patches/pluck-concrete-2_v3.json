@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Quivering Bell",
+    "tempo": 108,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -6,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 42,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 14
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 6,
+        "fine": 21,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 28
+      },
+      "filter": {
+        "cutoff": 7600,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 52,
+        "envAmount": 0,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 0.7,
+        "decay": 310,
+        "sustain": 0,
+        "release": 180,
+        "velocity": 52
+      },
+      "modEnv": {
+        "attack": 68,
+        "decay": 115,
+        "sustain": 0,
+        "release": 95
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 11,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 30
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.3,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 21
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 14
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.85
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 7
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.45,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 210,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 62,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 21,
+          "decay": 0.48,
+          "damping": 52,
+          "preDelay": 8,
+          "mix": 9
+        },
+        "tone": {
+          "tilt": 0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Clapper",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.025
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 9
+          },
+          {
+            "param": "filter.velocity",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Alloy",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "oscA.position",
+            "amount": 16
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Quiver",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 2.1
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 0.18
+          }
+        ]
+      },
+      {
+        "name": "Afterring",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 2
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 0.65
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a short metallic bell with a clear inharmonic ring",
+    "explanation": "A crisp metallic strike gives way to a brief inharmonic shimmer that swells after the hit, while the main pitch stays steady. Clapper softens the onset and makes harder strikes brighter; Alloy brings out the metallic overtones. Quiver exaggerates the flutter inside each note, and Afterring lets the bell hang a little longer.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

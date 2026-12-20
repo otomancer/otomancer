@@ -1,0 +1,265 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Karussell aus Glas",
+    "tempo": 88,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 0.2,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 32
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 73,
+        "fm": 13
+      },
+      "oscB": {
+        "table": "sine-fold",
+        "position": 16,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 9,
+        "level": 11
+      },
+      "noise": {
+        "level": 3,
+        "color": -37
+      },
+      "filter": {
+        "cutoff": 3100,
+        "resonance": 22,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 0.65,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 5,
+        "decay": 730,
+        "sustain": 18,
+        "release": 960,
+        "velocity": 38
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 240,
+        "sustain": 3,
+        "release": 430
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.62,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 120
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.24,
+        "sync": true,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.32
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 39
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 14
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 19
+        },
+        "chorus": {
+          "rate": 0.33,
+          "depth": 18,
+          "mix": 9
+        },
+        "delay": {
+          "time": 480,
+          "sync": true,
+          "division": "1/4",
+          "feedback": 23,
+          "damping": 68,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 79,
+          "decay": 4.8,
+          "damping": 59,
+          "preDelay": 28,
+          "mix": 29
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Mondlicht",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          },
+          {
+            "param": "oscB.level",
+            "amount": 14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Drehschwindel",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 0.85
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 29
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "Rost",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 21
+          },
+          {
+            "param": "noise.level",
+            "amount": 8
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Leerer Platz",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 17
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 57,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 93,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 61,
+          "gate": 39,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 68,
+          "gate": 47,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 87,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 59,
+          "gate": 38,
+          "probability": 100
+        },
+        {
+          "offset": 11,
+          "velocity": 66,
+          "gate": 47,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "ein verlassener Jahrmarkt, auf dem nachts das Karussell weiterläuft",
+    "explanation": "Statt einer Jahrmarktsorgel spielt ein gläserner FM-Klang einen unbeirrbaren Walzer, dessen letzter Ton sich erst am Anfang der nächsten Runde auflöst. Mit jeder Umdrehung wandert der Klang durchs Stereobild, als käme das Karussell kurz näher und zöge wieder vorbei. Mondlicht hebt das helle Klirren hervor, Drehschwindel verstärkt das Schwanken und Wandern, Rost macht den Anschlag rauer und Leerer Platz lässt die Töne länger über den verlassenen Platz hallen.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

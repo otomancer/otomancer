@@ -1,0 +1,329 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Pluie aux vitres",
+    "tempo": 88,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 4.9,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 27,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 62,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 23,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 3,
+        "level": 20
+      },
+      "noise": {
+        "level": 19,
+        "color": 17
+      },
+      "filter": {
+        "cutoff": 2400,
+        "resonance": 18,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 32,
+        "envAmount": 0.9,
+        "velocity": 1.2
+      },
+      "ampEnv": {
+        "attack": 0.8,
+        "decay": 105,
+        "sustain": 0,
+        "release": 73,
+        "velocity": 76
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 23,
+        "sustain": 0,
+        "release": 25
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.5,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.43,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 21
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 14
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 30
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 6
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.2,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 83,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 19,
+          "damping": 67,
+          "pingPong": true,
+          "mix": 11
+        },
+        "reverb": {
+          "size": 34,
+          "decay": 1.5,
+          "damping": 71,
+          "preDelay": 12,
+          "mix": 19
+        },
+        "tone": {
+          "tilt": -1.3
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Vitre",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Averse",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 25
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Ricochets",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 27
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 24
+          },
+          {
+            "param": "fx.delay.time",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "name": "Vieux Café",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 17
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -17
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 69,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 27,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 23,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 40,
+          "gate": 19,
+          "probability": 60
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 60,
+          "gate": 15,
+          "probability": 83
+        },
+        {
+          "offset": 3,
+          "velocity": 49,
+          "gate": 24,
+          "probability": 72
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 83,
+          "gate": 33,
+          "probability": 93
+        },
+        {
+          "offset": 10,
+          "velocity": 37,
+          "gate": 16,
+          "probability": 55
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 65,
+          "gate": 27,
+          "probability": 82
+        },
+        {
+          "offset": 12,
+          "velocity": 44,
+          "gate": 15,
+          "probability": 68
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 70,
+          "gate": 22,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 45,
+          "gate": 18,
+          "probability": 71
+        },
+        {
+          "offset": 3,
+          "velocity": 56,
+          "gate": 25,
+          "probability": 80
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "des gouttes de pluie qui dansent sur les vitres d'un vieux café",
+    "explanation": "De petits claquements de verre, précédés d’un bref souffle, se succèdent par grappes irrégulières, comme des gouttes contre une vitre. Vitre accentue le tintement des impacts, tandis qu’Averse renforce leur crépitement. Ricochets élargit et prolonge les échos courts ; Vieux Café réchauffe le timbre et laisse mieux entendre la réverbération feutrée de la salle.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

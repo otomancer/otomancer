@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Choir Behind Stone",
+    "tempo": 68,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 55
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 34
+      },
+      "noise": {
+        "level": 3,
+        "color": -66
+      },
+      "filter": {
+        "cutoff": 940,
+        "resonance": 23,
+        "morph": 23,
+        "slope": "12db",
+        "keytrack": 30,
+        "envAmount": -0.8,
+        "velocity": 0.1
+      },
+      "ampEnv": {
+        "attack": 1800,
+        "decay": 4200,
+        "sustain": 88,
+        "release": 4900,
+        "velocity": 18
+      },
+      "modEnv": {
+        "attack": 4100,
+        "decay": 5500,
+        "sustain": 65,
+        "release": 4500
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.12,
+        "sync": false,
+        "division": "2/1",
+        "retrigger": false,
+        "fadeIn": 2000
+      },
+      "lfo2": {
+        "shape": "sample-hold",
+        "rate": 0.24,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 8
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-morph",
+          "amount": -9
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 11
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 5
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 32,
+          "mix": 20
+        },
+        "delay": {
+          "time": 650,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 20,
+          "damping": 72,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 82,
+          "decay": 7.4,
+          "damping": 69,
+          "preDelay": 32,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": -2.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Crypt",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Empty Nave",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "filter.morph",
+            "amount": 13
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Shifting Shadows",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 8
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": -7
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Veil",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.tone.tilt",
+            "amount": -18
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -2
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 7
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a dark, hollow choir pad with a slow filter sweep",
+    "explanation": "A dark, hollow choir swells into a long, dim reverb tail. Instead of sweeping smoothly, the filter holds its color for several seconds, then jumps to a new shade while the vowels drift underneath. Crypt deepens the room, Empty Nave brings out the hollow layer, Shifting Shadows exaggerates the jumps and vowel drift, and Veil softens and darkens the entrance.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

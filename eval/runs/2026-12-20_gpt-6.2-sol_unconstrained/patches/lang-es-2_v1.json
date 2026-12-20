@@ -1,0 +1,236 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Escalera de Cristal",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -3.6,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 35
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 13
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 26,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 24
+      },
+      "noise": {
+        "level": 0,
+        "color": 25
+      },
+      "filter": {
+        "cutoff": 5700,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 55,
+        "envAmount": 0.85,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 0.8,
+        "decay": 1050,
+        "sustain": 0,
+        "release": 760,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 185,
+        "sustain": 0,
+        "release": 160
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 16
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 360,
+          "sync": true,
+          "division": "1/4",
+          "feedback": 20,
+          "damping": 35,
+          "pingPong": true,
+          "mix": 6
+        },
+        "reverb": {
+          "size": 48,
+          "decay": 2.3,
+          "damping": 31,
+          "preDelay": 17,
+          "mix": 19
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Destello",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 16
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Cristal",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 13
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 18
+          },
+          {
+            "param": "oscB.level",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Peldaños",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": -2
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -3
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": -6
+          }
+        ]
+      },
+      {
+        "name": "Hueco de Escalera",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 28
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 11
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 72,
+      "chord": [
+        0,
+        2,
+        4,
+        5,
+        7,
+        9
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 58,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "campanas de cristal que suben y bajan como una escalera",
+    "explanation": "Las campanas dan un golpe limpio y brillante y resuenan mientras el arpegio sube y baja por seis notas consecutivas a intervalos regulares. Destello aclara el timbre y Cristal realza los armónicos del golpe. Peldaños acorta las colas para separar las notas y Hueco de Escalera amplía la reverberación.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

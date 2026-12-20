@@ -1,0 +1,265 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Squirrels in Slow Orbit",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -2,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 57
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 76,
+        "fm": 11
+      },
+      "oscB": {
+        "table": "vowels",
+        "position": 42,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 27
+      },
+      "noise": {
+        "level": 3,
+        "color": -32
+      },
+      "filter": {
+        "cutoff": 2850,
+        "resonance": 22,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.65,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 780,
+        "decay": 1700,
+        "sustain": 76,
+        "release": 2400,
+        "velocity": 25
+      },
+      "modEnv": {
+        "attack": 1100,
+        "decay": 2200,
+        "sustain": 44,
+        "release": 2500
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.22,
+        "sync": true,
+        "division": "2/1",
+        "retrigger": false,
+        "fadeIn": 650
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.085,
+        "sync": true,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 21
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 17
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "fm",
+          "amount": 6
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 7,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 33,
+          "mix": 22
+        },
+        "delay": {
+          "time": 530,
+          "sync": true,
+          "division": "1/4D",
+          "feedback": 29,
+          "damping": 58,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 87,
+          "decay": 7.8,
+          "damping": 48,
+          "preDelay": 37,
+          "mix": 35
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Moon Dust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 9
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -5
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Star Fur",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Low Gravity",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 5
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 9
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Far Crater",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 19
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/2",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 80,
+          "gate": 96,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 66,
+          "gate": 91,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 74,
+          "gate": 96,
+          "probability": 100
+        },
+        {
+          "offset": 14,
+          "velocity": 62,
+          "gate": 93,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 70,
+          "gate": 95,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 60,
+          "gate": 90,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "lunar landscape with alien squirrels",
+    "explanation": "Glassy tones and strange vowel colors suggest alien squirrels crossing pale lunar terrain, but instead of skittering they trace a slow, regular arc, swelling into one another. Moon Dust softens the view with dark grain, while Star Fur brings the alien vowels forward and sharpens their shimmer. Low Gravity stretches the swells and widens their drift; Far Crater sends the echoes deeper into the distance.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

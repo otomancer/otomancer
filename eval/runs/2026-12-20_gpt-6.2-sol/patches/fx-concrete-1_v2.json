@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Wavetable Whiteout",
+    "tempo": 120,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": 6,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "noise-band",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 85,
+        "fm": 18
+      },
+      "oscB": {
+        "table": "chaos",
+        "position": 47,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 430,
+        "resonance": 6,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 4.9,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 5400,
+        "decay": 800,
+        "sustain": 100,
+        "release": 500,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 5500,
+        "decay": 800,
+        "sustain": 100,
+        "release": 500
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 12,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 1300
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.19,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 52
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 19
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 17
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 7
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.28,
+          "depth": 24,
+          "mix": 12
+        },
+        "delay": {
+          "time": 280,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 12,
+          "damping": 72,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 48,
+          "decay": 1.8,
+          "damping": 57,
+          "preDelay": 12,
+          "mix": 9
+        },
+        "tone": {
+          "tilt": 0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Long Climb",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 22
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "White Crest",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 8
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Grain Cloud",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 14
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Wake",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 4
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a white noise riser that builds for several seconds",
+    "explanation": "The noise generator stays off: a noise-band wavetable phase-modulated by a silent chaos oscillator makes the hiss. Hold a note and the volume and filter open together over about five and a half seconds, turning a muffled rush into a bright wash. Long Climb stretches the build, White Crest brightens the peak, Grain Cloud roughens the hiss, and Wake extends the tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}
