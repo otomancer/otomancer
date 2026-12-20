@@ -320,7 +320,7 @@ void Engine::stepMotion() {
 }
 
 // The Engine parameters the voices read from one Patch: its base with every Macro's offset on top, in normalized space
-// (docs/patch-schema.md, Macros). A parameter no Macro targets keeps its base bit for bit.
+// (docs/patch-schema.md, Macros). A parameter no Macro moves (not targeted, or every targeting Macro at rest) keeps its base bit for bit.
 void Engine::applyMacros(const schema::PatchBlob& base, schema::PatchBlob& out) const {
   out = base;
   float offset[schema::kParamCount] = {};
@@ -336,7 +336,7 @@ void Engine::applyMacros(const schema::PatchBlob& base, schema::PatchBlob& out) 
     }
   }
   for (int id = 0; id < schema::kParamCount; ++id) {
-    if (!targeted[id]) continue;
+    if (!targeted[id] || offset[id] == 0.0f) continue;  // no offset (Macros at rest): the base stays bit for bit, so a Capture matches the live Morph
     const schema::ParamInfo& p = schema::kParams[id];
     const float x = clamp01(schema::realToNormalized(p, loadParam(base, p)) + offset[id]);
     storeParam(out, p, schema::normalizedToReal(p, x));
