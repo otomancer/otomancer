@@ -29,7 +29,7 @@ One of the four performance controls stored in every Patch, named after the Prom
 _Avoid_: knob, meta-parameter, smart control
 
 **Pattern**:
-The musical behaviour stored in every Patch — arpeggio, sequence, drone, or off — that plays the Patch by itself or from held notes, in time with the Tempo. Loading a Patch never starts it.
+The musical behaviour stored in every Patch — arpeggio, sequence, drone, or off — that plays the Patch by itself or from held notes, in time with the Tempo. Loading a Patch never starts it, and neither does a Plugin host's transport, which only gives it the timing.
 _Avoid_: sequence (as a general term), loop, scene
 
 **Tempo**:
@@ -73,7 +73,7 @@ A Patch that ships with the app, read-only, with a curated Prompt and Explanatio
 _Avoid_: preset, default sound, built-in
 
 **Library**:
-The user's collection of Library entries — every Variation kept as history, favourites, captured, imported, saved and factory Patches — together with the record of each Generation.
+The user's collection of Library entries — every Variation kept as history, favourites, captured, imported, saved and factory Patches — together with the record of each Generation. The web app and the Plugin each keep their own Library, shared by every Plugin instance on the machine; entries move between the two only by export, import and share URLs.
 _Avoid_: bank, collection, preset browser
 
 **Library entry**:
@@ -95,3 +95,11 @@ _Avoid_: live mode, play view, stage mode
 **UI language**:
 The language the app shows its interface and factory text in — English, Italian, French, Spanish, German, Japanese or Simplified Chinese. It does not decide the language of what the LLM writes, which follows the Prompt or the Refinement instruction.
 _Avoid_: locale, app language
+
+**Plugin**:
+Otomancer built as an instrument that a Plugin host loads (CLAP, VST3). It takes notes and returns stereo audio; it never processes incoming audio or sends notes out.
+_Avoid_: VST (as a general name), extension, native app, standalone
+
+**Plugin host**:
+The DAW, or other program, that loads the Plugin, sends it notes, Tempo and transport, and saves its state with the project.
+_Avoid_: host (alone, it is ambiguous), DAW (as the general term)

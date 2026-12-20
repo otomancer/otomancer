@@ -1,0 +1,26 @@
+# Plugin: scope, stages and a permanent identity
+
+Status: proposed
+
+Otomancer becomes a Plugin: an instrument (notes in, stereo audio out; no audio input, no notes out) in CLAP and VST3, built with clap-wrapper over the C++ core, for Linux and Windows, plus an unsigned, experimental macOS build. AU, LV2, the clap-wrapper standalone app, installers and code signing come later, when there is demand. Outside a DAW, the web app remains the way to play. The Plugin lives in this repository (`plugin/` beside `core/`) and shares one version number with the web app, so a Patch exported from web app vX opens in Plugin vX.
+
+Its identity is permanent, because DAW projects store it: vendor **Otomancer**, CLAP id **`app.otomancer.otomancer`** (from the project's domain, otomancer.app), and the VST3 class UID that clap-wrapper derives from that id. Changing any of them after the first release orphans every saved project.
+
+## Stages
+
+- **Spike** (before stage 0): a minimal CLAP with a choc webview in-process, tried in Reaper and Bitwig under X11 and XWayland. It also checks `fetch` POST and SSE streaming to the LLM providers from the webview. If the webview fails in either DAW, the Plugin moves the webview to a child process, as JUCE does.
+- **Stage 0, headless**: CLAP and VST3 with no UI of their own. Six host parameters (four Macros, Morph position, output volume), state per [ADR 0003](0003-plugin-state-json-plus-append-only-blob.md), Factory Patches in the host's preset browser, the Plugin host's clock and transport, and sample rates up to 192 kHz.
+- **Stage 1, Player**: the web UI in a choc webview, opening in Perform mode, with the Library on disk ([ADR 0004](0004-plugin-library-on-disk.md)) and the parameter editor. The instance owns the state ([ADR 0005](0005-plugin-instance-owns-state.md)). Prompt and Generation are hidden.
+- **Stage 2, Generation**: Prompt, Generation and Refinement. API keys are in the OS keychain, and `fetch` goes directly from the webview, with a native proxy as the fallback.
+
+## Behaviour that differs from the web app
+
+- A Plugin host's transport gives a Pattern only its timing. It never starts one: with no notes from the DAW, a Pattern stays silent. The stored chord and drones start only from Play in Perform mode. This changes `Engine::setClock`, which today plays the Pattern on a rising transport.
+- Macro moves from the UI and from MIDI CCs go through the host parameters, so the DAW records them. Automation in read mode wins. The Morph position parameter does nothing while Morph is not engaged, and automation never engages or leaves Morph.
+- The computer keyboard plays no notes. Keys the UI does not use, the space bar included, go back to the DAW.
+- The undo stack survives closing the window (the instance keeps it as opaque snapshots) but not closing the project. Closing the window cancels a running Generation, and it shows as interrupted when the window opens again.
+- The window is resizable, with a minimum size. Its size is remembered per machine. Settings are per machine, kept apart from the web app's, and the tempo lock does not exist in the Plugin.
+
+## Verification
+
+`pnpm build` (Linux) builds the Plugin and runs clap-validator, pluginval and a parity render of test Patches through the Plugin against the core's golden files. CI builds and validates on the three OSs and keeps the archives. The release checklist adds a manual check in Reaper and Bitwig, including opening a project saved by the previous version.
