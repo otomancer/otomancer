@@ -54,6 +54,9 @@ function page(lang: Lang): string {
   const has = (p: string) => existsSync(join(site, 'assets', p));
   const shots = t.shots.filter((s) => has(`shots/${s.file}`));
   const song = has('song/song.m4a');
+  // The screenshot shown at the top, before the demo; the others follow below in their order.
+  const top = shots.find((x) => x.file === 'variations.png') ?? shots[0];
+  const rest = shots.filter((x) => x !== top);
   const img = (s: (typeof shots)[number]) => `<img src="assets/shots/${s.file}" alt="${esc(s.alt)}" width="${s.w}" height="${s.h}" loading="lazy">`;
   return `<!DOCTYPE html>
 <html lang="${lang}">
@@ -74,11 +77,11 @@ function page(lang: Lang): string {
   <p class="lead">${esc(t.lead)}</p>
   <p><a class="line" href="${APP_URL}">${esc(t.openApp)} →</a></p>
   <p class="small">${esc(t.heroNote)}</p>
-  <ol class="index"><li><a href="#song">00 ${esc(t.navListen)}</a></li><li><a href="#presets">01 ${esc(t.navPatches)}</a></li><li><a href="#how">02 ${esc(t.navHow)}</a></li><li><a href="#needs">03 ${esc(t.navNeeds)}</a></li><li><a href="#open">04 ${esc(t.navOpen)}</a></li>${shots.length > 1 ? `<li><a href="#screens">05 ${esc(t.navScreens)}</a></li>` : ''}</ol>
+  <ol class="index"><li><a href="#song">00 ${esc(t.navListen)}</a></li><li><a href="#presets">01 ${esc(t.navPatches)}</a></li><li><a href="#how">02 ${esc(t.navHow)}</a></li><li><a href="#needs">03 ${esc(t.navNeeds)}</a></li><li><a href="#open">04 ${esc(t.navOpen)}</a></li>${rest.length ? `<li><a href="#screens">05 ${esc(t.navScreens)}</a></li>` : ''}</ol>
   <p class="small"><button id="reseed" type="button" hidden>${esc(t.newPattern)} ↻</button> <span id="seedv"></span></p>
 </aside>
 <main>
-${shots[0] ? `<figure class="hero-shot">${img(shots[0]).replace(' loading="lazy"', '')}</figure>` : ''}
+${top ? `<figure class="hero-shot">${img(top).replace(' loading="lazy"', '')}</figure>` : ''}
 <section id="song">
   <h2>00 — ${esc(t.songTitle)}</h2>
   ${song ? `<audio controls preload="none" src="assets/song/song.m4a"></audio>
@@ -118,9 +121,9 @@ ${t.features.map((f) => `    <li><strong>${esc(f.title)}</strong> ${esc(f.body)}
 </section>
 </main>
 </div>
-${shots.length > 1 ? `<section id="screens" class="screens">
+${rest.length ? `<section id="screens" class="screens">
   <h2>05 — ${esc(t.navScreens)}</h2>
-${shots.slice(1).map((s) => `  <figure>${img(s)}<figcaption>${esc(s.caption)}</figcaption></figure>`).join('\n')}
+${rest.map((s) => `  <figure>${img(s)}<figcaption>${esc(s.caption)}</figcaption></figure>`).join('\n')}
 </section>` : ''}
 <footer><p><a class="line" href="${APP_URL}">${esc(t.openApp)} →</a></p><p class="small">${esc(t.footer)}</p></footer>
 <script src="assets/player.js" defer></script>
