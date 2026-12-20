@@ -4,11 +4,11 @@ Otomancer is a browser synthesizer you program with words. Describe a sound ("fa
 
 The output is an instrument, not a recording. There is no account, no subscription and no server of ours in the middle.
 
-Status: pre-release. The specification and the docs are in `docs/`; terms are defined in `CONTEXT.md`.
+Status: v1, web app only. The specification and the docs are in `docs/`; terms are defined in `CONTEXT.md`.
 
 ## What you can do without a key
 
-Generation needs an API key. Everything else works without one, and offline: 25 Factory Patches, manual editing, the Library, Morph, Patterns, MIDI and keyboard play.
+Generation needs an API key. Everything else works without one: 25 Factory Patches, manual editing, the Library, Morph, Patterns, MIDI and keyboard play. The app makes no network call of its own, but it has no service worker either: it must be loaded once with a network, and it keeps working while the tab stays open without one. Opening it fresh with no network is not supported.
 
 ## Run and build
 
@@ -71,7 +71,7 @@ The UI ships in seven languages: English (source), Italian, French, Spanish, Ger
 
 ## Hardware status
 
-The DSP core is plain C++20, float32 and allocation-free after init, so that it can later run in a plugin or on an Electro-Smith Daisy Seed3. Neither is part of v1.
+The DSP core is plain C++20, float32 and allocation-free after init, with the aim of running later in a plugin or on an Electro-Smith Daisy Seed3. **v1 ships as the web app only.** Neither a plugin nor a hardware build is part of it, and nothing in this repository claims that the core runs on the Daisy.
 
 The acceptance figures for the Daisy (8 voices plus effects at most 70 % of the cycle budget, boot at most 3 s) have **not been measured**: no board has run the benchmark firmware yet, and `firmware/daisy-bench/` has never been built against the real libDaisy. See [firmware/daisy-bench/README.md](firmware/daisy-bench/README.md).
 

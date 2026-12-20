@@ -1,0 +1,24 @@
+# Changelog
+
+## 1.0.0 — web app
+
+First release. Otomancer v1 is the **web app only**: no plugin and no hardware build.
+
+### What it is
+
+- A browser synthesizer programmed with words: Generation of Patches from a Prompt, Variations, Refinement, Morph between two Patches, Macros, Patterns, Perform mode, a local Library with export, import and share links.
+- 25 Factory Patches (CC0), usable without a key. Their slugs are frozen from this release (`docs/factory-patches.md`). `schemaVersion` 1.
+- Seven UI languages (English, Italian, French, Spanish, German, Japanese, Simplified Chinese).
+- No backend, no analytics; the user's own API key stays in the browser (`docs/privacy.md`).
+
+### Evaluation
+
+Run `2026-12-20_gpt-6.2-sol` (`contractVersion` `c1-e7a4fab0`), `eval/runs/`: 100 % success after retry, 93.2 % of Generations inside the loudness window, 11.2 s median latency per Variation, **61.4 % usable against a 60 % bar**.
+
+### Not tested
+
+- **Anthropic and Gemini models**: their adapters were verified only against scripted streams, never in a full live Generation. Only `gpt-6.2-sol` went through the evaluation run.
+- The blind listening had **a single listener**.
+- **Daisy Seed3**: the benchmark firmware was never built against libDaisy or run on a board. No hardware figure exists, and v1 makes no hardware claim.
+- French, Spanish, German, Japanese and Simplified Chinese texts have not been reviewed by native speakers.
+- Browsers: the results of the manual check on the deployed URL are listed here when it is done (TODO before the tag).

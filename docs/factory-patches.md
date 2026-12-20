@@ -129,6 +129,7 @@ The core does no loudness normalization ([Patch schema, Not in the Patch](patch-
 
 - Licence: **CC0**, like all factory content.
 - The build bundles `content/factory/` into the read-only factory asset ([Library, Factory Patches](library.md#factory-patches)) and renders the few-shot examples into the contract's prefix.
+- **Frozen at v1.** The 24 slugs with `freezeOnRelease: true` in `content/factory-set.json` are frozen from the v1 release, plus `init`: glacier-pad, melting-mosaic, candlelit-bow-pulses, breathing-vault, dry-grass-wind, midnight-chandelier, sporelight-planet, choir-behind-mist, cloud-bells, rubber-bass, cathedral-slash, foundation-rumble, concrete-afterhours, lone-valley-whistle, glass-on-stone, kalimba-ripples, breathing-temple-bell, hollow-log-drummers, moonlit-harp, radio-static, pressure-break, deepwater-bubbles, corridor-distress-code, distant-thunder. From the v1 tag a change to the sound of any of them is a new slug, not an edit; `--force` is no longer used on them.
 - **Stability**: once released, a slug's sound is **frozen**. Only automatic schema migrations may change it. To fix a sound, add a new slug and remove the old one, following the Library's removal rules (orphaned favourites are dropped). If the slug was a few-shot example, `contractVersion` is bumped.
 
 ## Localization of factory text

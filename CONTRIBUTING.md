@@ -1,6 +1,6 @@
 # Contributing to Otomancer
 
-The project is pre-release, so the most useful contributions are small and concrete.
+The project is at v1 (web app only), so the most useful contributions are small and concrete.
 
 ## Translation corrections
 

@@ -205,7 +205,7 @@ Indicative cost: about $5–10 per mid-tier model per full run (the first releas
   - **8 voices plus effects ≤ 70 %** of the cycle budget (~10k cycles per sample at 48 kHz), on the heaviest factory Patch;
   - **wavetable generation at boot ≤ 3 s** on the Daisy.
 - Measured once the core is complete and again before each release, outside CI.
-- **No board yet.** One is bought before the v1 release. Until then the figures stay "to be measured" and do not block web development.
+- **No board yet.** v1 ships as the web app only (decision recorded in ticket 35); the figures stay "to be measured" and the benchmark (ticket 32) is a post-release item. No document claims hardware portability beyond what was measured, which is nothing.
 
 ### Boot time in the browser
 
