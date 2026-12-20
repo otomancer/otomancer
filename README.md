@@ -4,7 +4,7 @@ Otomancer is a browser synthesizer you program with words. Describe a sound ("fa
 
 The output is an instrument, not a recording. There is no account, no subscription and no server of ours in the middle.
 
-Status: v1, web app only, at https://otomancer.app. The specification and the docs are in `docs/`; terms are defined in `CONTEXT.md`.
+Status: v1, web app only, at https://otomancer.app. The showcase page (demo clips, a song made with the engine, screenshots) is at https://www.otomancer.app. The specification and the docs are in `docs/`; terms are defined in `CONTEXT.md`.
 
 ## What you can do without a key
 
