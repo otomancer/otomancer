@@ -50,8 +50,6 @@ jobs:
         run: pnpm test:scripts
       - name: Render checks on every Patch (Init, fixtures, the factory asset once it exists)
         run: pnpm check:renders
-      - name: Evaluation harness tests (scripted provider, no key, the native render tool)
-        run: pnpm test:eval
 
   web:
     name: WASM build, web tests, Playwright smoke test
@@ -78,6 +76,8 @@ jobs:
         run: pnpm build:native
       - name: Native <-> WASM parity on every Patch (Init, fixtures, the factory asset once it exists)
         run: pnpm check:parity
+      - name: Evaluation harness tests (scripted provider, no key; they level with the WASM core and the native render tool)
+        run: pnpm test:eval
       - name: TypeScript tests (protocol, EngineHost, worklet engine against the built WASM, i18n)
         run: pnpm test:ts
       - name: Web build (production, plus the development build the pseudo-locale test uses)
