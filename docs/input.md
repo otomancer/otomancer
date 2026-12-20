@@ -1,6 +1,6 @@
 # Input mapping — v1
 
-Status: decided by *MIDI and computer-keyboard mapping* (`.scratch/llm-synth/issues/18-midi-keyboard-mapping.md`). Terms follow `CONTEXT.md`. This document belongs to the `input` module in [Application architecture v1](architecture.md#input-layer). It fixes the mapping from MIDI, the on-screen keyboard and the computer keyboard to the app's normalized events, and every keyboard shortcut. The rule for when keys play notes and when they type stays in [UI v1](ui.md#computer-keyboard-and-focus).
+Status: decided by *MIDI and computer-keyboard mapping*. Terms follow `CONTEXT.md`. This document belongs to the `input` module in [Application architecture v1](architecture.md#input-layer). It fixes the mapping from MIDI, the on-screen keyboard and the computer keyboard to the app's normalized events, and every keyboard shortcut. The rule for when keys play notes and when they type stays in [UI v1](ui.md#computer-keyboard-and-focus).
 
 ## MIDI
 

@@ -1,7 +1,7 @@
 // The OpenAI adapter: the Responses API with strict structured output, streamed. The `arrays` shape (OpenAI enforces
 // array lengths). Effort `low`; the stable prefix (system prompt, then the few-shot pairs) comes first and the variable
 // user message last, with a `prompt_cache_key`, so repeat calls are served from the cache. The same wire format is what
-// the spike measured (`.scratch/llm-synth/research/structured-output-spike.md`). The key goes in a header only.
+// the structured-output spike measured. The key goes in a header only.
 import { LlmError, NO_USAGE } from './adapter.ts';
 import type { Adapter, AdapterConfig, LlmEvent, LlmRequest, StopReason, StreamFetch, Usage } from './adapter.ts';
 import { asNumber, asString, endpoint, isObject, parseBody, postEvents, retryAfter } from './http.ts';

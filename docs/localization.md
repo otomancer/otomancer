@@ -1,6 +1,6 @@
 # Localization — v1 (draft)
 
-Status: decided by *Localization in seven languages* (`.scratch/llm-synth/issues/22-localization-seven-languages.md`). Terms follow `CONTEXT.md`. This document covers how the app ships its UI in seven UI languages: the message mechanism, language detection, terminology, fonts, layout, number formatting, how translations are produced and checked, and what stays in English. Factory text has its own rules in [Factory Patches v1, Localization](factory-patches.md#localization-of-factory-text); the language of what the LLM writes is fixed by [Generation contract v1, Language](generation-contract.md#language).
+Status: decided by *Localization in seven languages*. Terms follow `CONTEXT.md`. This document covers how the app ships its UI in seven UI languages: the message mechanism, language detection, terminology, fonts, layout, number formatting, how translations are produced and checked, and what stays in English. Factory text has its own rules in [Factory Patches v1, Localization](factory-patches.md#localization-of-factory-text); the language of what the LLM writes is fixed by [Generation contract v1, Language](generation-contract.md#language).
 
 ## UI languages
 
@@ -28,7 +28,7 @@ Status: decided by *Localization in seven languages* (`.scratch/llm-synth/issues
 
 ## Message mechanism
 
-- **Library**: Paraglide JS 3 (inlang message format; research in `.scratch/llm-synth/research/svelte-i18n-libraries.md`). Messages compile at build time into typed functions, so there is no runtime parser and nothing conflicts with the strict CSP ([API keys and privacy](privacy.md#site-hardening)). Plurals use `Intl.PluralRules`.
+- **Library**: Paraglide JS 3 (inlang message format). Messages compile at build time into typed functions, so there is no runtime parser and nothing conflicts with the strict CSP ([API keys and privacy](privacy.md#site-hardening)). Plurals use `Intl.PluralRules`.
 - **Live switching**: the active UI language lives in a Svelte `$state` store. A thin wrapper passes it explicitly (`{ locale }`) to every message function, so Svelte tracks the dependency and re-renders in place: no reload, no re-mount, and open panels, scroll and the composer's text survive. Paraglide's `setLocale` is only ever called with `reload: false`. This is checked on the first localized component during implementation; if the wrapper cannot re-render in place, the fallback is a hand-rolled catalogue (JSON per language, `Intl.PluralRules`, generated key types, own check script), never a reload.
 - **Bundle**: all seven languages ship in the one app bundle (UI strings estimated at ~40 KB gzip, to be measured). No per-language lazy loading in v1.
 - **Format**: Paraglide's inlang JSON. Placeholders are `{name}`; plurals are variants per CLDR plural category. No hand-written ICU.

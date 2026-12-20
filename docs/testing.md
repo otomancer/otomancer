@@ -1,6 +1,6 @@
 # Test and evaluation strategy — v1
 
-Status: decided in *Test and evaluation strategy* (`.scratch/llm-synth/issues/20-test-evaluation-strategy.md`). Builds on [Generation contract v1](generation-contract.md), [Application architecture v1](architecture.md), [Patch schema v1](patch-schema.md), [Library v1](library.md), [Factory Patches v1](factory-patches.md) and [Input mapping v1](input.md). Terms follow `CONTEXT.md`.
+Status: decided in *Test and evaluation strategy*. Builds on [Generation contract v1](generation-contract.md), [Application architecture v1](architecture.md), [Patch schema v1](patch-schema.md), [Library v1](library.md), [Factory Patches v1](factory-patches.md) and [Input mapping v1](input.md). Terms follow `CONTEXT.md`.
 
 v1 is tested in two halves:
 
@@ -22,7 +22,7 @@ v1 is tested in two halves:
 
 ### Harness
 
-- **`eval/`**: a Node CLI that imports the production `llm` module (adapters, Variation fan-out, timeouts, retries, runaway detection), the LLM-facing mapping and `validation`. It measures the code that ships, not a copy of it. The throwaway spike harness on `spike/structured-output` is not kept.
+- **`eval/`**: a Node CLI that imports the production `llm` module (adapters, Variation fan-out, timeouts, retries, runaway detection), the LLM-facing mapping and `validation`. It measures the code that ships, not a copy of it.
 - **`core/tools/render`**: a native CLI that renders Patches offline to WAV and computes the render metrics below. It uses the loudness test signal of [Factory Patches, Loudness reference](factory-patches.md#loudness-reference).
 - Each run writes the full Prompt set with n = 4 Variations (≈ 190 calls per model, ≈ 240 with the noise-floor repeat of each Prompt) to `eval/runs/<date>_<model>/`:
   - the Generation records, in the app's format ([Generation contract, Generation record](generation-contract.md#generation-record));

@@ -1,6 +1,6 @@
 # UI layout and interaction flow — v1 (draft)
 
-Status: decided in *UI layout and interaction flow* (`.scratch/llm-synth/issues/14-ui-layout-prototype.md`) by reacting to a throwaway prototype (branch `prototype/ui-layout`, variant D). To open it from main: `git show prototype/ui-layout:.scratch/llm-synth/prototypes/ui-layout/index.html > /tmp/ui.html && google-chrome /tmp/ui.html`. Builds on [Application architecture v1](architecture.md) and [Patch schema v1](patch-schema.md). The prototype fixes layout and flows, not visual style.
+Status: decided in *UI layout and interaction flow* by reacting to a throwaway prototype (variant D). Builds on [Application architecture v1](architecture.md) and [Patch schema v1](patch-schema.md). The prototype fixes layout and flows, not visual style.
 
 ## Two modes
 

@@ -1,6 +1,6 @@
 # Patch schema — v1 (draft)
 
-Status: draft from *Synthesis engine architecture and Patch schema* (`.scratch/llm-synth/issues/07-engine-architecture-and-patch-schema.md`). Revised after *Engine sound prototype* (`.scratch/llm-synth/issues/17-engine-sound-prototype.md`) was listened to; any revision before the first public release of the app stays `schemaVersion: 1` (decided at spec handoff: the schema freezes at release, not when the spec ships).
+Status: draft from *Synthesis engine architecture and Patch schema*. Revised after *Engine sound prototype* was listened to; any revision before the first public release of the app stays `schemaVersion: 1` (decided at spec handoff: the schema freezes at release, not when the spec ships).
 
 This document describes the schema; per *Application architecture and module boundaries* ([architecture](architecture.md#patch-schema-as-single-source)) the single source is a machine-readable definition in `schema/`, from which the JSON Schema given to the LLM, the manual editor metadata, TS types, validation and the core's binary layout are generated, and this file is generated from it or checked against it. Every row has an id, type, range, unit, curve, default and a one-line meaning (the meaning becomes the JSON Schema `description`).
 
@@ -187,7 +187,7 @@ Sources: `amp-env`, `mod-env`, `velocity`, `mod-wheel`, `note-random` (fixed ran
 
 ## Macros
 
-Decided in *Macro model* (`.scratch/llm-synth/issues/08-macro-model.md`).
+Decided in *Macro model*.
 
 `macros` is always an array of exactly **4** Macros:
 
@@ -207,7 +207,7 @@ Decided in *Macro model* (`.scratch/llm-synth/issues/08-macro-model.md`).
 
 ## Tempo
 
-Decided in *Pattern model* (`.scratch/llm-synth/issues/09-pattern-model.md`).
+Decided in *Pattern model*.
 
 | id | type | range | unit | curve | default | meaning |
 |---|---|---|---|---|---|---|
@@ -220,7 +220,7 @@ Decided in *Pattern model* (`.scratch/llm-synth/issues/09-pattern-model.md`).
 
 ## Pattern
 
-Decided in *Pattern model* (`.scratch/llm-synth/issues/09-pattern-model.md`). Every Patch has exactly one `pattern`; `mode: off` disables it.
+Decided in *Pattern model*. Every Patch has exactly one `pattern`; `mode: off` disables it.
 
 | id | type | range | unit | curve | default | meaning |
 |---|---|---|---|---|---|---|
@@ -266,7 +266,7 @@ Engine rules:
 
 ## Morph
 
-Decided in *Morph semantics* (`.scratch/llm-synth/issues/10-morph-semantics.md`). Morph is not stored in the Patch; it blends two whole Patches, A and B, by a runtime **Morph position** 0–1, inside the core. The LLM plays no part in it.
+Decided in *Morph semantics*. Morph is not stored in the Patch; it blends two whole Patches, A and B, by a runtime **Morph position** 0–1, inside the core. The LLM plays no part in it.
 
 | field kind | live blend at position p | Capture |
 |---|---|---|
@@ -292,7 +292,7 @@ Ordered: `1/32`, `1/16T`, `1/16`, `1/16D`, `1/8T`, `1/8`, `1/8D`, `1/4T`, `1/4`,
 
 ## Wavetables
 
-32 tables × 32 frames × 2048 samples, mip-mapped, generated at startup from procedural recipes in the core (no asset files). `position` sweeps 0 → 100 % across the frames as described. Names are the enum values. The list was judged by ear in *Engine sound prototype* and kept as is; that prototype's procedural recipes (branch `prototype/engine-sound`, `buildTable` in `.scratch/llm-synth/prototypes/engine-sound/index.html`) are the starting point for the core's.
+32 tables × 32 frames × 2048 samples, mip-mapped, generated at startup from procedural recipes in the core (no asset files). `position` sweeps 0 → 100 % across the frames as described. Names are the enum values. The list was judged by ear in *Engine sound prototype* and kept as is; that prototype's procedural recipes were the starting point for the core's.
 
 | enum | position 0 → 100 % |
 |---|---|

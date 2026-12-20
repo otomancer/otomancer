@@ -1,6 +1,6 @@
 # Generation contract — v1 (draft)
 
-Status: decided in *Generation contract* (`.scratch/llm-synth/issues/11-generation-contract.md`). Builds on [Patch schema v1](patch-schema.md), [Application architecture v1](architecture.md) and [UI v1](ui.md). Measured facts come from *Structured-output spike with the real Patch schema* (`.scratch/llm-synth/research/structured-output-spike.md`, branch `spike/structured-output`; OpenAI only so far).
+Status: decided in *Generation contract*. Builds on [Patch schema v1](patch-schema.md), [Application architecture v1](architecture.md) and [UI v1](ui.md). Measured facts come from *Structured-output spike with the real Patch schema* (OpenAI only so far).
 
 ## Overview
 

@@ -70,7 +70,7 @@ A **test tool**, not the hardware build ([testing, Daisy Seed3 acceptance figure
 
 ## Levers when the figures are over budget (all to evaluate; none tried)
 
-Use the per-module costs to choose. Anything that changes the sound must stay identical on every target ([Portability constraints](../../.scratch/llm-synth/spec.md), parity at -80 dB), so a lever that changes sound is a product decision, and web builds follow it.
+Use the per-module costs to choose. Anything that changes the sound must stay identical on every target (portability constraints, parity at -80 dB), so a lever that changes sound is a product decision, and web builds follow it.
 
 1. **4-line reverb** (`REVERB_LINES=4`, already supported by the core as `LLM_REVERB_LINES=4`, tested by `effects_lite_test`). Compare `fx-only` and `voices-8` between the two builds, and listen to the difference. It changes the reverb's sound.
 2. **Hot buffers into faster RAM.** Chorus line (32 KB) and the Limiter ring into DTCM, the reverb lines (8 x 64 KB; 4 lines fit AXI SRAM) into AXI SRAM, instead of SDRAM. Needs placement changes outside the core's sources (linker script patterns) if the core must stay untouched.

@@ -1,6 +1,6 @@
 # Library, persistence and sharing — v1
 
-Status: decided by *Library, persistence and sharing* (`.scratch/llm-synth/issues/13-library-persistence-sharing.md`). Terms follow `CONTEXT.md`. This document belongs to the `library` module in [Application architecture v1](architecture.md).
+Status: decided by *Library, persistence and sharing*. Terms follow `CONTEXT.md`. This document belongs to the `library` module in [Application architecture v1](architecture.md).
 
 ## Storage
 

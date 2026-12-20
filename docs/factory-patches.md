@@ -1,6 +1,6 @@
 # Factory Patches and few-shot set — v1
 
-Status: decided in *Factory Patches and few-shot set* (`.scratch/llm-synth/issues/16-factory-patches.md`). Builds on [Patch schema v1](patch-schema.md), [Generation contract v1](generation-contract.md) and [Library v1](library.md). Terms follow `CONTEXT.md`.
+Status: decided in *Factory Patches and few-shot set*. Builds on [Patch schema v1](patch-schema.md), [Generation contract v1](generation-contract.md) and [Library v1](library.md). Terms follow `CONTEXT.md`.
 
 This document fixes the **rules** for the factory set: how many Patches, which slots, how they are produced, the loudness reference, the few-shot Prompts and the localization of factory text. The Patches themselves are produced during implementation, on the real core. The JavaScript prototype only approximates the Engine, and its loudness differs.
 
@@ -75,7 +75,7 @@ The few-shot set belongs to the Generation contract, and the contract is needed 
    - This batch doubles as the first real evaluation run of the contract. Its Generation records are kept as evaluation run 0 ([Test and evaluation strategy, When evaluation runs](testing.md#when-evaluation-runs)).
 
 - **Curator**: the project owner. Final approval is by listening.
-- **Starting material**: the 6 hand-made prototype Patches (branch `prototype/engine-sound`) cover slots 1, 2, 10, 11, 15 and 20 as drafts. Every Patch is still re-levelled and re-checked on the real core.
+- **Starting material**: the 6 hand-made prototype Patches cover slots 1, 2, 10, 11, 15 and 20 as drafts. Every Patch is still re-levelled and re-checked on the real core.
 - **Acceptance**: every factory Patch passes `validation` with the factory rules (reject, never repair), renders with no NaN, no clipping and no silence, and lands inside the loudness reference.
 
 ## Curator's workflow (the 20 batch slots)

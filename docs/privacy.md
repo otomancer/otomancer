@@ -1,6 +1,6 @@
 # API keys and privacy — v1
 
-Status: decided by *API key handling and privacy* (`.scratch/llm-synth/issues/21-api-key-handling-privacy.md`). Terms follow `CONTEXT.md`. This document covers how the static web app holds the user's provider credentials, how the user connects a provider, what the app discloses about data leaving the browser, and how the site is hardened. Why keys live in the browser at all: [ADR 0002](adr/0002-user-api-keys-live-in-the-browser.md).
+Status: decided by *API key handling and privacy*. Terms follow `CONTEXT.md`. This document covers how the static web app holds the user's provider credentials, how the user connects a provider, what the app discloses about data leaving the browser, and how the site is hardened. Why keys live in the browser at all: [ADR 0002](adr/0002-user-api-keys-live-in-the-browser.md).
 
 ## Key storage
 

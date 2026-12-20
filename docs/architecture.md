@@ -1,6 +1,6 @@
 # Application architecture — v1 (draft)
 
-Status: decided in *Application architecture and module boundaries* (`.scratch/llm-synth/issues/12-application-architecture.md`). Builds on [ADR 0001](adr/0001-plain-cpp-dsp-core.md) (plain C++20 core, single-threaded WASM in a hand-written AudioWorkletProcessor, no COOP/COEP) and on [Patch schema v1](patch-schema.md).
+Status: decided in *Application architecture and module boundaries*. Builds on [ADR 0001](adr/0001-plain-cpp-dsp-core.md) (plain C++20 core, single-threaded WASM in a hand-written AudioWorkletProcessor, no COOP/COEP) and on [Patch schema v1](patch-schema.md).
 
 ## Packaging
 
