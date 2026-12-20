@@ -1,0 +1,12 @@
+# Cloudflare Pages response headers (docs/release.md, Deploy). The page's own CSP stays in the <meta> tag of
+# index.html (docs/privacy.md, Site hardening); this adds what a <meta> cannot carry.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/otomancer_core.wasm
+  Content-Type: application/wasm
