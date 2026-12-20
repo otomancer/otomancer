@@ -1,0 +1,94 @@
+# LLM Synth
+
+> "LLM Synth" is a working name; the project may be renamed.
+
+LLM Synth is a browser synthesizer you program with words. Describe a sound ("fat rubbery bass that bounces", "lunar landscape with alien squirrels"), and a language model returns a **Patch** for a real synth engine: oscillators, filter, envelopes, effects, four **Macros** and an optional arpeggio or sequence. You then play it from a MIDI controller or the computer keyboard, refine it in words ("darker"), compare **Variations**, **Morph** between two Patches, and keep the result in a local Library.
+
+The output is an instrument, not a recording. There is no account, no subscription and no server of ours in the middle.
+
+Status: pre-release. The specification and the docs are in `docs/`; terms are defined in `CONTEXT.md`.
+
+## What you can do without a key
+
+Generation needs an API key. Everything else works without one, and offline: 25 Factory Patches, manual editing, the Library, Morph, Patterns, MIDI and keyboard play.
+
+## Run and build
+
+Requirements: Node 26, pnpm 10, CMake and a C++20 compiler (native tests), and Emscripten (`emcc`, pinned to 7.0.5 in CI) for the WebAssembly core. `scripts/build-wasm.sh` sources `~/emsdk` if `emcc` is not on `PATH`.
+
+```sh
+pnpm install
+pnpm build:wasm          # DSP core to web/public/llm_synth_core.wasm
+pnpm --filter @llm-synth/web dev    # dev server (runs the Paraglide and schema steps first)
+```
+
+The scripts in the root `package.json`:
+
+| Script | What it does |
+|---|---|
+| `pnpm build` | everything CI runs, in order: schema check, typecheck, i18n check, WASM build, TS tests, native tests, script tests, render and parity checks, eval tests, web build, Playwright E2E, listening tests |
+| `pnpm build:web` | production build of the web app |
+| `pnpm build:wasm` | the DSP core as WebAssembly |
+| `pnpm build:native`, `pnpm test:core` | native C++ build and its tests (`ctest`) |
+| `pnpm test:ts`, `pnpm test:scripts`, `pnpm test:eval` | TypeScript, script and evaluation tests |
+| `pnpm test:e2e` | Playwright smoke test (production CSP enforced) |
+| `pnpm typecheck` | TypeScript and Svelte checks |
+| `pnpm check:schema`, `pnpm check:i18n`, `pnpm check:renders`, `pnpm check:parity` | consistency checks |
+| `pnpm render` | offline render of a Patch with the native core |
+| `pnpm eval`, `pnpm eval:listen` | evaluation of Generation quality (needs a provider key in the environment) |
+| `pnpm factory:add`, `factory:check`, `factory:sync` | maintain the Factory Patches |
+| `pnpm bench:prepare`, `bench:check`, `bench:firmware` | Daisy Seed3 benchmark tooling |
+
+`pnpm build` and the CI workflow (`.github/workflows/`) call the same scripts, and none of them needs an API key.
+
+Browsers: Chromium is the first tier, Firefox the second (documented limits), Safari the third (no Web MIDI, so MIDI controls are hidden).
+
+## API keys and privacy
+
+You bring your own key. Requests go straight from your browser to the provider you chose; the app has no backend, no analytics and no telemetry, and loads no third-party scripts, fonts or CDN resources.
+
+- Keys are kept in `localStorage` ("Remember on this device", on by default) or in `sessionStorage` (gone when the tab closes). They never appear in an export, a Library backup, a share link or a Generation record.
+- Each Generation sends the provider your Prompt or instruction, the system prompt with worked examples and, for a Refinement, the current Patch and your earlier Prompts. Nothing else. The provider's own data policy applies.
+- A share link carries the Patch in the URL fragment, which the host never sees.
+- With a local runtime (Ollama, llama.cpp, LM Studio) nothing leaves your machine through the app.
+- Advice: create a dedicated key with a spending limit.
+
+Details and the reasoning: [docs/privacy.md](docs/privacy.md) and [ADR 0002](docs/adr/0002-user-api-keys-live-in-the-browser.md).
+
+## LLM providers
+
+Anthropic, OpenAI, Gemini, and any OpenAI-compatible endpoint (OpenRouter, Ollama, llama.cpp, LM Studio, custom). "Connect with OpenRouter" gives a revocable key without pasting one.
+
+Verification status, stated plainly:
+
+- The **Anthropic and Gemini adapters have been verified only against mock (scripted) streams**, plus the key-test and preflight checks described in `docs/privacy.md`. They have not been exercised in a full Generation against the live APIs. Expect rough edges, and please report them.
+- The OpenAI-compatible adapter is the one that has been tried against real services.
+- Models outside the curated list are labelled "untested".
+
+## Languages
+
+The UI ships in seven languages: English (source), Italian, French, Spanish, German, Japanese and Simplified Chinese. The language follows your browser and can be changed in Settings.
+
+**Machine-drafted translations.** The Italian texts were reviewed by the project owner. French, Spanish, German, Japanese and Simplified Chinese (UI and Factory Patch text) were drafted by an AI agent and have **not been reviewed by native speakers**. Mistakes are likely, and corrections are welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)). See [docs/localization.md](docs/localization.md).
+
+## Hardware status
+
+The DSP core is plain C++20, float32 and allocation-free after init, so that it can later run in a plugin or on an Electro-Smith Daisy Seed3. Neither is part of v1.
+
+The acceptance figures for the Daisy (8 voices plus effects at most 70 % of the cycle budget, boot at most 3 s) have **not been measured**: no board has run the benchmark firmware yet, and `firmware/daisy-bench/` has never been built against the real libDaisy. See [firmware/daisy-bench/README.md](firmware/daisy-bench/README.md).
+
+## Repository layout
+
+`core/` C++ DSP core, `schema/` Patch schema and generator, `web/` the app, `content/` Factory Patches, `eval/` Generation evaluation, `scripts/` tooling, `firmware/` benchmark firmware, `docs/` design documents.
+
+## License
+
+Per the project specification (and [ADR 0001](docs/adr/0001-plain-cpp-dsp-core.md)):
+
+- **Code: MIT** (see [LICENSE](LICENSE)).
+- **Factory Patches, their Prompts and Explanations, the few-shot list and their translations: CC0 1.0** (see [content/LICENSE.md](content/LICENSE.md)).
+
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
