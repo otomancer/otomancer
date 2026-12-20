@@ -7,7 +7,7 @@
     "macros": [
       "Mazzuolo",
       "Bronzo",
-      "Scintillio",
+      "Scintillìo",
       "Tempio"
     ],
     "prompt": "una pesante campana di tempio colpita una sola volta, con lo scintillio che svanisce lentamente",
@@ -69,7 +69,7 @@
     "explanation": "Invece di un pad arioso, il suono nasce da una campana appena colorata di FM: il suo colpo è ammorbidito in un’ondata, poi restituito come echi scuri da lontano. Banco di nubi attutisce e sfoca la campana, mentre Orizzonte lontano spinge echi e riverbero più lontano dietro di lei. Orlo d’argento riporta il luccichio metallico e Immagine residua lascia che il suono indugi. Una singola nota di campana viene tenuta da sola, così la nuvola continua a restituirla senza che venga premuto un tasto."
   },
   "concrete-afterhours": {
-    "name": "Dopo l’orario nel cemento",
+    "name": "Dopolavoro nel cemento",
     "macros": [
       "Cemento bagnato",
       "Blackout",
@@ -128,11 +128,11 @@
     "macros": [
       "Fondamenta",
       "Flessione del muro",
-      "Scricchio del pavimento",
+      "Scricchiolìo del suolo",
       "Scossa di assestamento"
     ],
     "prompt": "un rombo profondo e puro che fa tremare i muri, sentito più che udito",
-    "explanation": "Invece di una sinusoide isolata, una wavetable FM 1:1 e uno strato sub dedicato alimentano un ripido passa-basso che elimina la maggior parte degli armonici, lasciando un rombo centrato che si sente più che si ode. Fondamenta sposta il peso verso lo strato sub e Flessione del muro aggiunge una lenta pulsazione. Scricchio del pavimento lascia passare un po’ di grana armonica, mentre Scossa di assestamento ammorbidisce l’attacco e lascia indugiare il rombo."
+    "explanation": "Invece di una sinusoide isolata, una wavetable FM 1:1 e uno strato sub dedicato alimentano un ripido passa-basso che elimina la maggior parte degli armonici, lasciando un rombo centrato che si sente più che si ode. Fondamenta sposta il peso verso lo strato sub e Flessione del muro aggiunge una lenta pulsazione. Scricchiolìo del suolo lascia passare un po’ di grana armonica, mentre Scossa di assestamento ammorbidisce l’attacco e lascia indugiare il rombo."
   },
   "glass-on-stone": {
     "name": "Vetro sulla pietra",
