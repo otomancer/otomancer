@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Foundation Tremor",
+    "tempo": 60,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sub",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 85,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": -100
+      },
+      "filter": {
+        "cutoff": 95,
+        "resonance": 0,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 0,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 240,
+        "decay": 1300,
+        "sustain": 100,
+        "release": 750,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 800,
+        "decay": 1800,
+        "sustain": 100,
+        "release": 600
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.42,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 600
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.13,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 65
+        },
+        {
+          "source": "lfo2",
+          "destination": "lfo1-rate",
+          "amount": 15
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 10
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 400,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 80,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 25,
+          "decay": 0.8,
+          "damping": 90,
+          "preDelay": 0,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": -2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Wall Shake",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 13
+          },
+          {
+            "param": "voice.level",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Aftershock",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Foundation",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -0.2
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "Pressure Wave",
+        "value": 0,
+        "targets": [
+          {
+            "param": "lfo1.rate",
+            "amount": 1.2
+          },
+          {
+            "param": "lfo1.fadeIn",
+            "amount": 14
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 24,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a deep pure rumble that shakes the walls, felt more than heard",
+    "explanation": "A dry, centered sub drone holds one pitch, but instead of staying steady it rolls in deep pulses that bunch up and spread apart. Wall Shake deepens the pulses and raises the level, while Aftershock makes their timing and strength less regular. Foundation softens the upper edge, and Pressure Wave speeds up the pulses while giving them a slower entrance and a longer fade.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

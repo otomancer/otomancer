@@ -1,0 +1,280 @@
+{
+  "id": "factory:deepwater-bubbles",
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Deepwater Bubbles",
+    "tempo": 78,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 0.4,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 55
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 12,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 10,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 22
+      },
+      "noise": {
+        "level": 3,
+        "color": -40
+      },
+      "filter": {
+        "cutoff": 540,
+        "resonance": 44,
+        "morph": 12,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 1.4,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 145,
+        "sustain": 0,
+        "release": 115,
+        "velocity": 64
+      },
+      "modEnv": {
+        "attack": 46,
+        "decay": 12,
+        "sustain": 0,
+        "release": 30
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 2.3,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.24,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 22
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 14
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 14
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-pitch",
+          "amount": 13
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 7,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 22,
+          "mix": 5
+        },
+        "delay": {
+          "time": 365,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 18,
+          "damping": 84,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 76,
+          "decay": 4.7,
+          "damping": 82,
+          "preDelay": 15,
+          "mix": 28
+        },
+        "tone": {
+          "tilt": -2.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ascent",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 15
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 8
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 0.18
+          }
+        ]
+      },
+      {
+        "name": "Surface Pop",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 12
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 9
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Bubble Sizes",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": 16
+          },
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Dark Deep",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -1.6
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 13
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 23,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 79,
+          "gate": 68,
+          "probability": 57
+        },
+        {
+          "offset": 7,
+          "velocity": 50,
+          "gate": 49,
+          "probability": 27
+        },
+        {
+          "offset": -5,
+          "velocity": 89,
+          "gate": 80,
+          "probability": 38
+        },
+        {
+          "offset": 3,
+          "velocity": 62,
+          "gate": 58,
+          "probability": 64
+        },
+        {
+          "offset": 12,
+          "velocity": 43,
+          "gate": 44,
+          "probability": 22
+        },
+        {
+          "offset": -2,
+          "velocity": 72,
+          "gate": 71,
+          "probability": 46
+        },
+        {
+          "offset": 5,
+          "velocity": 57,
+          "gate": 52,
+          "probability": 32
+        },
+        {
+          "offset": 0,
+          "velocity": 83,
+          "gate": 75,
+          "probability": 41
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "bubbles popping at random as they rise from the dark deep",
+    "explanation": "Each bubble starts as a low, rounded blip, bends upward, and ends in a brief puff of noise. The sequencer randomly skips steps, leaving uneven gaps between pops in the dark reverb. Ascent stretches the pitch rise, Surface Pop sharpens the burst, Bubble Sizes increases pitch and stereo variation while adding low-end weight, and Dark Deep softens the tone and lengthens the tail."
+  }
+}

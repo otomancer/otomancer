@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Kiln Mosaic",
+    "tempo": 74,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 8
+      },
+      "oscA": {
+        "table": "spectral-swell",
+        "position": 43,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 74,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 51,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 24
+      },
+      "noise": {
+        "level": 1,
+        "color": -20
+      },
+      "filter": {
+        "cutoff": 2350,
+        "resonance": 19,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 0.8,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 760,
+        "decay": 3200,
+        "sustain": 82,
+        "release": 1400,
+        "velocity": 30
+      },
+      "modEnv": {
+        "attack": 3600,
+        "decay": 5600,
+        "sustain": 38,
+        "release": 1300
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.085,
+        "sync": false,
+        "division": "4/1",
+        "retrigger": false,
+        "fadeIn": 500
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.047,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 29
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 32
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-level",
+          "amount": 13
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 11
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 36,
+          "mix": 48
+        },
+        "chorus": {
+          "rate": 0.2,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 90,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 0,
+          "damping": 82,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 12,
+          "decay": 0.35,
+          "damping": 84,
+          "preDelay": 0,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Pigment",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 18
+          },
+          {
+            "param": "oscB.level",
+            "amount": 14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Molten Edges",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 17
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 12
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Grout",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 30
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 22
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Glass Tiles",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.position",
+            "amount": 22
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 9
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a shifting mosaic of colours slowly melting into new shapes",
+    "explanation": "Glassy overtones drift in and out above a slowly changing pad, but the sound stays dry and close to the center instead of melting into a wash of echoes. Saturation gives the shifting edges a grain you can hear. Pigment brings out brighter colors, Molten Edges deepens the slow morph, Grout adds grit, and Glass Tiles makes the upper layer glint more clearly.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

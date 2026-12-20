@@ -1,0 +1,329 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Warehouse at 3 AM",
+    "tempo": 128,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 62,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "saw-sync",
+        "position": 18,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 10,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 34
+      },
+      "noise": {
+        "level": 0,
+        "color": -35
+      },
+      "filter": {
+        "cutoff": 230,
+        "resonance": 68,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 27,
+        "envAmount": 3.4,
+        "velocity": 0.85
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 180,
+        "sustain": 64,
+        "release": 56,
+        "velocity": 32
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 135,
+        "sustain": 8,
+        "release": 75
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.14,
+        "sync": true,
+        "division": "4/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.085,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "velocity",
+          "destination": "filter-resonance",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 33,
+          "mix": 72
+        },
+        "chorus": {
+          "rate": 0.25,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 351,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 24,
+          "damping": 75,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 79,
+          "decay": 3.7,
+          "damping": 78,
+          "preDelay": 28,
+          "mix": 9
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Squelch",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": 19
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 9
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.65
+          }
+        ]
+      },
+      {
+        "name": "Winding Pipes",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 4
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Warehouse",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 10
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 15
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "3 AM",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -19
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 38,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 13,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 98,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 69,
+          "gate": 51,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 82,
+          "gate": 145,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 75,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 74,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 72,
+          "gate": 53,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 97,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 67,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 84,
+          "gate": 148,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 76,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 77,
+          "gate": 138,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 70,
+          "gate": 55,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a squelchy hypnotic low groove winding through a dark warehouse at 3am",
+    "explanation": "A low D bass loops through swung sixteenths, with short gaps and slides back to the root. Accented notes snap open the resonant filter while a slower sweep keeps the repeating groove from sounding static. Squelch sharpens the filter bite, and Winding Pipes deepens the sweep and lengthens the slides. Warehouse brings up the dark echoes and room tail, while 3 AM adds sub weight and saturation and softens the top end.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

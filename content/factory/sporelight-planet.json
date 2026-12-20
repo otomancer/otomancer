@@ -1,0 +1,234 @@
+{
+  "id": "factory:sporelight-planet",
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sporelight Planet",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 5.5,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 64
+      },
+      "oscA": {
+        "table": "spectral-swell",
+        "position": 39,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 76,
+        "fm": 4
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 32,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 25
+      },
+      "noise": {
+        "level": 3,
+        "color": 24
+      },
+      "filter": {
+        "cutoff": 2600,
+        "resonance": 16,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 32,
+        "envAmount": 1.1,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 2400,
+        "decay": 5800,
+        "sustain": 76,
+        "release": 6500,
+        "velocity": 25
+      },
+      "modEnv": {
+        "attack": 4300,
+        "decay": 6700,
+        "sustain": 43,
+        "release": 5700
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.083,
+        "sync": false,
+        "division": "4/1",
+        "retrigger": true,
+        "fadeIn": 2300
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.051,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 18
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 6
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 14
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 5,
+          "mix": 14
+        },
+        "chorus": {
+          "rate": 0.12,
+          "depth": 32,
+          "mix": 19
+        },
+        "delay": {
+          "time": 870,
+          "sync": false,
+          "division": "1/4D",
+          "feedback": 34,
+          "damping": 53,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 84,
+          "decay": 8.2,
+          "damping": 57,
+          "preDelay": 32,
+          "mix": 34
+        },
+        "tone": {
+          "tilt": 0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Drifting Lights",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 9
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Spore Spin",
+        "value": 0,
+        "targets": [
+          {
+            "param": "lfo1.rate",
+            "amount": 0.55
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 14
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Spore Cloud",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 10
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 23
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Far Horizon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 11
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a strange planet of drifting lights and slowly spinning spores",
+    "explanation": "A soft spectral swell carries octave-high glass tones that emerge slowly, like points of light passing through a cloud of spores. The glass changes color as each voice travels gently from side to side, while the background drifts without a steady beat. Drifting Lights brings the glass forward, Spore Spin speeds and widens its orbit, Spore Cloud thickens the airy haze, and Far Horizon sends the sound deeper into echoes and reverb."
+  }
+}

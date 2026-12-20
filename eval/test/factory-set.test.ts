@@ -15,14 +15,14 @@ const TABLE: [number, string, string | null][] = [
   [4, 'dark cathedral drone', 'drone'], [5, 'breathing wind-and-noise texture', null], [6, 'glassy FM pad with bell overtones', null],
   [7, 'alien landscape, slow LFOs', null], [8, 'vocal pad, filter moving between vowels', null], [9, 'cloud of delay and reverb', 'drone'],
   [10, 'fat, rubbery, funky bass', null], [11, 'aggressive sync lead', null], [12, 'deep sub bass', null], [13, 'acid bass sequence', 'sequence'],
-  [14, 'mono lead with glide (`legato`)', null], [15, 'glassy pluck', null], [16, 'wooden kalimba arpeggio', 'arp'], [17, 'FM bell', null],
+  [14, 'mono lead with glide (`legato`)', null], [15, 'glassy pluck', 'sequence'], [16, 'wooden kalimba arpeggio', 'arp'], [17, 'FM bell', null],
   [18, 'percussive sequence of clicks and wood', 'sequence'], [19, 'harp arpeggio', 'arp'], [20, 'broken radio searching for a station', null],
-  [21, 'riser / sweep', null], [22, 'underwater bubbles, steps with probability', 'sequence'], [23, 'sci-fi alarm', null], [24, 'distant rain and thunder', 'drone'],
+  [21, 'riser / sweep', null], [22, 'underwater bubbles, steps with probability', 'sequence'], [23, 'sci-fi alarm', 'sequence'], [24, 'distant rain and thunder', 'drone'],
 ];
 
 test('24 slots, numbered, with the briefs and Patterns of the table', () => {
   assert.deepEqual(set.slots.map((s) => [s.slot, s.brief, s.pattern]), TABLE);
-  assert.equal(set.slots.filter((s) => s.pattern !== null).length, 8, '8 slots have a Pattern');
+  assert.equal(set.slots.filter((s) => s.pattern !== null).length, 10, '10 slots have a Pattern');
 });
 
 test('the 4 few-shot slots are the starred ones, with the slugs of content/few-shot.json', () => {

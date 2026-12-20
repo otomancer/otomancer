@@ -1,0 +1,239 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Midnight Cathedral",
+    "tempo": 60,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 0.8,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "drawbar",
+        "position": 18,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 32
+      },
+      "noise": {
+        "level": 1.2,
+        "color": -65
+      },
+      "filter": {
+        "cutoff": 510,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 20,
+        "envAmount": 0.25,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 2300,
+        "decay": 4500,
+        "sustain": 100,
+        "release": 4800,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 4800,
+        "decay": 6200,
+        "sustain": 65,
+        "release": 4200
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.08,
+        "sync": false,
+        "division": "4/1",
+        "retrigger": false,
+        "fadeIn": 2200
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.045,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 1.8
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 2
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 0.9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.12,
+          "depth": 12,
+          "mix": 5
+        },
+        "delay": {
+          "time": 650,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 0,
+          "damping": 75,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 92,
+          "decay": 13,
+          "damping": 67,
+          "preDelay": 72,
+          "mix": 43
+        },
+        "tone": {
+          "tilt": -2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Vault",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 8
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 30
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Midnight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -1.6
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 22
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -22
+          }
+        ]
+      },
+      {
+        "name": "Stone",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 26
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 15
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Still Air",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 3
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 4
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 2
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a dark cathedral at night, one low note humming forever under the vaulted ceiling",
+    "explanation": "A single low C drones without a pulse, with a muted organ tone and a soft octave beneath it. The long, dark reverb blooms behind the steady hum like a reflection from a vaulted ceiling. Vault enlarges the space, Midnight darkens the note and its reflections, Stone adds low-end weight, and Still Air adds a faint breath and shimmer.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

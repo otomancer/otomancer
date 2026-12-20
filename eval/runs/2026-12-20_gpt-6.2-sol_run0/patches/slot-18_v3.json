@@ -1,0 +1,267 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Backwards Bark",
+    "tempo": 108,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 42
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 38,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 4
+      },
+      "oscB": {
+        "table": "pluck",
+        "position": 62,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 18
+      },
+      "noise": {
+        "level": 2,
+        "color": 55
+      },
+      "filter": {
+        "cutoff": 620,
+        "resonance": 29,
+        "morph": 16,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 2.8,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 130,
+        "decay": 22,
+        "sustain": 21,
+        "release": 28,
+        "velocity": 38
+      },
+      "modEnv": {
+        "attack": 124,
+        "decay": 21,
+        "sustain": 4,
+        "release": 22
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.9,
+        "sync": true,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.14,
+        "sync": true,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 28
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 27
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 16
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 23
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 13,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 235,
+          "sync": true,
+          "division": "1/8",
+          "feedback": 16,
+          "damping": 64,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 25,
+          "decay": 0.75,
+          "damping": 61,
+          "preDelay": 9,
+          "mix": 13
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Woodpecker",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 19
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Beetle Legs",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 22
+          },
+          {
+            "param": "noise.color",
+            "amount": 13
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Hollow Log",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 16
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Bark Curl",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.45
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 0.45
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 50,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 97,
+          "gate": 65,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 60,
+          "gate": 58,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 75,
+          "gate": 69,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 65,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 90,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 58,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 80,
+          "gate": 66,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a woodpecker and clicking beetles drumming a rhythm on hollow logs",
+    "explanation": "Hollow wooden knocks and dry beetle clicks keep their woody timbre, but the movement is reversed: each hit swells into a sharp tick instead of striking and ringing out. A seven-step loop gives those backward strokes an even pulse that slips against a four-square beat. Woodpecker hardens the pitched tick, Beetle Legs brings up the scratch and stereo motion, Hollow Log deepens the woody resonance, and Bark Curl stretches the swell and adds a short echo.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

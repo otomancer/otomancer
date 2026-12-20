@@ -16,64 +16,72 @@
       "family": "pad-texture",
       "brief": "evolving wavetable texture",
       "pattern": null,
-      "slug": null,
-      "prompt": "a shifting mosaic of colours slowly melting into new shapes"
+      "slug": "melting-mosaic",
+      "prompt": "a shifting mosaic of colours slowly melting into new shapes",
+      "freezeOnRelease": true
     },
     {
       "slot": 3,
       "family": "pad-texture",
       "brief": "warm analog string pad",
       "pattern": null,
-      "slug": null,
-      "prompt": "soft strings swelling in a candle-lit old theatre"
+      "slug": "candlelit-bow-pulses",
+      "prompt": "soft strings swelling in a candle-lit old theatre",
+      "freezeOnRelease": true
     },
     {
       "slot": 4,
       "family": "pad-texture",
       "brief": "dark cathedral drone",
       "pattern": "drone",
-      "slug": null,
-      "prompt": "a dark cathedral at night, one low note humming forever under the vaulted ceiling"
+      "slug": "breathing-vault",
+      "prompt": "a dark cathedral at night, one low note humming forever under the vaulted ceiling",
+      "freezeOnRelease": true
     },
     {
       "slot": 5,
       "family": "pad-texture",
       "brief": "breathing wind-and-noise texture",
       "pattern": null,
-      "slug": null,
-      "prompt": "wind breathing through dry grass on a wide plain"
+      "slug": "dry-grass-wind",
+      "prompt": "wind breathing through dry grass on a wide plain",
+      "freezeOnRelease": true
     },
     {
       "slot": 6,
       "family": "pad-texture",
       "brief": "glassy FM pad with bell overtones",
       "pattern": null,
-      "slug": null,
-      "prompt": "a crystal chandelier ringing softly in an empty ballroom at midnight"
+      "slug": "midnight-chandelier",
+      "prompt": "a crystal chandelier ringing softly in an empty ballroom at midnight",
+      "freezeOnRelease": true
     },
     {
       "slot": 7,
       "family": "pad-texture",
       "brief": "alien landscape, slow LFOs",
       "pattern": null,
-      "slug": null,
-      "prompt": "a strange planet of drifting lights and slowly spinning spores"
+      "slug": "sporelight-planet",
+      "prompt": "a strange planet of drifting lights and slowly spinning spores",
+      "freezeOnRelease": true
     },
     {
       "slot": 8,
       "family": "pad-texture",
       "brief": "vocal pad, filter moving between vowels",
       "pattern": null,
-      "slug": null,
-      "prompt": "a faraway choir whispering changing vowels behind a curtain of mist"
+      "slug": "choir-behind-mist",
+      "prompt": "a faraway choir whispering changing vowels behind a curtain of mist",
+      "freezeOnRelease": true
     },
     {
       "slot": 9,
       "family": "pad-texture",
       "brief": "cloud of delay and reverb",
       "pattern": "drone",
-      "slug": null,
-      "prompt": "a soft cloud swallowing every sound and giving it back from far away"
+      "slug": "cloud-bells",
+      "prompt": "a soft cloud swallowing every sound and giving it back from far away",
+      "freezeOnRelease": true
     },
     {
       "slot": 10,
@@ -89,40 +97,45 @@
       "family": "bass-lead",
       "brief": "aggressive sync lead",
       "pattern": null,
-      "slug": null,
-      "prompt": "a sharp screaming lead that slices through the sky like a blade"
+      "slug": "cathedral-slash",
+      "prompt": "a sharp screaming lead that slices through the sky like a blade",
+      "freezeOnRelease": true
     },
     {
       "slot": 12,
       "family": "bass-lead",
       "brief": "deep sub bass",
       "pattern": null,
-      "slug": null,
-      "prompt": "a deep pure rumble that shakes the walls, felt more than heard"
+      "slug": "foundation-rumble",
+      "prompt": "a deep pure rumble that shakes the walls, felt more than heard",
+      "freezeOnRelease": true
     },
     {
       "slot": 13,
       "family": "bass-lead",
       "brief": "acid bass sequence",
       "pattern": "sequence",
-      "slug": null,
-      "prompt": "a squelchy hypnotic low groove winding through a dark warehouse at 3am"
+      "slug": "concrete-afterhours",
+      "prompt": "a squelchy hypnotic low groove winding through a dark warehouse at 3am",
+      "freezeOnRelease": true
     },
     {
       "slot": 14,
       "family": "bass-lead",
       "brief": "mono lead with glide (`legato`)",
       "pattern": null,
-      "slug": null,
-      "prompt": "a single lonely whistle sliding from note to note across a quiet valley"
+      "slug": "lone-valley-whistle",
+      "prompt": "a single lonely whistle sliding from note to note across a quiet valley",
+      "freezeOnRelease": true
     },
     {
       "slot": 15,
       "family": "plucked-percussive",
       "brief": "glassy pluck",
-      "pattern": null,
-      "slug": null,
-      "prompt": "tiny glass beads dropped one by one on a stone floor"
+      "pattern": "sequence",
+      "slug": "glass-on-stone",
+      "prompt": "tiny glass beads dropped one by one on a stone floor",
+      "freezeOnRelease": true
     },
     {
       "slot": 16,
@@ -138,24 +151,27 @@
       "family": "plucked-percussive",
       "brief": "FM bell",
       "pattern": null,
-      "slug": null,
-      "prompt": "a heavy temple bell struck once, its shimmer fading slowly"
+      "slug": "breathing-temple-bell",
+      "prompt": "a heavy temple bell struck once, its shimmer fading slowly",
+      "freezeOnRelease": true
     },
     {
       "slot": 18,
       "family": "plucked-percussive",
       "brief": "percussive sequence of clicks and wood",
       "pattern": "sequence",
-      "slug": null,
-      "prompt": "a woodpecker and clicking beetles drumming a rhythm on hollow logs"
+      "slug": "hollow-log-drummers",
+      "prompt": "a woodpecker and clicking beetles drumming a rhythm on hollow logs",
+      "freezeOnRelease": true
     },
     {
       "slot": 19,
       "family": "plucked-percussive",
       "brief": "harp arpeggio",
       "pattern": "arp",
-      "slug": null,
-      "prompt": "a harp played by moonlight, notes climbing and falling in slow waves"
+      "slug": "moonlit-harp",
+      "prompt": "a harp played by moonlight, notes climbing and falling in slow waves",
+      "freezeOnRelease": true
     },
     {
       "slot": 20,
@@ -171,32 +187,36 @@
       "family": "fx",
       "brief": "riser / sweep",
       "pattern": null,
-      "slug": null,
-      "prompt": "a huge whoosh sweeping upward, building tension until it breaks"
+      "slug": "pressure-break",
+      "prompt": "a huge whoosh sweeping upward, building tension until it breaks",
+      "freezeOnRelease": true
     },
     {
       "slot": 22,
       "family": "fx",
       "brief": "underwater bubbles, steps with probability",
       "pattern": "sequence",
-      "slug": null,
-      "prompt": "bubbles popping at random as they rise from the dark deep"
+      "slug": "deepwater-bubbles",
+      "prompt": "bubbles popping at random as they rise from the dark deep",
+      "freezeOnRelease": true
     },
     {
       "slot": 23,
       "family": "fx",
       "brief": "sci-fi alarm",
-      "pattern": null,
-      "slug": null,
-      "prompt": "a spaceship alarm blaring red warnings down long corridors"
+      "pattern": "sequence",
+      "slug": "corridor-distress-code",
+      "prompt": "a spaceship alarm blaring red warnings down long corridors",
+      "freezeOnRelease": true
     },
     {
       "slot": 24,
       "family": "fx",
       "brief": "distant rain and thunder",
       "pattern": "drone",
-      "slug": null,
-      "prompt": "distant thunder rolling over a rainy field at dusk"
+      "slug": "distant-thunder",
+      "prompt": "distant thunder rolling over a rainy field at dusk",
+      "freezeOnRelease": true
     }
   ]
 }

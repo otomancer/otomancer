@@ -1,0 +1,324 @@
+{
+  "id": "factory:hollow-log-drummers",
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Hollow Log Drummers",
+    "tempo": 116,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -1.9,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 47
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 2
+      },
+      "oscB": {
+        "table": "pluck",
+        "position": 58,
+        "octave": 2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 6
+      },
+      "noise": {
+        "level": 4,
+        "color": 38
+      },
+      "filter": {
+        "cutoff": 1850,
+        "resonance": 31,
+        "morph": 18,
+        "slope": "12db",
+        "keytrack": 28,
+        "envAmount": 1.4,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 105,
+        "sustain": 0,
+        "release": 42,
+        "velocity": 58
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 12,
+        "sustain": 0,
+        "release": 9
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 7,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.24,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 26
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 39
+        },
+        {
+          "source": "note",
+          "destination": "osc-b-level",
+          "amount": 35
+        },
+        {
+          "source": "note",
+          "destination": "osc-a-level",
+          "amount": -37
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 17
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 23
+        },
+        "chorus": {
+          "rate": 0.6,
+          "depth": 10,
+          "mix": 0
+        },
+        "delay": {
+          "time": 100,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 8,
+          "damping": 72,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 19,
+          "decay": 0.43,
+          "damping": 67,
+          "preDelay": 5,
+          "mix": 10
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Woodpecker",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 6
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.24
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Beetles",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 11
+          },
+          {
+            "param": "noise.color",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Hollow Log",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 16
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 17
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 0.38
+          }
+        ]
+      },
+      {
+        "name": "Forest Floor",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.panSpread",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/32",
+      "swing": 7,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 91,
+          "gate": 82,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 70,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 22,
+          "velocity": 50,
+          "gate": 32,
+          "probability": 96
+        },
+        {
+          "offset": 24,
+          "velocity": 39,
+          "gate": 26,
+          "probability": 77
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -3,
+          "velocity": 94,
+          "gate": 94,
+          "probability": 100
+        },
+        {
+          "offset": -3,
+          "velocity": 80,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 89,
+          "gate": 85,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 54,
+          "gate": 36,
+          "probability": 100
+        },
+        {
+          "offset": 24,
+          "velocity": 46,
+          "gate": 28,
+          "probability": 88
+        },
+        {
+          "offset": 21,
+          "velocity": 38,
+          "gate": 27,
+          "probability": 66
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a woodpecker and clicking beetles drumming a rhythm on hollow logs",
+    "explanation": "Rapid low knocks have a short, hollow ring, and higher beetle clicks answer in the gaps. Woodpecker sharpens and shortens the strikes, while Beetles brings the higher ticks forward. Hollow Log makes the body ring longer, and Forest Floor spreads the insects out and adds a little space around them."
+  }
+}

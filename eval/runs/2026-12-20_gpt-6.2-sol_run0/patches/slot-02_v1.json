@@ -1,0 +1,238 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Melting Mosaic",
+    "tempo": 66,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 65
+      },
+      "oscA": {
+        "table": "spectral-swell",
+        "position": 46,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 76,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 35
+      },
+      "noise": {
+        "level": 3,
+        "color": 18
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 21,
+        "morph": 12,
+        "slope": "12db",
+        "keytrack": 36,
+        "envAmount": 1.1,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 1800,
+        "decay": 4800,
+        "sustain": 84,
+        "release": 4800,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 4200,
+        "decay": 6800,
+        "sustain": 52,
+        "release": 4200
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1",
+        "retrigger": false,
+        "fadeIn": 1800
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.045,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 26
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 31
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-level",
+          "amount": -15
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 7
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 12
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 28,
+          "mix": 19
+        },
+        "delay": {
+          "time": 690,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 21,
+          "damping": 58,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 72,
+          "decay": 6.5,
+          "damping": 46,
+          "preDelay": 26,
+          "mix": 28
+        },
+        "tone": {
+          "tilt": 0.3
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Pigment",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 15
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Glass Tiles",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 23
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 10
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Melt",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 9
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 10
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "New Shapes",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 18
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 15
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 48,
+      "chord": [
+        0,
+        7,
+        14,
+        16
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a shifting mosaic of colours slowly melting into new shapes",
+    "explanation": "A held chord gives each note a slightly different hue, while slow wavetable sweeps bring glassy flecks forward and let them dissolve back into the chord. Pigment brightens the palette, and Glass Tiles makes the glass layer stand out. Melt softens the edges with longer fades and more reverb, while New Shapes makes the shifts in timbre wider.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

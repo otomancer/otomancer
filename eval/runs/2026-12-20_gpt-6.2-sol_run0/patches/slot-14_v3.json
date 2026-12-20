@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Valley Whistle",
+    "tempo": 66,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 310,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 22,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 3,
+        "color": 28
+      },
+      "filter": {
+        "cutoff": 2700,
+        "resonance": 12,
+        "morph": 14,
+        "slope": "12db",
+        "keytrack": 65,
+        "envAmount": 0.2,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 125,
+        "decay": 780,
+        "sustain": 78,
+        "release": 460,
+        "velocity": 28
+      },
+      "modEnv": {
+        "attack": 45,
+        "decay": 350,
+        "sustain": 0,
+        "release": 220
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4.2,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 480
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.22,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.42
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-pitch",
+          "amount": 0.23
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 7
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "osc-a-pitch",
+          "amount": 0.7
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.2,
+          "depth": 10,
+          "mix": 0
+        },
+        "delay": {
+          "time": 690,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 21,
+          "damping": 68,
+          "pingPong": false,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 84,
+          "decay": 5.6,
+          "damping": 62,
+          "preDelay": 63,
+          "mix": 28
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Valley",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Far Ridge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.time",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -16
+          }
+        ]
+      },
+      {
+        "name": "Cold Breath",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 7
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 4
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 0.65
+          }
+        ]
+      },
+      {
+        "name": "Winding Path",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 22
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 0.65
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 74,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 74,
+          "gate": 138,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 65,
+          "gate": 128,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 60,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 100,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 62,
+          "gate": 140,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 56,
+          "gate": 105,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 50,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a single lonely whistle sliding from note to note across a quiet valley",
+    "explanation": "A single breath-edged whistle stays centered while its soft echoes recede into the valley. Instead of an even, continuous slide, it follows a slow call with tied bends, sudden changes of direction, and whole beats of silence. Valley deepens the space, Far Ridge pushes the echoes farther back, Cold Breath adds air and vibrato, and Winding Path lengthens the slides and lets the pitch wander.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

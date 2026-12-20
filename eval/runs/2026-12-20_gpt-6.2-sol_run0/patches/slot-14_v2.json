@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Glass Valley Whistle",
+    "tempo": 68,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 280,
+        "level": -16,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 17,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 75,
+        "fm": 4
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 15
+      },
+      "filter": {
+        "cutoff": 1450,
+        "resonance": 24,
+        "morph": 7,
+        "slope": "12db",
+        "keytrack": 70,
+        "envAmount": 0.35,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 85,
+        "decay": 880,
+        "sustain": 78,
+        "release": 460,
+        "velocity": 32
+      },
+      "modEnv": {
+        "attack": 115,
+        "decay": 720,
+        "sustain": 25,
+        "release": 430
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4.1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 740
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.11,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.24
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.24
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 3
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 530,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 20,
+          "damping": 68,
+          "pingPong": false,
+          "mix": 11
+        },
+        "reverb": {
+          "size": 84,
+          "decay": 5.8,
+          "damping": 67,
+          "preDelay": 58,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Valley",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Longing",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 21
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 0.19
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 0.19
+          }
+        ]
+      },
+      {
+        "name": "Far Ridge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.tone.tilt",
+            "amount": -18
+          },
+          {
+            "param": "voice.level",
+            "amount": -12
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Clear Air",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 12
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 7
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a single lonely whistle sliding from note to note across a quiet valley",
+    "explanation": "Instead of a breath-driven whistle, a glass wavetable with a touch of FM gives the single voice a faint crystalline ring. Overlap notes to slide between them without restarting the envelope; a delayed vibrato and a soft echo let the line hang in the quiet. Valley extends the reflections, Longing lengthens the glide and deepens the vibrato, Far Ridge makes the voice softer and darker, and Clear Air brings out the glassy overtones.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Glass Throat",
+    "tempo": 124,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 46,
+        "level": -12,
+        "bendRange": 12,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 58,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 84,
+        "fm": 19
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 28,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 42
+      },
+      "filter": {
+        "cutoff": 2450,
+        "resonance": 36,
+        "morph": 27,
+        "slope": "12db",
+        "keytrack": 55,
+        "envAmount": 0.9,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 225,
+        "sustain": 87,
+        "release": 105,
+        "velocity": 30
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 145,
+        "sustain": 12,
+        "release": 95
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 6.2,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 320
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.45,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.8
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.8
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 16
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "osc-a-position",
+          "amount": 24
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "fm",
+          "amount": 17
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 3
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 24,
+          "mix": 38
+        },
+        "chorus": {
+          "rate": 0.35,
+          "depth": 18,
+          "mix": 0
+        },
+        "delay": {
+          "time": 280,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 19,
+          "damping": 54,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 62,
+          "decay": 2.4,
+          "damping": 56,
+          "preDelay": 39,
+          "mix": 11
+        },
+        "tone": {
+          "tilt": 1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Honed Edge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 20
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Scream",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 20
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 0.65
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 0.65
+          },
+          {
+            "param": "lfo1.fadeIn",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "name": "Sky Trail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Blade Sweep",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 5
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 8
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a sharp screaming lead that slices through the sky like a blade",
+    "explanation": "Instead of a bright saw stack, this sharp lead gets its scream from a choir wavetable phase-modulated by a silent glass oscillator. Honed Edge brings out the metallic bite, while Scream shifts the vowel and deepens the delayed vibrato. Sky Trail leaves a stereo wake behind the dry note, and Blade Sweep lengthens the legato slides and sharpens the initial sweep.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Breaking Ascent",
+    "tempo": 88,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "spectral-swell",
+        "position": 20,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 20,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 10,
+        "octave": -2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 62,
+        "color": -12
+      },
+      "filter": {
+        "cutoff": 115,
+        "resonance": 39,
+        "morph": 36,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 6.4,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 5400,
+        "decay": 230,
+        "sustain": 0,
+        "release": 170,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 5500,
+        "decay": 380,
+        "sustain": 0,
+        "release": 220
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 5.6,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 2200
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.31,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 54
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 36
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 29
+        },
+        {
+          "source": "mod-env",
+          "destination": "filter-resonance",
+          "amount": 23
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 2.4
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 15
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 22,
+          "mix": 38
+        },
+        "chorus": {
+          "rate": 0.27,
+          "depth": 48,
+          "mix": 36
+        },
+        "delay": {
+          "time": 360,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 19,
+          "damping": 63,
+          "pingPong": true,
+          "mix": 6
+        },
+        "reverb": {
+          "size": 91,
+          "decay": 4.2,
+          "damping": 49,
+          "preDelay": 31,
+          "mix": 29
+        },
+        "tone": {
+          "tilt": 0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Ascent",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 18
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 18
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Pressure",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": 20
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 24
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Air Wall",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 15
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Break",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -1
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a huge whoosh sweeping upward, building tension until it breaks",
+    "explanation": "Hold one note: a low rush of air sweeps upward for about five and a half seconds, sharpening into a bright crest before the dry sound abruptly gives way to reverb. Ascent stretches and raises the sweep, while Pressure makes the crest more resonant and rougher. Air Wall makes the rush fuller and wider, and Break sharpens the cutoff while leaving a longer tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

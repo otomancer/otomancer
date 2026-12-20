@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Snap Mosaic",
+    "tempo": 140,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 42
+      },
+      "oscA": {
+        "table": "vowels",
+        "position": 46,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 74,
+        "fm": 7
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 38,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 28
+      },
+      "noise": {
+        "level": 2,
+        "color": 35
+      },
+      "filter": {
+        "cutoff": 2600,
+        "resonance": 22,
+        "morph": 12,
+        "slope": "12db",
+        "keytrack": 40,
+        "envAmount": 0.85,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 155,
+        "sustain": 24,
+        "release": 85,
+        "velocity": 47
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 72,
+        "sustain": 0,
+        "release": 65
+      },
+      "lfo1": {
+        "shape": "square",
+        "rate": 4,
+        "sync": true,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sample-hold",
+        "rate": 1,
+        "sync": true,
+        "division": "1/4"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 23
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 28
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-morph",
+          "amount": 10
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 20
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 15,
+          "mix": 8
+        },
+        "delay": {
+          "time": 321,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 22,
+          "damping": 55,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 42,
+          "decay": 1.7,
+          "damping": 48,
+          "preDelay": 18,
+          "mix": 15
+        },
+        "tone": {
+          "tilt": 0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Tesserae",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 20
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Prism",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 19
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Molten Edges",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.5
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 1.2
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Shards",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": 28
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 60,
+      "chord": [
+        0,
+        3,
+        7,
+        10,
+        14
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 9,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 67,
+          "gate": 32,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 81,
+          "gate": 52,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 44,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 57,
+          "gate": 28,
+          "probability": 100
+        },
+        {
+          "offset": -12,
+          "velocity": 76,
+          "gate": 65,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 64,
+          "gate": 30,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a shifting mosaic of colours slowly melting into new shapes",
+    "explanation": "Vowel and glass tones keep the mosaic colorful, but instead of melting slowly, the tiles snap into new shapes in clipped sixteenths as stepped LFOs switch their timbres. Tesserae makes the color jumps more pronounced, and Prism brings forward the bright glass layer. Molten Edges softens the attacks and lets the tiles overlap, while Shards scatters them across the stereo field in short echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

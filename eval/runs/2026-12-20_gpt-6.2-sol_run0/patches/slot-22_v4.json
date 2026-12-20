@@ -1,0 +1,321 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Close-Miked Bubbles",
+    "tempo": 87,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 12,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 86,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 8,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 22
+      },
+      "noise": {
+        "level": 1,
+        "color": -45
+      },
+      "filter": {
+        "cutoff": 980,
+        "resonance": 30,
+        "morph": 6,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 1.25,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 9,
+        "decay": 135,
+        "sustain": 0,
+        "release": 65,
+        "velocity": 72
+      },
+      "modEnv": {
+        "attack": 35,
+        "decay": 48,
+        "sustain": 0,
+        "release": 45
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 2.3,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.31,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 20
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 14
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-level",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.2,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 110,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 0,
+          "damping": 70,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 4,
+          "decay": 0.24,
+          "damping": 85,
+          "preDelay": 0,
+          "mix": 2
+        },
+        "tone": {
+          "tilt": -2.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Buoyancy",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 0.15
+          }
+        ]
+      },
+      {
+        "name": "Pressure",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 27
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -2.5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "Burst",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 12
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.4
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Bubble Trail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.panSpread",
+            "amount": 26
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 19
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 41,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 8,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 61,
+          "gate": 84,
+          "probability": 83
+        },
+        {
+          "offset": 3,
+          "velocity": 40,
+          "gate": 67,
+          "probability": 29
+        },
+        {
+          "offset": 5,
+          "velocity": 73,
+          "gate": 79,
+          "probability": 66
+        },
+        {
+          "offset": 5,
+          "velocity": 0,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 47,
+          "gate": 73,
+          "probability": 51
+        },
+        {
+          "offset": 8,
+          "velocity": 88,
+          "gate": 71,
+          "probability": 64
+        },
+        {
+          "offset": 10,
+          "velocity": 52,
+          "gate": 65,
+          "probability": 38
+        },
+        {
+          "offset": 12,
+          "velocity": 75,
+          "gate": 82,
+          "probability": 74
+        },
+        {
+          "offset": 2,
+          "velocity": 50,
+          "gate": 78,
+          "probability": 58
+        },
+        {
+          "offset": 4,
+          "velocity": 66,
+          "gate": 75,
+          "probability": 42
+        },
+        {
+          "offset": 7,
+          "velocity": 57,
+          "gate": 68,
+          "probability": 43
+        },
+        {
+          "offset": 9,
+          "velocity": 0,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 83,
+          "gate": 76,
+          "probability": 69
+        },
+        {
+          "offset": 12,
+          "velocity": 49,
+          "gate": 66,
+          "probability": 33
+        },
+        {
+          "offset": 15,
+          "velocity": 71,
+          "gate": 74,
+          "probability": 55
+        },
+        {
+          "offset": 17,
+          "velocity": 78,
+          "gate": 79,
+          "probability": 63
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "bubbles popping at random as they rise from the dark deep",
+    "explanation": "Low, rounded blips bend upward into little snaps, and the rising sequence randomly skips notes so the pops come in uneven clusters. Instead of an echoing underwater space, the sound is almost bone-dry, as if a microphone were right beside each bubble. Buoyancy stretches the upward bend, Pressure adds darker low end, Burst sharpens the snap, and Bubble Trail spreads the pops across the stereo field.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

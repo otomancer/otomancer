@@ -1,0 +1,273 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Dusk Thunder Tread",
+    "tempo": 76,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sub",
+        "position": 26,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 62,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "noise-band",
+        "position": 30,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 24
+      },
+      "noise": {
+        "level": 42,
+        "color": -46
+      },
+      "filter": {
+        "cutoff": 620,
+        "resonance": 13,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 0.8,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 36,
+        "decay": 280,
+        "sustain": 72,
+        "release": 185,
+        "velocity": 54
+      },
+      "modEnv": {
+        "attack": 12,
+        "decay": 230,
+        "sustain": 12,
+        "release": 190
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 2,
+        "sync": true,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": true,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 19
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 16
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 18,
+          "mix": 46
+        },
+        "chorus": {
+          "rate": 0.2,
+          "depth": 18,
+          "mix": 9
+        },
+        "delay": {
+          "time": 380,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 22,
+          "damping": 83,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 87,
+          "decay": 5.4,
+          "damping": 82,
+          "preDelay": 28,
+          "mix": 33
+        },
+        "tone": {
+          "tilt": -3.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Thunderhead",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 21
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Rain Curtain",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 24
+          },
+          {
+            "param": "oscB.level",
+            "amount": 12
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Far Field",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "Dusk",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -1.5
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": -4
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 66,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 40,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 66,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 72,
+          "gate": 61,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 42,
+          "gate": 46,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 58,
+          "gate": 54,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "distant thunder rolling over a rainy field at dusk",
+    "explanation": "Low rumble and muffled rain keep the sound of a distant storm, but instead of rolling freely, the thunder repeats in two measured groups of three pulses. Thunderhead adds weight and grit, while Rain Curtain brings the rain hiss forward. Far Field pushes the sound into a darker, longer tail, and Dusk dims the impact while making the pulse more pronounced.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

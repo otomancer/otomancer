@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Beads in the Vault",
+    "tempo": 74,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -16,
+        "bendRange": 2,
+        "drift": 0.5,
+        "panSpread": 14
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 74,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 24,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 18
+      },
+      "noise": {
+        "level": 2,
+        "color": 30
+      },
+      "filter": {
+        "cutoff": 4600,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 0.85,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 165,
+        "sustain": 0,
+        "release": 110,
+        "velocity": 78
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 23,
+        "sustain": 0,
+        "release": 22
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.3,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 13
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 18
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 13
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 10
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 23,
+          "mix": 8
+        },
+        "delay": {
+          "time": 680,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 48,
+          "damping": 32,
+          "pingPong": true,
+          "mix": 25
+        },
+        "reverb": {
+          "size": 96,
+          "decay": 12,
+          "damping": 33,
+          "preDelay": 76,
+          "mix": 43
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Glass",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 13
+          },
+          {
+            "param": "oscA.position",
+            "amount": 14
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Stone",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 20
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Bead Trail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Vault",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 36
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 77,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 25,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 69,
+          "gate": 22,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": -1,
+          "velocity": 79,
+          "gate": 23,
+          "probability": 100
+        },
+        {
+          "offset": 1,
+          "velocity": 62,
+          "gate": 21,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 74,
+          "gate": 24,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 20,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "tiny glass beads dropped one by one on a stone floor",
+    "explanation": "Each bead lands with a short glass tick and a lower knock from the stone, with pauses between drops. Instead of staying close to the floor, the sound ricochets across a cavernous stereo space and hangs there for twelve seconds. Glass sharpens the tick, Stone brings out the knock, Bead Trail adds ricochets, and Vault makes the distant tail longer and louder.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

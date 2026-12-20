@@ -1,0 +1,3004 @@
+{
+  "prompts": [
+    {
+      "id": "slot-02",
+      "category": "english",
+      "language": "en",
+      "text": "a shifting mosaic of colours slowly melting into new shapes",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8580,
+            "cachedInputTokens": 5469,
+            "outputTokens": 882
+          },
+          "latencyMs": 10523,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-02_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -25.134,
+            "truePeakDbtp": -11.699,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8598,
+            "cachedInputTokens": 5469,
+            "outputTokens": 814
+          },
+          "latencyMs": 9824,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-02_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -15.317,
+            "truePeakDbtp": -3.789,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8599,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1031
+          },
+          "latencyMs": 12331,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-02_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -29.631,
+            "truePeakDbtp": -11.444,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8597,
+            "cachedInputTokens": 5469,
+            "outputTokens": 833
+          },
+          "latencyMs": 10151,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-02_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -28.804,
+            "truePeakDbtp": -14.103,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.723330052120798,
+        "fromFirst": {
+          "timbre": 0.6808874569477461,
+          "movement": 0.8241344066963794,
+          "space": 0.3196069612047751
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-03",
+      "category": "english",
+      "language": "en",
+      "text": "soft strings swelling in a candle-lit old theatre",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8579,
+            "cachedInputTokens": 5469,
+            "outputTokens": 830
+          },
+          "latencyMs": 9897,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-03_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -13.489,
+            "truePeakDbtp": -3.059,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8597,
+            "cachedInputTokens": 5469,
+            "outputTokens": 849
+          },
+          "latencyMs": 10163,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-03_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -14.146,
+            "truePeakDbtp": -3.241,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8598,
+            "cachedInputTokens": 5469,
+            "outputTokens": 799
+          },
+          "latencyMs": 9798,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-03_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -12.99,
+            "truePeakDbtp": -3.029,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8596,
+            "cachedInputTokens": 5469,
+            "outputTokens": 815
+          },
+          "latencyMs": 10059,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-03_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -15.037,
+            "truePeakDbtp": -4.039,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.6224920367301088,
+        "fromFirst": {
+          "timbre": 0.5745664721980968,
+          "movement": 0.5692932948091154,
+          "space": 0.39781277573326623
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-04",
+      "category": "english",
+      "language": "en",
+      "text": "a dark cathedral at night, one low note humming forever under the vaulted ceiling",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8585,
+            "cachedInputTokens": 5469,
+            "outputTokens": 877
+          },
+          "latencyMs": 10502,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-04_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -11.949,
+            "truePeakDbtp": -5.041,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8603,
+            "cachedInputTokens": 5469,
+            "outputTokens": 877
+          },
+          "latencyMs": 10894,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-04_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -21.409,
+            "truePeakDbtp": -9.653,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8604,
+            "cachedInputTokens": 5469,
+            "outputTokens": 810
+          },
+          "latencyMs": 10352,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-04_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -15.505,
+            "truePeakDbtp": -5.271,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8602,
+            "cachedInputTokens": 5469,
+            "outputTokens": 820
+          },
+          "latencyMs": 10526,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-04_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -14.573,
+            "truePeakDbtp": -9.922,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.6450891077877613,
+        "fromFirst": {
+          "timbre": 0.46741434910226287,
+          "movement": 0.722975061683146,
+          "space": 0.3320656460476667
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-05",
+      "category": "english",
+      "language": "en",
+      "text": "wind breathing through dry grass on a wide plain",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8579,
+            "cachedInputTokens": 5469,
+            "outputTokens": 883
+          },
+          "latencyMs": 10689,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-05_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -27.728,
+            "truePeakDbtp": -17.063,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8597,
+            "cachedInputTokens": 5469,
+            "outputTokens": 836
+          },
+          "latencyMs": 10484,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-05_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -19.505,
+            "truePeakDbtp": -8.519,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8598,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1003
+          },
+          "latencyMs": 12396,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-05_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -36.82,
+            "truePeakDbtp": -18.637,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8596,
+            "cachedInputTokens": 5469,
+            "outputTokens": 744
+          },
+          "latencyMs": 9815,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-05_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -20.456,
+            "truePeakDbtp": -11.837,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.7655125578404144,
+        "fromFirst": {
+          "timbre": 0.6428886250697694,
+          "movement": 1.020812562489356,
+          "space": 0.612119355733911
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-06",
+      "category": "english",
+      "language": "en",
+      "text": "a crystal chandelier ringing softly in an empty ballroom at midnight",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8581,
+            "cachedInputTokens": 5469,
+            "outputTokens": 789
+          },
+          "latencyMs": 9501,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-06_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -39.107,
+            "truePeakDbtp": -21.287,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8599,
+            "cachedInputTokens": 5469,
+            "outputTokens": 825
+          },
+          "latencyMs": 10234,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-06_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -32.547,
+            "truePeakDbtp": -13.528,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8600,
+            "cachedInputTokens": 5469,
+            "outputTokens": 914
+          },
+          "latencyMs": 11526,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-06_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -38.248,
+            "truePeakDbtp": -22.6,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8598,
+            "cachedInputTokens": 5469,
+            "outputTokens": 838
+          },
+          "latencyMs": 10697,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-06_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -37.489,
+            "truePeakDbtp": -20.634,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.556531065966366,
+        "fromFirst": {
+          "timbre": 0.47412338653996255,
+          "movement": 0.6263843552163221,
+          "space": 0.4652271169482145
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-07",
+      "category": "english",
+      "language": "en",
+      "text": "a strange planet of drifting lights and slowly spinning spores",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8580,
+            "cachedInputTokens": 5469,
+            "outputTokens": 847
+          },
+          "latencyMs": 10183,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-07_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -39.013,
+            "truePeakDbtp": -21.063,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8598,
+            "cachedInputTokens": 5469,
+            "outputTokens": 844
+          },
+          "latencyMs": 10190,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-07_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -19.01,
+            "truePeakDbtp": -6.725,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8599,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1092
+          },
+          "latencyMs": 13227,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-07_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -34.32,
+            "truePeakDbtp": -14.041,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8597,
+            "cachedInputTokens": 5469,
+            "outputTokens": 846
+          },
+          "latencyMs": 10680,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-07_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -35.507,
+            "truePeakDbtp": -15.881,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.727206480261627,
+        "fromFirst": {
+          "timbre": 0.3230080671795022,
+          "movement": 0.8858349432338746,
+          "space": 0.5504715961420052
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-08",
+      "category": "english",
+      "language": "en",
+      "text": "a faraway choir whispering changing vowels behind a curtain of mist",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8583,
+            "cachedInputTokens": 5469,
+            "outputTokens": 838
+          },
+          "latencyMs": 10104,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-08_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -27.386,
+            "truePeakDbtp": -14.57,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8601,
+            "cachedInputTokens": 5469,
+            "outputTokens": 831
+          },
+          "latencyMs": 10280,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-08_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -31.368,
+            "truePeakDbtp": -18.251,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8602,
+            "cachedInputTokens": 5469,
+            "outputTokens": 807
+          },
+          "latencyMs": 10371,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-08_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -26.321,
+            "truePeakDbtp": -14.408,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8600,
+            "cachedInputTokens": 5469,
+            "outputTokens": 798
+          },
+          "latencyMs": 10389,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-08_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -21.571,
+            "truePeakDbtp": -9.675,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.6907836388264329,
+        "fromFirst": {
+          "timbre": 0.6375970274835837,
+          "movement": 0.6110407528789785,
+          "space": 0.5188114189162473
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-09",
+      "category": "english",
+      "language": "en",
+      "text": "a soft cloud swallowing every sound and giving it back from far away",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8583,
+            "cachedInputTokens": 5469,
+            "outputTokens": 797
+          },
+          "latencyMs": 9692,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-09_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -14.701,
+            "truePeakDbtp": -6.376,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8601,
+            "cachedInputTokens": 5469,
+            "outputTokens": 809
+          },
+          "latencyMs": 10118,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-09_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -22.179,
+            "truePeakDbtp": -10.592,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8602,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1018
+          },
+          "latencyMs": 12653,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-09_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -25.892,
+            "truePeakDbtp": -12.088,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8600,
+            "cachedInputTokens": 5469,
+            "outputTokens": 799
+          },
+          "latencyMs": 10400,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-09_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -16.563,
+            "truePeakDbtp": -7.186,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.6602319735000466,
+        "fromFirst": {
+          "timbre": 0.6470098414393926,
+          "movement": 0.7704082365189737,
+          "space": 0.32834075001049934
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-11",
+      "category": "english",
+      "language": "en",
+      "text": "a sharp screaming lead that slices through the sky like a blade",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8582,
+            "cachedInputTokens": 5469,
+            "outputTokens": 831
+          },
+          "latencyMs": 10048,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-11_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -14.325,
+            "truePeakDbtp": -7.948,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8600,
+            "cachedInputTokens": 5469,
+            "outputTokens": 833
+          },
+          "latencyMs": 10270,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-11_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -29.02,
+            "truePeakDbtp": -19.776,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8601,
+            "cachedInputTokens": 5469,
+            "outputTokens": 830
+          },
+          "latencyMs": 10638,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-11_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -16.715,
+            "truePeakDbtp": -8.51,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8599,
+            "cachedInputTokens": 5469,
+            "outputTokens": 837
+          },
+          "latencyMs": 10727,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-11_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -19.607,
+            "truePeakDbtp": -11.014,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.6235484783662583,
+        "fromFirst": {
+          "timbre": 0.4765983649941561,
+          "movement": 0.6773462270703973,
+          "space": 0.5525583874635
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-12",
+      "category": "english",
+      "language": "en",
+      "text": "a deep pure rumble that shakes the walls, felt more than heard",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8584,
+            "cachedInputTokens": 5469,
+            "outputTokens": 783
+          },
+          "latencyMs": 9654,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-12_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -25.551,
+            "truePeakDbtp": -16.631,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8602,
+            "cachedInputTokens": 5469,
+            "outputTokens": 766
+          },
+          "latencyMs": 9987,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-12_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -34.443,
+            "truePeakDbtp": -27.165,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8603,
+            "cachedInputTokens": 5469,
+            "outputTokens": 824
+          },
+          "latencyMs": 10720,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-12_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -20.024,
+            "truePeakDbtp": -8.175,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8601,
+            "cachedInputTokens": 5469,
+            "outputTokens": 752
+          },
+          "latencyMs": 9994,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-12_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -20.93,
+            "truePeakDbtp": -13.552,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.37906267212285744,
+        "fromFirst": {
+          "timbre": 0.2751079611181974,
+          "movement": 0.3691208085167453,
+          "space": 0.28182845756790365
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-13",
+      "category": "english",
+      "language": "en",
+      "text": "a squelchy hypnotic low groove winding through a dark warehouse at 3am",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8587,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1188
+          },
+          "latencyMs": 14050,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-13_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -15.7,
+            "truePeakDbtp": -4.518,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8605,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1191
+          },
+          "latencyMs": 14233,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-13_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -19.514,
+            "truePeakDbtp": -8.896,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8606,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1147
+          },
+          "latencyMs": 14055,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-13_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -15.085,
+            "truePeakDbtp": -5.665,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8604,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1187
+          },
+          "latencyMs": 14965,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-13_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -19.483,
+            "truePeakDbtp": -7.87,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.5411311419720809,
+        "fromFirst": {
+          "timbre": 0.7207910727801556,
+          "movement": 0.2427070679277954,
+          "space": 0.3289403893903089
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-14",
+      "category": "english",
+      "language": "en",
+      "text": "a single lonely whistle sliding from note to note across a quiet valley",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8583,
+            "cachedInputTokens": 5469,
+            "outputTokens": 720
+          },
+          "latencyMs": 8868,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-14_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -15.343,
+            "truePeakDbtp": -8.665,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8601,
+            "cachedInputTokens": 5469,
+            "outputTokens": 837
+          },
+          "latencyMs": 10502,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-14_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -35.406,
+            "truePeakDbtp": -20.497,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8602,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1032
+          },
+          "latencyMs": 12827,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-14_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -23.153,
+            "truePeakDbtp": -13.8,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8600,
+            "cachedInputTokens": 5469,
+            "outputTokens": 790
+          },
+          "latencyMs": 10284,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-14_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -17.504,
+            "truePeakDbtp": -15.171,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.5025818639360015,
+        "fromFirst": {
+          "timbre": 0.37176253313370744,
+          "movement": 0.46404252756548214,
+          "space": 0.4131258317460133
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-15",
+      "category": "english",
+      "language": "en",
+      "text": "tiny glass beads dropped one by one on a stone floor",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8581,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1050
+          },
+          "latencyMs": 12351,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-15_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -41.373,
+            "truePeakDbtp": -17.809,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8599,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1018
+          },
+          "latencyMs": 12434,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-15_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -52.274,
+            "truePeakDbtp": -30.816,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8600,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1020
+          },
+          "latencyMs": 12601,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-15_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -31.921,
+            "truePeakDbtp": -22.46,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8598,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1005
+          },
+          "latencyMs": 12749,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-15_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -46.49,
+            "truePeakDbtp": -26.052,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.6350803484465286,
+        "fromFirst": {
+          "timbre": 0.5353719050083128,
+          "movement": 0.7152873358926539,
+          "space": 0.4860728266779397
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-17",
+      "category": "english",
+      "language": "en",
+      "text": "a heavy temple bell struck once, its shimmer fading slowly",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8581,
+            "cachedInputTokens": 5469,
+            "outputTokens": 813
+          },
+          "latencyMs": 9850,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-17_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -21.37,
+            "truePeakDbtp": -11.637,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8599,
+            "cachedInputTokens": 5469,
+            "outputTokens": 829
+          },
+          "latencyMs": 10307,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-17_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -17.082,
+            "truePeakDbtp": -4.14,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8600,
+            "cachedInputTokens": 5469,
+            "outputTokens": 808
+          },
+          "latencyMs": 10209,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-17_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -18.089,
+            "truePeakDbtp": -4.722,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8598,
+            "cachedInputTokens": 5469,
+            "outputTokens": 727
+          },
+          "latencyMs": 9584,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-17_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -20.747,
+            "truePeakDbtp": -5.53,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.5696468282880423,
+        "fromFirst": {
+          "timbre": 0.6667321030286414,
+          "movement": 0.6351946938642905,
+          "space": 0.4733720720479068
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-18",
+      "category": "english",
+      "language": "en",
+      "text": "a woodpecker and clicking beetles drumming a rhythm on hollow logs",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8585,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1155
+          },
+          "latencyMs": 13993,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-18_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -27.079,
+            "truePeakDbtp": -10.625,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8603,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1176
+          },
+          "latencyMs": 14268,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-18_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -38.179,
+            "truePeakDbtp": -16.12,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8604,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1013
+          },
+          "latencyMs": 12700,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-18_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -23.043,
+            "truePeakDbtp": -7.625,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8602,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1183
+          },
+          "latencyMs": 14731,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-18_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -31.766,
+            "truePeakDbtp": -15.36,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.6952288180805192,
+        "fromFirst": {
+          "timbre": 0.7864109999774839,
+          "movement": 0.6555682904635995,
+          "space": 0.5913299082544666
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-19",
+      "category": "english",
+      "language": "en",
+      "text": "a harp played by moonlight, notes climbing and falling in slow waves",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8584,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1020
+          },
+          "latencyMs": 12236,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-19_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -23.743,
+            "truePeakDbtp": -12.519,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8602,
+            "cachedInputTokens": 5469,
+            "outputTokens": 998
+          },
+          "latencyMs": 12283,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-19_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -23.662,
+            "truePeakDbtp": -12.388,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8603,
+            "cachedInputTokens": 5469,
+            "outputTokens": 823
+          },
+          "latencyMs": 10571,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-19_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -25.411,
+            "truePeakDbtp": -6.284,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8601,
+            "cachedInputTokens": 5469,
+            "outputTokens": 981
+          },
+          "latencyMs": 12522,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-19_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -22.07,
+            "truePeakDbtp": -9.794,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.7014033935338703,
+        "fromFirst": {
+          "timbre": 0.6727967554030144,
+          "movement": 0.6632057514028464,
+          "space": 0.5665129183206357
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-21",
+      "category": "english",
+      "language": "en",
+      "text": "a huge whoosh sweeping upward, building tension until it breaks",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8582,
+            "cachedInputTokens": 5469,
+            "outputTokens": 817
+          },
+          "latencyMs": 9894,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-21_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -40.218,
+            "truePeakDbtp": -25.733,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8600,
+            "cachedInputTokens": 5469,
+            "outputTokens": 829
+          },
+          "latencyMs": 10302,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-21_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -20.5,
+            "truePeakDbtp": -9.523,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8601,
+            "cachedInputTokens": 5469,
+            "outputTokens": 894
+          },
+          "latencyMs": 11323,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-21_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -39.527,
+            "truePeakDbtp": -24.928,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8599,
+            "cachedInputTokens": 5469,
+            "outputTokens": 812
+          },
+          "latencyMs": 10464,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-21_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -28.891,
+            "truePeakDbtp": -19.829,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.7091833843746554,
+        "fromFirst": {
+          "timbre": 0.5081381047577113,
+          "movement": 0.6197337378118795,
+          "space": 0.7041741468947609
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-22",
+      "category": "english",
+      "language": "en",
+      "text": "bubbles popping at random as they rise from the dark deep",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8581,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1045
+          },
+          "latencyMs": 12404,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-22_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -30.037,
+            "truePeakDbtp": -10.518,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8599,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1174
+          },
+          "latencyMs": 14054,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-22_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -29.965,
+            "truePeakDbtp": -12.682,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8600,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1016
+          },
+          "latencyMs": 12915,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-22_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -27.716,
+            "truePeakDbtp": -9.02,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8598,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1160
+          },
+          "latencyMs": 14692,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-22_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -28.012,
+            "truePeakDbtp": -11.192,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.5938867755459555,
+        "fromFirst": {
+          "timbre": 0.5751441932981998,
+          "movement": 0.5298136296956147,
+          "space": 0.47589652823535056
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-23",
+      "category": "english",
+      "language": "en",
+      "text": "a spaceship alarm blaring red warnings down long corridors",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8580,
+            "cachedInputTokens": 5469,
+            "outputTokens": 924
+          },
+          "latencyMs": 11068,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-23_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -25.606,
+            "truePeakDbtp": -15.7,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8598,
+            "cachedInputTokens": 5469,
+            "outputTokens": 1034
+          },
+          "latencyMs": 12373,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-23_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -24.15,
+            "truePeakDbtp": -11.473,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8599,
+            "cachedInputTokens": 5469,
+            "outputTokens": 982
+          },
+          "latencyMs": 12068,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-23_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -25.302,
+            "truePeakDbtp": -15.182,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8597,
+            "cachedInputTokens": 5469,
+            "outputTokens": 877
+          },
+          "latencyMs": 11063,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-23_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -22.039,
+            "truePeakDbtp": -14.645,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.6988811549695778,
+        "fromFirst": {
+          "timbre": 0.8859619077219201,
+          "movement": 0.6801302818151541,
+          "space": 0.44900971774710147
+        },
+        "noise": null
+      }
+    },
+    {
+      "id": "slot-24",
+      "category": "english",
+      "language": "en",
+      "text": "distant thunder rolling over a rainy field at dusk",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8579,
+            "cachedInputTokens": 5469,
+            "outputTokens": 870
+          },
+          "latencyMs": 10678,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-24_v1",
+          "corrections": [],
+          "render": {
+            "lufs": -26.257,
+            "truePeakDbtp": -12.559,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": false
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8597,
+            "cachedInputTokens": 5469,
+            "outputTokens": 830
+          },
+          "latencyMs": 10411,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-24_v2",
+          "corrections": [],
+          "render": {
+            "lufs": -22.544,
+            "truePeakDbtp": -10.768,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8598,
+            "cachedInputTokens": 5469,
+            "outputTokens": 887
+          },
+          "latencyMs": 11419,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-24_v3",
+          "corrections": [],
+          "render": {
+            "lufs": -23.248,
+            "truePeakDbtp": -7.74,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "attemptFailures": [],
+          "retries": 0,
+          "unconstrained": false,
+          "usage": {
+            "inputTokens": 8596,
+            "cachedInputTokens": 5469,
+            "outputTokens": 756
+          },
+          "latencyMs": 10108,
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "slot-24_v4",
+          "corrections": [],
+          "render": {
+            "lufs": -20.84,
+            "truePeakDbtp": -11.35,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          },
+          "language": {
+            "pass": true,
+            "identified": "en",
+            "scriptOk": true
+          }
+        }
+      ],
+      "repeat": null,
+      "distinctness": {
+        "meanPairwise": 0.7797888937273537,
+        "fromFirst": {
+          "timbre": 0.6824566434991188,
+          "movement": 0.8999082604973059,
+          "space": 0.6943833267646013
+        },
+        "noise": null
+      }
+    }
+  ]
+}

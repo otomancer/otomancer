@@ -1,0 +1,241 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Undertow Break",
+    "tempo": 94,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "spectral-swell",
+        "position": 42,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 28,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 15,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 14
+      },
+      "noise": {
+        "level": 76,
+        "color": -15
+      },
+      "filter": {
+        "cutoff": 2300,
+        "resonance": 38,
+        "morph": 42,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": -5,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 1750,
+        "decay": 480,
+        "sustain": 0,
+        "release": 130,
+        "velocity": 15
+      },
+      "modEnv": {
+        "attack": 1900,
+        "decay": 190,
+        "sustain": 100,
+        "release": 160
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 1.4,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 350
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.55,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "lfo1-rate",
+          "amount": 72
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 10
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 24
+        },
+        {
+          "source": "mod-env",
+          "destination": "filter-resonance",
+          "amount": 27
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": -32
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 22
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 22,
+          "mix": 31
+        },
+        "chorus": {
+          "rate": 0.27,
+          "depth": 55,
+          "mix": 37
+        },
+        "delay": {
+          "time": 290,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 23,
+          "damping": 68,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 91,
+          "decay": 4.8,
+          "damping": 58,
+          "preDelay": 28,
+          "mix": 28
+        },
+        "tone": {
+          "tilt": -1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Undertow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": -12
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": -12
+          },
+          {
+            "param": "oscB.level",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Tension",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 18
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Break",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -1.8
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 28
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Afterwash",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 13
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 96,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 1,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a huge whoosh sweeping upward, building tension until it breaks",
+    "explanation": "Instead of rising, this huge whoosh dives in pitch and brightness as it swells. Its flutter accelerates near the bottom, then the dry sound cuts away and leaves a wash in the space between swells. Undertow deepens the dive, Tension intensifies the flutter, Break sharpens the cutoff with a shorter decay and more grit, and Afterwash lengthens the tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

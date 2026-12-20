@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Close Mist Choir",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 26
+      },
+      "oscA": {
+        "table": "vowels",
+        "position": 46,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 68,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "choir",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 35
+      },
+      "noise": {
+        "level": 12,
+        "color": 15
+      },
+      "filter": {
+        "cutoff": 3100,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 18,
+        "envAmount": 0.25,
+        "velocity": 0.1
+      },
+      "ampEnv": {
+        "attack": 1050,
+        "decay": 2200,
+        "sustain": 76,
+        "release": 1800,
+        "velocity": 18
+      },
+      "modEnv": {
+        "attack": 1800,
+        "decay": 2500,
+        "sustain": 55,
+        "release": 1600
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.18,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 600
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 35
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 14
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 5
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 5,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 12,
+          "mix": 7
+        },
+        "delay": {
+          "time": 34,
+          "sync": false,
+          "division": "1/32",
+          "feedback": 0,
+          "damping": 60,
+          "pingPong": false,
+          "mix": 7
+        },
+        "reverb": {
+          "size": 14,
+          "decay": 0.38,
+          "damping": 68,
+          "preDelay": 4,
+          "mix": 8
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Mouth Shapes",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 13
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Whisper",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 13
+          },
+          {
+            "param": "oscB.level",
+            "amount": -17
+          }
+        ]
+      },
+      {
+        "name": "Mist Curtain",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -7
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -16
+          }
+        ]
+      },
+      {
+        "name": "Choir Fold",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 13
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 18
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a faraway choir whispering changing vowels behind a curtain of mist",
+    "explanation": "The choir still whispers through slowly changing vowels, but it sounds close enough to hear the breath: a single short reflection and a tiny room replace the expected distant wash. Mouth Shapes deepens the vowel movement, while Whisper brings out the breath and softens the pitched choir layer. Mist Curtain darkens the sound without pushing it farther away, and Choir Fold adds voices and stereo width.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

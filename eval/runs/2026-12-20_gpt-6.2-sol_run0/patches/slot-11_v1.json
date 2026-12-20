@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sky Blade",
+    "tempo": 132,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 47,
+        "level": -11,
+        "bendRange": 12,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "saw-sync",
+        "position": 57,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 83,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 13
+      },
+      "noise": {
+        "level": 2,
+        "color": 66
+      },
+      "filter": {
+        "cutoff": 4400,
+        "resonance": 37,
+        "morph": 11,
+        "slope": "12db",
+        "keytrack": 62,
+        "envAmount": 0.85,
+        "velocity": 0.38
+      },
+      "ampEnv": {
+        "attack": 1.8,
+        "decay": 270,
+        "sustain": 84,
+        "release": 115,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 155,
+        "sustain": 0,
+        "release": 95
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 6.1,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 230
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.17,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 17
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.64
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.64
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "osc-a-position",
+          "amount": 18
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "fm",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 2
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 33,
+          "mix": 58
+        },
+        "chorus": {
+          "rate": 0.27,
+          "depth": 18,
+          "mix": 5
+        },
+        "delay": {
+          "time": 310,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 24,
+          "damping": 48,
+          "pingPong": true,
+          "mix": 10
+        },
+        "reverb": {
+          "size": 62,
+          "decay": 2.7,
+          "damping": 42,
+          "preDelay": 38,
+          "mix": 12
+        },
+        "tone": {
+          "tilt": 1.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Blade Edge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 12
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 15
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Scream",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 19
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 18
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 27
+          }
+        ]
+      },
+      {
+        "name": "Sky Trail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Swoop",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 6
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 0.95
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 0.95
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a sharp screaming lead that slices through the sky like a blade",
+    "explanation": "A hard-sync saw bites on the attack, then holds a bright, saturated scream as delayed vibrato sets in. Blade Edge sharpens the filter and top end, while Scream pushes the wavetable, FM, and drive for a harsher edge. Sky Trail leaves echoes and reverb behind the dry lead, and Swoop lengthens the glide between overlapping notes and deepens the vibrato.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

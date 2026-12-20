@@ -1,0 +1,269 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Moonlit Harp, Close Up",
+    "tempo": 62,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 27,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 85,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "harmonics",
+        "position": 18,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 16
+      },
+      "noise": {
+        "level": 2,
+        "color": -35
+      },
+      "filter": {
+        "cutoff": 3800,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 65,
+        "envAmount": 1.1,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 1150,
+        "sustain": 0,
+        "release": 360,
+        "velocity": 62
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 110,
+        "sustain": 0,
+        "release": 90
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.3,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 450
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.08,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "velocity",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 13
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 3
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 22,
+          "mix": 28
+        },
+        "chorus": {
+          "rate": 0.25,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 300,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 85,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 9,
+          "decay": 0.28,
+          "damping": 82,
+          "preDelay": 0,
+          "mix": 3
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Moonbeam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          },
+          {
+            "param": "oscB.level",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Crest",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 8
+          },
+          {
+            "param": "ampEnv.velocity",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Undertow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 3
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "name": "Moonshadow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 23
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 57,
+      "chord": [
+        0,
+        3,
+        7,
+        12,
+        14
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 56,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 65,
+          "gate": 90,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 74,
+          "gate": 92,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 81,
+          "gate": 94,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 96,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 77,
+          "gate": 92,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 68,
+          "gate": 90,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 59,
+          "gate": 88,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a harp played by moonlight, notes climbing and falling in slow waves",
+    "explanation": "Soft harp plucks climb and fall in slow waves, with the strongest stroke at the top of each phrase. Instead of a wash of moonlit reverb, the harp sounds close-miked and almost dry, with a touch of saturation and no echoes. Moonbeam reveals the upper harmonics, Crest makes the stronger strokes brighter and louder, Undertow lets the strings ring longer, and Moonshadow adds darker saturation.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

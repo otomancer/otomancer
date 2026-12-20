@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Beads in Reverse",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 36
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 34,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 8
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 22,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 23
+      },
+      "noise": {
+        "level": 2,
+        "color": 18
+      },
+      "filter": {
+        "cutoff": 4400,
+        "resonance": 17,
+        "morph": 7,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 1.1,
+        "velocity": 0.5
+      },
+      "ampEnv": {
+        "attack": 145,
+        "decay": 470,
+        "sustain": 37,
+        "release": 260,
+        "velocity": 50
+      },
+      "modEnv": {
+        "attack": 125,
+        "decay": 170,
+        "sustain": 0,
+        "release": 100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 3.6,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 100
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.21,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 19
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 7
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 13
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 7
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 14
+        },
+        "chorus": {
+          "rate": 0.5,
+          "depth": 14,
+          "mix": 0
+        },
+        "delay": {
+          "time": 105,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 12,
+          "damping": 55,
+          "pingPong": false,
+          "mix": 6
+        },
+        "reverb": {
+          "size": 24,
+          "decay": 0.86,
+          "damping": 37,
+          "preDelay": 5,
+          "mix": 19
+        },
+        "tone": {
+          "tilt": 0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Clear Bead",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 17
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 8
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Stone Slab",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "noise.level",
+            "amount": 5
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Upward Fall",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 1.6
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 1.3
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Skitter",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 11
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 67,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 47,
+          "gate": 125,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 54,
+          "gate": 125,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 63,
+          "gate": 130,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 74,
+          "gate": 136,
+          "probability": 100
+        },
+        {
+          "offset": 10,
+          "velocity": 87,
+          "gate": 146,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 96,
+          "gate": 158,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "tiny glass beads dropped one by one on a stone floor",
+    "explanation": "Tiny glass tones keep their hollow stone-floor body and short room reflections, but each note swells into a bright tick instead of striking first and ringing out. The notes climb and overlap, as if the beads were lifting off the floor one by one. Clear Bead sharpens the glass, Stone Slab brings out the hollow knock and room, Upward Fall stretches the reverse swell, and Skitter adds flutter, stereo motion, and a short echo.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

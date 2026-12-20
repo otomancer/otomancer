@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Temple Afterring",
+    "tempo": 60,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "sub",
+        "position": 8,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 7,
+        "fine": 34,
+        "level": 12
+      },
+      "noise": {
+        "level": 0,
+        "color": 18
+      },
+      "filter": {
+        "cutoff": 2100,
+        "resonance": 13,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 35,
+        "envAmount": 2.1,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 12000,
+        "sustain": 0,
+        "release": 11000,
+        "velocity": 40
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 4200,
+        "sustain": 0,
+        "release": 3800
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.63,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 420
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.13,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 48
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 6
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 18
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 3
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 4
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 7
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 15,
+          "mix": 7
+        },
+        "delay": {
+          "time": 440,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 0,
+          "damping": 65,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 83,
+          "decay": 8.4,
+          "damping": 56,
+          "preDelay": 37,
+          "mix": 29
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Mallet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 9
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 19
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Bronze",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 13
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 15
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "name": "Stone Vault",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Last Glimmer",
+        "value": 0,
+        "targets": [
+          {
+            "param": "modEnv.decay",
+            "amount": 18
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 17
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a heavy temple bell struck once, its shimmer fading slowly",
+    "explanation": "Instead of a bell wavetable, this patch uses a deep sub tone and an inharmonic FM oscillator to build the sound of one heavy strike. The bright overtones fade before the low body, and a long reverb carries the last shimmer without audible repeats. Mallet hardens the impact, Bronze brings out the metallic beating, Stone Vault enlarges the room, and Last Glimmer stretches the fade.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

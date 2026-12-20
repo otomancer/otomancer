@@ -1,0 +1,299 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Strobing Sporefield",
+    "tempo": 142,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 62
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 27,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 22
+      },
+      "noise": {
+        "level": 6,
+        "color": 38
+      },
+      "filter": {
+        "cutoff": 3100,
+        "resonance": 17,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 1.6,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 210,
+        "sustain": 0,
+        "release": 135,
+        "velocity": 68
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 85,
+        "sustain": 0,
+        "release": 90
+      },
+      "lfo1": {
+        "shape": "square",
+        "rate": 8,
+        "sync": true,
+        "division": "1/32",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sample-hold",
+        "rate": 4,
+        "sync": true,
+        "division": "1/16D"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 32
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 19
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 8
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 13
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-level",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 7,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.35,
+          "depth": 18,
+          "mix": 8
+        },
+        "delay": {
+          "time": 280,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 24,
+          "damping": 41,
+          "pingPong": true,
+          "mix": 17
+        },
+        "reverb": {
+          "size": 74,
+          "decay": 4.6,
+          "damping": 38,
+          "preDelay": 30,
+          "mix": 27
+        },
+        "tone": {
+          "tilt": 0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Light Swarm",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 29
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 16
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 21
+          }
+        ]
+      },
+      {
+        "name": "Spore Burst",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[5].amount",
+            "amount": 19
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 17
+          },
+          {
+            "param": "noise.level",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Alien Horizon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 11
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": -17
+          }
+        ]
+      },
+      {
+        "name": "Twin Moons",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 57,
+      "chord": [
+        0,
+        2,
+        7,
+        11,
+        16
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 12,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 89,
+          "gate": 42,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 58,
+          "gate": 27,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 25,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 74,
+          "gate": 39,
+          "probability": 100
+        },
+        {
+          "offset": -12,
+          "velocity": 63,
+          "gate": 52,
+          "probability": 80
+        },
+        {
+          "offset": 12,
+          "velocity": 56,
+          "gate": 24,
+          "probability": 92
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 25,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 81,
+          "gate": 33,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 65,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 51,
+          "gate": 21,
+          "probability": 67
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 25,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a strange planet of drifting lights and slowly spinning spores",
+    "explanation": "Glassy flashes and dusty flicks hang in a wide alien space, but instead of drifting or spinning slowly, they dart from side to side in an uneven eleven-step burst. Light Swarm widens the jumps and makes the timbre change more abruptly, while Spore Burst adds a grainy snap to each attack. Alien Horizon stretches the reverb behind the flashes, and Twin Moons brings up the hollow octave and its bouncing echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

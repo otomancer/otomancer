@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sunken Glass Bubbles",
+    "tempo": 82,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 55
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 21,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 14
+      },
+      "oscB": {
+        "table": "fm-1-1",
+        "position": 12,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": -65
+      },
+      "filter": {
+        "cutoff": 1050,
+        "resonance": 18,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 46,
+        "envAmount": 0.9,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 245,
+        "sustain": 0,
+        "release": 190,
+        "velocity": 65
+      },
+      "modEnv": {
+        "attack": 65,
+        "decay": 105,
+        "sustain": 0,
+        "release": 120
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 3.7,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.14,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 5
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 5
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 15
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 32
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "fm",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 22,
+          "mix": 8
+        },
+        "delay": {
+          "time": 365,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 24,
+          "damping": 77,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 78,
+          "decay": 4.6,
+          "damping": 82,
+          "preDelay": 13,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Dark Deep",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -3.5
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Buoyancy",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 7
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 7
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 0.35
+          }
+        ]
+      },
+      {
+        "name": "Glass Skin",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 18
+          },
+          {
+            "param": "oscA.position",
+            "amount": 20
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Bubble Trail",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 17,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 79,
+          "gate": 70,
+          "probability": 79
+        },
+        {
+          "offset": 3,
+          "velocity": 52,
+          "gate": 65,
+          "probability": 27
+        },
+        {
+          "offset": 5,
+          "velocity": 65,
+          "gate": 75,
+          "probability": 48
+        },
+        {
+          "offset": 7,
+          "velocity": 72,
+          "gate": 70,
+          "probability": 62
+        },
+        {
+          "offset": 10,
+          "velocity": 49,
+          "gate": 65,
+          "probability": 25
+        },
+        {
+          "offset": 12,
+          "velocity": 76,
+          "gate": 75,
+          "probability": 66
+        },
+        {
+          "offset": 15,
+          "velocity": 58,
+          "gate": 60,
+          "probability": 42
+        },
+        {
+          "offset": 17,
+          "velocity": 83,
+          "gate": 75,
+          "probability": 58
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 72,
+          "gate": 77,
+          "probability": 78
+        },
+        {
+          "offset": 0,
+          "velocity": 52,
+          "gate": 60,
+          "probability": 31
+        },
+        {
+          "offset": 3,
+          "velocity": 68,
+          "gate": 75,
+          "probability": 64
+        },
+        {
+          "offset": 7,
+          "velocity": 55,
+          "gate": 65,
+          "probability": 41
+        },
+        {
+          "offset": 10,
+          "velocity": 74,
+          "gate": 75,
+          "probability": 69
+        },
+        {
+          "offset": 14,
+          "velocity": 53,
+          "gate": 65,
+          "probability": 35
+        },
+        {
+          "offset": 19,
+          "velocity": 82,
+          "gate": 75,
+          "probability": 55
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "bubbles popping at random as they rise from the dark deep",
+    "explanation": "Instead of watery noise, each bubble is a tiny FM bell that bends upward and cuts off quickly. Two rising runs skip notes at random, so the pops surface in uneven clusters. Dark Deep muffles the bells and adds more reverb, while Buoyancy exaggerates the upward bend. Glass Skin brightens the strike, and Bubble Trail lets dark echoes linger behind it.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

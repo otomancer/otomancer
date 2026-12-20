@@ -1,0 +1,266 @@
+{
+  "id": "factory:corridor-distress-code",
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Corridor Distress Code",
+    "tempo": 118,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -6.7,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "saw-sync",
+        "position": 44,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 83,
+        "fm": 14
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 20
+      },
+      "noise": {
+        "level": 3,
+        "color": 35
+      },
+      "filter": {
+        "cutoff": 2300,
+        "resonance": 34,
+        "morph": 23,
+        "slope": "12db",
+        "keytrack": 25,
+        "envAmount": 1.1,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 4,
+        "decay": 180,
+        "sustain": 80,
+        "release": 85,
+        "velocity": 35
+      },
+      "modEnv": {
+        "attack": 12,
+        "decay": 160,
+        "sustain": 20,
+        "release": 100
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 7.2,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 95
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.23,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 16
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 18
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 10
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 28,
+          "mix": 58
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 20,
+          "mix": 0
+        },
+        "delay": {
+          "time": 260,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 43,
+          "damping": 48,
+          "pingPong": true,
+          "mix": 24
+        },
+        "reverb": {
+          "size": 84,
+          "decay": 4.7,
+          "damping": 49,
+          "preDelay": 37,
+          "mix": 29
+        },
+        "tone": {
+          "tilt": 0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Red Alert",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 18
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "Bulkhead",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.morph",
+            "amount": -20
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -22
+          }
+        ]
+      },
+      {
+        "name": "Long Corridor",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Beacon Flutter",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 27
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": 8
+          },
+          {
+            "param": "lfo1.fadeIn",
+            "amount": -0.8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 72,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 79,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 6,
+          "velocity": 96,
+          "gate": 92,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a spaceship alarm blaring red warnings down long corridors",
+    "explanation": "The tone is a hard, metallic spaceship alarm, but instead of a steady siren sweep it fires an uneven two-short, one-long distress code, with the last blast jumping a tritone. The gaps let the echoes answer from farther down the corridor. Red Alert adds bite, Bulkhead muffles the horn, Long Corridor extends its reflections, and Beacon Flutter makes each blast flicker faster and harder."
+  }
+}

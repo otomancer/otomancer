@@ -7,7 +7,7 @@ This document fixes the **rules** for the factory set: how many Patches, which s
 ## The set
 
 - **Init** (`factory:init`): every parameter at its default, dry. It is listed first. It is the only factory Patch with **no Prompt and no Explanation** in its provenance, so refining Init takes the "Patch with no Prompt" path of the [Generation contract](generation-contract.md#refinement).
-- **24 slots**, weighted towards the project's priority on atmospheres and evolving textures. 8 of them have a Pattern, so generative mode can be found without an LLM.
+- **24 slots**, weighted towards the project's priority on atmospheres and evolving textures. 10 of them have a Pattern, so generative mode can be found without an LLM.
 
 | # | family | brief (binding) | Pattern | few-shot | starting point |
 |---|---|---|---|---|---|
@@ -25,7 +25,7 @@ This document fixes the **rules** for the factory set: how many Patches, which s
 | 12 | bass/lead | deep sub bass | — | | |
 | 13 | bass/lead | acid bass sequence | sequence | | |
 | 14 | bass/lead | mono lead with glide (`legato`) | — | | |
-| 15 | plucked/percussive | glassy pluck | — | | prototype *Glass Pluck* |
+| 15 | plucked/percussive | glassy pluck | sequence | | prototype *Glass Pluck* |
 | 16 | plucked/percussive | wooden kalimba arpeggio | arp | ★ | |
 | 17 | plucked/percussive | FM bell | — | | |
 | 18 | plucked/percussive | percussive sequence of clicks and wood | sequence | | |
@@ -33,7 +33,7 @@ This document fixes the **rules** for the factory set: how many Patches, which s
 | 20 | FX | broken radio searching for a station | — | ★ | prototype *Radio Static* |
 | 21 | FX | riser / sweep | — | | |
 | 22 | FX | underwater bubbles, steps with probability | sequence | | |
-| 23 | FX | sci-fi alarm | — | | |
+| 23 | FX | sci-fi alarm | sequence | | |
 | 24 | FX | distant rain and thunder | drone | | |
 
 - The brief is binding. The final name is chosen when the Patch is made.

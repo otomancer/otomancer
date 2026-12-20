@@ -1,0 +1,239 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Breathing Vault",
+    "tempo": 50,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "drawbar",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "soft-pad",
+        "position": 36,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 26
+      },
+      "noise": {
+        "level": 3,
+        "color": -70
+      },
+      "filter": {
+        "cutoff": 490,
+        "resonance": 19,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 10,
+        "envAmount": 0.7,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 2400,
+        "decay": 5800,
+        "sustain": 92,
+        "release": 7800,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 5300,
+        "decay": 6700,
+        "sustain": 28,
+        "release": 6200
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.17,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 3600
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.061,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 21
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 14
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 17
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-position",
+          "amount": 14
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 10,
+          "mix": 28
+        },
+        "chorus": {
+          "rate": 0.13,
+          "depth": 24,
+          "mix": 11
+        },
+        "delay": {
+          "time": 690,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 24,
+          "damping": 79,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 96,
+          "decay": 17,
+          "damping": 75,
+          "preDelay": 62,
+          "mix": 46
+        },
+        "tone": {
+          "tilt": -2.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Vault",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 4
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Midnight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -1.4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -22
+          },
+          {
+            "param": "oscB.level",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Stone Breath",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 15
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 6
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Side Chapel",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": 25
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a dark cathedral at night, one low note humming forever under the vaulted ceiling",
+    "explanation": "One low C holds its pitch like a distant organ pipe, but instead of humming steadily it surges and recedes as its octave overtone swells and its reflections wander across the nave. Vault lengthens the dark reverberation, while Midnight dims the upper harmonics. Stone Breath deepens the irregular swells, and Side Chapel draws the sound sideways into faint echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

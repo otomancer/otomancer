@@ -1,0 +1,315 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Third Shift",
+    "tempo": 124,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 105,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "pulse-width",
+        "position": 43,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 10,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 48
+      },
+      "noise": {
+        "level": 2,
+        "color": -32
+      },
+      "filter": {
+        "cutoff": 310,
+        "resonance": 64,
+        "morph": 5,
+        "slope": "24db",
+        "keytrack": 20,
+        "envAmount": -1.5,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 4,
+        "decay": 330,
+        "sustain": 79,
+        "release": 92,
+        "velocity": 32
+      },
+      "modEnv": {
+        "attack": 8,
+        "decay": 270,
+        "sustain": 0,
+        "release": 95
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.8,
+        "sync": true,
+        "division": "1/4D",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": true,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 18
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 19
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-resonance",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 13
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 33,
+          "mix": 58
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 19,
+          "mix": 0
+        },
+        "delay": {
+          "time": 350,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 22,
+          "damping": 78,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 67,
+          "decay": 2.6,
+          "damping": 78,
+          "preDelay": 24,
+          "mix": 11
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Concrete",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 22
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Service Tunnel",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": 16
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": -6
+          }
+        ]
+      },
+      {
+        "name": "After Hours",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 6
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Empty Floor",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 7
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 93,
+          "gate": 190,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 70,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 70,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 66,
+          "gate": 130,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 77,
+          "gate": 178,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 70,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 87,
+          "gate": 185,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 70,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 70,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 83,
+          "gate": 132,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 65,
+          "gate": 190,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 70,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 73,
+          "gate": 82,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 70,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 79,
+          "gate": 155,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a squelchy hypnotic low groove winding through a dark warehouse at 3am",
+    "explanation": "A low pulse and a solid sub keep the warehouse bass dark and heavy. Instead of snapping open on every sixteenth, the filter dips at each fresh attack and opens after it, while a dotted-quarter sweep slips against the 15-step loop and tied notes slide into each other. Concrete adds weight and grit, Service Tunnel deepens the squelch, After Hours stretches the slides and pulse movement, and Empty Floor brings up the dark echoes and room tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

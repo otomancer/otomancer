@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Thunder Beyond the Field",
+    "tempo": 48,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 7,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "noise-band",
+        "position": 24,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 65,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 10,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 18
+      },
+      "noise": {
+        "level": 28,
+        "color": -12
+      },
+      "filter": {
+        "cutoff": 580,
+        "resonance": 7,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 1.2,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 1800,
+        "decay": 4600,
+        "sustain": 68,
+        "release": 5300,
+        "velocity": 36
+      },
+      "modEnv": {
+        "attack": 1600,
+        "decay": 4900,
+        "sustain": 5,
+        "release": 3800
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 1.3,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 600
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.16,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-level",
+          "amount": 19
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 15
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 13
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 35
+        },
+        "chorus": {
+          "rate": 0.15,
+          "depth": 23,
+          "mix": 9
+        },
+        "delay": {
+          "time": 710,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 22,
+          "damping": 86,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 86,
+          "decay": 8.2,
+          "damping": 79,
+          "preDelay": 46,
+          "mix": 36
+        },
+        "tone": {
+          "tilt": -2.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Thunderhead",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 20
+          },
+          {
+            "param": "oscB.level",
+            "amount": 12
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Drizzle",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 27
+          },
+          {
+            "param": "noise.color",
+            "amount": 20
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Far Field",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.level",
+            "amount": -14
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 26
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Dusk",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -1.8
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -17
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "distant thunder rolling over a rainy field at dusk",
+    "explanation": "A low drone of filtered noise swells and recedes in uneven rolls, with a steady wash of rain underneath. Thunderhead deepens the rumble, while Drizzle brings the rain hiss forward. Far Field pushes the sound into a longer, more distant tail, and Dusk darkens both the rumble and its reflections.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

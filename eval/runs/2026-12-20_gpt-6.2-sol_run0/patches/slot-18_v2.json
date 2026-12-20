@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Circuit Log Drummers",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 24
+      },
+      "oscA": {
+        "table": "fm-feedback",
+        "position": 35,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 8
+      },
+      "oscB": {
+        "table": "fm-1-1",
+        "position": 4,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 28
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2550,
+        "resonance": 34,
+        "morph": 27,
+        "slope": "12db",
+        "keytrack": 40,
+        "envAmount": 1.2,
+        "velocity": 0.8
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 115,
+        "sustain": 0,
+        "release": 65,
+        "velocity": 72
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 23,
+        "sustain": 0,
+        "release": 24
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.17,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 54
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 28
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 15
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 15
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 86,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 14,
+          "damping": 58,
+          "pingPong": true,
+          "mix": 6
+        },
+        "reverb": {
+          "size": 24,
+          "decay": 0.75,
+          "damping": 65,
+          "preDelay": 8,
+          "mix": 11
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Beak",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 18
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 6
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Beetle Shells",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 20
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Hollow Log",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 32
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 0.65
+          },
+          {
+            "param": "filter.morph",
+            "amount": -14
+          }
+        ]
+      },
+      {
+        "name": "Forest Floor",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 25
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 12,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 98,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 91,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 82,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 42,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 32,
+          "gate": 25,
+          "probability": 78
+        },
+        {
+          "offset": 12,
+          "velocity": 48,
+          "gate": 32,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 100,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 92,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 17,
+          "velocity": 39,
+          "gate": 28,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 44,
+          "gate": 32,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 29,
+          "gate": 24,
+          "probability": 72
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a woodpecker and clicking beetles drumming a rhythm on hollow logs",
+    "explanation": "Instead of imitating wood and insects with noise or acoustic-style tables, this patch uses sharp FM bursts that decay into a soft, hollow tone. The rhythm keeps the scene recognizable: tight runs of pecks alternate with low knocks and scattered high clicks. Beak hardens the strikes, Beetle Shells makes the clicks brighter and less uniform, Hollow Log deepens and lengthens the knocks, and Forest Floor spreads the taps into a wider space.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Cloud in Broken Time",
+    "tempo": 84,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 55
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 75,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 23
+      },
+      "noise": {
+        "level": 5,
+        "color": -55
+      },
+      "filter": {
+        "cutoff": 1250,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 30,
+        "envAmount": 0.8,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 35,
+        "decay": 230,
+        "sustain": 9,
+        "release": 280,
+        "velocity": 25
+      },
+      "modEnv": {
+        "attack": 20,
+        "decay": 190,
+        "sustain": 0,
+        "release": 230
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 2.6,
+        "sync": true,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 16
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 14
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 9
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 36,
+          "mix": 23
+        },
+        "delay": {
+          "time": 620,
+          "sync": true,
+          "division": "1/4D",
+          "feedback": 43,
+          "damping": 74,
+          "pingPong": true,
+          "mix": 35
+        },
+        "reverb": {
+          "size": 89,
+          "decay": 8.2,
+          "damping": 72,
+          "preDelay": 120,
+          "mix": 49
+        },
+        "tone": {
+          "tilt": -2.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Cloudbank",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -3
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -13
+          }
+        ]
+      },
+      {
+        "name": "Swallow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.65
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": -8
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": -0.5
+          }
+        ]
+      },
+      {
+        "name": "Returning Mist",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Crosswind",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 6
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 19
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 53,
+      "chord": [
+        0,
+        7,
+        12,
+        14
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 16,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 82,
+          "gate": 41,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 48,
+          "gate": 29,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 65,
+          "gate": 36,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 56,
+          "gate": 32,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 37,
+          "gate": 25,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 35,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a soft cloud swallowing every sound and giving it back from far away",
+    "explanation": "Instead of a slow wash, the cloud moves in syncopated puffs: soft notes vanish quickly, leaving gaps for dark echoes to return from far away. Cloudbank thickens the haze, while Swallow makes the dry notes disappear faster. Returning Mist brings up the distant repeats, and Crosswind gives the rhythm a stronger flutter and wider stereo movement.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

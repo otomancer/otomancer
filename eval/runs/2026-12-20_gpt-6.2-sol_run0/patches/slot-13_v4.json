@@ -1,0 +1,325 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "3AM Booth",
+    "tempo": 124,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 72,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 76,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 38
+      },
+      "noise": {
+        "level": 1,
+        "color": -45
+      },
+      "filter": {
+        "cutoff": 255,
+        "resonance": 67,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 30,
+        "envAmount": 3.2,
+        "velocity": 1.4
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 230,
+        "sustain": 62,
+        "release": 48,
+        "velocity": 44
+      },
+      "modEnv": {
+        "attack": 1.5,
+        "decay": 155,
+        "sustain": 12,
+        "release": 58
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.2,
+        "sync": true,
+        "division": "2/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.08,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 6
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "velocity",
+          "destination": "filter-resonance",
+          "amount": 8
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "filter-cutoff",
+          "amount": 14
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 36
+        },
+        "chorus": {
+          "rate": 0.32,
+          "depth": 12,
+          "mix": 0
+        },
+        "delay": {
+          "time": 94,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 0,
+          "damping": 85,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 5,
+          "decay": 0.25,
+          "damping": 88,
+          "preDelay": 0,
+          "mix": 2
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rubber Coil",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": 18
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 10
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.6
+          }
+        ]
+      },
+      {
+        "name": "Concrete Floor",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "oscA.level",
+            "amount": -12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          }
+        ]
+      },
+      {
+        "name": "Blind Corner",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 5
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 8
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Booth Glass",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 6
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 24,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 73,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 65,
+          "gate": 112,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 81,
+          "gate": 64,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 76,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 72,
+          "gate": 60,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 65,
+          "gate": 112,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 74,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 60,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 83,
+          "gate": 112,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 91,
+          "gate": 63,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 71,
+          "gate": 112,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 54,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a squelchy hypnotic low groove winding through a dark warehouse at 3am",
+    "explanation": "A resonant low-pass snaps over a deep mono bass, with swung sixteenths and slides between tied notes. Instead of echoing across the warehouse, the groove sounds close and nearly dry, as if heard inside an insulated booth. Rubber Coil deepens the squelch, Concrete Floor brings up the sub, and Blind Corner exaggerates the slides and slow tonal movement. Booth Glass adds a short reflection and a touch of grit without opening up a long tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

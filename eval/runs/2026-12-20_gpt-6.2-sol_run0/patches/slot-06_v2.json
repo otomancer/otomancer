@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Midnight Chandelier",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 0.8,
+        "panSpread": 44
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 74,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 43,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 4,
+        "level": 15
+      },
+      "noise": {
+        "level": 1.5,
+        "color": 32
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 18,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 1.1,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 16,
+        "decay": 1800,
+        "sustain": 9,
+        "release": 2100,
+        "velocity": 52
+      },
+      "modEnv": {
+        "attack": 4,
+        "decay": 310,
+        "sustain": 0,
+        "release": 460
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.73,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 530
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 16
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.16
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 3
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 10
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.21,
+          "depth": 19,
+          "mix": 13
+        },
+        "delay": {
+          "time": 310,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 17,
+          "damping": 64,
+          "pingPong": true,
+          "mix": 5
+        },
+        "reverb": {
+          "size": 87,
+          "decay": 7.4,
+          "damping": 63,
+          "preDelay": 44,
+          "mix": 37
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Crystal Facets",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Chandelier Sway",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 0.25
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 6
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 21
+          }
+        ]
+      },
+      {
+        "name": "Empty Ballroom",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Midnight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.tone.tilt",
+            "amount": -23
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 24
+          },
+          {
+            "param": "oscB.level",
+            "amount": -10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a crystal chandelier ringing softly in an empty ballroom at midnight",
+    "explanation": "Instead of bell or glass wavetables, a breathy choir carries each soft strike, with a fleeting octave of air that catches the light as the note fades. Crystal Facets brings out that bright edge, while Chandelier Sway adds a faint flutter. Empty Ballroom lengthens the hall’s response, and Midnight darkens the ringing and its tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

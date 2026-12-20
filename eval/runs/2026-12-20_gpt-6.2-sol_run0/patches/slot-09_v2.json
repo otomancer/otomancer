@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Bells Beyond the Cloud",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -16,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 16
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 66,
+        "fm": 7
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 720,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 32,
+        "envAmount": 1.25,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 480,
+        "decay": 1800,
+        "sustain": 48,
+        "release": 2900,
+        "velocity": 25
+      },
+      "modEnv": {
+        "attack": 55,
+        "decay": 520,
+        "sustain": 0,
+        "release": 600
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.14,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 800
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.06,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 10
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 18,
+          "mix": 9
+        },
+        "delay": {
+          "time": 660,
+          "sync": false,
+          "division": "1/4D",
+          "feedback": 36,
+          "damping": 76,
+          "pingPong": true,
+          "mix": 23
+        },
+        "reverb": {
+          "size": 91,
+          "decay": 9.4,
+          "damping": 69,
+          "preDelay": 82,
+          "mix": 57
+        },
+        "tone": {
+          "tilt": -2.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Cloudbank",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -2.5
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 5
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Far Horizon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.time",
+            "amount": 25
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 27
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Silver Lining",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 14
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Afterimage",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 30
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 22
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a soft cloud swallowing every sound and giving it back from far away",
+    "explanation": "Instead of an airy pad, a lightly FM-colored bell supplies the sound: its strike is softened into a swell, then returned as dark echoes from far away. Cloudbank muffles and blurs the bell, while Far Horizon pushes the echoes and reverb farther behind it. Silver Lining brings back the metallic glint, and Afterimage lets the sound linger.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Close-Miked Temple Bell",
+    "tempo": 60,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "bell",
+        "position": 40,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 88,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 7,
+        "fine": -9,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": -15
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 1.3,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 2,
+        "decay": 8700,
+        "sustain": 0,
+        "release": 7400,
+        "velocity": 45
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 1900,
+        "sustain": 0,
+        "release": 1600
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.37,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 1100
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.13,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 27
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 1.4
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 2.5
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 14,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.2,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 280,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 80,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 8,
+          "decay": 0.35,
+          "damping": 85,
+          "preDelay": 0,
+          "mix": 3
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Bronze",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 11
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Mallet",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 3
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 6
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Bell Mouth",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 22
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Vanishing Glint",
+        "value": 0,
+        "targets": [
+          {
+            "param": "modEnv.decay",
+            "amount": 11
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a heavy temple bell struck once, its shimmer fading slowly",
+    "explanation": "One strike gives a low bronze thud and a high shimmer that slowly fades. Instead of ringing through a temple, the bell sounds close-miked in a padded booth: no echoes, almost no room sound, and a long tail from the bell itself. Bronze brightens the metal, Mallet hardens the strike, Bell Mouth lengthens the ring, and Vanishing Glint keeps the upper shimmer alive a little longer.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

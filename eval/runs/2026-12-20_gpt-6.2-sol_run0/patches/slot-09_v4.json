@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Cloud Return",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 22,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 3,
+        "level": 19
+      },
+      "noise": {
+        "level": 2,
+        "color": -60
+      },
+      "filter": {
+        "cutoff": 1450,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 28,
+        "envAmount": 0.65,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 480,
+        "decay": 2200,
+        "sustain": 76,
+        "release": 740,
+        "velocity": 28
+      },
+      "modEnv": {
+        "attack": 690,
+        "decay": 2300,
+        "sustain": 35,
+        "release": 900
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.19,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 550
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.08,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 3,
+          "mix": 10
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 17,
+          "mix": 9
+        },
+        "delay": {
+          "time": 860,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 18,
+          "damping": 77,
+          "pingPong": false,
+          "mix": 32
+        },
+        "reverb": {
+          "size": 14,
+          "decay": 0.36,
+          "damping": 83,
+          "preDelay": 3,
+          "mix": 8
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Soft Cloud",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 2
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -3
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Swallow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 36
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": 15
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Give It Back",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.feedback",
+            "amount": 28
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": -23
+          }
+        ]
+      },
+      {
+        "name": "Far Away",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.time",
+            "amount": 31
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": -6
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": -7
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a soft cloud swallowing every sound and giving it back from far away",
+    "explanation": "The pad swells softly and stays close; instead of a vast reverb wash, a single dark echo answers almost a second later. Soft Cloud rounds the onset and adds a little chorus, while Swallow tips the balance toward a darker echo. Give It Back makes the repeats clearer and more numerous, and Far Away pushes the reply later while drying out the space around it.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

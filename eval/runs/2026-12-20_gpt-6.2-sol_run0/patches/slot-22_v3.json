@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sinking Bubbles",
+    "tempo": 92,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 38
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 12,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 10,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 34
+      },
+      "noise": {
+        "level": 7,
+        "color": -58
+      },
+      "filter": {
+        "cutoff": 980,
+        "resonance": 36,
+        "morph": 12,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 1.6,
+        "velocity": 0.7
+      },
+      "ampEnv": {
+        "attack": 1.4,
+        "decay": 170,
+        "sustain": 0,
+        "release": 125,
+        "velocity": 65
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 105,
+        "sustain": 0,
+        "release": 90
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.5,
+        "sync": true,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.12,
+        "sync": true,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 16
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 16
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 18
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 6
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 34
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 18,
+          "mix": 8
+        },
+        "delay": {
+          "time": 310,
+          "sync": true,
+          "division": "1/8",
+          "feedback": 22,
+          "damping": 78,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 71,
+          "decay": 4.3,
+          "damping": 76,
+          "preDelay": 17,
+          "mix": 26
+        },
+        "tone": {
+          "tilt": -2.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Abyss",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -18
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Bubble Skin",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": 19
+          },
+          {
+            "param": "oscA.position",
+            "amount": 17
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Pressure",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 10
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.45
+          }
+        ]
+      },
+      {
+        "name": "Ripples",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 12,
+          "velocity": 93,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 9,
+          "velocity": 76,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 85,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 70,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 4,
+          "velocity": 86,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 2,
+          "velocity": 72,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 80,
+          "gate": 48,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 67,
+          "gate": 48,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "bubbles popping at random as they rise from the dark deep",
+    "explanation": "The dark, hollow pops keep their underwater sound, but instead of rising at random, they sink in a perfectly repeating staircase. Each pop starts with a soft snap and bends downward as it fades. Abyss thickens the low end, Bubble Skin sharpens the snap, Pressure deepens and lengthens the pitch fall, and Ripples spreads the pops and their echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

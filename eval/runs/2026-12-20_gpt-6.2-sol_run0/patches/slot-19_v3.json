@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Moonlit Harp",
+    "tempo": 66,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 38
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 82,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "harmonics",
+        "position": 18,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 17
+      },
+      "noise": {
+        "level": 2,
+        "color": -30
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 11,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 52,
+        "envAmount": 1.7,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 1.8,
+        "decay": 1350,
+        "sustain": 12,
+        "release": 1150,
+        "velocity": 55
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 180,
+        "sustain": 0,
+        "release": 140
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 1500
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.065,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-level",
+          "amount": 11
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 10
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 3
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 3
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 15
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 12,
+          "mix": 6
+        },
+        "delay": {
+          "time": 610,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 18,
+          "damping": 62,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 74,
+          "decay": 4.8,
+          "damping": 54,
+          "preDelay": 27,
+          "mix": 26
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Moonbeam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 13
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Tide",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 10
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Silver Strings",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 10
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 4
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -3
+          }
+        ]
+      },
+      {
+        "name": "Still Water",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 5
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a harp played by moonlight, notes climbing and falling in slow waves",
+    "explanation": "The sound keeps the harp’s crisp pluck and ringing strings, but instead of climbing and falling in pitch, held notes swell and recede as their upper harmonics come and go. Moonbeam brightens the strings, and Tide deepens that slow swell. Silver Strings sharpens the pluck, while Still Water lets the notes linger in a longer wash of reverb.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

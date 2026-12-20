@@ -1,0 +1,142 @@
+{
+  "variations": 80,
+  "successAfterRetry": {
+    "ok": 80,
+    "total": 80,
+    "share": 1
+  },
+  "successFirstTry": {
+    "ok": 80,
+    "total": 80,
+    "share": 1
+  },
+  "failureClasses": {},
+  "attemptFailures": {},
+  "corrections": {},
+  "correctedVariations": {
+    "ok": 0,
+    "total": 80,
+    "share": 0
+  },
+  "nonSilent": {
+    "ok": 80,
+    "total": 80,
+    "share": 1
+  },
+  "noClipping": {
+    "ok": 80,
+    "total": 80,
+    "share": 1
+  },
+  "noNaN": {
+    "ok": 80,
+    "total": 80,
+    "share": 1
+  },
+  "loudnessInWindow": {
+    "ok": 40,
+    "total": 80,
+    "share": 0.5
+  },
+  "language": {
+    "en": {
+      "ok": 80,
+      "total": 80,
+      "share": 1
+    }
+  },
+  "distinctness": {
+    "meanPairwise": 0.6410300333198629,
+    "noiseFloor": null,
+    "aboveNoise": {
+      "ok": 0,
+      "total": 0,
+      "share": null
+    },
+    "directions": {
+      "timbre": {
+        "distance": 0.5802383885340467,
+        "noiseFloor": null,
+        "generations": 20
+      },
+      "movement": {
+        "distance": 0.6591471113024957,
+        "noiseFloor": null,
+        "generations": 20
+      },
+      "space": {
+        "distance": 0.4770830065923537,
+        "noiseFloor": null,
+        "generations": 20
+      }
+    }
+  },
+  "latencyMs": {
+    "median": 10548.5,
+    "p90": 13993
+  },
+  "tokens": {
+    "input": 687636,
+    "cachedInput": 437520,
+    "output": 72469
+  },
+  "repeatTokens": {
+    "input": 0,
+    "cachedInput": 0,
+    "output": 0
+  },
+  "cost": {
+    "total": null
+  },
+  "listening": null,
+  "unconstrainedCalls": 0,
+  "refinementRestores": {
+    "ok": 0,
+    "total": 0,
+    "share": null
+  },
+  "bars": {
+    "default": {
+      "verdict": "not judged",
+      "criteria": [
+        {
+          "name": "success after retry",
+          "target": "≥ 98 %",
+          "measured": "100.0 % (80/80)",
+          "status": "not judged"
+        },
+        {
+          "name": "loudness in window",
+          "target": "≥ 90 %",
+          "measured": "50.0 % (40/80)",
+          "status": "not judged"
+        },
+        {
+          "name": "language, per language",
+          "target": "≥ 95 %",
+          "measured": "en 100.0 % (80/80)",
+          "status": "not judged"
+        },
+        {
+          "name": "usable",
+          "target": "≥ 60 %",
+          "measured": "needs blind listening (pnpm eval:listen)",
+          "status": "not judged"
+        },
+        {
+          "name": "mean fit",
+          "target": "≥ nearest-neighbour baseline + 0.5",
+          "measured": "needs blind listening (pnpm eval:listen)",
+          "status": "not judged"
+        },
+        {
+          "name": "median latency per Variation",
+          "target": "≤ 20 s",
+          "measured": "10.5 s",
+          "status": "not judged"
+        }
+      ]
+    },
+    "selectable": "not judged"
+  }
+}

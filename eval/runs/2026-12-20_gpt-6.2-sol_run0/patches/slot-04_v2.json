@@ -1,0 +1,239 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "The Humming Vault",
+    "tempo": 48,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "comb",
+        "position": 27,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 79,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 5,
+        "color": -75
+      },
+      "filter": {
+        "cutoff": 610,
+        "resonance": 19,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 12,
+        "envAmount": 0.35,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 2800,
+        "decay": 6200,
+        "sustain": 100,
+        "release": 6800,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 5400,
+        "decay": 8000,
+        "sustain": 65,
+        "release": 6700
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.11,
+        "sync": false,
+        "division": "4/1",
+        "retrigger": false,
+        "fadeIn": 3800
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.045,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "fm",
+          "amount": 2
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 2
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 11,
+          "mix": 25
+        },
+        "chorus": {
+          "rate": 0.14,
+          "depth": 16,
+          "mix": 5
+        },
+        "delay": {
+          "time": 320,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 19,
+          "damping": 78,
+          "pingPong": true,
+          "mix": 6
+        },
+        "reverb": {
+          "size": 91,
+          "decay": 13,
+          "damping": 72,
+          "preDelay": 59,
+          "mix": 37
+        },
+        "tone": {
+          "tilt": -2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Stone",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 19
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Night",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -1.7
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -22
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Vault",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 32
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Cold Air",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 9
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a dark cathedral at night, one low note humming forever under the vaulted ceiling",
+    "explanation": "Instead of a choir or organ, the hum sounds like the stone itself vibrating: a comb wavetable with gentle FM holds one low C beneath a long, dark reverb. Stone brings out the grain in the vibration, while Night muffles its upper harmonics. Vault extends the echo overhead, and Cold Air adds a faint breath and slow changes in color without disturbing the note.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

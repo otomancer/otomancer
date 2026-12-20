@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Candlelit Sine Strings",
+    "tempo": 68,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 36
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 12,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 80,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 3,
+        "color": -48
+      },
+      "filter": {
+        "cutoff": 1750,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 44,
+        "envAmount": 0.85,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 1650,
+        "decay": 3200,
+        "sustain": 82,
+        "release": 2800,
+        "velocity": 32
+      },
+      "modEnv": {
+        "attack": 2400,
+        "decay": 3600,
+        "sustain": 65,
+        "release": 2500
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4.3,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 1700
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.24,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 16
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.16
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.16
+        },
+        {
+          "source": "lfo2",
+          "destination": "fm",
+          "amount": 2.5
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 1.2
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 3
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 27,
+          "mix": 18
+        },
+        "delay": {
+          "time": 370,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 72,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 71,
+          "decay": 3.8,
+          "damping": 66,
+          "preDelay": 29,
+          "mix": 28
+        },
+        "tone": {
+          "tilt": -1.3
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Candle Glow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 8
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Rising Curtain",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 10
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 12
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Flame Flicker",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[3].amount",
+            "amount": 4
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 2
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Balcony",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "soft strings swelling in a candle-lit old theatre",
+    "explanation": "Instead of a string wavetable, a near-sine tone slowly gains bow-like harmonics through gentle FM from an otherwise silent oscillator. Delayed vibrato and a dark hall tail make the soft swell feel like a small ensemble in an old theatre. Candle Glow warms and brightens the harmonics, Rising Curtain draws out the swell, Flame Flicker adds subtle movement and breath, and Balcony deepens the room.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

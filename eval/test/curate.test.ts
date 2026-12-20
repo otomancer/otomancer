@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { PatchJson } from '@llm-synth/schema';
-import { add, check, formatReport, readFactoryFiles, renderLufs } from '../src/curate.ts';
+import { add, check, formatReport, readFactoryFiles, renderLufs, sync } from '../src/curate.ts';
 import type { Locations } from '../src/curate.ts';
 import { bundledSlugs, levelPatch, sentenceCount, syncBundle } from '../src/factorySet.ts';
 
@@ -18,6 +18,17 @@ function scratch() {
   cpSync(join(ROOT, 'content'), join(dir, 'content'), { recursive: true });
   cpSync(join(ROOT, 'web/src/factory/factory.ts'), join(dir, 'factory.ts'));
   const at: Locations = { content: join(dir, 'content'), bundle: join(dir, 'factory.ts') };
+  // The tests start from the set as it was before the batch: Init and the few-shot slots, with every batch slot empty.
+  const setFile = join(at.content, 'factory-set.json');
+  const set = JSON.parse(readFileSync(setFile, 'utf8')) as { slots: { fewShot?: boolean; slug: string | null; freezeOnRelease?: boolean }[] };
+  for (const slot of set.slots) {
+    if (slot.fewShot || slot.slug === null) continue;
+    rmSync(join(at.content, 'factory', `${slot.slug}.json`), { force: true });
+    slot.slug = null;
+    delete slot.freezeOnRelease;
+  }
+  writeFileSync(setFile, `${JSON.stringify(set, null, 2)}\n`);
+  sync(at);
   const candidate = (edit: (file: { patch: PatchJson; provenance: { prompt?: string; explanation?: string } }) => void = () => {}) => {
     // A "Variation" of the run directory's shape, too loud and with a name the set does not have yet.
     const base = JSON.parse(readFileSync(join(ROOT, 'content/factory/glacier-pad.json'), 'utf8')) as { patch: PatchJson; provenance: { prompt?: string; explanation?: string } };

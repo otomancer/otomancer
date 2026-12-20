@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Choir Through Mist",
+    "tempo": 68,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 7,
+        "panSpread": 65
+      },
+      "oscA": {
+        "table": "comb",
+        "position": 42,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -4,
+        "level": 42,
+        "fm": 6
+      },
+      "oscB": {
+        "table": "sine-fold",
+        "position": 18,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 4,
+        "level": 12
+      },
+      "noise": {
+        "level": 34,
+        "color": -18
+      },
+      "filter": {
+        "cutoff": 1050,
+        "resonance": 43,
+        "morph": 38,
+        "slope": "12db",
+        "keytrack": 14,
+        "envAmount": 0.9,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 1150,
+        "decay": 4400,
+        "sustain": 76,
+        "release": 3700,
+        "velocity": 25
+      },
+      "modEnv": {
+        "attack": 2400,
+        "decay": 5300,
+        "sustain": 41,
+        "release": 3200
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.24,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 1600
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.11,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 17
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-morph",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 8
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 7
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 15
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 46,
+          "mix": 28
+        },
+        "delay": {
+          "time": 640,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 18,
+          "damping": 72,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 83,
+          "decay": 7.4,
+          "damping": 65,
+          "preDelay": 7,
+          "mix": 49
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Whisper",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 24
+          },
+          {
+            "param": "oscA.level",
+            "amount": -14
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Changing Mouths",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 9
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 13
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Distant Choir",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 14
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 17
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Mist Curtain",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 23
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 15
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a faraway choir whispering changing vowels behind a curtain of mist",
+    "explanation": "Instead of choir or vowel wavetables, filtered noise and a comb wavetable suggest breath passing through shifting resonances, with a faint folded sine lending pitch. Whisper brings the breath forward, while Changing Mouths deepens the slow vowel-like sweeps. Distant Choir spreads the pitched layer into a wider ensemble, and Mist Curtain softens it behind a longer, darker reverb tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

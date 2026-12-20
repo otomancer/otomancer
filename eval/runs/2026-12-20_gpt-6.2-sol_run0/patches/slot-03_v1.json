@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Candlelit Strings",
+    "tempo": 70,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 32
+      },
+      "oscA": {
+        "table": "strings",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 82,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "strings",
+        "position": 43,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 49
+      },
+      "noise": {
+        "level": 2.5,
+        "color": -32
+      },
+      "filter": {
+        "cutoff": 2200,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 0.85,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 950,
+        "decay": 1900,
+        "sustain": 86,
+        "release": 1450,
+        "velocity": 35
+      },
+      "modEnv": {
+        "attack": 1250,
+        "decay": 2200,
+        "sustain": 72,
+        "release": 1450
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 5.1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 1350
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.19,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.23
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.33
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 2.2
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 24,
+          "mix": 15
+        },
+        "delay": {
+          "time": 320,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 65,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 68,
+          "decay": 2.65,
+          "damping": 69,
+          "preDelay": 28,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Candlelight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Curtain Rise",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 6
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 7
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Velvet Seats",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "name": "Bow Hair",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 5
+          },
+          {
+            "param": "oscB.position",
+            "amount": 13
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 0.16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "soft strings swelling in a candle-lit old theatre",
+    "explanation": "Two gently detuned string layers swell like a softly bowed ensemble, with delayed vibrato and the dark reflections of an old theatre. Candlelight warms and softens the tone, while Curtain Rise makes the swell slower and lets it brighten as it blooms. Velvet Seats brings up the theatre ambience, and Bow Hair adds a touch of bow texture and vibrato.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

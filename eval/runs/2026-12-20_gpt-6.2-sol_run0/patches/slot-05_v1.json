@@ -1,0 +1,239 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Wind Through Dry Grass",
+    "tempo": 60,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 0,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "noise-band",
+        "position": 46,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 35,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 62,
+        "color": 18
+      },
+      "filter": {
+        "cutoff": 1450,
+        "resonance": 9,
+        "morph": 34,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 0.25,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 2400,
+        "decay": 3600,
+        "sustain": 86,
+        "release": 4700,
+        "velocity": 12
+      },
+      "modEnv": {
+        "attack": 3000,
+        "decay": 4200,
+        "sustain": 30,
+        "release": 3500
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 5.4,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 700
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.19,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 38
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 13
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 14
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-morph",
+          "amount": 7
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 25,
+          "mix": 17
+        },
+        "delay": {
+          "time": 320,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 70,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 73,
+          "decay": 1.7,
+          "damping": 74,
+          "preDelay": 22,
+          "mix": 8
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Gust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 14
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 6
+          },
+          {
+            "param": "noise.level",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Dry Grass",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.color",
+            "amount": 16
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 12
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Wide Plain",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[4].amount",
+            "amount": 10
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Far Horizon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.level",
+            "amount": -15
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 90,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "wind breathing through dry grass on a wide plain",
+    "explanation": "An unpitched noise bed rises and falls in irregular gusts, with a quicker flutter that sounds like dry grass rustling. Gust deepens the swells, and Dry Grass brings out the brittle rasp. Wide Plain spreads the wind across the stereo field without a strong echo, while Far Horizon softens and darkens it as if it were blowing farther away.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

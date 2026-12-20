@@ -1,0 +1,219 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Close-Miked Cathedral",
+    "tempo": 48,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1.2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "drawbar",
+        "position": 18,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 74,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 35
+      },
+      "noise": {
+        "level": 1,
+        "color": -80
+      },
+      "filter": {
+        "cutoff": 580,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 15,
+        "envAmount": 0.2,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 850,
+        "decay": 2400,
+        "sustain": 100,
+        "release": 500,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 1800,
+        "decay": 2500,
+        "sustain": 60,
+        "release": 500
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 2000
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.04,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 1.5
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 2
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 8,
+          "mix": 0
+        },
+        "delay": {
+          "time": 85,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 0,
+          "damping": 90,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 6,
+          "decay": 0.28,
+          "damping": 92,
+          "preDelay": 0,
+          "mix": 3
+        },
+        "tone": {
+          "tilt": -2.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Foundation",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "oscA.level",
+            "amount": -8
+          }
+        ]
+      },
+      {
+        "name": "Midnight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -1.7
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -18
+          }
+        ]
+      },
+      {
+        "name": "Pipe Breath",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 4
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Cold Stone",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 15
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 36,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 85,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a dark cathedral at night, one low note humming forever under the vaulted ceiling",
+    "explanation": "One low C hums steadily like an organ pipe at night. Instead of hearing it from across the nave, you hear it as if your ear were right beside the pipe: almost dry, with no echo and barely a trace of room. Foundation deepens the hum, Midnight darkens it, Pipe Breath adds a faint flutter and air, and Cold Stone roughens the tone with saturation.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

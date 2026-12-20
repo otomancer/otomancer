@@ -1,0 +1,234 @@
+{
+  "id": "factory:pressure-break",
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Pressure Break",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -9.5,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 12,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 8
+      },
+      "oscB": {
+        "table": "harmonics",
+        "position": 18,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 4,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 520,
+        "resonance": 21,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 15,
+        "envAmount": 4.1,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 4100,
+        "decay": 230,
+        "sustain": 0,
+        "release": 380,
+        "velocity": 18
+      },
+      "modEnv": {
+        "attack": 4100,
+        "decay": 160,
+        "sustain": 0,
+        "release": 270
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 11,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 2900
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.23,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-pitch",
+          "amount": 60
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-pitch",
+          "amount": 60
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 55
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 63
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 14
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 14
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 24,
+          "mix": 36
+        },
+        "chorus": {
+          "rate": 0.31,
+          "depth": 51,
+          "mix": 24
+        },
+        "delay": {
+          "time": 290,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 17,
+          "damping": 64,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 91,
+          "decay": 4.6,
+          "damping": 48,
+          "preDelay": 31,
+          "mix": 28
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Updraft",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 12
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Pressure",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 18
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 21
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Breaking Point",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.85
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -0.55
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Afterwave",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a huge whoosh sweeping upward, building tension until it breaks",
+    "explanation": "Instead of filtered noise, this whoosh comes from a folded sine that climbs in pitch and gains metallic FM sidebands as the filter opens. Hold a note for just over four seconds: the dry sound swells to a crest, then cuts away and leaves a wide reverb tail. Updraft steepens the climb, Pressure thickens the metallic edge, Breaking Point adds flutter and sharpens the cutoff, and Afterwave extends the wash."
+  }
+}

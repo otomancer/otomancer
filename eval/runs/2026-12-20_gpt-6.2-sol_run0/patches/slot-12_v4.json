@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Hollow Foundations",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sub",
+        "position": 0,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 92,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": -100
+      },
+      "filter": {
+        "cutoff": 110,
+        "resonance": 0,
+        "morph": 0,
+        "slope": "24db",
+        "keytrack": 25,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 160,
+        "decay": 1200,
+        "sustain": 100,
+        "release": 850,
+        "velocity": 0
+      },
+      "modEnv": {
+        "attack": 10,
+        "decay": 300,
+        "sustain": 0,
+        "release": 200
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.1,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 21,
+          "mix": 27
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 16,
+          "mix": 10
+        },
+        "delay": {
+          "time": 720,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 34,
+          "damping": 74,
+          "pingPong": true,
+          "mix": 16
+        },
+        "reverb": {
+          "size": 94,
+          "decay": 11,
+          "damping": 80,
+          "preDelay": 68,
+          "mix": 35
+        },
+        "tone": {
+          "tilt": -2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Weight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 18
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Wall Shake",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Foundations",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Floor Flex",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.chorus.depth",
+            "amount": 18
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a deep pure rumble that shakes the walls, felt more than heard",
+    "explanation": "A single steady sub stays centered, but instead of a dry wall-shaking tone, it rolls through a cavern with dark stereo echoes and a long, delayed reverb bloom. Weight adds a little saturation so the pressure has an audible edge, while Wall Shake brings up the returning pulses. Foundations deepens the cavern, and Floor Flex widens the wet sound without detuning the dry sub.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Thunder Under Glass",
+    "tempo": 54,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -16,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "sub",
+        "position": 18,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 69,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "noise-band",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 32
+      },
+      "noise": {
+        "level": 28,
+        "color": -28
+      },
+      "filter": {
+        "cutoff": 470,
+        "resonance": 9,
+        "morph": 5,
+        "slope": "12db",
+        "keytrack": 7,
+        "envAmount": 1.8,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 210,
+        "decay": 4100,
+        "sustain": 36,
+        "release": 1700,
+        "velocity": 36
+      },
+      "modEnv": {
+        "attack": 95,
+        "decay": 2400,
+        "sustain": 12,
+        "release": 1200
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 2.1,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 220
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.17,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 20
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 16
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-level",
+          "amount": 16
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 52,
+          "mix": 65
+        },
+        "chorus": {
+          "rate": 0.2,
+          "depth": 10,
+          "mix": 0
+        },
+        "delay": {
+          "time": 34,
+          "sync": false,
+          "division": "1/32",
+          "feedback": 9,
+          "damping": 64,
+          "pingPong": false,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 9,
+          "decay": 0.34,
+          "damping": 76,
+          "preDelay": 3,
+          "mix": 9
+        },
+        "tone": {
+          "tilt": -1.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Thunderhead",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 20
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 9
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Rain Veil",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 22
+          },
+          {
+            "param": "noise.color",
+            "amount": 18
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Rolling Field",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 5
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Dusk",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -1.6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -22
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "distant thunder rolling over a rainy field at dusk",
+    "explanation": "A low swell rolls and fractures beneath a grainy wash of rain. Instead of placing it far out over an open field, the effects bring it right up against the glass: close, saturated, and almost dry, with a short reflection instead of a long tail. Thunderhead thickens the rumble and Rain Veil brings up the hiss; Rolling Field deepens and prolongs the rolling pulses, while Dusk darkens the sound and slows its fade.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

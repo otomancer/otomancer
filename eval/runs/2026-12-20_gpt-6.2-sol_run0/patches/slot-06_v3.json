@@ -1,0 +1,251 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Chandelier Waltz",
+    "tempo": 76,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -17,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 35
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 70,
+        "fm": 8
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 23,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 22
+      },
+      "noise": {
+        "level": 0,
+        "color": 25
+      },
+      "filter": {
+        "cutoff": 3900,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 1.2,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 240,
+        "decay": 850,
+        "sustain": 0,
+        "release": 720,
+        "velocity": 42
+      },
+      "modEnv": {
+        "attack": 290,
+        "decay": 360,
+        "sustain": 0,
+        "release": 470
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.72,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 120
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": true,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 6
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 14
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 28
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-level",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.25,
+          "depth": 18,
+          "mix": 6
+        },
+        "delay": {
+          "time": 420,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 22,
+          "damping": 56,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 88,
+          "decay": 7.2,
+          "damping": 53,
+          "preDelay": 38,
+          "mix": 39
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Crystal",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 9
+          },
+          {
+            "param": "oscB.level",
+            "amount": 13
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Waltz",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 17
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 27
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 23
+          }
+        ]
+      },
+      {
+        "name": "Ballroom",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.decay",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Midnight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.tone.tilt",
+            "amount": -18
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 21
+          },
+          {
+            "param": "voice.level",
+            "amount": -9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 60,
+      "chord": [
+        0,
+        3,
+        7,
+        12,
+        14
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 73,
+          "gate": 82,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 48,
+          "gate": 61,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 37,
+          "gate": 58,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a crystal chandelier ringing softly in an empty ballroom at midnight",
+    "explanation": "Soft glass and bell tones ring through a long, empty ballroom reverb. Instead of a chandelier that simply hangs and rings, the notes swell into a slow three-beat waltz and sweep across the room. Crystal brings out the upper ring, Waltz widens the sweep, Ballroom extends the space, and Midnight darkens and softens the sound.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

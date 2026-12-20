@@ -1,0 +1,257 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Corridor Red Alert",
+    "tempo": 120,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "pulse-width",
+        "position": 35,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 85,
+        "fm": 12
+      },
+      "oscB": {
+        "table": "metallic",
+        "position": 32,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 22
+      },
+      "noise": {
+        "level": 3,
+        "color": 35
+      },
+      "filter": {
+        "cutoff": 1700,
+        "resonance": 48,
+        "morph": 38,
+        "slope": "12db",
+        "keytrack": 40,
+        "envAmount": 1.1,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 7,
+        "decay": 120,
+        "sustain": 92,
+        "release": 55,
+        "velocity": 20
+      },
+      "modEnv": {
+        "attack": 35,
+        "decay": 130,
+        "sustain": 38,
+        "release": 65
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 3,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.35,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 6
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 6
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 34,
+          "mix": 55
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 15,
+          "mix": 0
+        },
+        "delay": {
+          "time": 270,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 36,
+          "damping": 58,
+          "pingPong": true,
+          "mix": 24
+        },
+        "reverb": {
+          "size": 78,
+          "decay": 3.6,
+          "damping": 53,
+          "preDelay": 45,
+          "mix": 23
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Red Alert",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 16
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 26
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Beacon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 4
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 4
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "name": "Steel Bulkheads",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 20
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 18
+          },
+          {
+            "param": "noise.level",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Long Corridor",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 17
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 10
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 76,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/4",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 74,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 92,
+          "gate": 74,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 74,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a spaceship alarm blaring red warnings down long corridors",
+    "explanation": "Three piercing siren bursts repeat high–low–high, then leave a gap for the echoes to bounce down the corridor. Red Alert makes the buzzer harsher, Beacon speeds up and widens its pitch sweep, and Steel Bulkheads adds a metallic ring. Long Corridor extends the echoes and reverb without slowing the warning pattern.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

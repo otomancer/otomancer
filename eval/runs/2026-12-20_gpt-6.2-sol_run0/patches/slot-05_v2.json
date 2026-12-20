@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Prairie Harmonics",
+    "tempo": 66,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -16,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 58
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 16,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 9
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 2,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 1700,
+        "resonance": 13,
+        "morph": 14,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 0.8,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 2600,
+        "decay": 4500,
+        "sustain": 77,
+        "release": 4900,
+        "velocity": 20
+      },
+      "modEnv": {
+        "attack": 3700,
+        "decay": 4800,
+        "sustain": 28,
+        "release": 4100
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.83,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 1300
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.095,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 24
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 6
+        },
+        {
+          "source": "lfo1",
+          "destination": "fm",
+          "amount": 7
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 10
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.17,
+          "depth": 32,
+          "mix": 18
+        },
+        "delay": {
+          "time": 570,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 18,
+          "damping": 74,
+          "pingPong": true,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 89,
+          "decay": 5.4,
+          "damping": 67,
+          "preDelay": 46,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Gust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 13
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 5
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": -6
+          }
+        ]
+      },
+      {
+        "name": "Dry Stalks",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 12
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 8
+          },
+          {
+            "param": "oscA.position",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Wide Plain",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.panSpread",
+            "amount": 30
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Far Horizon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 11
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 15
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "wind breathing through dry grass on a wide plain",
+    "explanation": "Instead of using noise to imitate wind, this pitched pad uses a folded sine and a silent FM modulator to give each swell a dry, wiry edge. Slow volume and filter movement shape the breath, while irregular changes in FM make the harmonics flutter like grass. Gust deepens the swell, Dry Stalks roughens the harmonics, Wide Plain opens the stereo field, and Far Horizon lets the sound trail off longer and darker.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Pressure Break",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "noise-band",
+        "position": 27,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 46,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 12
+      },
+      "noise": {
+        "level": 75,
+        "color": -12
+      },
+      "filter": {
+        "cutoff": 230,
+        "resonance": 37,
+        "morph": 46,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 5,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 3350,
+        "decay": 155,
+        "sustain": 0,
+        "release": 105,
+        "velocity": 16
+      },
+      "modEnv": {
+        "attack": 3350,
+        "decay": 180,
+        "sustain": 0,
+        "release": 105
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 9,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 2100
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.4,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 52
+        },
+        {
+          "source": "mod-env",
+          "destination": "filter-resonance",
+          "amount": 20
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 8
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 1.2
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 38,
+          "mix": 66
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 100,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 0,
+          "damping": 80,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 8,
+          "decay": 0.25,
+          "damping": 88,
+          "preDelay": 0,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Updraft",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 12
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Gathering",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 12
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 12
+          },
+          {
+            "param": "lfo1.fadeIn",
+            "amount": 24
+          }
+        ]
+      },
+      {
+        "name": "Pressure",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 33
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Fracture",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.55
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": -0.6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 17
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a huge whoosh sweeping upward, building tension until it breaks",
+    "explanation": "Hold a note for about three and a half seconds: a broad rush of noise sweeps upward, strains against the resonant filter, then cuts out. Instead of a cavernous tail, the rise is dry and dead center, with saturation giving it weight and no echoes softening the break. Updraft pushes the sweep higher, Gathering stretches the climb, Pressure adds grit and flutter, and Fracture makes the cutoff sharper and brighter.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Moonlit FM Harp",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 3,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 4
+      },
+      "oscB": {
+        "table": "sine-fold",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 4200,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 0.35,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 4,
+        "decay": 1250,
+        "sustain": 0,
+        "release": 940,
+        "velocity": 62
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 165,
+        "sustain": 0,
+        "release": 150
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.2,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 350
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.075,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 24
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 11
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 2
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 14,
+          "mix": 8
+        },
+        "delay": {
+          "time": 690,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 24,
+          "damping": 62,
+          "pingPong": true,
+          "mix": 13
+        },
+        "reverb": {
+          "size": 72,
+          "decay": 4.8,
+          "damping": 52,
+          "preDelay": 24,
+          "mix": 29
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Moonbeam",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 18
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Crest",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 8
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Moonlit Water",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Night Sky",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 15
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 3
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 55,
+      "chord": [
+        0,
+        3,
+        7,
+        10,
+        14
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 59,
+          "gate": 82,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 67,
+          "gate": 86,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 75,
+          "gate": 90,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 83,
+          "gate": 94,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 90,
+          "gate": 99,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 81,
+          "gate": 94,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 72,
+          "gate": 89,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 64,
+          "gate": 85,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a harp played by moonlight, notes climbing and falling in slow waves",
+    "explanation": "Instead of a string or pluck table, two near-sine oscillators make a brief FM sparkle that fades into a pure, rounded ring. The slow arpeggio grows louder as it climbs and softens as it falls, with enough release for neighboring notes to overlap. Moonbeam sharpens the attack, Crest deepens the slow tonal and stereo motion, Moonlit Water brings up the echoes, and Night Sky lengthens the wash.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

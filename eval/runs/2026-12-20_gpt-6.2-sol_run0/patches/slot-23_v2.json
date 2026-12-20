@@ -1,0 +1,281 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Red Alert Choir",
+    "tempo": 132,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 84,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "vowels",
+        "position": 53,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 5,
+        "level": 38
+      },
+      "noise": {
+        "level": 2,
+        "color": -35
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 24,
+        "morph": 12,
+        "slope": "12db",
+        "keytrack": 25,
+        "envAmount": 0.65,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 14,
+        "decay": 190,
+        "sustain": 82,
+        "release": 75,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 55,
+        "decay": 205,
+        "sustain": 18,
+        "release": 85
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 5.2,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": true,
+        "fadeIn": 90
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.24,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 25
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-position",
+          "amount": -19
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.55
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.55
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 12
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 24,
+          "mix": 48
+        },
+        "chorus": {
+          "rate": 0.31,
+          "depth": 21,
+          "mix": 9
+        },
+        "delay": {
+          "time": 342,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 44,
+          "damping": 53,
+          "pingPong": true,
+          "mix": 22
+        },
+        "reverb": {
+          "size": 84,
+          "decay": 5.6,
+          "damping": 49,
+          "preDelay": 47,
+          "mix": 27
+        },
+        "tone": {
+          "tilt": 0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Red Alert",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 24
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Ship Intercom",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.morph",
+            "amount": 36
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 19
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 21
+          }
+        ]
+      },
+      {
+        "name": "Warning Crew",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 25
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 17
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Long Corridor",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 62,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 7,
+          "velocity": 100,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 81,
+          "gate": 81,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 95,
+          "gate": 88,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a spaceship alarm blaring red warnings down long corridors",
+    "explanation": "Instead of an electronic siren, layered choir and vowel tables bark a two-tone warning that sounds like a crew shouting through the ship’s PA. Four sharp calls alternate high and low, then leave a gap for the echoes to travel down the corridor. Red Alert adds bite, Ship Intercom narrows the sound into a harsh speaker tone, Warning Crew brings the second voice forward, and Long Corridor extends the reflections.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

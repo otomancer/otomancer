@@ -1,0 +1,227 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Strings in the Wings",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 28
+      },
+      "oscA": {
+        "table": "strings",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "strings",
+        "position": 48,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 42
+      },
+      "noise": {
+        "level": 2,
+        "color": -38
+      },
+      "filter": {
+        "cutoff": 2450,
+        "resonance": 8,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 0.8,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 1450,
+        "decay": 3600,
+        "sustain": 81,
+        "release": 2200,
+        "velocity": 32
+      },
+      "modEnv": {
+        "attack": 2100,
+        "decay": 4100,
+        "sustain": 58,
+        "release": 2300
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4.6,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 1800
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.18,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.19
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.26
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 6
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 12
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 5
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 12
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 12,
+          "mix": 5
+        },
+        "delay": {
+          "time": 145,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 12,
+          "damping": 58,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 12,
+          "decay": 0.42,
+          "damping": 78,
+          "preDelay": 2,
+          "mix": 5
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Candle Flame",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 3
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Rising Curtain",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.attack",
+            "amount": 8
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 5
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "name": "Velvet Seats",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.damping",
+            "amount": 17
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          }
+        ]
+      },
+      {
+        "name": "Footlights",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 10
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "soft strings swelling in a candle-lit old theatre",
+    "explanation": "Soft, layered strings swell into a gentle vibrato, but instead of ringing through the old theatre they sound close-miked from the wings, with barely a room tail and no echoes. Candle Flame brightens the bow tone and adds flicker, while Rising Curtain slows and deepens the swell. Velvet Seats darkens the sound and absorbs what little room is there; Footlights adds a touch of saturation and chorus.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

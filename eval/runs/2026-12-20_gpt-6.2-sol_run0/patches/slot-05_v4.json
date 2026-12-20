@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Grass at Your Ear",
+    "tempo": 68,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "airy",
+        "position": 42,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 8,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "noise-band",
+        "position": 58,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 14
+      },
+      "noise": {
+        "level": 58,
+        "color": 24
+      },
+      "filter": {
+        "cutoff": 1850,
+        "resonance": 18,
+        "morph": 38,
+        "slope": "12db",
+        "keytrack": 4,
+        "envAmount": 0.65,
+        "velocity": 0.12
+      },
+      "ampEnv": {
+        "attack": 1600,
+        "decay": 3600,
+        "sustain": 72,
+        "release": 2100,
+        "velocity": 16
+      },
+      "modEnv": {
+        "attack": 2400,
+        "decay": 4100,
+        "sustain": 30,
+        "release": 1800
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 2.8,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 450
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.16,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 30
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 12
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 18
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 17,
+          "mix": 26
+        },
+        "chorus": {
+          "rate": 0.35,
+          "depth": 8,
+          "mix": 0
+        },
+        "delay": {
+          "time": 71,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 8,
+          "damping": 82,
+          "pingPong": false,
+          "mix": 5
+        },
+        "reverb": {
+          "size": 11,
+          "decay": 0.36,
+          "damping": 82,
+          "preDelay": 2,
+          "mix": 15
+        },
+        "tone": {
+          "tilt": 0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Gust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 6
+          },
+          {
+            "param": "noise.level",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Brittle Stems",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 14
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 7
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Dust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.color",
+            "amount": -18
+          },
+          {
+            "param": "filter.morph",
+            "amount": -14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "Low Horizon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 10
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 10
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 8
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "wind breathing through dry grass on a wide plain",
+    "explanation": "Slow, filtered gusts carry the irregular tick and scrape of dry grass. Instead of spreading the wind across the plain, a short, dark reflection and a tight stereo image put the stalks right beside your ear. Gust deepens the breathing motion, Brittle Stems brings out the crackle, and Dust softens the highs. Low Horizon backs the sound away slightly without opening it into a vast space.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

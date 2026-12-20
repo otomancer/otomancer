@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Molten Tesserae",
+    "tempo": 68,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "sine-fold",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 76,
+        "fm": 14
+      },
+      "oscB": {
+        "table": "sine-fold",
+        "position": 0,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 3800,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.35,
+        "velocity": 0.3
+      },
+      "ampEnv": {
+        "attack": 1700,
+        "decay": 5600,
+        "sustain": 82,
+        "release": 4900,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 4400,
+        "decay": 7600,
+        "sustain": 48,
+        "release": 5200
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.08,
+        "sync": false,
+        "division": "4/1",
+        "retrigger": false,
+        "fadeIn": 2200
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.041,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "fm",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 17
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 6
+        },
+        {
+          "source": "note-random",
+          "destination": "fm",
+          "amount": 4
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 16
+        },
+        "chorus": {
+          "rate": 0.17,
+          "depth": 21,
+          "mix": 13
+        },
+        "delay": {
+          "time": 730,
+          "sync": false,
+          "division": "1/4D",
+          "feedback": 23,
+          "damping": 67,
+          "pingPong": true,
+          "mix": 7
+        },
+        "reverb": {
+          "size": 78,
+          "decay": 6.8,
+          "damping": 56,
+          "preDelay": 28,
+          "mix": 30
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Tiles",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 17
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 7
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "name": "Melt",
+        "value": 0,
+        "targets": [
+          {
+            "param": "modEnv.attack",
+            "amount": 19
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 14
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "New Shapes",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 18
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 6
+          },
+          {
+            "param": "filter.morph",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Colour Bleed",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": -17
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a shifting mosaic of colours slowly melting into new shapes",
+    "explanation": "Instead of blending colourful wavetables, two fixed sine shapes produce a glassy FM pad whose overtones slowly emerge and dissolve within each held note. Tiles makes individual notes more distinct, while Melt slows the swell and lets the notes trail into one another. New Shapes deepens the harmonic shift, and Colour Bleed spreads it into brighter reverb and echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

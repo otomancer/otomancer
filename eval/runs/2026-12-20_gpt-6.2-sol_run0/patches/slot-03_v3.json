@@ -1,0 +1,223 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Candlelit Bow Pulses",
+    "tempo": 78,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 42
+      },
+      "oscA": {
+        "table": "strings",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "strings",
+        "position": 47,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 5,
+        "level": 36
+      },
+      "noise": {
+        "level": 2,
+        "color": -38
+      },
+      "filter": {
+        "cutoff": 2300,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 32,
+        "envAmount": 0.35,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 280,
+        "decay": 1100,
+        "sustain": 84,
+        "release": 1450,
+        "velocity": 28
+      },
+      "modEnv": {
+        "attack": 220,
+        "decay": 950,
+        "sustain": 32,
+        "release": 1200
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4.7,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 600
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.3,
+        "sync": true,
+        "division": "1/2"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 33
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.14
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.21
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 26,
+          "mix": 17
+        },
+        "delay": {
+          "time": 360,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 15,
+          "damping": 68,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 68,
+          "decay": 3.1,
+          "damping": 66,
+          "preDelay": 26,
+          "mix": 29
+        },
+        "tone": {
+          "tilt": -1.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Candle Flicker",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "name": "Velvet Curtain",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -13
+          }
+        ]
+      },
+      {
+        "name": "Footlights",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 15
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Empty Balcony",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 7
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "soft strings swelling in a candle-lit old theatre",
+    "explanation": "Soft, dark strings sit in a warm theatre reverb, but instead of one long swell, held chords rise and recede together in a tempo-locked pulse every two beats. Candle Flicker deepens that pulse, while Velvet Curtain softens the upper harmonics. Footlights brings the second string layer forward, and Empty Balcony lets the hall linger longer between pulses.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

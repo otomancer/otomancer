@@ -1,0 +1,219 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Whistle in a Dry Valley",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "legato",
+        "glide": 190,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 1,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 2,
+        "color": 24
+      },
+      "filter": {
+        "cutoff": 4300,
+        "resonance": 7,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 0,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 55,
+        "decay": 460,
+        "sustain": 86,
+        "release": 135,
+        "velocity": 25
+      },
+      "modEnv": {
+        "attack": 35,
+        "decay": 190,
+        "sustain": 0,
+        "release": 110
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 4.7,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": true,
+        "fadeIn": 420
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.42,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-pitch",
+          "amount": 0.29
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 2.8
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 2.5
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.25,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 360,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 65,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 8,
+          "decay": 0.25,
+          "damping": 85,
+          "preDelay": 0,
+          "mix": 0
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Valley Crossing",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.glide",
+            "amount": 12
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.25
+          }
+        ]
+      },
+      {
+        "name": "Cold Breath",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 3
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Lonesome Tremble",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 0.45
+          },
+          {
+            "param": "lfo1.fadeIn",
+            "amount": -2.5
+          }
+        ]
+      },
+      {
+        "name": "Far Ridge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.level",
+            "amount": -13
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -19
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a single lonely whistle sliding from note to note across a quiet valley",
+    "explanation": "A single breathy whistle glides between overlapping notes, with a slight vibrato that comes in as each phrase settles. Instead of echoing across the valley, it stays close, centered, and completely dry. Valley Crossing lengthens the slides, Cold Breath brings out the air at the start of each phrase, and Lonesome Tremble brings the vibrato in sooner and deeper. Far Ridge makes the whistle quieter and darker without adding an echo.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

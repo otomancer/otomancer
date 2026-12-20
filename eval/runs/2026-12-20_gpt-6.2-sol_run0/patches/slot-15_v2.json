@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Beads on Stone",
+    "tempo": 94,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 0,
+        "panSpread": 28
+      },
+      "oscA": {
+        "table": "sub",
+        "position": 0,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 24,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 64,
+        "color": 38
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 87,
+        "morph": 50,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 0.23,
+        "velocity": 0.12
+      },
+      "ampEnv": {
+        "attack": 0.5,
+        "decay": 96,
+        "sustain": 0,
+        "release": 58,
+        "velocity": 58
+      },
+      "modEnv": {
+        "attack": 0.5,
+        "decay": 24,
+        "sustain": 0,
+        "release": 20
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.8,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.13,
+        "sync": false,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-a-level",
+          "amount": -12
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 22
+        },
+        {
+          "source": "note-random",
+          "destination": "filter-cutoff",
+          "amount": 2
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 11
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 23
+        },
+        "chorus": {
+          "rate": 0.4,
+          "depth": 0,
+          "mix": 0
+        },
+        "delay": {
+          "time": 85,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 0,
+          "damping": 66,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 22,
+          "decay": 0.52,
+          "damping": 58,
+          "preDelay": 6,
+          "mix": 17
+        },
+        "tone": {
+          "tilt": 0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Glass Glint",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.resonance",
+            "amount": 8
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Stone Slab",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.morph",
+            "amount": -19
+          },
+          {
+            "param": "oscA.level",
+            "amount": 22
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Fingertip Drop",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 4
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 19
+          },
+          {
+            "param": "noise.color",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Empty Hall",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 32
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 60,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 85,
+          "gate": 29,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 25,
+          "probability": 100
+        },
+        {
+          "offset": 3,
+          "velocity": 61,
+          "gate": 26,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 25,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 25,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 76,
+          "gate": 29,
+          "probability": 100
+        },
+        {
+          "offset": 5,
+          "velocity": 55,
+          "gate": 23,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 25,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "tiny glass beads dropped one by one on a stone floor",
+    "explanation": "Instead of a glass wavetable, short bursts of bright noise excite a resonant filter, making each bead a sharp click with a pitched ring. A low sub tone adds weight to the impact, while uneven rests let the beads land one at a time. Glass Glint sharpens the ring, Stone Slab brings out the low knock, Fingertip Drop hardens the initial tick, and Empty Hall gives the impacts more room to echo.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

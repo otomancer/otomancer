@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Prairie Pulse",
+    "tempo": 112,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 65
+      },
+      "oscA": {
+        "table": "airy",
+        "position": 38,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 24,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "noise-band",
+        "position": 52,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 4,
+        "level": 18
+      },
+      "noise": {
+        "level": 62,
+        "color": 32
+      },
+      "filter": {
+        "cutoff": 3400,
+        "resonance": 16,
+        "morph": 31,
+        "slope": "12db",
+        "keytrack": 4,
+        "envAmount": 1.4,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 8,
+        "decay": 115,
+        "sustain": 15,
+        "release": 100,
+        "velocity": 70
+      },
+      "modEnv": {
+        "attack": 3,
+        "decay": 85,
+        "sustain": 10,
+        "release": 80
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 5,
+        "sync": true,
+        "division": "1/8",
+        "retrigger": true,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.32,
+        "sync": true,
+        "division": "1/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 28
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-level",
+          "amount": 12
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 17
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 7,
+          "mix": 16
+        },
+        "chorus": {
+          "rate": 0.21,
+          "depth": 32,
+          "mix": 18
+        },
+        "delay": {
+          "time": 240,
+          "sync": true,
+          "division": "1/8",
+          "feedback": 12,
+          "damping": 74,
+          "pingPong": true,
+          "mix": 6
+        },
+        "reverb": {
+          "size": 87,
+          "decay": 3.8,
+          "damping": 68,
+          "preDelay": 35,
+          "mix": 20
+        },
+        "tone": {
+          "tilt": 0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Dry Stems",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.color",
+            "amount": 16
+          },
+          {
+            "param": "noise.level",
+            "amount": 17
+          },
+          {
+            "param": "oscA.level",
+            "amount": -12
+          }
+        ]
+      },
+      {
+        "name": "Crosswind",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 28
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": 22
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Gust Edge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 10
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 20
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -0.35
+          }
+        ]
+      },
+      {
+        "name": "Far Horizon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 96,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 43,
+          "gate": 42,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 58,
+          "gate": 54,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 45,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 85,
+          "gate": 72,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 37,
+          "gate": 38,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 63,
+          "gate": 56,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 45,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "wind breathing through dry grass on a wide plain",
+    "explanation": "Dry, airy rustle stretches across a wide stereo field, but instead of breathing in slow swells, the grass snaps in two repeating bursts of three sixteenth notes. Dry Stems brings out the brittle hiss, while Gust Edge sharpens each burst. Crosswind sends the rustle farther across the stereo field, and Far Horizon darkens and lengthens the distant tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

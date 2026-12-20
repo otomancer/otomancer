@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Thunder Choir at Dusk",
+    "tempo": 60,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -17,
+        "bendRange": 2,
+        "drift": 4,
+        "panSpread": 32
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 32,
+        "octave": -1,
+        "semitone": 0,
+        "fine": -3,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 29,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 4,
+        "level": 16
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 870,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 36,
+        "envAmount": 1.2,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 1600,
+        "decay": 4300,
+        "sustain": 68,
+        "release": 5700,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 2400,
+        "decay": 5400,
+        "sustain": 22,
+        "release": 3800
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 2.7,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 1200
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.13,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 17
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 17
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 8
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 5
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": -8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 29,
+          "mix": 22
+        },
+        "delay": {
+          "time": 620,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 23,
+          "damping": 76,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 88,
+          "decay": 8.6,
+          "damping": 73,
+          "preDelay": 29,
+          "mix": 37
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Thunderhead",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 11
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 7
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Rain Veil",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 16
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 10
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Far Field",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 15
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "name": "Last Light",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 21
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "distant thunder rolling over a rainy field at dusk",
+    "explanation": "Instead of rumbling noise, a low wordless choir rolls in uneven swells, with faint glass tones flickering like rain over the field. Thunderhead deepens the swells and adds grit, while Rain Veil brings the glass flicker and its echoes forward. Far Field pushes the sound into a darker, longer space, and Last Light brightens the choir as though the horizon were still catching the sun.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

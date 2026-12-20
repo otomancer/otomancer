@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Midnight Crystal Close-Up",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -17,
+        "bendRange": 2,
+        "drift": 0.8,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 74,
+        "fm": 11
+      },
+      "oscB": {
+        "table": "bell",
+        "position": 22,
+        "octave": 1,
+        "semitone": 7,
+        "fine": 3,
+        "level": 14
+      },
+      "noise": {
+        "level": 0.6,
+        "color": 48
+      },
+      "filter": {
+        "cutoff": 5900,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 52,
+        "envAmount": 0.55,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 3,
+        "decay": 2600,
+        "sustain": 0,
+        "release": 1650,
+        "velocity": 65
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 420,
+        "sustain": 0,
+        "release": 340
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.65,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 500
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.14,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 8
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 8
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 3
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-pitch",
+          "amount": 0.08
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.24,
+          "depth": 10,
+          "mix": 0
+        },
+        "delay": {
+          "time": 23,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 0,
+          "damping": 72,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 8,
+          "decay": 0.28,
+          "damping": 82,
+          "preDelay": 0,
+          "mix": 2
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Crystal Facets",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 12
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 7
+          },
+          {
+            "param": "oscB.level",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Midnight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -13
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -17
+          },
+          {
+            "param": "voice.level",
+            "amount": -9
+          }
+        ]
+      },
+      {
+        "name": "Hanging Pendants",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.decay",
+            "amount": 9
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 5
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 0.18
+          }
+        ]
+      },
+      {
+        "name": "Velvet Curtains",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": -2
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": -0.25
+          },
+          {
+            "param": "voice.panSpread",
+            "amount": -10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "prompt": "a crystal chandelier ringing softly in an empty ballroom at midnight",
+    "explanation": "Soft glassy strikes bloom into a delicate metallic ring, but the chandelier sounds close-miked rather than heard across a ballroom: the long tail comes from the crystal itself, not the room. Crystal Facets brings out the upper chimes, while Midnight dims and softens the strike. Hanging Pendants lets the notes ring longer with a slight pitch shimmer, and Velvet Curtains removes the last trace of room sound and narrows the stereo image.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}
