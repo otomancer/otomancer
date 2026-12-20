@@ -349,6 +349,8 @@
   "card_target_b": "B",
   "report_restored_macros": "Macros changed without being asked for: restored",
   "report_restored_pattern": "Pattern changed without being asked for: restored",
+  "report_levelled": "Loudness {from} → {to} LUFS: level {fromLevel} → {toLevel} dB",
+  "report_levelled_outside": "Loudness {from} LUFS, still outside the window after level {fromLevel} → {toLevel} dB",
   "changes_title": "Changes: {count}",
   "changes_none": "No parameter changed.",
   "changes_line": "{id}: {before} → {after}",

@@ -27,6 +27,8 @@ interface Spec {
   languageOk?: boolean;
   failed?: boolean;
   retried?: boolean;
+  /** The app's level correction brought it into the window from −30 LUFS. */
+  levelled?: boolean;
 }
 
 function variation(i: number, s: Spec = {}): VariationMetrics {
@@ -37,6 +39,7 @@ function variation(i: number, s: Spec = {}): VariationMetrics {
     outcome: 'ok',
     id: `p_v${i + 1}`,
     render: { lufs: s.inWindow === false ? -30 : -18, truePeakDbtp: -3, nonFinite: 0, checks: { nonSilent: true, noClipping: true, noNaN: true, inWindow: s.inWindow !== false } },
+    level: s.levelled ? { lufsBefore: -30, lufsAfter: -18, levelBefore: -14, levelAfter: -2 } : null,
     language: { pass: s.languageOk !== false, identified: 'en', scriptOk: true },
   };
 }
@@ -131,8 +134,8 @@ test('contract levers: directions against the noise floor, runaway, the retry, f
   assert.match(report, /Schema-rejection fallback.*--unconstrained/);
   assert.match(report, /design intent.*not judged/i);
   assert.match(report, /Mid-tier vs cheap.*not judged/i);
-  assert.match(report, /Loudness fallback.*not triggered/i);
-  assert.match(renderReport(onDefault, summarize(onDefault, results([], { inWindow: false }))), /Loudness fallback.*\*\*triggered\*\*/i);
+  assert.match(report, /Loudness correction.*not needed/i);
+  assert.match(renderReport(onDefault, summarize(onDefault, results([], { inWindow: false }))), /Loudness correction.*100\.0 % outside the window without it.*100\.0 % outside the window with the correction/i);
   const forced = { ...onDefault, unconstrained: true };
   assert.match(renderReport(forced, summarize(forced, results())), /Schema-rejection fallback.*pass/);
 });
@@ -144,8 +147,8 @@ test('the report names the run identity, shows both bars, and marks listening as
 
 test('the loudness and fallback levers are the default model\'s alone', () => {
   const report = renderReport(run, summarize(run, results([], { inWindow: false })));
-  assert.match(report, /Loudness fallback: not judged.*default model.*100\.0 % outside/);
-  assert.doesNotMatch(report, /\*\*triggered\*\*/);
+  assert.match(report, /Loudness correction: not judged.*default model.*100\.0 % outside/);
+  assert.doesNotMatch(report, /not needed/);
   const forced = { ...run, unconstrained: true };
   assert.match(renderReport(forced, summarize(forced, results())), /Schema-rejection fallback: not judged.*default model/);
 });
@@ -155,7 +158,7 @@ test('no lever gets a verdict from a partial or interrupted run', () => {
   for (const info of [{ ...onDefault, partial: true }, { ...onDefault, complete: false }, { ...onDefault, partial: true, unconstrained: true }]) {
     const m = summarize(info, results([], { inWindow: false }));
     const report = renderReport(info, m);
-    assert.doesNotMatch(report, /clears the noise floor|does not clear|replace it|\*\*triggered\*\*|not triggered|: pass|: fail|reaches the bar/);
+    assert.doesNotMatch(report, /clears the noise floor|does not clear|replace it|not needed|: pass|: fail|reaches the bar/);
     assert.ok(m.bars.default.criteria.every((c) => c.status === 'not judged'));
   }
 });
@@ -177,4 +180,17 @@ test('direction means and their noise floor are taken over the same Generations'
   assert.equal(distinctness.meanPairwise, 0.2);
   assert.equal(distinctness.noiseFloor, 0.05);
   assert.equal(rest.length, 5);
+});
+
+test('loudness is reported with and without the level correction, and the verdict uses the corrected figure', () => {
+  const onDefault = { ...run, identity: { ...run.identity, model: DEFAULT_MODEL.openai } };
+  const m = summarize(onDefault, results([], { levelled: true }));
+  assert.equal(m.loudnessInWindow.share, 1);
+  assert.equal(m.loudnessUncorrected.share, 0);
+  assert.equal(m.levelled.share, 1);
+  assert.equal(m.bars.default.criteria.find((c) => c.name === 'loudness in window')!.status, 'pass');
+  const report = renderReport(onDefault, m);
+  assert.match(report, /Loudness correction.*100\.0 % outside the window without it.*the correction changed 100\.0 %.*0\.0 % outside the window with the correction.*is needed/s);
+  assert.match(report, /with the level correction \| 100\.0 %/);
+  assert.match(report, /without it .*\| 0\.0 %/);
 });

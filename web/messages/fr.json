@@ -349,6 +349,8 @@
   "card_target_b": "B",
   "report_restored_macros": "Macros modifiées sans demande : restaurées",
   "report_restored_pattern": "Pattern modifié sans demande : restauré",
+  "report_levelled": "Volume {from} → {to} LUFS : niveau {fromLevel} → {toLevel} dB",
+  "report_levelled_outside": "Volume {from} LUFS, encore hors de la fenêtre après le niveau {fromLevel} → {toLevel} dB",
   "changes_title": "Changements : {count}",
   "changes_none": "Aucun paramètre n’a changé.",
   "changes_line": "{id} : {before} → {after}",

@@ -85,8 +85,11 @@ Every returned Patch is mapped to the Patch JSON and goes through the shared gen
 | duplicate `chord` interval, duplicate Macro target | **drop the duplicate (keep the first), report** | reject |
 | undeclared Macro/Pattern change (Refinement) | restore, report | — |
 | invalid JSON, missing key, unknown key, invalid enum | abort the Variation → retry | reject |
+| loudness outside −18 LUFS ± 6 on the standard test signal | `voice.level` is moved towards −18 LUFS, report (see below) | — |
 
-The **validation report** lists every clamped, truncated, deduplicated or restored value. The Variation card shows it ("3 values corrected"), and it is stored with the Variation.
+**Level correction.** After the Patch is validated, the app renders it with the standard loudness test signal ([Factory Patches, Loudness reference](factory-patches.md#loudness-reference)) and measures it. If it is outside −18 LUFS ± 6, `voice.level` is set to bring it to −18 (within the parameter's range, and raising no further than keeps the true peak at −1 dBTP) and the report gets one `levelled` entry with the loudness before and after. It applies to every Variation of a Generation and to a Refinement's result, not to a Patch the user loads, edits or imports. If the measurement fails or takes too long the Variation is shown as it is. [Test and evaluation strategy, Loudness window](testing.md#loudness-window-where-it-is-enforced) has the measurement and its budget.
+
+The **validation report** lists every clamped, truncated, deduplicated, restored or levelled value. The Variation card shows it ("3 values corrected"), and it is stored with the Variation.
 
 ## Failure handling
 

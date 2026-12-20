@@ -36,6 +36,16 @@ export interface RunInfo {
   readonly complete: boolean;
 }
 
+/** The app's level correction on a Variation (a `levelled` entry of its validation report); `render` is of the corrected Patch. */
+export interface LevelChange {
+  /** The loudness the model's own Patch rendered at, and the one of the corrected Patch, by the app's measurement. */
+  readonly lufsBefore: number;
+  readonly lufsAfter: number;
+  /** `voice.level` in dB. */
+  readonly levelBefore: number;
+  readonly levelAfter: number;
+}
+
 export interface RenderResult {
   /** `null` is -infinity (nothing to measure). */
   readonly lufs: number | null;
@@ -52,7 +62,7 @@ interface VariationBase {
   readonly attemptFailures: readonly FailureClass[];
   readonly retries: number;
   readonly unconstrained: boolean;
-  /** The kind of each validation-report entry. */
+  /** The kind of each validation-report entry, the level correction apart (it is `level` of an ok Variation). */
   readonly corrections: readonly Correction['kind'][];
   readonly usage: Usage;
   readonly latencyMs: number;
@@ -63,7 +73,7 @@ export type VariationMetrics = VariationBase &
   (
     | { readonly outcome: 'failed'; readonly failure: FailureClass }
     /** `id` names `patches/<id>.json` and `renders/<id>.wav`. */
-    | { readonly outcome: 'ok'; readonly id: string; readonly render: RenderResult; readonly language: LanguageCheck }
+    | { readonly outcome: 'ok'; readonly id: string; readonly render: RenderResult; readonly level: LevelChange | null; readonly language: LanguageCheck }
   );
 
 export interface PromptResult {

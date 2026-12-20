@@ -2,6 +2,8 @@
 // one independent call per Variation, in parallel, each in its own direction, with the retry and fallback policy of
 // `call.ts`. Shared by the app (`state/generation.ts`) and the evaluation harness, so that what is measured is what
 // ships. Each result is handed over as it arrives.
+import type { PatchJson } from '@otomancer/schema';
+import type { LevelResult } from '../loudness/level.ts';
 import type { Adapter, LlmRequest } from './adapter.ts';
 import { runCall } from './call.ts';
 import type { CallResult } from './call.ts';
@@ -28,6 +30,11 @@ export interface FanOutInput {
   readonly onAttempt?: (index: number, result: VariationResult) => void;
   readonly sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
   readonly limits?: Limits;
+  /**
+   * The level correction ([Test and evaluation strategy, Loudness window](../../../docs/testing.md#loudness-window-where-it-is-enforced)),
+   * applied to every Variation that succeeded, a Refinement's too. It must not throw: a measurement that fails leaves the Patch as it is.
+   */
+  readonly levelling?: (patch: PatchJson) => Promise<LevelResult>;
 }
 
 /**
@@ -56,6 +63,12 @@ export async function fanOut(input: FanOutInput, indices: readonly number[], set
       } catch (e) {
         if ((e as Error).name !== 'AbortError') throw e;
         return settle(index, null);
+      }
+      if (result.ok && input.levelling) {
+        if (signal.aborted) return settle(index, null);
+        const levelled = await input.levelling(result.patch);
+        if (signal.aborted) return settle(index, null);
+        if (levelled.correction !== null) result = { ...result, patch: levelled.patch, report: [...result.report, levelled.correction] };
       }
       return settle(index, result);
     }),

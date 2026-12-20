@@ -109,7 +109,7 @@ The core does no loudness normalization ([Patch schema, Not in the Patch](patch-
   - Patches with a Pattern: the Pattern runs for 4 bars at the Patch's own `tempo` on its stored chord, with no keys held, then the tail as above.
 - **Target**: **−18 LUFS ± 1** for every factory Patch, few-shot included.
 - **Levelling** uses **`voice.level` only**, so the examples show a consistent use of that one parameter. Nothing else is changed to level.
-- LLM output is accepted within **−18 LUFS ± 6**, checked in the evaluation only, with an in-app level correction as a named fallback ([Test and evaluation strategy, Loudness window](testing.md#loudness-window-where-it-is-enforced)).
+- LLM output is accepted within **−18 LUFS ± 6**, brought into the window by the app's level correction on the LLM path, which measures with this test signal ([Test and evaluation strategy, Loudness window](testing.md#loudness-window-where-it-is-enforced)).
 
 ## Writing rules
 

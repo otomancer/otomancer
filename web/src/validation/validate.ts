@@ -13,11 +13,13 @@ import type { Definition, FieldSpec, NumberSpec, PatchJson } from '@otomancer/sc
 export type Rules = 'llm' | 'import';
 
 export interface Correction {
-  readonly kind: 'clamped' | 'truncated' | 'deduplicated' | 'restored';
+  readonly kind: 'clamped' | 'truncated' | 'deduplicated' | 'restored' | 'levelled';
   /** Where it happened, in the Patch's own paths: `engine.filter.cutoff`, `macros[0].targets[2]`. */
   readonly path: string;
   readonly from: unknown;
   readonly to: unknown;
+  /** `levelled`: `from` and `to` are the loudness in LUFS before and after, and this is `voice.level` in dB. */
+  readonly level?: { readonly from: number; readonly to: number };
 }
 
 export interface Rejection {

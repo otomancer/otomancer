@@ -63,6 +63,11 @@
     if (c.kind === 'clamped') return t(m.report_clamped, { path: c.path, from: text(c.from), to: text(c.to) });
     if (c.kind === 'truncated') return t(m.report_truncated, { path: c.path, from: text(c.from), to: text(c.to) });
     if (c.kind === 'restored') return c.path === 'macros' ? t(m.report_restored_macros) : t(m.report_restored_pattern);
+    if (c.kind === 'levelled') {
+      const lufs = (x: unknown) => (typeof x === 'number' ? fmt.number(Math.round(x * 10) / 10) : '');
+      const args = { from: lufs(c.from), to: lufs(c.to), fromLevel: fmt.number(c.level?.from ?? 0), toLevel: fmt.number(c.level?.to ?? 0) };
+      return typeof c.to === 'number' && Math.abs(c.to + 18) > 6 ? t(m.report_levelled_outside, args) : t(m.report_levelled, args);
+    }
     return t(m.report_deduplicated, { path: c.path });
   };
 </script>

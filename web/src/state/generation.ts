@@ -23,6 +23,7 @@ import type { VariationRecord } from '../llm/record.ts';
 import type { CallResult } from '../llm/call.ts';
 import type { FailureClass, Limits } from '../llm/variation.ts';
 import type { Correction } from '../validation/validate.ts';
+import type { LevelResult } from '../loudness/level.ts';
 import type { RailItem } from '../library/entry.ts';
 import type { Library } from '../library/library.ts';
 import { chainAfter, diffPatches, refinementInput } from '../llm/refine.ts';
@@ -123,6 +124,8 @@ export interface GeneratorDeps {
   readonly sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
   /** Test seam for the call limits. */
   readonly limits?: Limits;
+  /** The level correction on the LLM path ([Loudness window](../../../docs/testing.md#loudness-window-where-it-is-enforced)); none: Variations are shown as they came. */
+  readonly levelling?: (patch: PatchJson) => Promise<LevelResult>;
 }
 
 export interface Generator {
@@ -274,6 +277,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
         },
         ...(deps.sleep ? { sleep: deps.sleep } : {}),
         ...(deps.limits ? { limits: deps.limits } : {}),
+        ...(deps.levelling ? { levelling: deps.levelling } : {}),
       },
       indices,
       async (index, result) => {

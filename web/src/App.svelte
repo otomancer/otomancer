@@ -30,6 +30,7 @@
   import { createMorph } from './state/morph.ts';
   import type { MorphSource, MorphState } from './state/morph.ts';
   import { createToasts } from './state/toasts.ts';
+  import { createLevelling } from './loudness/meter.ts';
   import { createGenerator } from './state/generation.ts';
   import type { GeneratorState } from './state/generation.ts';
   import { createAdapter } from './llm/adapters.ts';
@@ -305,6 +306,8 @@
       if (settingsStorage !== null) updateSettings(settingsStorage, { unconstrainedModels });
     },
     onLoaded: (entry) => (currentId = entry.id),
+    // The level correction on the LLM path: measured with the same WASM core the sound is played with.
+    levelling: createLevelling({ loadModule: async () => WebAssembly.compile(await (await fetch(`${import.meta.env.BASE_URL}otomancer_core.wasm`)).arrayBuffer()) }),
   });
   let generatorState = $state<GeneratorState>(generator.state);
 

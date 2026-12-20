@@ -70,14 +70,15 @@ function levers(run: RunInfo, m: Metrics): string[] {
   const retryWithheld = !full ? 'partial or incomplete run' : unsent;
 
   const outside = m.loudnessInWindow.share === null ? null : 1 - m.loudnessInWindow.share;
-  const outsideText = outside === null ? 'not measured' : `${(100 * outside).toFixed(1)} % outside the window`;
+  const outsideText = outside === null ? 'not measured' : `${(100 * outside).toFixed(1)} % outside the window with the correction`;
+  const rawOutside = m.loudnessUncorrected.share === null ? null : 1 - m.loudnessUncorrected.share;
+  const rawText = `${rawOutside === null ? 'not measured' : `${(100 * rawOutside).toFixed(1)} % outside the window`} without it (${percent(m.loudnessUncorrected)} inside); the correction changed ${percent(m.levelled)} of the Variations`;
   const loudnessWithheld = withheld ?? unsent;
+  const needsCorrection = rawOutside !== null && rawOutside > LOUDNESS_FALLBACK_OUTSIDE + 1e-9;
   const loudness =
     loudnessWithheld !== null
-      ? `not judged (${loudnessWithheld}); ${outsideText}`
-      : outside === null
-        ? outsideText
-        : `${outsideText}, ${outside > LOUDNESS_FALLBACK_OUTSIDE + 1e-9 ? '**triggered**' : 'not triggered'} (more than ${Math.round(100 * LOUDNESS_FALLBACK_OUTSIDE)} %)`;
+      ? `not judged (${loudnessWithheld}); ${rawText}; ${outsideText}`
+      : `${rawText}; ${outsideText}. The default bar uses the corrected figure; the correction is ${needsCorrection ? 'needed' : 'not needed'} (more than ${Math.round(100 * LOUDNESS_FALLBACK_OUTSIDE)} % outside without it)`;
 
   const needed = atLeast(BARS.selectable.success);
   const fallback = !run.unconstrained
@@ -92,7 +93,7 @@ function levers(run: RunInfo, m: Metrics): string[] {
     `- Runaway aborts: ${m.attemptFailures.runaway ?? 0}. Attempts that reached the output cap: ${m.attemptFailures.max_tokens ?? 0} (a runaway the whitespace rule missed would be here). Whether an aborted answer would have been valid cannot be seen from a run.`,
     `- One automatic retry: ${retry}; ${retryWithheld !== null ? `not judged (${retryWithheld})` : `with one retry the model ${reaches ? 'reaches' : 'does not reach'} the bar of ${atLeast(BARS.default.success)}`}.`,
     `- Schema-rejection fallback: ${fallback}.`,
-    `- Loudness fallback: ${loudness}.`,
+    `- Loudness correction: ${loudness}.`,
     `- Refinement: Variations with a restored (undeclared) Macro or Pattern change: ${percent(m.refinementRestores)}. ${keywordByEar(m)}`,
     '- Leading design intent field: not judged, it needs an A/B of two contractVersions and blind listening.',
     '- Mid-tier vs cheap: not judged, it needs the runs of both tiers and blind listening.',
@@ -132,7 +133,9 @@ export function renderReport(run: RunInfo, m: Metrics): string {
         ['non-silent', percent(m.nonSilent)],
         ['no clipping', percent(m.noClipping)],
         ['no NaN', percent(m.noNaN)],
-        ['loudness in −18 LUFS ± 6', percent(m.loudnessInWindow)],
+        ['loudness in −18 LUFS ± 6, with the level correction', percent(m.loudnessInWindow)],
+        ['loudness in −18 LUFS ± 6, without it (as the model made them)', percent(m.loudnessUncorrected)],
+        ['Variations the level correction changed', percent(m.levelled)],
         ...Object.entries(m.language).map(([code, s]) => [`language ${code}`, percent(s)]),
         ['mean distance between Variations', distance(m.distinctness.meanPairwise)],
         ['noise floor', distance(m.distinctness.noiseFloor)],

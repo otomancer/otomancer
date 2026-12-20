@@ -349,6 +349,8 @@
   "card_target_b": "B",
   "report_restored_macros": "Makros wurden ungefragt geändert: wiederhergestellt",
   "report_restored_pattern": "Das Pattern wurde ungefragt geändert: wiederhergestellt",
+  "report_levelled": "Lautheit {from} → {to} LUFS: Pegel {fromLevel} → {toLevel} dB",
+  "report_levelled_outside": "Lautheit {from} LUFS, nach Pegel {fromLevel} → {toLevel} dB noch außerhalb des Fensters",
   "changes_title": "Änderungen: {count}",
   "changes_none": "Kein Parameter geändert.",
   "changes_line": "{id}: {before} → {after}",

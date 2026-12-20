@@ -349,6 +349,8 @@
   "card_target_b": "B",
   "report_restored_macros": "宏在未被要求的情况下被改动：已恢复",
   "report_restored_pattern": "音型在未被要求的情况下被改动：已恢复",
+  "report_levelled": "响度 {from} → {to} LUFS：电平 {fromLevel} → {toLevel} dB",
+  "report_levelled_outside": "响度 {from} LUFS：电平 {fromLevel} → {toLevel} dB 后仍在范围外",
   "changes_title": "更改：{count}",
   "changes_none": "没有参数发生更改。",
   "changes_line": "{id}：{before} → {after}",

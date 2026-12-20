@@ -349,6 +349,8 @@
   "card_target_b": "B",
   "report_restored_macros": "依頼していないマクロの変更を元に戻しました",
   "report_restored_pattern": "依頼していないパターンの変更を元に戻しました",
+  "report_levelled": "音量 {from} → {to} LUFS：レベル {fromLevel} → {toLevel} dB",
+  "report_levelled_outside": "音量 {from} LUFS：レベル {fromLevel} → {toLevel} dB でも範囲外",
   "changes_title": "変更: {count}",
   "changes_none": "変更されたパラメーターはありません。",
   "changes_line": "{id}: {before} → {after}",

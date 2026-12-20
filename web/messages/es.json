@@ -349,6 +349,8 @@
   "card_target_b": "B",
   "report_restored_macros": "Las macros cambiaron sin que se pidiera: restauradas",
   "report_restored_pattern": "El patrón cambió sin que se pidiera: restaurado",
+  "report_levelled": "Volumen {from} → {to} LUFS: nivel {fromLevel} → {toLevel} dB",
+  "report_levelled_outside": "Volumen {from} LUFS, aún fuera de la ventana tras el nivel {fromLevel} → {toLevel} dB",
   "changes_title": "Cambios: {count}",
   "changes_none": "Ningún parámetro cambió.",
   "changes_line": "{id}: {before} → {after}",

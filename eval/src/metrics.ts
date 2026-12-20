@@ -99,7 +99,10 @@ export function summarize(run: RunInfo, prompts: readonly PromptResult[], listen
 
   const successAfterRetry = share(all, (v) => v.outcome === 'ok');
   const successFirstTry = share(all, (v) => v.outcome === 'ok' && v.retries === 0);
+  // The verdict is the corrected figure: the render of the Patch the app shows. The other is what the model made.
   const loudnessInWindow = share(ok, (v) => v.render.checks.inWindow);
+  const loudnessUncorrected = share(ok, (v) => (v.level ? Math.abs(v.level.lufsBefore + 18) <= 6 : v.render.checks.inWindow));
+  const levelled = share(ok, (v) => v.level !== null);
   const language: Record<string, Share> = {};
   for (const code of [...new Set(prompts.map((p) => p.language))]) {
     language[code] = share(prompts.filter((p) => p.language === code).flatMap((p) => p.variations.filter((v): v is Ok => v.outcome === 'ok')), (v) => v.language.pass);
@@ -162,6 +165,8 @@ export function summarize(run: RunInfo, prompts: readonly PromptResult[], listen
     noClipping: share(ok, (v) => v.render.checks.noClipping),
     noNaN: share(ok, (v) => v.render.checks.noNaN),
     loudnessInWindow,
+    loudnessUncorrected,
+    levelled,
     language,
     distinctness,
     latencyMs,

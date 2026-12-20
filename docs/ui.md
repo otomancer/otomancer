@@ -36,7 +36,7 @@ The screen has three columns.
    - **On success**, the turn shows:
      - the Variations as cards: name, the four Macro names, Osc A table, Pattern mode and tempo, and a procedural cover (see *Visualizations*);
      - the Explanation of the chosen Variation;
-     - any validation report (clamped or truncated values);
+     - any validation report (clamped or truncated values, a level correction with the loudness before and after);
      - for a Refinement, the list of changed parameters (before → after);
      - buttons for Favourite and "Morph with current".
    - **Choosing a Variation**: the first Variation to complete is loaded, unless the user has already picked another card ([Generation contract](generation-contract.md#variations)). Clicking another card auditions it by making it current. Applying the Generation is one undo step, and switching between its Variations adds no further steps. Every Variation is kept in the Library as history.

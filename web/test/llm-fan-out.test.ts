@@ -66,3 +66,35 @@ test('the Generation record: kind, source and versions; cards that never settled
   assert.deepEqual(refined.source, { entryId: 'e', generationId: 'g0' });
   assert.equal('source' in generationRecord({ ...base, source: { ...source, entryId: null, provenance: {} } }), false);
 });
+
+test('the level correction is applied to every Variation that succeeded, and its entry joins the validation report', async () => {
+  const seen: string[] = [];
+  const levelling: FanOutInput['levelling'] = async (patch) => {
+    seen.push(patch.name);
+    const next = structuredClone(patch);
+    next.engine.voice.level = 3;
+    return { patch: next, correction: { kind: 'levelled', path: 'engine.voice.level', from: -30, to: -18, level: { from: -14, to: 3 } } };
+  };
+  const { results } = await settled({ levelling }, [0, 1]);
+  assert.equal(seen.length, 2);
+  for (const [, r] of results) {
+    assert.ok(r?.ok);
+    assert.equal(r.patch.engine.voice.level, 3);
+    assert.equal(r.report.at(-1)?.kind, 'levelled');
+  }
+});
+
+test('a failed Variation is not levelled, and a correction of null changes nothing', async () => {
+  let calls = 0;
+  const same: FanOutInput['levelling'] = async (patch) => (calls++, { patch, correction: null });
+  const { results } = await settled({ levelling: same }, [0]);
+  assert.equal(calls, 1);
+  assert.equal(results[0]![1]!.ok && results[0]![1]!.report.some((c) => c.kind === 'levelled'), false);
+
+  calls = 0;
+  const failing = createMockAdapter([[{ error: 'auth' }]]);
+  const failed: [number, CallResult | null][] = [];
+  await fanOut({ adapter: failing, model: 'm', text: 'x', signal: new AbortController().signal, levelling: same }, [0], async (i, r) => void failed.push([i, r]));
+  assert.equal(calls, 0);
+  assert.equal(failed[0]![1]!.ok, false);
+});

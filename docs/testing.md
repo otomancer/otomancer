@@ -32,7 +32,7 @@ v1 is tested in two halves:
 
 #### Running it
 
-`pnpm build:native`, then `pnpm eval --provider <name> [--model ID]` (run `pnpm eval --bogus` for every option). `<name>` is `anthropic`, `openai`, `gemini` or an OpenAI-compatible preset (`openrouter`, `ollama`, `llamacpp`, `lmstudio`, `custom`); a preset needs `--model`. Keys come only from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `OTOMANCER_ENDPOINT_API_KEY`); there is no option for them, and they are redacted from what a provider or a model wrote and from every printed error, however short. `--unconstrained` is the harness's form of `?unconstrained`. Such a run gets no default-bar verdict. The levers of a default model (loudness and schema-rejection fallback) are judged only when the run is on the provider's default model, and nothing is judged on a partial or interrupted run.
+`pnpm build:native` and `pnpm build:wasm` (the evaluation applies the app's level correction, which measures with the WASM core), then `pnpm eval --provider <name> [--model ID]` (run `pnpm eval --bogus` for every option). `<name>` is `anthropic`, `openai`, `gemini` or an OpenAI-compatible preset (`openrouter`, `ollama`, `llamacpp`, `lmstudio`, `custom`); a preset needs `--model`. Keys come only from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `OTOMANCER_ENDPOINT_API_KEY`); there is no option for them, and they are redacted from what a provider or a model wrote and from every printed error, however short. `--unconstrained` is the harness's form of `?unconstrained`. Such a run gets no default-bar verdict. The levers of a default model (loudness and schema-rejection fallback) are judged only when the run is on the provider's default model, and nothing is judged on a partial or interrupted run.
 
 `pnpm eval --factory-batch --provider <name>` is **run 0** ([When evaluation runs](#when-evaluation-runs)): the 20 batch Prompts of `content/factory-set.json` (ids `slot-NN`) instead of the Prompt set, 4 Variations each, no noise-floor repeat, in `eval/runs/<date>_<model>_run0/`. `run.json` has `"batch": "factory"`, and the run is judged against no bar. The curator's steps are in [Factory Patches, Curator's workflow](factory-patches.md#curators-workflow-the-20-batch-slots).
 
@@ -67,19 +67,26 @@ Per Variation, and aggregated per model:
 |---|---|
 | success after retry | the Variation ends `ok` after at most the one automatic retry |
 | failure classes | count per class (invalid JSON, runaway, `max_tokens`, refusal, timeout, …) |
-| corrections | entries in the validation report (clamped, truncated, deduplicated, restored) |
+| corrections | entries in the validation report (clamped, truncated, deduplicated, restored); the level correction is counted apart (see *loudness in window*) |
 | non-silent | integrated loudness ≥ −60 LUFS |
 | no clipping | true peak ≤ 0 dBTP |
 | no NaN | no non-finite sample |
-| loudness in window | **−18 LUFS ± 6** (−24 to −12), the window for LLM output; factory Patches keep ±1 |
+| loudness in window | **−18 LUFS ± 6** (−24 to −12), the window for LLM output; factory Patches keep ±1. Measured by the render tool on the Patch the app would show, that is **after** the level correction; the report also gives the share **without** it, and the share of Variations the correction changed |
 | language | the language of `name`, Macro names and Explanation matches the Prompt (see [Language rule](#language-rule)) |
 | distinctness | see [Contract levers](#contract-levers), Directions |
 | latency, tokens, cost | median and p90 per Variation, input/cached/output tokens, cost estimate |
 
 ### Loudness window: where it is enforced
 
-- In v1 the window is checked **only in the evaluation**, not in the app.
-- **Named fallback**: if more than **10 %** of the default model's Patches fall outside the window, the app gains a level correction on the LLM path. It would render each Variation quickly in an `OfflineAudioContext`, measure it, adjust `voice.level` into the window and note the change in the validation report.
+- The window is enforced **in the app**, on the LLM path only: every Variation of a Generation and every Refinement result goes through the level correction before it becomes a Library entry or the current Patch. Patches the user loads, edits or imports are never touched.
+- Why it exists: evaluation run 0 measured 50 % of the default model's Variations inside the window (40 of 80); 39 of the 40 others were too quiet. The model does set `voice.level` (−9 to −17 dB in those Patches) but not to the loudness it produces. Replayed on run 0 with the final correction: 77 of 80 inside the window, from 40 (see ticket 33).
+- **The correction**: render the Variation with the standard loudness test signal, measure it, set `voice.level` towards −18 LUFS (rounded to 0.1 dB, inside the parameter's range), measure again, and add **one** `levelled` entry to the validation report with the loudness before and after (and `voice.level` before and after). Nothing else in the Patch changes.
+  - A raise is limited to what keeps the Patch's true peak at **−1 dBTP**, by the loudness test signal's own measurement, so the "no clipping" metric does not regress (on run 0: no Patch above 0 dBTP after the correction); lowering is not limited.
+  - A Patch already inside the window is left as it is. A Patch that `voice.level` cannot bring inside (at +6 dB it is still below −24 LUFS) goes as far as it can and the entry says it is still outside: there is no loop.
+  - A silent Patch, a measurement that fails or a measurement that runs past its time limit leaves the Variation as it is.
+- **The measurement** is `web/src/loudness/measure.ts`, a TypeScript port of `core/tools/render` (the test signal, the tail rule and BS.1770-4 integrated loudness and true peak) over the same WASM core the app plays with, 48 kHz, seed 0. It runs on the main thread in slices of about 12 ms between event-loop turns, so the page stays responsive; audio runs in the AudioWorklet and is not affected. `scripts/test/loudness-parity.test.ts` holds it to the render tool within **0.05 LU** (and 0.1 dB of true peak) on Init, the fixtures, the factory Patches and Patches of a real run, and checks the test signal and the tail against `--write-script` frame for frame. There is no `OfflineAudioContext`: the WASM core is already what `check:parity` verifies against the native build.
+- **Budget**: one measurement takes about 0.7 s (a 4-bar Pattern plus its tail: 0.2–0.45 s of rendering, 0.3 s of analysis, 55 ms to start the core), a Patch two, so about 1.5 s and 2.5 s for the slowest Pattern, against a median Variation latency of 10 s. Patches queue one at a time, each with a limit of **6 s**; past it the Variation is shown as it is.
+- **In the evaluation**, `pnpm eval` applies the very same correction (`correctLevel` over the WASM core), then renders the corrected Patch with the render tool for every figure of the report. It reports loudness in the window **with and without** the correction; the default bar uses the corrected figure. The correction is called for when more than **10 %** of the default model's Patches are outside the window without it.
 
 ### Blind listening
 
@@ -132,7 +139,7 @@ A model is judged on a full run of the Prompt set.
 **Default** (all must hold):
 
 - success after retry **≥ 98 %**;
-- loudness in window **≥ 90 %** (below that, the loudness fallback applies);
+- loudness in window **≥ 90 %**, after the level correction;
 - language **≥ 95 %** per language;
 - usable **≥ 60 %**, and mean fit **≥ the nearest-neighbour baseline + 0.5**;
 - median latency per Variation **≤ 20 s**.

@@ -2,7 +2,7 @@
 // ships. The fan-out, composition, the retry and fallback policy, timeouts, runaway detection, mapping, validation and
 // the Generation record are the production `llm` module's.
 // Each run gets its own directory, written after every Prompt, so an interrupted run keeps what it paid for.
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { definition } from '@otomancer/schema';
 import type { PatchJson } from '@otomancer/schema';
@@ -16,12 +16,16 @@ import { generationRecord, variationRecord } from '../../web/src/llm/record.ts';
 import type { GenerationRecord, VariationRecord } from '../../web/src/llm/record.ts';
 import { chainAfter, refinementInput } from '../../web/src/llm/refine.ts';
 import type { RefineSource } from '../../web/src/llm/refine.ts';
+import type { Correction } from '../../web/src/validation/validate.ts';
 import type { FailureClass, Limits } from '../../web/src/llm/variation.ts';
 import { PRESETS, checkBaseUrl, isPreset } from '../../web/src/providers/endpoints.ts';
 import type { PresetId } from '../../web/src/providers/endpoints.ts';
 import { isProvider } from '../../web/src/providers/models.ts';
 import type { Provider } from '../../web/src/providers/models.ts';
-import { runNative } from '../../scripts/lib/render.ts';
+import { correctLevel } from '../../web/src/loudness/level.ts';
+import type { LevelResult } from '../../web/src/loudness/level.ts';
+import { measurePatch } from '../../web/src/loudness/measure.ts';
+import { runNative, wasmPath } from '../../scripts/lib/render.ts';
 import { patchDistance } from './distance.ts';
 import { writeJson } from './files.ts';
 import { checkLanguage } from './language.ts';
@@ -31,7 +35,7 @@ import { loadFactorySet } from './factorySet.ts';
 import { loadPromptSet } from './promptSet.ts';
 import type { EvalPrompt, PromptSet } from './promptSet.ts';
 import { renderReport } from './report.ts';
-import type { PromptResult, Price, RenderResult, RunInfo, VariationMetrics } from './types.ts';
+import type { LevelChange, PromptResult, Price, RenderResult, RunInfo, VariationMetrics } from './types.ts';
 
 export interface RunOptions {
   /** A first-party provider, or the preset of an OpenAI-compatible server. */
@@ -54,7 +58,16 @@ export interface RunOptions {
   readonly runsDir: string;
 }
 
+/** The level correction of the app, measured with the WASM core as the app does (the same `correctLevel` and `measurePatch`). */
+export function wasmLevelling(): (patch: PatchJson) => Promise<LevelResult> {
+  if (!existsSync(wasmPath)) throw new Error(`${wasmPath} is missing: run "pnpm build:wasm" first`);
+  const module = new WebAssembly.Module(readFileSync(wasmPath));
+  return (patch) => correctLevel(patch, async (p) => measurePatch(module, p));
+}
+
 export interface RunDeps {
+  /** Test seam: the level correction (default: the app's, over the WASM core). */
+  readonly levelling?: (patch: PatchJson) => Promise<LevelResult>;
   readonly fetchFn: StreamFetch;
   /** Where API keys come from. */
   readonly env: Readonly<Record<string, string | undefined>>;
@@ -110,6 +123,11 @@ function scrubbed(result: CallResult, redact: (text: string) => string): CallRes
   };
 }
 
+const levelChange = (report: readonly Correction[]): LevelChange | null => {
+  const c = report.find((x) => x.kind === 'levelled');
+  return c?.level && typeof c.from === 'number' && typeof c.to === 'number' ? { lufsBefore: c.from, lufsAfter: c.to, levelBefore: c.level.from, levelAfter: c.level.to } : null;
+};
+
 /** Renders the Patch with the standard loudness test signal and applies the render checks. */
 export function render(patch: PatchJson, wav: string): RenderResult {
   const native = runNative(patch, ['--out', wav]);
@@ -137,6 +155,7 @@ export async function runEvaluation(options: RunOptions, deps: RunDeps): Promise
   const adapter = connect(options, deps);
   const redact = redactor(deps.env);
   const log = (line: string) => deps.log?.(line);
+  const levelling = deps.levelling ?? wasmLevelling();
   const now = deps.now ?? (() => new Date());
   const effort = options.effort ?? 'low';
   const forced = options.unconstrained === true;
@@ -180,6 +199,7 @@ export async function runEvaluation(options: RunOptions, deps: RunDeps): Promise
         ...(source ? { refinement: refinementInput(source) } : {}),
         effort,
         unconstrained: forced || remembered,
+        levelling,
         signal: new AbortController().signal,
         onFallback: (_index, lasting) => {
           if (lasting) remembered = true;
@@ -230,8 +250,9 @@ export async function runEvaluation(options: RunOptions, deps: RunDeps): Promise
         ...metrics,
         outcome: 'ok',
         id,
-        corrections: result.report.map((c) => c.kind),
+        corrections: result.report.flatMap((c) => (c.kind === 'levelled' ? [] : [c.kind])),
         render: render(patch, join(dir, 'renders', `${id}.wav`)),
+        level: levelChange(result.report),
         language: checkLanguage(prompt.language, { name: patch.name, macroNames: patch.macros.map((m) => m.name), explanation }),
       });
     }

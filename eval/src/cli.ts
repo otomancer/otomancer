@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import type { StreamFetch } from '../../web/src/llm/adapter.ts';
 import { DEFAULT_MODEL, isProvider } from '../../web/src/providers/models.ts';
-import { nativeRender } from '../../scripts/lib/render.ts';
+import { nativeRender, wasmPath } from '../../scripts/lib/render.ts';
 import { redactor } from './redact.ts';
 import { runEvaluation } from './run.ts';
 import type { RunOptions } from './run.ts';
@@ -83,6 +83,7 @@ try {
 try {
   // Before any paid call.
   if (!existsSync(nativeRender)) throw new Error(`${nativeRender} is missing: run "pnpm build:native" first`);
+  if (!existsSync(wasmPath)) throw new Error(`${wasmPath} is missing: run "pnpm build:wasm" first`);
   const { dir } = await runEvaluation(chosen, { fetchFn: fetch as unknown as StreamFetch, env: process.env, log: (line) => console.log(line) });
   console.log(`run written to ${dir}`);
 } catch (e) {

@@ -544,3 +544,26 @@ test('a routing 503 may be a passing outage: that call falls back, and nothing i
   assert.equal(generator.state.turns[0]!.variations[0]!.unconstrained, true);
   assert.deepEqual(remembered, []);
 });
+
+test('the level correction reaches the Library entry, the current Patch, the card and the record, for a Generation and a Refinement', async () => {
+  const levelling: GeneratorDeps['levelling'] = async (patch) => {
+    const next = structuredClone(patch);
+    next.engine.voice.level = 2.5;
+    return { patch: next, correction: { kind: 'levelled', path: 'engine.voice.level', from: -31, to: -18.2, level: { from: patch.engine.voice.level, to: 2.5 } } };
+  };
+  const { library, store, generator, records, states, source } = await withGlassRain([streamScript(refined((llm) => (llm.engine.filter.cutoff = 600)))], { levelling });
+  await generator.refine(source(), 'darker');
+
+  assert.equal(store.state.patch.engine.voice.level, 2.5);
+  const entries = library.state.items.filter((i) => i.origin === 'variation');
+  assert.equal(entries.length, 2);
+  for (const e of entries) {
+    const read = library.read(e.id);
+    assert.ok(read.ok && read.patch.engine.voice.level === 2.5);
+  }
+  const turns = states.at(-1)!.turns;
+  for (const t of turns) assert.equal(t.variations[0]!.report.at(-1)?.kind, 'levelled');
+  const stored = await records();
+  assert.equal(stored.length, 2);
+  for (const g of stored) assert.equal(g.variations[0]!.validationReport?.at(-1)?.kind, 'levelled');
+});
