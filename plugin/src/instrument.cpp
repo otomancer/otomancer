@@ -175,14 +175,21 @@ std::vector<uint8_t> Instrument::saveState() const {
   return out;
 }
 
-bool Instrument::loadState(const void* bytes, size_t size) {
+namespace {
+struct ParsedState {
+  uint32_t flags = 0;
+  double values[kParamCount];
+  std::vector<uint8_t> blob[2];
+  std::string json[2];
+  std::string macroNames[2][4];
+};
+bool parseState(const void* bytes, size_t size, ParsedState& out) {
   if (!bytes && size) return false;
   Reader in{static_cast<const uint8_t*>(bytes), size};
   char magic[4];
-  uint32_t version, flags;
-  if (!in.take(magic, 4) || std::memcmp(magic, kStateMagic, 4) != 0 || !in.u32(version) || version < 1 || !in.u32(flags)) return false;
-  double values[kParamCount];
-  for (double& v : values) {
+  uint32_t version;
+  if (!in.take(magic, 4) || std::memcmp(magic, kStateMagic, 4) != 0 || !in.u32(version) || version < 1 || !in.u32(out.flags)) return false;
+  for (double& v : out.values) {
     uint8_t b[8];
     uint64_t bits = 0;
     if (!in.take(b, 8)) return false;
@@ -190,20 +197,43 @@ bool Instrument::loadState(const void* bytes, size_t size) {
     std::memcpy(&v, &bits, 8);
     if (!std::isfinite(v)) return false;
   }
-  PatchState next[2];
-  for (PatchState& p : next) {
-    if (!in.bytes(p.blob, sizeof(llmsynth::schema::PatchBlob)) || (!p.blob.empty() && !validBlob(p.blob.data(), p.blob.size()))) return false;
-    if (!in.string(p.json, kMaxJsonBytes)) return false;
-    for (std::string& n : p.macroNames)
+  for (int slot = 0; slot < 2; ++slot) {
+    std::vector<uint8_t>& blob = out.blob[slot];
+    if (!in.bytes(blob, sizeof(llmsynth::schema::PatchBlob)) || (!blob.empty() && !validBlob(blob.data(), blob.size()))) return false;
+    if (!in.string(out.json[slot], kMaxJsonBytes)) return false;
+    for (std::string& n : out.macroNames[slot])
       if (!in.string(n, kMaxNameBytes)) return false;
   }
+  return true;
+}
+}  // namespace
+
+bool Instrument::loadState(const void* bytes, size_t size) {
+  ParsedState s;
+  if (!parseState(bytes, size, s)) return false;
   const std::lock_guard<std::mutex> lock(stateMutex_);
-  for (uint32_t id = 0; id < kParamCount; ++id) params_[id].store(clampParam(id, values[id]), std::memory_order_relaxed);
-  state_[0] = std::move(next[0]);
-  state_[1] = std::move(next[1]);
+  for (uint32_t id = 0; id < kParamCount; ++id) params_[id].store(clampParam(id, s.values[id]), std::memory_order_relaxed);
+  for (int slot = 0; slot < 2; ++slot) {
+    state_[slot].blob = std::move(s.blob[slot]);
+    state_[slot].json = std::move(s.json[slot]);
+    for (int i = 0; i < 4; ++i) state_[slot].macroNames[i] = std::move(s.macroNames[slot][i]);
+  }
   slotDirty_[0] = slotDirty_[1] = true;
-  morphEngaged_ = (flags & 1u) != 0 && !state_[1].blob.empty();
+  morphEngaged_ = (s.flags & 1u) != 0 && !state_[1].blob.empty();
   snapGain_ = true;
+  pending_.store(true, std::memory_order_release);
+  return true;
+}
+
+bool Instrument::loadPreset(const void* bytes, size_t size) {
+  ParsedState s;
+  if (!parseState(bytes, size, s) || s.blob[0].empty()) return false;
+  const std::lock_guard<std::mutex> lock(stateMutex_);
+  for (uint32_t id = kParamMacro1; id <= kParamMacro4; ++id) params_[id].store(clampParam(id, s.values[id]), std::memory_order_relaxed);
+  state_[0].blob = std::move(s.blob[0]);
+  state_[0].json = std::move(s.json[0]);
+  for (int i = 0; i < 4; ++i) state_[0].macroNames[i] = std::move(s.macroNames[0][i]);
+  slotDirty_[0] = true;
   pending_.store(true, std::memory_order_release);
   return true;
 }

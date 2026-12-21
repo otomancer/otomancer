@@ -1,6 +1,8 @@
 // The CLAP plugin: an instrument with one stereo output, one note input, six host parameters and no GUI (stage 0).
 #include "plugin.h"
 
+#include "factory_presets.h"
+
 #include <algorithm>
 #include <cmath>
 #include <iterator>
@@ -214,6 +216,84 @@ bool stateLoad(const clap_plugin* p, const clap_istream* stream) {
 }
 const clap_plugin_state kState = {stateSave, stateLoad};
 
+// --- presets: the Factory Patches in the host's preset browser (docs/plugin-presets.md) ---
+// Discovery: one provider with one location, inside the Plugin itself (no folder on disk, so the User Library is never listed).
+// Loading: the host hands back the load key it was given and the Plugin takes the preset's Patch A and Macro positions.
+constexpr const char* kProviderId = "app.otomancer.otomancer.factory";
+constexpr const char* kSoundpackId = "factory";
+
+const clap_preset_discovery_provider_descriptor kProviderDescriptor = {CLAP_VERSION, kProviderId, "Otomancer Factory Patches", kVendor};
+
+struct Provider {
+  clap_preset_discovery_provider provider;
+  const clap_preset_discovery_indexer* indexer;
+};
+
+bool providerInit(const clap_preset_discovery_provider* p) {
+  const clap_preset_discovery_indexer* indexer = static_cast<const Provider*>(p->provider_data)->indexer;
+  const clap_preset_discovery_soundpack pack = {CLAP_PRESET_DISCOVERY_IS_FACTORY_CONTENT, kSoundpackId, "Factory Patches",
+                                                "The Factory Patches that ship with Otomancer", "https://otomancer.app", kVendor, nullptr,
+                                                CLAP_TIMESTAMP_UNKNOWN};
+  const clap_preset_discovery_location location = {CLAP_PRESET_DISCOVERY_IS_FACTORY_CONTENT, "Factory Patches", CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN, nullptr};
+  return indexer->declare_soundpack(indexer, &pack) && indexer->declare_location(indexer, &location);
+}
+void providerDestroy(const clap_preset_discovery_provider* p) { delete static_cast<Provider*>(p->provider_data); }
+bool providerGetMetadata(const clap_preset_discovery_provider*, uint32_t kind, const char* location, const clap_preset_discovery_metadata_receiver* r) {
+  if (kind != CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN || location) return false;
+  const clap_universal_plugin_id id = {"clap", kPluginId};
+  size_t count = 0;
+  const FactoryPreset* presets = factoryPresets(&count);
+  for (size_t i = 0; i < count; ++i) {
+    if (!r->begin_preset(r, presets[i].name, presets[i].loadKey)) return false;
+    r->add_plugin_id(r, &id);
+    r->set_soundpack_id(r, kSoundpackId);
+    r->set_flags(r, CLAP_PRESET_DISCOVERY_IS_FACTORY_CONTENT);
+    r->add_creator(r, kVendor);
+  }
+  return true;
+}
+const void* providerGetExtension(const clap_preset_discovery_provider*, const char*) { return nullptr; }
+
+uint32_t discoveryCount(const clap_preset_discovery_factory*) { return 1; }
+const clap_preset_discovery_provider_descriptor* discoveryDescriptor(const clap_preset_discovery_factory*, uint32_t index) {
+  return index == 0 ? &kProviderDescriptor : nullptr;
+}
+const clap_preset_discovery_provider* discoveryCreate(const clap_preset_discovery_factory*, const clap_preset_discovery_indexer* indexer, const char* id) {
+  if (!indexer || !id || std::strcmp(id, kProviderId) != 0) return nullptr;
+  Provider* p = new Provider{{&kProviderDescriptor, nullptr, providerInit, providerDestroy, providerGetMetadata, providerGetExtension}, indexer};
+  p->provider.provider_data = p;
+  return &p->provider;
+}
+const clap_preset_discovery_factory kDiscoveryFactory = {discoveryCount, discoveryDescriptor, discoveryCreate};
+
+const clap_host_preset_load* hostPresetLoad(const Plugin* s) {
+  return s->host && s->host->get_extension ? static_cast<const clap_host_preset_load*>(s->host->get_extension(s->host, CLAP_EXT_PRESET_LOAD)) : nullptr;
+}
+bool presetLoadFailed(const Plugin* s, uint32_t kind, const char* location, const char* loadKey, const char* message) {
+  const auto* hostLoad = hostPresetLoad(s);
+  if (hostLoad && hostLoad->on_error) hostLoad->on_error(s->host, kind, location, loadKey, 0, message);
+  return false;
+}
+bool presetFromLocation(const clap_plugin* p, uint32_t kind, const char* location, const char* loadKey) {
+  Plugin* s = self(p);
+  if (kind != CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN || location) return presetLoadFailed(s, kind, location, loadKey, "Only the Factory Patches inside the Plugin can be loaded");
+  size_t count = 0;
+  const FactoryPreset* presets = factoryPresets(&count);
+  for (size_t i = 0; loadKey && i < count; ++i) {
+    if (std::strcmp(loadKey, presets[i].loadKey) != 0) continue;
+    if (!s->instrument->loadPreset(presets[i].state, presets[i].size)) return presetLoadFailed(s, kind, location, loadKey, "The preset is damaged");
+    const std::string names[4] = {s->instrument->macroName(0), s->instrument->macroName(1), s->instrument->macroName(2), s->instrument->macroName(3)};
+    const char* const raw[4] = {names[0].c_str(), names[1].c_str(), names[2].c_str(), names[3].c_str()};
+    setMacroNames(p, raw);
+    if (s->hostParams) s->hostParams->rescan(s->host, CLAP_PARAM_RESCAN_VALUES);  // the Macro positions moved with the Patch
+    const auto* hostLoad = hostPresetLoad(s);
+    if (hostLoad && hostLoad->loaded) hostLoad->loaded(s->host, kind, location, loadKey);
+    return true;
+  }
+  return presetLoadFailed(s, kind, location, loadKey, "No such Factory Patch");
+}
+const clap_plugin_preset_load kPresetLoad = {presetFromLocation};
+
 // --- plugin ---
 bool init(const clap_plugin* p) {
   Plugin* s = self(p);
@@ -327,6 +407,7 @@ const void* getExtension(const clap_plugin*, const char* id) {
   if (!std::strcmp(id, CLAP_EXT_NOTE_PORTS)) return &kNotePorts;
   if (!std::strcmp(id, CLAP_EXT_PARAMS)) return &kParams;
   if (!std::strcmp(id, CLAP_EXT_STATE)) return &kState;
+  if (!std::strcmp(id, CLAP_EXT_PRESET_LOAD) || !std::strcmp(id, CLAP_EXT_PRESET_LOAD_COMPAT)) return &kPresetLoad;
   return nullptr;
 }
 
@@ -386,6 +467,9 @@ extern "C" {
 bool otomancer_entry_init(const char*) { return true; }
 void otomancer_entry_deinit(void) {}
 const void* otomancer_entry_get_factory(const char* factoryId) {
-  return factoryId && !std::strcmp(factoryId, CLAP_PLUGIN_FACTORY_ID) ? &otomancer::kFactory : nullptr;
+  if (!factoryId) return nullptr;
+  if (!std::strcmp(factoryId, CLAP_PLUGIN_FACTORY_ID)) return &otomancer::kFactory;
+  if (!std::strcmp(factoryId, CLAP_PRESET_DISCOVERY_FACTORY_ID) || !std::strcmp(factoryId, CLAP_PRESET_DISCOVERY_FACTORY_ID_COMPAT)) return &otomancer::kDiscoveryFactory;
+  return nullptr;
 }
 }

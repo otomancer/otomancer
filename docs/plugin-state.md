@@ -18,5 +18,6 @@ Little-endian. `"OTMS"`, u32 state version (1), u32 flags (bit 0: Morph engaged)
 - Loading works with the editor closed: the instance restores from the blobs. The Engine takes the loaded state at the start of the next process call (or at activation, which rebuilds the Engine and so puts the project back in); the audio thread never waits for the main thread and never allocates doing it.
 - The Macro positions and Morph position are in force from the first sample after a load, without the usual 20 ms glide, and the output volume starts at its saved value.
 - The Macro names shown to the Plugin host follow Patch A after a load, on hosts that can rename parameters.
+- A Factory Patch chosen in the host's preset browser is a state of this layout (see [Plugin presets](plugin-presets.md)); it takes only Patch A and the Macro positions from it.
 - When the editor opens (stage 1) the UI will rebuild the Patch from the migrated JSON and rewrite the blob; nothing of that exists yet, and no Patch reaches an instance except through `Instrument::setPatch`.
 - A state loaded into an instance that already holds a Patch B, with none of its own, leaves that Patch B in the Engine (the core cannot forget one) but Morph is off. A reopened project is a new instance, so this only concerns a host that reloads a state in place.

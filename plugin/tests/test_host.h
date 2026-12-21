@@ -95,6 +95,16 @@ class Host {
     return stateExt()->load(plugin_, &stream);
   }
   const clap_plugin* plugin() const { return plugin_; }
+
+  // Preset load (the factory presets): the plugin's extension, and what it told this host.
+  const clap_plugin_preset_load* presetLoadExt() const {
+    return static_cast<const clap_plugin_preset_load*>(plugin_->get_extension(plugin_, CLAP_EXT_PRESET_LOAD));
+  }
+  bool loadPreset(const char* loadKey, uint32_t kind = CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN, const char* location = nullptr) {
+    return presetLoadExt()->from_location(plugin_, kind, location, loadKey);
+  }
+  int presetsLoaded() const { return presetsLoaded_; }  // loaded() calls
+  int presetErrors() const { return presetErrors_; }    // on_error() calls
   // The Patch's Macro names, as the main thread learns them (stage 1 will call this when a Patch loads).
   void setMacroNames(const char* const names[4]) { otomancer::setMacroNames(plugin_, names); }
   otomancer::Instrument* instrument() { return otomancer::instrumentOf(plugin_); }
@@ -209,8 +219,11 @@ class Host {
   static void rescan(const clap_host* h, clap_param_rescan_flags flags) { static_cast<Host*>(h->host_data)->rescanFlags_ |= flags; }
   static void clear(const clap_host*, clap_id, clap_param_clear_flags) {}
   static void requestFlush(const clap_host*) {}
+  static void presetOnError(const clap_host* h, uint32_t, const char*, const char*, int32_t, const char*) { ++static_cast<Host*>(h->host_data)->presetErrors_; }
+  static void presetLoaded(const clap_host* h, uint32_t, const char*, const char*) { ++static_cast<Host*>(h->host_data)->presetsLoaded_; }
   static const void* getHostExtension(const clap_host* h, const char* id) {
     const Host* self = static_cast<const Host*>(h->host_data);
+    if (!std::strcmp(id, CLAP_EXT_PRESET_LOAD)) return &self->hostPresetLoad_;
     return self->paramsRescan_ && !std::strcmp(id, CLAP_EXT_PARAMS) ? &self->hostParams_ : nullptr;
   }
   static uint32_t size(const clap_input_events* l) { return static_cast<Host*>(l->ctx)->queued_; }
@@ -232,6 +245,8 @@ class Host {
   bool hasTransport_ = false;
   bool paramsRescan_ = true;
   clap_host_params hostParams_;
+  clap_host_preset_load hostPresetLoad_ = {presetOnError, presetLoaded};
+  int presetsLoaded_ = 0, presetErrors_ = 0;
   clap_output_events out_;
   std::vector<OutEvent> sent_ = [] { std::vector<OutEvent> v; v.reserve(512); return v; }();
   uint32_t rescanFlags_ = 0;

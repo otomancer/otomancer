@@ -29,8 +29,21 @@ FetchContent_MakeAvailable(clap-wrapper)
 # The core's library only: its own tests and tools are not built here.
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../core core EXCLUDE_FROM_ALL)
 
+# The Factory Patches as preset states, embedded in the Plugin: generated from content/factory by the build (never edited by hand,
+# docs/plugin-presets.md). A new or changed Factory Patch file regenerates it.
+find_program(NODE_EXECUTABLE node REQUIRED)
+file(GLOB FACTORY_PATCH_FILES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../content/factory/*.json)
+set(FACTORY_PRESETS_CPP ${CMAKE_CURRENT_BINARY_DIR}/generated/factory_presets.cpp)
+add_custom_command(
+  OUTPUT ${FACTORY_PRESETS_CPP}
+  COMMAND ${NODE_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/../scripts/gen-plugin-presets.ts ${FACTORY_PRESETS_CPP}
+  DEPENDS ${FACTORY_PATCH_FILES} ${CMAKE_CURRENT_SOURCE_DIR}/../scripts/gen-plugin-presets.ts
+          ${CMAKE_CURRENT_SOURCE_DIR}/../scripts/lib/pluginPresets.ts
+  COMMENT "Generating the Factory Patch presets"
+  VERBATIM)
+
 # Everything the plugin does, as a static library: the entry points, no export. The tests link it directly.
-add_library(otomancer_plugin_impl STATIC src/instrument.cpp src/plugin.cpp)
+add_library(otomancer_plugin_impl STATIC src/instrument.cpp src/plugin.cpp ${FACTORY_PRESETS_CPP})
 target_include_directories(otomancer_plugin_impl PUBLIC src ${CMAKE_CURRENT_SOURCE_DIR}/../core/src)
 target_link_libraries(otomancer_plugin_impl PUBLIC otomancer_core clap)
 target_compile_definitions(otomancer_plugin_impl PUBLIC OTOMANCER_VERSION="${PROJECT_VERSION}")

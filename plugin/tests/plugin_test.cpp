@@ -1,12 +1,15 @@
 // The Plugin through its CLAP entry points: identity, notes and MIDI from the host, any block size and sample rate, no
 // allocation while it processes, the Plugin host's clock, independent instances, and the six host parameters.
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <new>
+#include <string>
 #include <vector>
 
 #include "check.h"
+#include "factory_presets.h"
 #include "otomancer.h"
 #include "patch_schema.h"
 #include "test_host.h"
@@ -753,6 +756,175 @@ static void testAPatchBlobIsAcceptedOnlyWhenTheCoreAcceptsIt() {
   CHECK(h.instrument()->setPatch(0, &p, sizeof(p), "", nullptr));
 }
 
+
+// ---- Factory Patches in the host's preset browser (docs/plugin-presets.md) -------------------------------------------------
+namespace {
+struct Found {
+  std::string name, loadKey, soundpack;
+  uint32_t flags = 0;
+  bool forThisPlugin = false;
+  int pluginIds = 0;
+};
+// What a host's indexer collects from the Plugin's preset-discovery provider.
+struct Crawl {
+  clap_preset_discovery_indexer indexer{};
+  clap_preset_discovery_metadata_receiver receiver{};
+  std::vector<clap_preset_discovery_location> locations;
+  std::vector<std::string> locationNames;
+  std::vector<std::string> soundpacks;
+  int filetypes = 0, errors = 0;
+  std::vector<Found> presets;
+  uint32_t kindOfCurrentCall = 0;
+  const char* locationOfCurrentCall = nullptr;
+
+  Crawl() {
+    indexer.clap_version = CLAP_VERSION;
+    indexer.name = "test indexer";
+    indexer.indexer_data = this;
+    indexer.declare_filetype = [](const clap_preset_discovery_indexer* i, const clap_preset_discovery_filetype*) {
+      ++static_cast<Crawl*>(i->indexer_data)->filetypes;
+      return true;
+    };
+    indexer.declare_location = [](const clap_preset_discovery_indexer* i, const clap_preset_discovery_location* l) {
+      Crawl* c = static_cast<Crawl*>(i->indexer_data);
+      c->locations.push_back(*l);
+      c->locationNames.push_back(l->name ? l->name : "");
+      return true;
+    };
+    indexer.declare_soundpack = [](const clap_preset_discovery_indexer* i, const clap_preset_discovery_soundpack* sp) {
+      static_cast<Crawl*>(i->indexer_data)->soundpacks.push_back(sp->id);
+      return true;
+    };
+    indexer.get_extension = [](const clap_preset_discovery_indexer*, const char*) -> const void* { return nullptr; };
+    receiver.receiver_data = this;
+    receiver.on_error = [](const clap_preset_discovery_metadata_receiver* r, int32_t, const char*) { ++static_cast<Crawl*>(r->receiver_data)->errors; };
+    receiver.begin_preset = [](const clap_preset_discovery_metadata_receiver* r, const char* name, const char* key) {
+      Found f;
+      f.name = name ? name : "";
+      f.loadKey = key ? key : "";
+      static_cast<Crawl*>(r->receiver_data)->presets.push_back(f);
+      return true;
+    };
+    receiver.add_plugin_id = [](const clap_preset_discovery_metadata_receiver* r, const clap_universal_plugin_id* id) {
+      Found& f = static_cast<Crawl*>(r->receiver_data)->presets.back();
+      ++f.pluginIds;
+      f.forThisPlugin |= std::strcmp(id->abi, "clap") == 0 && std::strcmp(id->id, "app.otomancer.otomancer") == 0;
+    };
+    receiver.set_soundpack_id = [](const clap_preset_discovery_metadata_receiver* r, const char* id) { static_cast<Crawl*>(r->receiver_data)->presets.back().soundpack = id; };
+    receiver.set_flags = [](const clap_preset_discovery_metadata_receiver* r, uint32_t flags) { static_cast<Crawl*>(r->receiver_data)->presets.back().flags = flags; };
+    receiver.add_creator = [](const clap_preset_discovery_metadata_receiver*, const char*) {};
+    receiver.set_description = [](const clap_preset_discovery_metadata_receiver*, const char*) {};
+    receiver.set_timestamps = [](const clap_preset_discovery_metadata_receiver*, clap_timestamp, clap_timestamp) {};
+    receiver.add_feature = [](const clap_preset_discovery_metadata_receiver*, const char*) {};
+    receiver.add_extra_info = [](const clap_preset_discovery_metadata_receiver*, const char*, const char*) {};
+  }
+
+  // Runs the whole indexing process against the Plugin's preset-discovery factory, as a host does at scan time.
+  bool run() {
+    otomancer_entry_init("");
+    const auto* factory = static_cast<const clap_preset_discovery_factory*>(otomancer_entry_get_factory(CLAP_PRESET_DISCOVERY_FACTORY_ID));
+    if (!factory || factory->count(factory) != 1) return false;
+    const clap_preset_discovery_provider_descriptor* d = factory->get_descriptor(factory, 0);
+    if (!d || !d->id || !d->name) return false;
+    const clap_preset_discovery_provider* provider = factory->create(factory, &indexer, d->id);
+    if (!provider || !provider->init(provider)) return false;
+    for (const auto& l : locations) provider->get_metadata(provider, l.kind, l.location, &receiver);
+    provider->destroy(provider);
+    otomancer_entry_deinit();
+    return true;
+  }
+};
+}  // namespace
+
+static void testTheHostsPresetBrowserListsTheFactoryPatchesAndNothingElse() {
+  Crawl c;
+  CHECK(c.run());
+  // one location, inside the Plugin, factory content: no folder on disk, so no User Library entry can be listed
+  CHECK(c.locations.size() == 1);
+  CHECK(c.locations[0].kind == CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN && c.locations[0].location == nullptr);
+  CHECK(c.locations[0].flags & CLAP_PRESET_DISCOVERY_IS_FACTORY_CONTENT);
+  CHECK(!(c.locations[0].flags & CLAP_PRESET_DISCOVERY_IS_USER_CONTENT));
+  CHECK(c.errors == 0);
+  CHECK(c.presets.size() == 25);  // the 25 Factory Patches of content/factory
+  std::vector<std::string> names, keys;
+  for (const Found& f : c.presets) {
+    CHECK(f.forThisPlugin && f.pluginIds == 1);
+    CHECK(!f.name.empty() && !f.loadKey.empty());
+    for (char ch : f.name) CHECK(static_cast<unsigned char>(ch) >= 0x20 && static_cast<unsigned char>(ch) < 0x7F);  // English names
+    CHECK(f.soundpack == "factory");
+    names.push_back(f.name);
+    keys.push_back(f.loadKey);
+  }
+  std::sort(names.begin(), names.end());
+  std::sort(keys.begin(), keys.end());
+  CHECK(std::adjacent_find(names.begin(), names.end()) == names.end());
+  CHECK(std::adjacent_find(keys.begin(), keys.end()) == keys.end());
+  CHECK(std::binary_search(names.begin(), names.end(), std::string("Glacier Pad")));
+  CHECK(std::binary_search(keys.begin(), keys.end(), std::string("factory:glacier-pad")));
+  CHECK(c.soundpacks.size() == 1 && c.soundpacks[0] == "factory");
+}
+
+static void testLoadingAFactoryPresetSetsPatchAAndItsMacrosAndLeavesTheRestOfTheProject() {
+  Host h;
+  otomancer::Instrument* in = h.instrument();
+  CHECK(h.presetLoadExt() != nullptr);
+  // a project in progress: Patch A and B, Morph engaged, Macros moved, volume lowered
+  fillProject(h);
+  CHECK(in->param(kMacro1) == 0.4 && in->param(kMacro3) == 0.9);
+  h.clearSent();
+  CHECK(h.loadPreset("factory:glacier-pad"));
+  CHECK(h.presetsLoaded() == 1 && h.presetErrors() == 0);
+  CHECK(in->patchJson(0).find("\"Glacier Pad\"") != std::string::npos);
+  CHECK(in->macroName(0) == "Thaw" && in->macroName(3) == "Dawn");
+  // the Patch's own Macro positions (all 0 in this Patch), as a Patch load does in the web app
+  for (clap_id id = kMacro1; id <= kMacro4; ++id) CHECK(in->param(id) == 0.0);
+  // and the rest of the project stays: Patch B, Morph, its position, the output volume
+  CHECK(in->patchJson(1) == kJsonB);
+  CHECK(in->param(kMorphPosition) == 0.35 && in->param(kOutputVolume) == -4.5);
+  CHECK(h.rescanFlags() & CLAP_PARAM_RESCAN_VALUES);
+  clap_param_info info;
+  CHECK(h.params()->get_info(h.plugin(), 0, &info) && std::strcmp(info.name, "Thaw") == 0);
+  h.render(kPhrase, 4800, 256);  // the Engine takes it at the next block
+  CHECK(in->engine().morphEngaged());
+}
+
+static void testAFactoryPresetSoundsLikeTheSameStateLoadedAsAProject() {
+  size_t count = 0;
+  const otomancer::FactoryPreset* presets = otomancer::factoryPresets(&count);
+  CHECK(count == 25);
+  for (size_t i = 0; i < count; i += 6) {  // a spread of the 25, to keep the test quick
+    Host viaPreset, viaState;
+    CHECK(viaPreset.loadPreset(presets[i].loadKey));
+    CHECK(viaState.loadState(std::vector<uint8_t>(presets[i].state, presets[i].state + presets[i].size)));
+    CHECK(maxDiff(viaPreset.render(kPhrase, 24000, 512), viaState.render(kPhrase, 24000, 512)) == 0.0);
+  }
+}
+
+static void testAPresetTheHostAsksForThatThePluginDoesNotHaveIsRefusedAndChangesNothing() {
+  Host h;
+  fillProject(h);
+  std::vector<uint8_t> before, after;
+  CHECK(h.saveState(before));
+  CHECK(!h.loadPreset("factory:no-such-patch"));
+  CHECK(!h.loadPreset(nullptr));
+  CHECK(!h.loadPreset(""));
+  CHECK(!h.loadPreset("factory:glacier-pad", CLAP_PRESET_DISCOVERY_LOCATION_FILE, "/home/user/.local/share/Otomancer/Library/x.json"));
+  CHECK(!h.loadPreset("factory:glacier-pad", CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN, "/some/file"));  // the location of a plugin preset is null
+  CHECK(h.presetsLoaded() == 0 && h.presetErrors() == 5);  // the host is told
+  CHECK(h.saveState(after) && after == before);
+}
+
+static void testLoadingAFactoryPresetWhileProcessingNeverAllocatesOnTheAudioThread() {
+  Host h;
+  std::vector<float> l(256), r(256);
+  h.block(nullptr, 0, 0, 256, l.data(), r.data());
+  CHECK(h.loadPreset("factory:cloud-bells"));
+  const long start = g_allocations;
+  h.block(kPhrase.data(), kPhrase.size(), 0, 256, l.data(), r.data());
+  CHECK(g_allocations == start);
+  CHECK(rms(l, 0, 256) > 0.0);
+}
+
 int main() {
   testIdentityIsTheOneOfADR0006();
   testThePluginTakesNotesAndReturnsStereoAudioOnly();
@@ -785,5 +957,10 @@ int main() {
   testAStateThatIsDamagedIsRefusedAndChangesNothing();
   testLoadingAStateWhileProcessingTakesEffectWithoutAllocatingOnTheAudioThread();
   testAPatchBlobIsAcceptedOnlyWhenTheCoreAcceptsIt();
+  testTheHostsPresetBrowserListsTheFactoryPatchesAndNothingElse();
+  testLoadingAFactoryPresetSetsPatchAAndItsMacrosAndLeavesTheRestOfTheProject();
+  testAFactoryPresetSoundsLikeTheSameStateLoadedAsAProject();
+  testAPresetTheHostAsksForThatThePluginDoesNotHaveIsRefusedAndChangesNothing();
+  testLoadingAFactoryPresetWhileProcessingNeverAllocatesOnTheAudioThread();
   return finish();
 }

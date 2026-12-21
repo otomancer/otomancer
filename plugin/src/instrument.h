@@ -59,6 +59,10 @@ class Instrument {
   // Brings the Engine to what setPatch and loadState last stored. Audio thread (or main while not processing): never blocks;
   // when the main thread is in the middle of a change it waits for the next call.
   void applyPendingState();
+  // A Factory Patch preset (docs/plugin-presets.md), which is a saved state: only its Patch A and its Macro positions are taken,
+  // as a Patch load does. Patch B, Morph, the Morph position and the output volume stay as they are. Main thread; false and no
+  // change for bytes loadState would refuse.
+  bool loadPreset(const void* bytes, size_t size);
   void seed(uint32_t seed);  // fixes the generator behind a Pattern's probability and random order (tests, offline renders)
 
   // Notes. The sustain pedal holds the note-offs it receives while it is down.
