@@ -34,7 +34,11 @@ add_library(otomancer_plugin_impl STATIC src/instrument.cpp src/plugin.cpp)
 target_include_directories(otomancer_plugin_impl PUBLIC src ${CMAKE_CURRENT_SOURCE_DIR}/../core/src)
 target_link_libraries(otomancer_plugin_impl PUBLIC otomancer_core clap)
 target_compile_definitions(otomancer_plugin_impl PUBLIC OTOMANCER_VERSION="${PROJECT_VERSION}")
-target_compile_options(otomancer_plugin_impl PRIVATE -Wall -Wextra -Wpedantic -Werror)
+if(MSVC)
+  target_compile_options(otomancer_plugin_impl PRIVATE /W3)
+else()
+  target_compile_options(otomancer_plugin_impl PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
 
 # CLAP id app.otomancer.otomancer (ADR 0006). The VST3 class UID is the one clap-wrapper derives from it; tests/identity_test pins it.
 make_clapfirst_plugins(

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { definition, encodePatchJson } from '../schema/src/index.ts';
 import { checkedPatches, root } from './lib/render.ts';
 
-const tool = join(root, 'build/plugin/tests/plugin_parity');
+const tool = join(root, 'build/plugin/tests/plugin_parity' + (process.platform === 'win32' ? '.exe' : ''));
 if (!existsSync(tool)) {
   console.error(`${tool} is missing: run "pnpm build:plugin" first`);
   process.exit(2);

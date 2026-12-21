@@ -6,7 +6,7 @@
 #        scripts/check-no-fast-math.sh --stdin <label>   (compile lines on stdin, e.g. `make -n -B`; used by
 #        firmware/daisy-bench/build.sh, so the Daisy build refuses the same flag set)
 set -euo pipefail
-flags='-ffast-math|-Ofast|-funsafe-math-optimizations|-ffinite-math-only|-fassociative-math|-freciprocal-math'
+flags='-ffast-math|-Ofast|-funsafe-math-optimizations|-ffinite-math-only|-fassociative-math|-freciprocal-math|/fp:fast'
 if [ "${1:-}" = "--stdin" ]; then
   label="${2:-stdin}"
   text="$(cat)"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs the third-party validators on the built Plugin (Linux): clap-validator on the .clap and pluginval on the .vst3.
-# clap-validator must be installed (cargo install --git https://github.com/free-audio/clap-validator); pluginval (a
+# Runs the third-party validators on the built Plugin (Linux, macOS, Windows in Git Bash): clap-validator on the .clap and pluginval on the .vst3.
+# clap-validator must be installed (cargo install --locked --git https://github.com/free-audio/clap-validator --rev 152b982, the commit CI uses); pluginval (a
 # pinned release, checked against its SHA-256) is downloaded to build/tools the first time. pluginval does not check CLAP,
 # and has no GUI tests here because the Plugin has no GUI yet.
 # usage: scripts/check-plugin.sh   (after `pnpm build:plugin`)
@@ -14,15 +14,25 @@ done
 command -v clap-validator >/dev/null || { echo "check-plugin: clap-validator is not installed (https://github.com/free-audio/clap-validator)" >&2; exit 2; }
 
 pluginval_version=v1.0.4
-pluginval_sha256=c01c49d8063965c4c2dea8324468336768f5c9139e0b1caebde14c2400b55352  # pluginval_Linux.zip
+case "$(uname -s)" in
+  Linux*)  pluginval_zip=pluginval_Linux.zip;   pluginval_bin=pluginval
+           pluginval_sha256=c01c49d8063965c4c2dea8324468336768f5c9139e0b1caebde14c2400b55352 ;;
+  Darwin*) pluginval_zip=pluginval_macOS.zip;   pluginval_bin=pluginval.app/Contents/MacOS/pluginval
+           pluginval_sha256=3c4c533bda0c5059eea3ddaea752d757ee2025041f0f47e6bcb0e87f6082b29f ;;
+  MINGW*|MSYS*|CYGWIN*) pluginval_zip=pluginval_Windows.zip; pluginval_bin=pluginval.exe
+           pluginval_sha256=c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab ;;
+  *) echo "check-plugin: unsupported OS $(uname -s)" >&2; exit 2 ;;
+esac
+sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 tools=build/tools
-if [ ! -x "$tools/pluginval" ]; then
-  command -v curl >/dev/null && command -v unzip >/dev/null || { echo "check-plugin: curl and unzip are needed to fetch pluginval" >&2; exit 2; }
+if [ ! -x "$tools/$pluginval_bin" ]; then
+  command -v curl >/dev/null || { echo "check-plugin: curl is needed to fetch pluginval" >&2; exit 2; }
   mkdir -p "$tools"
-  curl -fsSL -o "$tools/pluginval.zip" "https://github.com/Tracktion/pluginval/releases/download/$pluginval_version/pluginval_Linux.zip"
-  echo "$pluginval_sha256  $tools/pluginval.zip" | sha256sum -c - >/dev/null || { rm -f "$tools/pluginval.zip"; echo "check-plugin: pluginval download does not match its SHA-256" >&2; exit 1; }
-  unzip -oq "$tools/pluginval.zip" -d "$tools"
-  chmod +x "$tools/pluginval"
+  curl -fsSL -o "$tools/pluginval.zip" "https://github.com/Tracktion/pluginval/releases/download/$pluginval_version/$pluginval_zip"
+  [ "$(sha256 "$tools/pluginval.zip")" = "$pluginval_sha256" ] || { rm -f "$tools/pluginval.zip"; echo "check-plugin: pluginval download does not match its SHA-256" >&2; exit 1; }
+  # unzip where there is one; otherwise bsdtar (Windows, macOS) reads zips
+  if command -v unzip >/dev/null; then unzip -oq "$tools/pluginval.zip" -d "$tools"; else tar -xf "$tools/pluginval.zip" -C "$tools"; fi
+  chmod +x "$tools/$pluginval_bin"
 fi
 
 echo "clap-validator: $assets/Otomancer.clap"
@@ -31,4 +41,4 @@ echo "$summary"
 case "$summary" in *" 0 failed"*) ;; *) echo "check-plugin: clap-validator reported failures" >&2; exit 1 ;; esac
 # Every test must pass or be skipped (the Plugin has no params or state yet): a failure exits non-zero.
 echo "pluginval $pluginval_version, strictness 10: $assets/Otomancer.vst3"
-"$tools/pluginval" --validate-in-process --skip-gui-tests --strictness-level 10 "$assets/Otomancer.vst3" 2>&1 | tail -n 1
+"$tools/$pluginval_bin" --validate-in-process --skip-gui-tests --strictness-level 10 "$assets/Otomancer.vst3" 2>&1 | tail -n 1

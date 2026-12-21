@@ -94,3 +94,84 @@ jobs:
           name: playwright-report
           path: web/playwright-report/
           if-no-files-found: ignore
+
+  # The Plugin (ADR 0006): built, tested and validated on the three OSs, and packed per OS. Nothing is signed.
+  plugin:
+    name: Plugin (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux, runner: ubuntu-24.04 }
+          - { name: Windows, runner: windows-2022 }
+          - { name: macOS, runner: macos-14 }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      # Windows: Ninja under the MSVC environment, so CMake writes compile_commands.json for the fast-math guard.
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: matrix.name == 'Windows'
+      - name: Use Ninja for CMake
+        if: matrix.name == 'Windows'
+        run: echo "CMAKE_GENERATOR=Ninja" >> "$GITHUB_ENV"
+      - run: pnpm install --frozen-lockfile
+      # clap-validator has no stable release for all three OSs: build the pinned commit once per OS and cache it.
+      - uses: actions/cache@v4
+        id: clap-validator
+        with:
+          path: ~/.cargo/bin/clap-validator*
+          key: clap-validator-152b982-${{ runner.os }}-${{ runner.arch }}
+      - name: Install clap-validator
+        if: steps.clap-validator.outputs.cache-hit != 'true'
+        run: cargo install --locked --git https://github.com/free-audio/clap-validator --rev 152b982
+      - name: Put cargo's bin on the PATH
+        run: echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Build the Plugin (CLAP and VST3), no -ffast-math
+        run: pnpm build:plugin
+      - name: Plugin tests, parity render, clap-validator, pluginval
+        run: pnpm test:plugin
+      - name: Pack the archive (the .clap, the .vst3 and the install instructions)
+        run: |
+          version=""
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then version="--version ${GITHUB_REF_NAME#v}"; fi
+          node scripts/package-plugin.ts $version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: otomancer-plugin-${{ matrix.name }}
+          path: build/plugin/archives/*
+          if-no-files-found: error
+
+  # A pushed version tag attaches the three archives to a GitHub Release (docs/release.md).
+  release:
+    name: Attach the Plugin archives to the Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [schema, native, web, plugin]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: otomancer-plugin-*
+          path: archives
+          merge-multiple: true
+      - name: Create the Release if it does not exist, then upload the archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+            --notes "Plugin archives (CLAP and VST3) for Linux, Windows and macOS. Nothing is signed; the macOS build is experimental. Install instructions are in each archive's INSTALL.txt and in the README. Release notes: CHANGELOG.md."
+          gh release upload "$GITHUB_REF_NAME" archives/* --clobber

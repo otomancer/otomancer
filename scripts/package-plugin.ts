@@ -1,0 +1,86 @@
+// Packs the built Plugin for one OS: a folder with the .clap, the .vst3 and INSTALL.txt (where to copy them, and what
+// the OS says about an unsigned download, ADR 0006), as a .zip on Windows and a .tar.gz elsewhere. CI runs it on each
+// OS after `pnpm build:plugin` and a release attaches the results.
+// usage: node scripts/package-plugin.ts [--os linux|macos|windows] [--assets dir] [--out dir] [--version x.y.z]
+import { spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import { root } from './lib/render.ts';
+
+type Os = 'linux' | 'macos' | 'windows';
+
+const instructions: Record<Os, string> = {
+  linux: `Otomancer Plugin (Linux)
+
+Copy Otomancer.clap to ~/.clap and the Otomancer.vst3 folder to ~/.vst3, then rescan plugins in your Plugin host.
+
+The Plugin is an instrument (notes in, stereo audio out). Nothing is signed.
+The Plugin's window, once it exists, needs libwebkit2gtk-4.1 (Debian and Ubuntu: apt install libwebkit2gtk-4.1-0).
+`,
+  windows: `Otomancer Plugin (Windows)
+
+Copy Otomancer.clap to C:\\Program Files\\Common Files\\CLAP and the Otomancer.vst3 folder to
+C:\\Program Files\\Common Files\\VST3, then rescan plugins in your Plugin host.
+
+The Plugin is an instrument (notes in, stereo audio out). Nothing is signed, so Windows SmartScreen may warn about the
+download: choose "More info", then "Run anyway". If the files came in a downloaded zip, right-click the zip,
+Properties, tick "Unblock" and extract it again.
+`,
+  macos: `Otomancer Plugin (macOS, experimental)
+
+Copy Otomancer.clap to ~/Library/Audio/Plug-Ins/CLAP and Otomancer.vst3 to ~/Library/Audio/Plug-Ins/VST3 (or the same
+folders under /Library), then rescan plugins in your Plugin host.
+
+The macOS build is experimental. Nothing is signed or notarized, so macOS puts a quarantine mark on the download and
+refuses to load the Plugin. Once the archive is extracted, clear it in Terminal:
+
+  xattr -dr com.apple.quarantine Otomancer.clap Otomancer.vst3
+`,
+};
+
+const { values } = parseArgs({
+  options: { os: { type: 'string' }, assets: { type: 'string' }, out: { type: 'string' }, version: { type: 'string' } },
+});
+const os = (values.os ?? ({ win32: 'windows', darwin: 'macos' } as Record<string, string>)[process.platform] ?? 'linux') as Os;
+if (!(os in instructions)) {
+  console.error(`package-plugin: unknown --os "${os}" (linux, macos, windows)`);
+  process.exit(2);
+}
+const assets = resolve(values.assets ?? join(root, 'build/plugin/assets'));
+const out = resolve(values.out ?? join(root, 'build/plugin/archives'));
+for (const f of ['Otomancer.clap', 'Otomancer.vst3']) {
+  if (!existsSync(join(assets, f))) {
+    console.error(`package-plugin: ${join(assets, f)} is missing: run "pnpm build:plugin" first`);
+    process.exit(2);
+  }
+}
+
+// On Windows, Git Bash puts GNU tar (no zip) first on PATH: use the system's bsdtar by its path.
+const tarExe = process.platform === 'win32' ? join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe') : 'tar';
+const tar = spawnSync(tarExe, ['--version'], { encoding: 'utf8' }).stdout ?? '';
+const folder = `Otomancer-plugin-${os}`;
+const archive = join(out, `otomancer-plugin-${values.version ? `${values.version}-` : ''}${os}.${os === 'windows' ? 'zip' : 'tar.gz'}`);
+const stage = mkdtempSync(join(tmpdir(), 'otomancer-package-'));
+try {
+  for (const f of ['Otomancer.clap', 'Otomancer.vst3']) cpSync(join(assets, f), join(stage, folder, f), { recursive: true, verbatimSymlinks: true });
+  writeFileSync(join(stage, folder, 'INSTALL.txt'), instructions[os].replace(/\n/g, os === 'windows' ? '\r\n' : '\n'));
+  mkdirSync(out, { recursive: true });
+  rmSync(archive, { force: true });
+  let r;
+  if (os !== 'windows') {
+    r = spawnSync('tar', ['-czf', archive, '-C', stage, folder], { stdio: 'inherit' });
+  } else if (tar.includes('bsdtar')) {
+    r = spawnSync(tarExe, ['-a', '-cf', archive, '-C', stage, folder], { stdio: 'inherit' });
+  } else {
+    r = spawnSync('zip', ['-qr', archive, folder], { cwd: stage, stdio: 'inherit' });
+  }
+  if (r.status !== 0) {
+    console.error('package-plugin: could not create the archive');
+    process.exit(1);
+  }
+} finally {
+  rmSync(stage, { recursive: true, force: true });
+}
+console.log(archive);

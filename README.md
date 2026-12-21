@@ -12,7 +12,7 @@ Generation needs an API key. Everything else works without one: 25 Factory Patch
 
 ## Run and build
 
-Requirements: Node 26, pnpm 10, CMake and a C++20 compiler (native tests), network access at the first Plugin build (clap-wrapper, the CLAP headers and the VST3 SDK are downloaded by CMake), [clap-validator](https://github.com/free-audio/clap-validator) on the `PATH` (Plugin checks, Linux; pluginval is fetched by the script), and Emscripten (`emcc`, pinned to 7.0.5 in CI) for the WebAssembly core. `scripts/build-wasm.sh` sources `~/emsdk` if `emcc` is not on `PATH`.
+Requirements: Node 26, pnpm 10, CMake and a C++20 compiler (native tests), network access at the first Plugin build (clap-wrapper, the CLAP headers and the VST3 SDK are downloaded by CMake) and at the first Plugin check (pluginval is fetched by the script), [clap-validator](https://github.com/free-audio/clap-validator) on the `PATH` (`cargo install --locked --git https://github.com/free-audio/clap-validator --rev 152b982`, the commit CI uses), and Emscripten (`emcc`, pinned to 7.0.5 in CI) for the WebAssembly core. `scripts/build-wasm.sh` sources `~/emsdk` if `emcc` is not on `PATH`.
 
 ```sh
 pnpm install
@@ -74,7 +74,17 @@ The UI ships in seven languages: English (source), Italian, French, Spanish, Ger
 
 `plugin/` builds Otomancer as an instrument for a Plugin host (a DAW), in CLAP and VST3, with [clap-wrapper](https://github.com/free-audio/clap-wrapper) over the same C++ core as the web app. It takes notes, pitch bend, the mod wheel (CC 1) and the sustain pedal (CC 64) from the track, follows the Plugin host's tempo and transport, and returns stereo audio at any block size and at sample rates from 44.1 to 192 kHz (a host at another rate gets the nearest supported one, at the wrong pitch). Its identity is permanent: vendor `Otomancer`, CLAP id `app.otomancer.otomancer`, and the VST3 class UID derived from it (ADR 0006).
 
-What exists today is **stage 0, first part**: no window, no host parameters, no state, no Factory Patch browser; it plays the default Patch (Init). A Pattern runs only from notes the DAW plays, never from the transport. Host parameters, project state, CI on three operating systems and archives are the next stages. Build and checks on Linux: `pnpm build:plugin && pnpm test:plugin`; copy `build/plugin/assets/Otomancer.clap` to `~/.clap` and `Otomancer.vst3` to `~/.vst3` to try it. **Not yet verified by hand in Reaper or Bitwig**; clap-validator, pluginval and the parity render pass.
+What exists today is **stage 0, first part**: no window, no host parameters, no state, no Factory Patch browser; it plays the default Patch (Init). A Pattern runs only from notes the DAW plays, never from the transport. Host parameters and project state are the next stages. **Not yet verified by hand in Reaper or Bitwig**; clap-validator, pluginval and the parity render pass.
+
+### Install
+
+CI builds and validates the Plugin on Linux, Windows and macOS. Every CI run keeps one archive per OS as an artifact (Actions tab), and a version tag attaches them to its GitHub Release: the `.clap`, the `.vst3` and an `INSTALL.txt` with these steps. **Nothing is signed.** Rescan plugins in your Plugin host after copying.
+
+- **Linux** (`otomancer-plugin-*-linux.tar.gz`): copy `Otomancer.clap` to `~/.clap` and the `Otomancer.vst3` folder to `~/.vst3`. The Plugin has no window yet; once it has one, the window needs `libwebkit2gtk-4.1` (Debian and Ubuntu: `apt install libwebkit2gtk-4.1-0`).
+- **Windows** (`otomancer-plugin-*-windows.zip`): copy `Otomancer.clap` to `C:\Program Files\Common Files\CLAP` and the `Otomancer.vst3` folder to `C:\Program Files\Common Files\VST3`. SmartScreen may warn about the unsigned download: choose "More info", then "Run anyway" (or right-click the zip, Properties, "Unblock", before extracting).
+- **macOS** (`otomancer-plugin-*-macos.tar.gz`, **experimental**: built by CI, never tried by hand): copy `Otomancer.clap` to `~/Library/Audio/Plug-Ins/CLAP` and `Otomancer.vst3` to `~/Library/Audio/Plug-Ins/VST3`. macOS quarantines the unsigned download and refuses to load it; once the archive is extracted, clear it with `xattr -dr com.apple.quarantine Otomancer.clap Otomancer.vst3`.
+
+To build it yourself: `pnpm build:plugin && pnpm test:plugin && pnpm package:plugin`.
 
 ## Hardware status
 

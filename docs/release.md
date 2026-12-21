@@ -12,4 +12,11 @@ The procedure of the v1 release (ticket 35), for the next one. Nothing here chan
    - Init plays a note; a Factory Patch loads; Settings saves a key in the browser; a real Generation with a real key works end to end; export, import and a share link round-trip;
    - the README's claim about offline use is still true (the app has no service worker: it needs one load with a network).
 6. **Browsers.** The documented minimum browsers by hand on the deployed URL: sound, MIDI where supported, share link, export and import. List the results in the release notes.
-7. **Hardware.** The README and `docs/` claim nothing about the Daisy unless ticket 32's figures are recorded.
+7. **Plugin.** Pushing the tag `vX.Y.Z` also runs the `plugin` job of `.github/workflows/ci.yml` on Linux, Windows and macOS (build, tests, clap-validator, pluginval) and the `release` job attaches one archive per OS (`otomancer-plugin-X.Y.Z-linux.tar.gz`, `-windows.zip`, `-macos.tar.gz`: the `.clap`, the `.vst3` and `INSTALL.txt`) to the GitHub Release, creating it if it does not exist; every CI run keeps the same archives as artifacts. Check that all three jobs are green and the three archives are on the Release, then by hand, on the Linux archive and the Windows one if you have the machines (macOS is experimental, try it if you can), in **Reaper and Bitwig**:
+   - the Plugin loads from the copied files (`INSTALL.txt`) and scans without errors, as CLAP and as VST3;
+   - a MIDI clip plays the default Patch; pitch bend, the mod wheel and the sustain pedal act; the sound follows the host tempo and stops with the transport;
+   - two instances play at once, and the project closes and reopens without a crash;
+   - **open a project saved by the previous version** of the Plugin: the instance loads, with the same sound and the same parameter values (the Patch blob and the state are append-only, [ADR 0003](adr/0003-plugin-state-json-plus-append-only-blob.md)); until a first release exists there is no previous version, say so in the release notes;
+   - on macOS, the quarantine command of `INSTALL.txt` is enough for the host to load the files; on Windows, SmartScreen can be passed as `INSTALL.txt` says.
+   List the results (and what was not tried) in the release notes.
+8. **Hardware.** The README and `docs/` claim nothing about the Daisy unless ticket 32's figures are recorded.

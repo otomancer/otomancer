@@ -9,7 +9,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 # The compile commands are what scripts/check-no-fast-math.sh inspects after the build.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-add_compile_options(-fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic -Werror)
+if(MSVC)
+  # The Windows build of the Plugin (CI, unverified locally): MSVC has no -fno-exceptions and does not take the GCC warning flags.
+  add_compile_options(/W3 /GR-)
+else()
+  add_compile_options(-fno-exceptions -fno-rtti -Wall -Wextra -Wpedantic -Werror)
+endif()
 
 # Check the global flags and the flags of every configuration (Debug, Release, ...).
 set(_flag_vars CMAKE_CXX_FLAGS CMAKE_CXX_FLAGS_DEBUG CMAKE_CXX_FLAGS_RELEASE
