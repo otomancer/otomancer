@@ -93,7 +93,9 @@
     <span class="live" data-testid="morph-indicator">{t(m.morph_indicator, { percent: Math.round(morph.position * 100) })}</span>
   {/if}
   <span class="spacer"></span>
+  {#if !plugin}
   <span class="keys" data-testid="keys-indicator" data-keys={keysTo} title={t(m.keys_indicator_label)}>{keysTo === 'notes' ? t(m.keys_to_notes) : t(m.keys_to_typing)}</span>
+  {/if}
   {#if midi}
     <button type="button" class="midi" data-testid="midi-indicator" title={t(m.midi_indicator_title)} onclick={onmidi}>
       <span class="led" class:on={led} data-testid="midi-led" aria-hidden="true"></span>{midiLabel}

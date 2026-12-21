@@ -60,6 +60,8 @@ export interface KeyboardControllerDeps {
   toggleMode(): void;
   /** Perform mode's Prompt sheet is open: keys type, whatever has focus (docs/ui.md, Computer keyboard and focus). */
   promptSheetOpen(): boolean;
+  /** False in the Plugin, where the computer keys are the Plugin host's: nothing plays or acts (docs/input.md). Default true. */
+  readonly computerKeys?: boolean;
 }
 
 /** The keys that are standard for a control reached with Tab: they stay with it. */
@@ -79,7 +81,7 @@ export function createKeyboardController(deps: KeyboardControllerDeps): Keyboard
         if (e.code === 'Escape' || e.key === 'Escape') e.target?.blur?.();
         return;
       }
-      if (deps.promptSheetOpen()) return;
+      if (deps.computerKeys === false || deps.promptSheetOpen()) return;
       const history = undoRedoShortcut(e);
       if (history) {
         e.preventDefault();

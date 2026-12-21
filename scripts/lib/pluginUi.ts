@@ -1,5 +1,5 @@
-// The Plugin window's page (web/dist-plugin, built by `pnpm --filter @otomancer/web build:plugin-ui`) as C++ source for the helper
-// process to serve (docs/plugin-window.md). Run by the Plugin's build through scripts/gen-plugin-ui.ts; nothing generated here is
+// The Plugin window's page (web/dist-plugin, built by `pnpm --filter @otomancer/web build:plugin-ui`) as C++ source for the webview
+// module to serve (docs/plugin-window.md). Run by the Plugin's build through scripts/gen-plugin-ui.ts; nothing generated here is
 // edited by hand.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';

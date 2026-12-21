@@ -15,6 +15,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <string>
 #include <thread>
 #include <vector>
@@ -26,6 +28,7 @@
 // Last: Xlib defines macros (None, Status, Bool) that the Patch schema uses as names.
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#include <X11/keysym.h>
 #include <X11/extensions/XTest.h>
 
 extern char** environ;
@@ -124,6 +127,13 @@ size_t differingPixels(const std::vector<uint32_t>& a, const std::vector<uint32_
   for (size_t i = 0; i < a.size() && i < b.size(); ++i) n += a[i] != b[i];
   return n;
 }
+// Strongly coloured pixels: the page has its Macro colours, a plain GTK label has none.
+size_t colouredPixels(const std::vector<uint32_t>& p) {
+  return static_cast<size_t>(std::count_if(p.begin(), p.end(), [](uint32_t v) {
+    const int r = v >> 16 & 255, g = v >> 8 & 255, b = v & 255;
+    return std::max({r, g, b}) - std::min({r, g, b}) > 80;
+  }));
+}
 void saveShot(const std::vector<uint32_t>& p, const char* name) {
   const char* dir = std::getenv("OTOMANCER_GUI_SHOTS");
   if (!dir || p.empty()) return;
@@ -145,6 +155,34 @@ bool pump(Host& h, int seconds, Done done) {
     std::this_thread::sleep_for(std::chrono::milliseconds(16));
   }
   return done();
+}
+
+// Where the X keyboard focus is.
+Window focused(Display* d) {
+  Window w = 0;
+  int revert = 0;
+  XGetInputFocus(d, &w, &revert);
+  return w;
+}
+void click(Display* d, int x, int y) {
+  XTestFakeMotionEvent(d, 0, x, y, 0);
+  XTestFakeButtonEvent(d, 1, True, 0);
+  XTestFakeButtonEvent(d, 1, False, 0);
+  XFlush(d);
+}
+void pressKey(Display* d, KeySym key) {
+  const KeyCode code = XKeysymToKeycode(d, key);
+  XTestFakeKeyEvent(d, code, True, 0);
+  XTestFakeKeyEvent(d, code, False, 0);
+  XFlush(d);
+}
+// The key presses that reached the windows this process selected them on (the one playing the Plugin host's).
+int keyPresses(Display* d) {
+  XSync(d, False);
+  int n = 0;
+  XEvent e;
+  while (XCheckMaskEvent(d, KeyPressMask | KeyReleaseMask, &e)) n += e.type == KeyPress;
+  return n;
 }
 
 // Runs the timer and the audio together for `seconds`, as a host does, and returns the loudest block's RMS.
@@ -207,6 +245,10 @@ int main() {
     return 2;
   }
 
+  // Never the developer's own remembered size.
+  const std::filesystem::path dataHome = std::filesystem::temp_directory_path() / ("otomancer_gui_test_" + std::to_string(getpid()));
+  setenv("XDG_DATA_HOME", dataHome.c_str(), 1);
+
   Host h;
   size_t count = 0;
   const otomancer::FactoryPreset* presets = otomancer::factoryPresets(&count);
@@ -243,6 +285,7 @@ int main() {
   const auto first = screen(d);
   saveShot(first, "opened");
   CHECK(distinctColours(first) > 40);  // a page, not a blank window
+  CHECK(colouredPixels(first) > 500);
 
   // A click on the on-screen keyboard (a real X pointer event, through XTest) sounds in the instance, and the note ends with the click.
   XTestFakeMotionEvent(d, 0, 600, 960, 0);
@@ -321,7 +364,134 @@ int main() {
   CHECK(distinctColours(reopened) > 40);
   CHECK(differingPixels(reopened, third) < 20000);  // the same window as before it was closed (not identical: the knobs sit where automation left them)
   saveShot(reopened, "reopened");
+  // The keyboard stays with the Plugin host. This process plays its window: it has the X focus, as a DAW's does, and the
+  // pointer is over the webview, which is where X would otherwise deliver the keys.
+  XSelectInput(d, again, KeyPressMask | KeyReleaseMask);
+  XSetInputFocus(d, again, RevertToParent, CurrentTime);
+  XTestFakeMotionEvent(d, 0, 600, 200, 0);
+  XFlush(d);
+  listen(h, 0.5);
+  keyPresses(d);
+  pressKey(d, XK_space);
+  pressKey(d, XK_z);
+  pressKey(d, XK_q);
+  CHECK(listen(h, 1.0) < 1e-4);  // no note
+  CHECK(keyPresses(d) == 3);
+  // Nor after a click on a control that is not a text field (Latch), which would keep the space bar in a web page.
+  click(d, 463, 474);
+  listen(h, 0.5);
+  keyPresses(d);
+  pressKey(d, XK_space);
+  listen(h, 0.3);
+  CHECK(keyPresses(d) == 1);
+  CHECK(focused(d) == again);
+  click(d, 463, 474);  // Latch off again
+
+  // A text field takes the keyboard: the Library's search.
+  click(d, 440, 22);  // Library (its place depends on the name of the Patch: presets[7] here)
+  listen(h, 1.0);
+  const auto drawer = screen(d);
+  saveShot(drawer, "drawer");
+  click(d, 175, 124);  // search
+  listen(h, 1.0);
+  keyPresses(d);
+  CHECK(focused(d) != again);
+  const auto empty = screen(d);
+  pressKey(d, XK_z);
+  pressKey(d, XK_q);
+  CHECK(listen(h, 1.0) < 1e-4);
+  CHECK(keyPresses(d) == 0);
+  const auto typed = screen(d);
+  saveShot(typed, "typed");
+  CHECK(differingPixels(empty, typed) > 100);  // the text went into the field (and filtered the list)
+  // Esc leaves the field, and the keyboard goes back.
+  pressKey(d, XK_Escape);
+  listen(h, 1.0);
+  CHECK(focused(d) == again);
+  keyPresses(d);
+  pressKey(d, XK_space);
+  listen(h, 0.3);
+  CHECK(keyPresses(d) == 1);
+  // The window that had the keyboard is gone by the time the field lets go of it: the Plugin host's window gets it.
+  const Window passing = XCreateSimpleWindow(d, DefaultRootWindow(d), 1090, 0, 10, 10, 0, 0, 0);
+  XMapWindow(d, passing);
+  XSync(d, False);
+  XSetInputFocus(d, passing, RevertToNone, CurrentTime);
+  click(d, 175, 124);
+  listen(h, 1.0);
+  XDestroyWindow(d, passing);
+  pressKey(d, XK_Escape);
+  listen(h, 1.0);
+  CHECK(focused(d) == again);
+  // A click elsewhere in the Plugin host need not move the X focus (the window manager already has it there): the keyboard
+  // is let go all the same.
+  click(d, 175, 124);
+  listen(h, 1.0);
+  CHECK(focused(d) != again);
+  XResizeWindow(d, again, 1000, kHeight);
+  listen(h, 1.0);
+  click(d, 1050, 500);
+  listen(h, 1.0);
+  CHECK(focused(d) == again);
+  keyPresses(d);
+  pressKey(d, XK_space);
+  listen(h, 0.3);
+  CHECK(keyPresses(d) == 1);
+  // Back in the field, then the window is closed while it types: the keyboard goes back to the Plugin host.
+  click(d, 175, 124);
+  listen(h, 1.0);
+  CHECK(focused(d) != again);
   gui->destroy(h.plugin());
+  listen(h, 0.3);
+  CHECK(focused(d) == again);
+  XDestroyWindow(d, win);
+  XDestroyWindow(d, again);
+
+  // A Plugin host that resizes its window without calling set_size (Bitwig): the window follows, and that size is remembered.
+  CHECK(gui->create(h.plugin(), CLAP_WINDOW_API_X11, false));
+  uint32_t asked = 0, askedHeight = 0;
+  CHECK(gui->get_size(h.plugin(), &asked, &askedHeight));
+  Window third_window = makeWindow(d);
+  parent.x11 = third_window;
+  CHECK(gui->set_parent(h.plugin(), &parent));
+  CHECK(gui->show(h.plugin()));
+  pump(h, 3, [] { return false; });
+  // A window that is not of the size asked for, and never changes, is not the player resizing it: nothing to remember.
+  uint32_t w = 0, ht = 0;
+  CHECK(gui->get_size(h.plugin(), &w, &ht));
+  CHECK(w == asked && ht == askedHeight);
+  XResizeWindow(d, third_window, 900, 700);
+  XFlush(d);
+  CHECK(pump(h, 5, [&] { return gui->get_size(h.plugin(), &w, &ht) && w == 900 && ht == 700; }));
+  gui->destroy(h.plugin());
+  CHECK(gui->create(h.plugin(), CLAP_WINDOW_API_X11, false));
+  CHECK(gui->get_size(h.plugin(), &w, &ht));
+  CHECK(w == 900 && ht == 700);
+  XDestroyWindow(d, third_window);
+
+  // Where libwebkit2gtk-4.1 cannot be loaded the window says what to install, and the Plugin plays all the same. An empty
+  // file in the library's place, first on the loader's path, makes the loader fail on it as it does where it is missing.
+  std::filesystem::create_directories(dataHome);
+  std::ofstream(dataHome / "libwebkit2gtk-4.1.so.0").close();
+  setenv("LD_LIBRARY_PATH", dataHome.c_str(), 1);
+  Window bare = makeWindow(d);
+  parent.x11 = bare;
+  CHECK(gui->set_parent(h.plugin(), &parent));
+  CHECK(gui->set_size(h.plugin(), kWidth, kHeight));
+  CHECK(gui->show(h.plugin()));
+  pump(h, 3, [] { return false; });
+  const auto message = screen(d);
+  saveShot(message, "no-webview");
+  CHECK(colouredPixels(message) == 0);  // the message, not the page
+  CHECK(distinctColours(message) > 2);  // not the Plugin host's empty window: there is text in it
+  CHECK(differingPixels(message, std::vector<uint32_t>(message.size(), message.empty() ? 0 : message[0])) > 500);
+  CHECK(h.loadPreset(preset.loadKey));
+  testhost::Event on{0, testhost::Event::NoteOn, 60, 100, 0};
+  const testhost::Audio audio = h.render({on}, 24000, 512);
+  CHECK(std::any_of(audio.left.begin(), audio.left.end(), [](float v) { return std::fabs(v) > 0.001f; }));
+  gui->destroy(h.plugin());
+  CHECK(!h.timerRegistered());
   XCloseDisplay(d);
+  std::filesystem::remove_all(dataHome);
   return finish();
 }

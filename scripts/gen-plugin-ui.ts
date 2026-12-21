@@ -1,4 +1,4 @@
-// Writes the C++ source that embeds the Plugin window's page in the helper process. Run by the Plugin's CMake build.
+// Writes the C++ source that embeds the Plugin window's page in the helper's webview module. Run by the Plugin's CMake build.
 // usage: node scripts/gen-plugin-ui.ts <page directory> <output.cpp>
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';

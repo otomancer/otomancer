@@ -38,3 +38,15 @@ if(UNIX AND NOT APPLE)
   set_tests_properties(plugin_gui_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 240
     ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper>")
 endif()
+
+# Without libwebkit2gtk the Plugin must still load and its window still start: neither the Plugin nor the helper links it
+# (docs/plugin-window.md); only the webview module does.
+if(UNIX AND NOT APPLE)
+  find_program(READELF_EXECUTABLE readelf)
+  if(READELF_EXECUTABLE)
+    foreach(target otomancer_clap otomancer_vst3 otomancer_ui_helper)
+      add_test(NAME plugin_no_webkit_${target} COMMAND ${READELF_EXECUTABLE} -d $<TARGET_FILE:${target}>)
+      set_tests_properties(plugin_no_webkit_${target} PROPERTIES FAIL_REGULAR_EXPRESSION "webkit|javascriptcore")
+    endforeach()
+  endif()
+endif()

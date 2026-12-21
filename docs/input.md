@@ -84,6 +84,8 @@ The note is released only when none of them holds it any more.
 
 ## Computer keyboard
 
+This section is about the web app. In the Plugin the computer keyboard plays no notes and has no shortcuts: its keys belong to the Plugin host, except while a text field has focus ([Plugin window](plugin-window.md#keyboard)).
+
 ### Note keys
 
 Note keys are matched by `KeyboardEvent.code`, the physical position. The note layout is therefore the same on US, Italian, French AZERTY, German QWERTZ, Spanish, Japanese JIS and Chinese keyboards. The layout is the classic two-row tracker layout:

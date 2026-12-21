@@ -2,6 +2,13 @@
 // through the Plugin's own entry points and a test host. No window is opened: the helper process has its own test.
 #include <cmath>
 #include <cstring>
+#if defined(__linux__)
+#include <unistd.h>
+
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#endif
 #include <string>
 #include <vector>
 
@@ -377,7 +384,74 @@ static void testAFullQueueDropsCommandsInsteadOfBlocking() {
   CHECK(a.left.size() == 4096);
 }
 
+#if defined(__linux__)
+// The window's size is remembered per machine, not per instance or project (docs/plugin-window.md, Size).
+namespace {
+const std::filesystem::path kDataHome = std::filesystem::temp_directory_path() / ("otomancer_window_test_" + std::to_string(getpid()));
+const std::filesystem::path kSizeFile = kDataHome / "Otomancer" / "window.json";
+
+struct Size {
+  uint32_t w = 0, h = 0;
+};
+// A new instance's window as a Plugin host opens it: created, asked its size, perhaps resized, destroyed.
+Size openWindow(const Size* resizeTo = nullptr) {
+  Host h;
+  const clap_plugin_gui* gui = h.guiExt();
+  Size size;
+  CHECK(gui->create(h.plugin(), CLAP_WINDOW_API_X11, false));
+  CHECK(gui->get_size(h.plugin(), &size.w, &size.h));
+  if (resizeTo) CHECK(gui->set_size(h.plugin(), resizeTo->w, resizeTo->h));
+  gui->destroy(h.plugin());
+  return size;
+}
+}  // namespace
+
+static void testTheWindowHasAMinimumSize() {
+  Host h;
+  const clap_plugin_gui* gui = h.guiExt();
+  CHECK(gui->can_resize(h.plugin()));
+  uint32_t w = 100, ht = 100;
+  CHECK(gui->adjust_size(h.plugin(), &w, &ht));
+  CHECK(w == 800 && ht == 480);
+  w = 1400, ht = 900;
+  CHECK(gui->adjust_size(h.plugin(), &w, &ht));
+  CHECK(w == 1400 && ht == 900);
+}
+
+static void testTheWindowReopensAtTheLastSizeOnThisMachine() {
+  std::filesystem::remove_all(kDataHome);
+  Size size = openWindow();
+  CHECK(size.w == 960 && size.h == 600);
+  CHECK(!std::filesystem::exists(kSizeFile));  // nothing resized, nothing written
+  const Size chosen{1234, 777};
+  openWindow(&chosen);
+  size = openWindow();
+  CHECK(size.w == 1234 && size.h == 777);
+  const Size tiny{10, 10};
+  openWindow(&tiny);
+  size = openWindow();
+  CHECK(size.w == 800 && size.h == 480);
+  std::filesystem::remove_all(kDataHome);
+}
+
+static void testADamagedSizeFileIsIgnored() {
+  std::filesystem::create_directories(kSizeFile.parent_path());
+  for (const char* text : {"", "not json", "[1,2]", "{\"width\":\"wide\",\"height\":600}", "{\"width\":-5,\"height\":600}", "{\"width\":1e12,\"height\":600}", "{\"width\":1e30,\"height\":600}"}) {
+    std::ofstream(kSizeFile) << text;
+    const Size size = openWindow();
+    CHECK(size.w == 960 && size.h == 600);
+  }
+  std::filesystem::remove_all(kDataHome);
+}
+#endif
+
 int main() {
+#if defined(__linux__)
+  setenv("XDG_DATA_HOME", kDataHome.c_str(), 1);  // never the developer's own
+  testTheWindowHasAMinimumSize();
+  testTheWindowReopensAtTheLastSizeOnThisMachine();
+  testADamagedSizeFileIsIgnored();
+#endif
   testHelloAnswersWithTheStateOfAFreshInstance();
   testHelloAnswersWithThePatchAndMacroPositionsTheInstanceHolds();
   testNotesFromTheWindowSoundAndStopThroughTheAudioThread();

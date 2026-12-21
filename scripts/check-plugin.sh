@@ -36,6 +36,11 @@ if [ ! -x "$tools/$pluginval_bin" ]; then
   chmod +x "$tools/$pluginval_bin"
 fi
 
+# The validators open the window: it must not read or write the developer's remembered window size.
+data_home=$(mktemp -d)
+export XDG_DATA_HOME="$data_home"
+trap 'rm -rf "$data_home"' EXIT
+
 echo "clap-validator: $assets/Otomancer.clap"
 summary=$(clap-validator validate --hide-output "$assets/Otomancer.clap" 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tail -n 1)
 echo "$summary"
@@ -51,7 +56,7 @@ if [ "$(uname -s)" = Linux ]; then
     if [ "$xserver" = Xvfb ]; then screen=(-screen 0 1200x900x24); else screen=(-screen 1200x900); fi
     "$xserver" -displayfd 3 "${screen[@]}" -ac -nolisten tcp 3>"$display_file" >/dev/null 2>&1 &
     xserver_pid=$!
-    trap '[ -n "$xserver_pid" ] && kill "$xserver_pid" 2>/dev/null; rm -f "$display_file"' EXIT
+    trap '[ -n "$xserver_pid" ] && kill "$xserver_pid" 2>/dev/null; rm -rf "$display_file" "$data_home"' EXIT
     for _ in $(seq 50); do [ -s "$display_file" ] && break; sleep 0.2; done
     if [ -s "$display_file" ]; then
       export DISPLAY=":$(cat "$display_file")"

@@ -182,7 +182,7 @@
       <PatternTab strip tempoLockable={!plugin} {host} {store} patch={patchState.patch} tempo={patchState.tempo} tempoLock={patchState.tempoLock} latch={patchState.latch} {snapshot} readOnly={patchState.morphLocked} />
     </div>
   </div>
-  <Keyboard {host} status={snapshot.status} {hold} {input} {inputState} {layout} {refusedByKeys} {onpanic} octaves={3} {modWheel} {keysTo} midiAvailable={midi !== null} midiEnabled={midi?.enabled ?? false} {onenablemidi} />
+  <Keyboard {host} status={snapshot.status} {hold} {input} {inputState} {layout} {refusedByKeys} {onpanic} octaves={3} {modWheel} keysTo={plugin ? null : keysTo} computerKeys={!plugin} midiAvailable={midi !== null} midiEnabled={midi?.enabled ?? false} {onenablemidi} />
 
   {#if drawerOpen}
     <div class="drawer" role="dialog" aria-label={t(m.topbar_library)} data-testid="library-drawer">

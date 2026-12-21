@@ -7,11 +7,16 @@ import { loadInit } from './factory/factory.ts';
 import { webviewBridge } from './engine/pluginBridge.ts';
 import { PluginEngineHost, fetchInstanceState, patchFromInstance } from './engine/pluginEngineHost.ts';
 import { bindVerticalDrag } from './engine/verticalDrag.ts';
+import { bindKeyboardCapture } from './engine/pluginKeyboard.ts';
 
 async function open(): Promise<void> {
   const bridge = webviewBridge();
   const host = new PluginEngineHost(bridge, loadInit().patch);
   bindVerticalDrag(window, '.dial input');
+  // The computer keyboard stays with the Plugin host unless a text field has focus; the helper process binds the request.
+  const helper = window as unknown as { otomancerKeyboard?: (typing: boolean) => unknown };
+  const checkKeyboard = bindKeyboardCapture(window, () => document.activeElement as HTMLElement | null, (typing) => void helper.otomancerKeyboard?.(typing));
+  new MutationObserver(checkKeyboard).observe(document.body, { childList: true, subtree: true });
   // Letting go of a control ends the Plugin host's gesture (a knob turned with the arrow keys is let go on keyup).
   for (const type of ['pointerup', 'pointercancel', 'keyup', 'blur']) window.addEventListener(type, () => host.endGesture());
   const initial = patchFromInstance(await fetchInstanceState(bridge), loadInit().patch);

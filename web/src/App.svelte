@@ -542,6 +542,7 @@
     focusPrompt: () => (inPlugin ? undefined : mode === 'perform' ? void openSheet() : focusComposer()),
     toggleMode: () => setMode(mode === 'generate' ? 'perform' : 'generate'),
     promptSheetOpen: () => sheetOpen,
+    computerKeys: !inPlugin,
     stepLibrary,
     canPlay: () => snapshot.status === 'ready',
     onRefused: () => {
@@ -878,7 +879,9 @@
   >
     {statusText}
   </p>
+  {#if !inPlugin}
   <p class="hint" data-testid="keyboard-hint">{t(m.keyboard_hint)}</p>
+  {/if}
   {#if mode === 'generate'}
     <GenerateMode {host} {store} state={patchState} {snapshot} {hold} {input} {inputState} {layout} {refusedByKeys}
       onpanic={() => controller.panic()}

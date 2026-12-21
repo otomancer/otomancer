@@ -48,7 +48,7 @@ add_custom_command(
   VERBATIM)
 
 # Everything the plugin does, as a static library: the entry points, no export. The tests link it directly.
-add_library(otomancer_plugin_impl STATIC src/instrument.cpp src/plugin.cpp src/ui_bridge.cpp src/gui/gui.cpp ${FACTORY_PRESETS_CPP})
+add_library(otomancer_plugin_impl STATIC src/instrument.cpp src/plugin.cpp src/ui_bridge.cpp src/gui/gui.cpp src/gui/window_size.cpp ${FACTORY_PRESETS_CPP})
 target_include_directories(otomancer_plugin_impl PUBLIC src src/gui ${CMAKE_CURRENT_SOURCE_DIR}/../core/src)
 target_include_directories(otomancer_plugin_impl SYSTEM PUBLIC ${choc_SOURCE_DIR})
 target_link_libraries(otomancer_plugin_impl PUBLIC otomancer_core clap)
@@ -78,6 +78,7 @@ if(UNIX AND NOT APPLE)
   pkg_check_modules(GTK3 REQUIRED gtk+-3.0)
   pkg_check_modules(WEBKIT2 REQUIRED webkit2gtk-4.1)
   pkg_check_modules(X11 REQUIRED x11)
+  pkg_check_modules(XI REQUIRED xi)
   find_program(PNPM_EXECUTABLE pnpm REQUIRED)
 
   set(WEB_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../web)
@@ -95,18 +96,30 @@ if(UNIX AND NOT APPLE)
     COMMENT "Building the Plugin window's page"
     VERBATIM)
 
-  add_executable(otomancer_ui_helper src/gui/helper.cpp ${UI_ASSETS_CPP})
+  # The helper links no WebKitGTK: the webview is a module it loads, so that a machine without the library still gets a window
+  # that says what to install (docs/plugin-window.md).
+  add_library(otomancer_ui_webview MODULE src/gui/webview.cpp ${UI_ASSETS_CPP})
+  target_include_directories(otomancer_ui_webview PRIVATE src/gui)
+  target_include_directories(otomancer_ui_webview SYSTEM PRIVATE ${choc_SOURCE_DIR} ${GTK3_INCLUDE_DIRS} ${WEBKIT2_INCLUDE_DIRS})
+  target_link_libraries(otomancer_ui_webview PRIVATE ${GTK3_LIBRARIES} ${WEBKIT2_LIBRARIES})
+  target_compile_options(otomancer_ui_webview PRIVATE -Wall -Wextra)
+  set_target_properties(otomancer_ui_webview PROPERTIES PREFIX "" OUTPUT_NAME "otomancer-ui-webview" LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/assets)
+
+  add_executable(otomancer_ui_helper src/gui/helper.cpp src/gui/keyboard.cpp)
   target_include_directories(otomancer_ui_helper PRIVATE src/gui)
-  target_include_directories(otomancer_ui_helper SYSTEM PRIVATE ${choc_SOURCE_DIR} ${GTK3_INCLUDE_DIRS} ${WEBKIT2_INCLUDE_DIRS})
-  target_link_libraries(otomancer_ui_helper PRIVATE ${GTK3_LIBRARIES} ${WEBKIT2_LIBRARIES} ${X11_LIBRARIES})
+  target_include_directories(otomancer_ui_helper SYSTEM PRIVATE ${GTK3_INCLUDE_DIRS} ${XI_INCLUDE_DIRS})
+  target_link_libraries(otomancer_ui_helper PRIVATE ${GTK3_LIBRARIES} ${X11_LIBRARIES} ${XI_LIBRARIES} ${CMAKE_DL_LIBS})
   target_compile_options(otomancer_ui_helper PRIVATE -Wall -Wextra)
   set_target_properties(otomancer_ui_helper PROPERTIES OUTPUT_NAME "otomancer-ui-helper" RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/assets)
+  add_dependencies(otomancer_ui_helper otomancer_ui_webview)
   add_dependencies(otomancer_clap otomancer_ui_helper)
   add_dependencies(otomancer_vst3 otomancer_ui_helper)
   # The .vst3 is a bundle: the helper goes next to the module that holds the Plugin (docs/plugin-window.md).
   add_custom_command(TARGET otomancer_vst3 POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:otomancer_ui_helper>
             ${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/${CMAKE_SYSTEM_PROCESSOR}-linux/otomancer-ui-helper
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:otomancer_ui_webview>
+            ${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/${CMAKE_SYSTEM_PROCESSOR}-linux/otomancer-ui-webview.so
     VERBATIM)
 endif()
 

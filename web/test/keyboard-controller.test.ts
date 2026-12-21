@@ -10,7 +10,7 @@ const textInput: TargetLike = { tagName: 'INPUT', type: 'text', blur: () => call
 const tabbedSlider: TargetLike = { tagName: 'INPUT', type: 'range', tabFocused: true };
 let calls: string[] = [];
 
-function setup(options: { playable?: boolean; patternPlaying?: boolean; sheet?: () => boolean } = {}) {
+function setup(options: { playable?: boolean; patternPlaying?: boolean; sheet?: () => boolean; computerKeys?: boolean } = {}) {
   calls = [];
   const hold = createHoldState({
     noteOn: (n, v) => calls.push(`on ${n} ${v}`),
@@ -41,6 +41,7 @@ function setup(options: { playable?: boolean; patternPlaying?: boolean; sheet?: 
     stepLibrary: (d) => calls.push(`step ${d}`),
     toggleMode: () => calls.push('mode'),
     promptSheetOpen: options.sheet ?? (() => false),
+    computerKeys: options.computerKeys,
   });
   return { controller, input, hold };
 }
@@ -296,4 +297,21 @@ test('opening the Prompt sheet releases the notes the computer keyboard holds: t
   open = true;
   controller.focusMoved(body);
   assert.deepEqual(calls, ['on 48 100', 'off 48']);
+});
+
+test('without computer keys (the Plugin) no key plays, acts or is held back from its default', () => {
+  const { controller } = setup({ computerKeys: false });
+  const events = [key('KeyZ'), key('KeyQ'), key('Space'), key('Enter'), key('Digit1'), key('Minus'), key('ArrowLeft'), key('ArrowUp'), key('KeyZ', { key: 'z', ctrlKey: true }), key('Backspace', { shiftKey: true })];
+  for (const e of events) {
+    controller.keyDown(e);
+    controller.keyUp(e);
+  }
+  assert.deepEqual(calls, []);
+  assert.deepEqual(events.filter((e) => e.prevented), []);
+});
+
+test('without computer keys, Esc still leaves a text field', () => {
+  const { controller } = setup({ computerKeys: false });
+  controller.keyDown(key('Escape', { target: textInput }));
+  assert.deepEqual(calls, ['blur']);
 });

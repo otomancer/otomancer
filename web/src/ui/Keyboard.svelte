@@ -26,7 +26,10 @@
     onenablemidi = () => {},
     modWheel = null,
     keysTo = null,
+    computerKeys = true,
   }: {
+    /** False in the Plugin, where the computer keyboard plays no notes: no key labels, no key map. */
+    computerKeys?: boolean;
     /** Where the computer keys go, shown here too in Perform mode. */
     keysTo?: KeysTo | null;
     /** Perform mode's mod wheel, beside a larger keyboard; null without one. */
@@ -86,7 +89,7 @@
   /** The computer keys that play `note` at the current offset, as labelled on this keyboard. */
   const keysFor = (note: number) => codesForNote(note, inputState.octave).map((code) => keyLabel(code, layout));
   const keyHint = (note: number) => {
-    const keys = keysFor(note);
+    const keys = computerKeys ? keysFor(note) : [];
     return keys.length === 0 ? t(m.key_label, { note }) : t(m.key_label_with_keys, { note, keys: keys.join(' / ') });
   };
 
@@ -150,10 +153,12 @@
     />
     <output>{inputState.velocity}</output>
   </label>
+  {#if computerKeys}
   <label class="labels">
     <input type="checkbox" data-testid="key-labels" checked={inputState.keyLabels} onchange={(e) => input.setKeyLabels(e.currentTarget.checked)} />
     {t(m.kbd_labels)}
   </label>
+  {/if}
   <span class="spacer"></span>
   {#if keysTo}
     <span class="focus" data-testid="keyboard-focus" data-keys={keysTo} title={t(m.keys_indicator_label)}>{keysTo === 'notes' ? t(m.keys_to_notes) : t(m.keys_to_typing)}</span>
@@ -161,8 +166,10 @@
   {#if midiAvailable && !midiEnabled}
     <button type="button" data-testid="midi-enable" title={t(m.midi_enable_title)} onclick={onenablemidi}>{t(m.midi_enable)}</button>
   {/if}
-  <button type="button" data-testid="panic" title={t(m.kbd_panic_title)} onclick={onpanic}>{t(m.kbd_panic)}</button>
+  <button type="button" data-testid="panic" title={computerKeys ? t(m.kbd_panic_title) : t(m.kbd_panic)} onclick={onpanic}>{t(m.kbd_panic)}</button>
+  {#if computerKeys}
   <button type="button" data-testid="keymap-open" title={t(m.kbd_keymap_title)} aria-label={t(m.kbd_keymap_title)} onclick={() => (keyMapOpen = true)}>{t(m.kbd_keymap)}</button>
+  {/if}
 </div>
 {#if keyMapOpen}
   <KeyMap {layout} octave={inputState.octave} onclose={() => (keyMapOpen = false)} />
@@ -197,7 +204,7 @@
         onpointerup={release}
         onpointercancel={release}
         onlostpointercapture={release}
-      >{#if inputState.keyLabels}<span class="cap" data-testid="key-cap">{keysFor(cell.white)[0] ?? ''}</span>{/if}</button>
+      >{#if computerKeys && inputState.keyLabels}<span class="cap" data-testid="key-cap">{keysFor(cell.white)[0] ?? ''}</span>{/if}</button>
       {#if cell.black !== null}
         <button
           type="button"
@@ -210,7 +217,7 @@
           onpointerup={release}
           onpointercancel={release}
           onlostpointercapture={release}
-        >{#if inputState.keyLabels}<span class="cap" data-testid="key-cap">{keysFor(cell.black)[0] ?? ''}</span>{/if}</button>
+        >{#if computerKeys && inputState.keyLabels}<span class="cap" data-testid="key-cap">{keysFor(cell.black)[0] ?? ''}</span>{/if}</button>
       {/if}
     </div>
   {/each}

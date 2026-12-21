@@ -1,12 +1,13 @@
 #include "gui.h"
 
-#include <algorithm>
 #include <cstring>
 #include <memory>
 
 #include "plugin.h"
 
 #if defined(__linux__)
+#include "window_size.h"
+
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -26,8 +27,6 @@ namespace otomancer {
 namespace {
 constexpr uint32_t kTimerMs = 16;                   // the window and the instance talk this often
 constexpr size_t kMaxLine = 64u << 20;              // a line longer than this is not a message
-constexpr uint32_t kDefaultWidth = 960, kDefaultHeight = 600;
-constexpr uint32_t kMinWidth = 480, kMinHeight = 320;  // the narrowest layout the UI supports is settled with the window's behaviour
 }  // namespace
 
 std::string helperPath() {
@@ -46,10 +45,15 @@ class GuiController {
   bool create(const char* api, bool floating) {
     if (floating || !api || std::strcmp(api, CLAP_WINDOW_API_X11) != 0) return false;
     timers_ = static_cast<const clap_host_timer_support*>(host_ && host_->get_extension ? host_->get_extension(host_, CLAP_EXT_TIMER_SUPPORT) : nullptr);
+    size_ = loadWindowSize();  // the Plugin host asks the size before it gives us a parent
+    resized_ = false;
     return timers_ && timers_->register_timer;  // without a timer the instance and the window could not talk
   }
 
   void destroy() {
+    if (socket_ >= 0) readLines();  // a size the helper reported since the last tick
+    if (resized_) saveWindowSize(size_);
+    resized_ = false;
     stopChild();
     if (timerId_ != CLAP_INVALID_ID && timers_ && timers_->unregister_timer) timers_->unregister_timer(host_, timerId_);
     timerId_ = CLAP_INVALID_ID;
@@ -67,8 +71,8 @@ class GuiController {
     const std::string path = helperPath();
     char xid[32], w[16], h[16];
     std::snprintf(xid, sizeof xid, "0x%lx", static_cast<unsigned long>(window->x11));
-    std::snprintf(w, sizeof w, "%u", width_);
-    std::snprintf(h, sizeof h, "%u", height_);
+    std::snprintf(w, sizeof w, "%u", size_.width);
+    std::snprintf(h, sizeof h, "%u", size_.height);
     char* argv[] = {const_cast<char*>(path.c_str()), xid, w, h, nullptr};
     fcntl(fds[0], F_SETFD, FD_CLOEXEC);  // ours is not the helper's, nor any later child's
     fcntl(fds[1], F_SETFD, FD_CLOEXEC);  // (the dup2 above clears the flag on the copies)
@@ -91,19 +95,19 @@ class GuiController {
   bool show() { return command("show\n"); }
   bool hide() { return command("hide\n"); }
   bool setSize(uint32_t w, uint32_t h) {
-    width_ = w;
-    height_ = h;
+    resize({w, h});
     char text[48];
     std::snprintf(text, sizeof text, "size %u %u\n", w, h);
     command(text);
     return true;
   }
   void adjustSize(uint32_t* w, uint32_t* h) const {
-    *w = std::max(*w, kMinWidth);
-    *h = std::max(*h, kMinHeight);
+    const WindowSize size = atLeastMinimum({*w, *h});
+    *w = size.width;
+    *h = size.height;
   }
-  uint32_t width() const { return width_; }
-  uint32_t height() const { return height_; }
+  uint32_t width() const { return size_.width; }
+  uint32_t height() const { return size_.height; }
 
   void onTimer(clap_id id) {
     if (id != timerId_ || socket_ < 0) return;
@@ -161,10 +165,25 @@ class GuiController {
     }
     size_t start = 0, end;
     while ((end = in_.find('\n', start)) != std::string::npos) {
-      if (end - start <= kMaxLine) bridge_->fromUi(std::string_view(in_).substr(start, end - start));
+      if (end - start <= kMaxLine) fromHelper(std::string_view(in_).substr(start, end - start));
       start = end + 1;
     }
     in_.erase(0, start);
+  }
+  // A line that starts with `{` is the page's, for the instance. "size W H" is the helper's own: the window the Plugin host
+  // made changed size, which some hosts (Bitwig) do without calling set_size.
+  void fromHelper(std::string_view line) {
+    if (!line.empty() && line.front() == '{') {
+      bridge_->fromUi(line);
+      return;
+    }
+    unsigned w = 0, h = 0;
+    if (std::sscanf(std::string(line).c_str(), "size %u %u", &w, &h) == 2) resize({w, h});
+  }
+  void resize(WindowSize size) {
+    if (size.width == size_.width && size.height == size_.height) return;
+    size_ = size;
+    resized_ = true;
   }
   void closeSocket() {
     if (socket_ >= 0) close(socket_);
@@ -194,7 +213,8 @@ class GuiController {
   pid_t child_ = -1;
   int socket_ = -1;
   std::string in_, out_;
-  uint32_t width_ = kDefaultWidth, height_ = kDefaultHeight;
+  WindowSize size_ = kDefaultWindowSize;
+  bool resized_ = false;
 };
 
 namespace {
