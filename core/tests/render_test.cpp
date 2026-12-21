@@ -45,6 +45,25 @@ static void testInitPatchStandardSignalIsAudibleAndCleanAndEndsInItsTail() {
   CHECK_ABS(r.lufs, kInitLufs, 0.05);
 }
 
+static void testNoiseLevelDoesNotDependOnTheSampleRate() {
+  // Noise alone: white noise has a per-sample level, so without a sample-rate term its power spectral density
+  // (and the loudness) would fall 3 dB per doubling of the rate. 48 kHz is the reference.
+  schema::PatchBlob p = initPatch();
+  p.engine.oscA_level = 0.0f;
+  p.engine.oscB_level = 0.0f;
+  p.engine.noise_level = 100.0f;
+  p.engine.noise_color = 0.0f;
+  double ref = 0.0;
+  for (double sr : {48000.0, 44100.0, 96000.0, 192000.0}) {
+    Audio a;
+    CHECK(renderBlob(p, standardSignal(false, p.tempo, sr), sr, &a));
+    const Report r = analyze(a);
+    CHECK(r.nonSilent);
+    if (sr == 48000.0) ref = r.lufs;
+    else CHECK_ABS(r.lufs, ref, 0.3);
+  }
+}
+
 static void testRenderIsDeterministicForTheSameSeed() {
   const schema::PatchBlob p = initPatch();
   Audio a, b;
@@ -133,6 +152,7 @@ static void testWavFloat32Stereo() {
 
 int main() {
   testInitPatchStandardSignalIsAudibleAndCleanAndEndsInItsTail();
+  testNoiseLevelDoesNotDependOnTheSampleRate();
   testRenderIsDeterministicForTheSameSeed();
   testTailIsCappedAtSixSeconds();
   testSilentPatchIsReportedSilent();
