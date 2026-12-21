@@ -2,7 +2,22 @@
   import * as m from '../paraglide/messages.js';
   import { t } from '../i18n/i18n.svelte.ts';
 
-  let { writeFailed, evicted, onexport, ondismissevicted }: { writeFailed: boolean; evicted: boolean; onexport: () => void; ondismissevicted: () => void } = $props();
+  let {
+    writeFailed,
+    evicted,
+    skipped = [],
+    onexport,
+    ondismissevicted,
+    ondismissskipped = () => {},
+  }: {
+    writeFailed: boolean;
+    evicted: boolean;
+    /** Library files that could not be read and were left out (the Plugin's Library is files). */
+    skipped?: readonly string[];
+    onexport: () => void;
+    ondismissevicted: () => void;
+    ondismissskipped?: () => void;
+  } = $props();
 </script>
 
 {#if writeFailed}
@@ -16,6 +31,13 @@
   <div class="banner" role="alert" data-testid="library-evicted">
     <span>{t(m.library_evicted)}</span>
     <button type="button" onclick={ondismissevicted}>{t(m.settings_close)}</button>
+  </div>
+{/if}
+
+{#if skipped.length > 0}
+  <div class="banner" role="alert" data-testid="library-skipped">
+    <span>{t(m.library_skipped, { count: skipped.length, names: skipped.join(', ') })}</span>
+    <button type="button" onclick={ondismissskipped}>{t(m.settings_close)}</button>
   </div>
 {/if}
 

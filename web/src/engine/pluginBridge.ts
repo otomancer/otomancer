@@ -19,7 +19,22 @@ export type UiMessage =
   | { readonly t: 'pitchBend'; readonly value: number }
   | { readonly t: 'modWheel'; readonly value: number }
   | { readonly t: 'transport'; readonly play: boolean }
-  | { readonly t: 'latch'; readonly on: boolean };
+  | { readonly t: 'latch'; readonly on: boolean }
+  /** A request to the Plugin's Library on disk ([Library, Storage](../../../docs/library.md#storage)); answered by `libraryResult` with the same `id`. */
+  | ({ readonly t: 'library'; readonly id: number } & LibraryRequest);
+
+/** What the page asks of the Library folder: `LibraryStorage`'s operations, and the Factory Patches marked as favourites. */
+export type LibraryRequest =
+  | { readonly op: 'getAll'; readonly store: LibraryStore }
+  | { readonly op: 'put'; readonly store: LibraryStore; readonly value: unknown }
+  | { readonly op: 'delete'; readonly store: LibraryStore; readonly key: string }
+  | { readonly op: 'deleteMany'; readonly store: LibraryStore; readonly keys: readonly string[] }
+  | { readonly op: 'clear'; readonly store: LibraryStore }
+  /** A file for the user (the webview has no download): the answer's `value` is the path it was saved at. */
+  | { readonly op: 'export'; readonly name: string; readonly text: string }
+  | { readonly op: 'getFavourites' }
+  | { readonly op: 'putFavourites'; readonly value: readonly string[] };
+export type LibraryStore = 'entries' | 'generations';
 
 /** What the instance reports: the answer to `hello`, then every change made outside the UI, and the engine's status. */
 export type InstanceMessage =
@@ -29,6 +44,13 @@ export type InstanceMessage =
   | { readonly t: 'patch'; readonly json: string | null; readonly macros?: readonly number[] }
   | { readonly t: 'macro'; readonly index: number; readonly value: number }
   | { readonly t: 'morphPosition'; readonly value: number }
+  /**
+   * The answer to a Library request. A `getAll` comes in several lines with the same `id`, each with `done: false` but the last, which
+   * also names the files that were damaged and skipped. `getFavourites` answers with `value`: the list, or null where there is none.
+   */
+  | { readonly t: 'libraryResult'; readonly id: number; readonly ok: boolean; readonly done?: boolean; readonly items?: readonly unknown[]; readonly damaged?: readonly string[]; readonly value?: unknown }
+  /** Another instance or process changed the Library folder. */
+  | { readonly t: 'libraryChanged' }
   | { readonly t: 'status'; readonly activeVoices: number; readonly peak: number; readonly pattern: { readonly running: boolean; readonly playing: boolean; readonly step: number } };
 
 /** The only thing the UI knows of the native side. */

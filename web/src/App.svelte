@@ -5,7 +5,6 @@
   import { createLibrary } from './library/library.ts';
   import type { LibraryEnvironment } from './library/library.ts';
   import { indexedDbStorage } from './library/idb-storage.ts';
-  import { createMemoryBackend } from './library/memory-storage.ts';
   import type { ChannelLike } from './library/idb-storage.ts';
   import { stepTarget, visibleItems } from './library/browse.ts';
   import type { Filter } from './library/browse.ts';
@@ -73,7 +72,8 @@
   import ImportSummaryBanner from './ui/ImportSummaryBanner.svelte';
   import { download } from './ui/download.ts';
   import { reasonText } from './ui/reasons.ts';
-  import { decodeShare, SHARE_PREFIX } from './library/transfer.ts';
+  import { decodeShare, REASONS, SHARE_PREFIX } from './library/transfer.ts';
+  import type { PluginLibrary } from './library/plugin-storage.ts';
   import type { ImportSummary } from './library/library.ts';
   import type { PatchJson } from '@otomancer/schema';
   import type { Provenance } from './library/entry.ts';
@@ -82,7 +82,8 @@
   // The UI reaches the engine only through EngineHost.
   // `plugin` is set only by the Plugin's window (docs/plugin-window.md): the app opens in Perform mode with the Patch the instance
   // holds, and Prompt, Generation and the Settings (providers, keys) stay hidden. Without it this is the web app, unchanged.
-  let { host, plugin }: { host: EngineHost; plugin?: { readonly initial: PatchJson } } = $props();
+  // `library` is the Library the Plugin keeps on disk for every instance (ADR 0004), with `save`, which writes an export where the user can find it.
+  let { host, plugin }: { host: EngineHost; plugin?: { readonly initial: PatchJson; readonly library: PluginLibrary } } = $props();
   // svelte-ignore state_referenced_locally: the Plugin options never change for the life of the app
   const inPlugin = plugin !== undefined;
 
@@ -141,9 +142,9 @@
     const idb = guard(() => (typeof indexedDB === 'undefined' ? undefined : indexedDB));
     const openChannel = typeof BroadcastChannel === 'undefined' ? null : () => new BroadcastChannel('otomancer-library') as unknown as ChannelLike;
     return {
-      // The Plugin's Library lives in memory for now: the one on disk, shared by every instance, is ADR 0004's.
-    storage: inPlugin ? createMemoryBackend().open : idb ? () => indexedDbStorage(idb, openChannel) : null,
-      local: settingsStorage,
+      // The Plugin's Library is files on disk, shared by every instance (ADR 0004), reached through the bridge.
+      storage: plugin ? plugin.library.storage : idb ? () => indexedDbStorage(idb, openChannel) : null,
+      local: plugin ? plugin.library.local : settingsStorage,
       storageManager: guard(() => (typeof navigator === 'undefined' ? undefined : navigator.storage)),
     };
   }
@@ -163,6 +164,8 @@
   // The Plugin's window does not know which entry the instance's Patch came from, if any.
   let currentId = $state<string | null>(inPlugin ? null : 'factory:init');
   let evictedDismissed = $state(false);
+  /** The skipped files the player dismissed the banner for: a different list shows it again. */
+  let skippedDismissed = $state('');
   let settingsOpen = $state(false);
   let settingsSection = $state<Section>('providers');
   function openSettings(section: Section) {
@@ -370,7 +373,13 @@
   }
   /** Downloads the whole Library as a backup (also what "Export now" offers after a failed write). */
   async function exportNow() {
-    download('otomancer-library.json', await library.backup());
+    const text = await library.backup();
+    if (!plugin) return download('otomancer-library.json', text);
+    try {
+      toasts.show(t(m.export_saved, { path: await plugin.library.save('otomancer-library.json', text) }));
+    } catch {
+      toasts.show(t(m.export_failed));
+    }
   }
 
   // An edited, unsaved sound is not the Library entry it came from: it takes neither its id nor its provenance as a parent.
@@ -441,10 +450,9 @@
   const outgoing = $derived(currentItem ? { ...patchState.patch, name: currentItem.name } : patchState.patch);
 
   /** Reads the fragment, clears it at once, then decodes, validates and loads the Patch. A bad link changes nothing. */
-  async function openShareLink() {
-    const fragment = window.location.hash;
+  async function openShareLink(fragment = window.location.hash) {
     if (!fragment.startsWith(`#${SHARE_PREFIX}`)) return;
-    history.replaceState(null, '', window.location.pathname + window.location.search);
+    if (!plugin) history.replaceState(null, '', window.location.pathname + window.location.search);
     const result = await decodeShare(fragment);
     if (!result.ok) {
       toasts.show(t(m.shared_invalid, { reason: reasonText(result.reason) }));
@@ -454,6 +462,15 @@
     store.loadPatch(result.patch);
     currentId = null;
     shared = { patch: result.patch, provenance: result.provenance };
+  }
+  /** The Plugin's window has no address bar: a share link is pasted, and its fragment opens as it would in the web app. */
+  async function openPastedLink(text: string) {
+    const fragment = text.includes('#') ? text.slice(text.indexOf('#')).trim() : `#${text.trim()}`;
+    if (!fragment.startsWith(`#${SHARE_PREFIX}`)) {
+      toasts.show(t(m.shared_invalid, { reason: reasonText(REASONS.unknownLink) }));
+      return;
+    }
+    await openShareLink(fragment);
   }
   async function saveShared() {
     if (!shared) return;
@@ -853,6 +870,7 @@
       onclearhistory={() => void library.clearHistory()}
       onimport={(files) => void importFiles(files)}
       onexport={() => void exportNow()}
+      onopenlink={inPlugin ? (text) => void openPastedLink(text) : undefined}
       morphEngaged={morphState.engaged}
       onuseb={useAsB}
       onshare={shareRow}
@@ -863,7 +881,7 @@
   {#if generationOff !== null && !inPlugin}
     <NoKeyBanner provider={providerName(activeProvider)} reason={generationOff} onadd={() => openSettings('providers')} />
   {/if}
-  <LibraryBanner writeFailed={libraryState.writeFailed} evicted={libraryState.evicted && !evictedDismissed} onexport={() => void exportNow()} ondismissevicted={() => (evictedDismissed = true)} />
+  <LibraryBanner writeFailed={libraryState.writeFailed} evicted={libraryState.evicted && !evictedDismissed} skipped={skippedDismissed === libraryState.skipped.join('\n') ? [] : libraryState.skipped} ondismissskipped={() => (skippedDismissed = libraryState.skipped.join('\n'))} onexport={() => void exportNow()} ondismissevicted={() => (evictedDismissed = true)} />
   {#if shared}
     <SharedBanner name={shared.patch.name} provenance={shared.provenance} onsave={() => void saveShared()} ondismiss={() => (shared = null)} />
   {/if}

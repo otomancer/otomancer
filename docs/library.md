@@ -4,7 +4,7 @@ Status: decided by *Library, persistence and sharing*. Terms follow `CONTEXT.md`
 
 ## Storage
 
-- **Library**: the `library` module talks to a `LibraryStorage` interface (`web/src/library/storage.ts`), never to IndexedDB. The web app's implementation is IndexedDB, through a thin promise wrapper such as `idb` (no ORM); an in-memory implementation backs the unit tests; the Plugin's file backend ([ADR 0004](adr/0004-plugin-library-on-disk.md)) is a further implementation. The interface also carries the change notification: `notifyChanged()` after a write, `onChanged()` when another holder (another tab, later another Plugin instance) wrote. It has two stores:
+- **Library**: the `library` module talks to a `LibraryStorage` interface (`web/src/library/storage.ts`), never to IndexedDB. The web app's implementation is IndexedDB, through a thin promise wrapper such as `idb` (no ORM); an in-memory implementation backs the unit tests; the Plugin's file backend ([ADR 0004](adr/0004-plugin-library-on-disk.md), [Plugin window, Library](plugin-window.md#library)) is a further implementation: one JSON file per entry in a per-user folder, shared by every instance, reached through the webview bridge. The interface's optional `skipped()` names the stored items a `getAll` could not read; the Library shows them in a banner, leaving the rest of the Library working. The interface also carries the change notification: `notifyChanged()` after a write, `onChanged()` when another holder (another tab, later another Plugin instance) wrote. It has two stores:
   - `entries` holds Library entries;
   - `generations` holds Generation records.
   - In IndexedDB, the database version tracks only the store layout. It is independent of the Patch `schemaVersion`.

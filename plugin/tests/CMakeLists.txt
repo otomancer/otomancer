@@ -12,6 +12,12 @@ target_include_directories(plugin_window_test PRIVATE ${CORE_TESTS})
 target_link_libraries(plugin_window_test PRIVATE otomancer_plugin_impl)
 add_test(NAME plugin_window_test COMMAND plugin_window_test)
 
+# The Library on disk: plain files in a folder shared by every instance (ADR 0004), with no window.
+add_executable(plugin_library_test library_test.cpp)
+target_include_directories(plugin_library_test PRIVATE ${CORE_TESTS})
+target_link_libraries(plugin_library_test PRIVATE otomancer_plugin_impl)
+add_test(NAME plugin_library_test COMMAND plugin_library_test)
+
 # Parity render: the Plugin against the core's own render, on the Patch blobs scripts/check-plugin-parity.ts hands it.
 add_executable(plugin_parity ../tools/parity.cpp)
 target_include_directories(plugin_parity PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../../core/tools/render)

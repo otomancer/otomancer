@@ -8,6 +8,7 @@ import { webviewBridge } from './engine/pluginBridge.ts';
 import { PluginEngineHost, fetchInstanceState, patchFromInstance } from './engine/pluginEngineHost.ts';
 import { bindVerticalDrag } from './engine/verticalDrag.ts';
 import { bindKeyboardCapture } from './engine/pluginKeyboard.ts';
+import { openPluginLibrary } from './library/plugin-storage.ts';
 
 async function open(): Promise<void> {
   const bridge = webviewBridge();
@@ -21,6 +22,8 @@ async function open(): Promise<void> {
   for (const type of ['pointerup', 'pointercancel', 'keyup', 'blur']) window.addEventListener(type, () => host.endGesture());
   const initial = patchFromInstance(await fetchInstanceState(bridge), loadInit().patch);
   host.adopt(initial); // the instance has it, with its own JSON
-  mount(App, { target: document.getElementById('app')!, props: { host, plugin: { initial } } });
+  // The Library is on disk, shared by every instance (ADR 0004); the favourite Factory Patches are read before the app starts.
+  const library = await openPluginLibrary(bridge);
+  mount(App, { target: document.getElementById('app')!, props: { host, plugin: { initial, library } } });
 }
 void open();

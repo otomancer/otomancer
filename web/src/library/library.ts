@@ -39,6 +39,8 @@ export interface LibraryState {
   readonly writeFailed: boolean;
   /** At start-up the Library was empty although it had not been, and persistence was not granted. */
   readonly evicted: boolean;
+  /** Stored items that could not be read and were left out (a damaged Library file in the Plugin), by name. */
+  readonly skipped: readonly string[];
 }
 
 export interface StorageStatus {
@@ -116,6 +118,7 @@ export function createLibrary(env: LibraryEnvironment, initialFactory: readonly 
   let factoryFavourites = readFavourites();
   let writeFailed = false;
   let evicted = false;
+  let skipped: readonly string[] = [];
   let persistAsked = false;
   const listeners = new Set<(s: LibraryState) => void>();
 
@@ -168,6 +171,7 @@ export function createLibrary(env: LibraryEnvironment, initialFactory: readonly 
     items: [...factory.map(railOfFactory), ...[...entries.values()].map(railOf)],
     writeFailed,
     evicted,
+    skipped,
   });
   let state = snapshot();
   const publish = () => {
@@ -183,9 +187,34 @@ export function createLibrary(env: LibraryEnvironment, initialFactory: readonly 
     }
   };
 
-  async function refresh() {
+  // One refresh at a time: a notice that arrives while one runs makes it run once more when it ends, so that an older answer
+  // never replaces a newer one (the Plugin's round trip to the folder is slow enough for notices to overlap).
+  let refreshing: Promise<void> | null = null;
+  let refreshAgain = false;
+  function refresh(): Promise<void> {
+    if (refreshing) {
+      refreshAgain = true;
+      return refreshing;
+    }
+    refreshing = (async () => {
+      try {
+        do {
+          refreshAgain = false;
+          await refreshOnce();
+        } while (refreshAgain);
+      } finally {
+        refreshing = null;
+      }
+    })();
+    return refreshing;
+  }
+
+  async function refreshOnce() {
     if (db) {
-      const stored = (await db.getAll<unknown>('entries')).filter(isEntry);
+      const all = await db.getAll<unknown>('entries');
+      const stored = all.filter(isEntry);
+      // Only a backend of files has items that can be damaged; a file that is JSON but no entry is skipped the same way.
+      skipped = db.skipped ? [...db.skipped(), ...all.filter((v) => !isEntry(v)).map((v) => String((v as { id?: unknown } | null)?.id ?? '?'))] : [];
       const next = new Map(stored.map((e) => [e.id, e]));
       // What could not be written stays in memory, and wins over the stored copy, until a write of it succeeds.
       for (const [id, e] of unsaved) next.set(id, e);
@@ -316,6 +345,7 @@ export function createLibrary(env: LibraryEnvironment, initialFactory: readonly 
         db = null;
         writeFailed = true;
       }
+      db?.onChanged(() => void refresh().catch(() => undefined)); // before the first read: a change during it is not lost
       if (db) {
         try {
           await refresh();
@@ -334,7 +364,6 @@ export function createLibrary(env: LibraryEnvironment, initialFactory: readonly 
       }
       markNonEmpty();
       publish();
-      db?.onChanged(() => void refresh().catch(() => undefined));
     },
     async addEntry(input) {
       const entry: LibraryEntry = {

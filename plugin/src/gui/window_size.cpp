@@ -13,6 +13,7 @@
 #include <string>
 
 #include "choc/text/choc_JSON.h"
+#include "library_folder.h"
 #endif
 
 namespace otomancer {
@@ -25,13 +26,10 @@ WindowSize atLeastMinimum(WindowSize size) {
 namespace {
 constexpr double kLargest = 32767;  // an X window is no larger
 
-// $XDG_DATA_HOME/Otomancer/window.json (~/.local/share by default); empty where there is no home.
+// window.json in the per-user folder; empty where there is no home.
 std::filesystem::path sizeFile() {
-  const char* data = std::getenv("XDG_DATA_HOME");
-  if (data && data[0] == '/') return std::filesystem::path(data) / "Otomancer" / "window.json";
-  const char* home = std::getenv("HOME");
-  if (!home || home[0] != '/') return {};
-  return std::filesystem::path(home) / ".local" / "share" / "Otomancer" / "window.json";
+  const std::filesystem::path folder = userDataFolder();
+  return folder.empty() ? folder : folder / "window.json";
 }
 }  // namespace
 

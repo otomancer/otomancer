@@ -2,12 +2,15 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <limits>
 
 #include "choc/text/choc_JSON.h"
 
 namespace otomancer {
+
+namespace fs = std::filesystem;
 
 namespace {
 using choc::value::Value;
@@ -59,6 +62,9 @@ bool decodeBase64(std::string_view text, std::vector<uint8_t>& out) {
   return true;
 }
 
+constexpr size_t kChunk = 1u << 20;       // a Library answer's lines are about this long
+constexpr size_t kPerPoll = 2u << 20;     // and this much of them leaves per poll
+
 std::string line(Value& v) { return choc::json::toString(v); }
 Value object(const char* type) {
   Value v = choc::value::createObject("");
@@ -69,6 +75,82 @@ Value object(const char* type) {
 
 UiBridge::UiBridge(Instrument& instrument, Hooks hooks) : instrument_(instrument), hooks_(std::move(hooks)) {
   for (int i = 0; i < 5; ++i) seenParam_[i] = uiParam_[i] = kNone;
+}
+
+UiBridge::~UiBridge() = default;
+
+void UiBridge::libraryReply(int id, bool ok) {
+  Value m = object("libraryResult");
+  m.addMember("id", id);
+  m.addMember("ok", ok);
+  libraryOut_.push_back(line(m));
+}
+
+// One request from the page's Library (web/src/library/plugin-storage.ts), answered by `libraryResult` with the same `id`.
+void UiBridge::libraryRequest(const ValueView& v) {
+  int id;
+  if (!integer(v, "id", 0, std::numeric_limits<int>::max(), id) || !v.hasObjectMember("op") || !v["op"].isString()) return;  // nobody to answer
+  if (v["op"].getString() == "export") {  // a file for the user: the webview has no download of its own
+    const fs::path file = v.hasObjectMember("name") && v["name"].isString() && v.hasObjectMember("text") && v["text"].isString()
+                              ? saveExport(v["name"].getString(), v["text"].getString())
+                              : fs::path();
+    if (file.empty()) return libraryReply(id, false);
+    Value m = object("libraryResult");
+    m.addMember("id", id);
+    m.addMember("ok", true);
+    m.addMember("value", file.string());
+    libraryOut_.push_back(line(m));
+    return;
+  }
+  if (!library_) {
+    if (userDataFolder().empty()) return libraryReply(id, false);  // no home: no per-user folder
+    library_ = std::make_unique<LibraryFolder>(LibraryFolder::defaultRoot());
+  }
+  const std::string_view op = v["op"].getString();
+  const std::string store = v.hasObjectMember("store") && v["store"].isString() ? std::string(v["store"].getString()) : std::string();
+  if (op == "getAll") {
+    auto stored = library_->getAll(store);
+    if (!stored.ok) return libraryReply(id, false);
+    for (const std::string& name : stored.damaged) std::fprintf(stderr, "Otomancer: the Library file %s is damaged and was skipped\n", name.c_str());
+    // The files' own text goes out as it is: only the wrapper is built here.
+    auto head = [&](bool done) {
+      return std::string("{\"t\":\"libraryResult\",\"id\":") + std::to_string(id) + ",\"ok\":true,\"done\":" + (done ? "true" : "false") + ",\"items\":[";
+    };
+    std::string chunk;
+    bool first = true;
+    for (const std::string& item : stored.items) {
+      if (!first && chunk.size() + item.size() > kChunk) {
+        libraryOut_.push_back(head(false) + chunk + "]}");
+        chunk.clear();
+        first = true;
+      }
+      chunk += first ? "" : ",";
+      chunk += item;
+      first = false;
+    }
+    Value damaged = choc::value::createEmptyArray();
+    for (const std::string& name : stored.damaged) damaged.addArrayElement(name);
+    libraryOut_.push_back(head(true) + chunk + "],\"damaged\":" + choc::json::toString(damaged) + "}");
+  } else if (op == "put") {
+    libraryReply(id, v.hasObjectMember("value") && v["value"].isObject() && v["value"].hasObjectMember("id") && v["value"]["id"].isString() &&
+                         library_->put(store, v["value"]["id"].getString(), choc::json::toString(v["value"])));
+  } else if (op == "delete") {
+    libraryReply(id, v.hasObjectMember("key") && v["key"].isString() && library_->remove(store, v["key"].getString()));
+  } else if (op == "deleteMany") {
+    bool ok = v.hasObjectMember("keys") && v["keys"].isArray();
+    for (uint32_t i = 0; ok && i < v["keys"].size(); ++i) ok = v["keys"][i].isString() && library_->remove(store, v["keys"][i].getString());
+    libraryReply(id, ok);
+  } else if (op == "clear") {
+    libraryReply(id, library_->clear(store));
+  } else if (op == "getFavourites") {
+    std::string json;
+    const bool found = library_->readFavourites(json);
+    libraryOut_.push_back("{\"t\":\"libraryResult\",\"id\":" + std::to_string(id) + ",\"ok\":true,\"value\":" + (found ? json : "null") + "}");
+  } else if (op == "putFavourites") {
+    libraryReply(id, v.hasObjectMember("value") && v["value"].isArray() && library_->writeFavourites(choc::json::toString(v["value"])));
+  } else {
+    libraryReply(id, false);
+  }
 }
 
 bool UiBridge::push(const Command& c) {
@@ -90,6 +172,8 @@ void UiBridge::closed() {
   release();
   helloSeen_ = false;
   outbox_.clear();
+  libraryOut_.clear();
+  library_.reset();
   if (hooks_.requestFlush) hooks_.requestFlush();
 }
 
@@ -174,6 +258,8 @@ void UiBridge::fromUi(std::string_view text) {
       if (hooks_.requestFlush) hooks_.requestFlush();
     } else if (type == "morphEngage" || type == "morphLeave") {
       if (instrument_.setMorphEngaged(type == "morphEngage") && hooks_.markDirty) hooks_.markDirty();
+    } else if (type == "library") {
+      libraryRequest(v);
     } else if (type == "loadPatch") {
       int slot;
       if (!integer(v, "slot", 0, 1, slot) || !v.hasObjectMember("blob") || !v["blob"].isString()) return;
@@ -202,6 +288,11 @@ void UiBridge::fromUi(std::string_view text) {
 std::vector<std::string> UiBridge::poll() {
   std::vector<std::string> out = std::move(outbox_);
   outbox_.clear();
+  for (size_t sent = 0; !libraryOut_.empty() && sent < kPerPoll; libraryOut_.pop_front()) {
+    sent += libraryOut_.front().size();
+    out.push_back(std::move(libraryOut_.front()));
+  }
+  if (library_ && library_->changedByOthers()) out.push_back("{\"t\":\"libraryChanged\"}");
   if (!helloSeen_) return out;
 
   // A Patch the window did not send itself: the Plugin host's browser, project or preset.

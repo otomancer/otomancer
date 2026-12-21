@@ -22,6 +22,7 @@
     onclearhistory,
     onimport,
     onexport,
+    onopenlink,
     morphEngaged = false,
     onuseb = () => {},
     onshare = () => {},
@@ -42,6 +43,8 @@
     onclearhistory: () => void;
     onimport: (files: File[]) => void;
     onexport: () => void;
+    /** Only in the Plugin's window, which has no address bar: a pasted share link is opened. */
+    onopenlink?: (text: string) => void;
     /** Morph is engaged: each row offers "use as Morph B". */
     morphEngaged?: boolean;
     onuseb?: (id: string) => void;
@@ -51,6 +54,7 @@
   } = $props();
 
   let fileInput: HTMLInputElement;
+  let link = $state('');
 
   const filterLabels = {
     all: m.filter_all,
@@ -160,6 +164,20 @@
         </li>
       {/each}
     </ul>
+  {/if}
+  {#if onopenlink}
+    <form
+      class="link"
+      data-testid="rail-open-link-form"
+      onsubmit={(e) => {
+        e.preventDefault();
+        if (link.trim() !== '') onopenlink(link);
+        link = '';
+      }}
+    >
+      <input type="text" bind:value={link} aria-label={t(m.rail_open_link)} placeholder={t(m.rail_open_link_placeholder)} data-testid="rail-open-link" />
+      <button type="submit" class="clear" data-testid="rail-open-link-go">{t(m.rail_open_link)}</button>
+    </form>
   {/if}
   <div class="bottom">
     <button type="button" class="clear" data-testid="rail-clear-history" onclick={clearHistory}>{t(m.rail_clear_history)}</button>
@@ -276,6 +294,14 @@
     color: #9aa1b2;
     font-size: 0.9rem;
     margin: 0;
+  }
+  .link {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .link input {
+    flex: 1;
+    min-width: 0;
   }
   .bottom {
     display: flex;

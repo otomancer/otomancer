@@ -443,6 +443,164 @@ static void testADamagedSizeFileIsIgnored() {
   }
   std::filesystem::remove_all(kDataHome);
 }
+
+// The Library on disk, as the page reaches it (docs/library.md, Storage): requests from the window, answers and change notices.
+namespace {
+std::string libraryLine(int id, const char* op, const std::string& rest = "") {
+  return "{\"t\":\"library\",\"op\":\"" + std::string(op) + "\",\"id\":" + std::to_string(id) + rest + "}";
+}
+std::vector<choc::value::Value> answers(Host& h, int id) {
+  std::vector<choc::value::Value> found;
+  for (auto& v : ofType(h.uiBridge()->poll(), "libraryResult"))
+    if (v["id"].getWithDefault<int>(-1) == id) found.push_back(std::move(v));
+  return found;
+}
+bool saved(Host& h, int id, const std::string& entry) {
+  h.uiBridge()->fromUi(libraryLine(id, "put", ",\"store\":\"entries\",\"value\":" + entry));
+  const auto r = answers(h, id);
+  return r.size() == 1 && r[0]["ok"].getWithDefault<bool>(false);
+}
+size_t stored(Host& h, int id, const char* store = "entries") {
+  h.uiBridge()->fromUi(libraryLine(id, "getAll", std::string(",\"store\":\"") + store + "\""));
+  size_t count = 0;
+  for (const auto& r : answers(h, id)) count += r["items"].size();
+  return count;
+}
+bool noticed(Host& h) {
+  for (int i = 0; i < 100; ++i) {
+    if (!ofType(h.uiBridge()->poll(), "libraryChanged").empty()) return true;
+    usleep(10000);
+  }
+  return false;
+}
+const std::filesystem::path kLibrary = std::filesystem::temp_directory_path() / ("otomancer_window_test_" + std::to_string(getpid())) / "Otomancer" / "Library";
+}  // namespace
+
+static void testTheWindowSavesAndReadsLibraryEntriesAsFilesInThePerUserFolder() {
+  std::filesystem::remove_all(kLibrary);
+  Host h;
+  CHECK(stored(h, 1) == 0);
+  CHECK(saved(h, 2, "{\"id\":\"e1\",\"label\":{\"name\":\"Dust\",\"favourite\":false}}"));
+  CHECK(std::filesystem::exists(kLibrary / "entries" / "e1.json"));
+  CHECK(stored(h, 3) == 1);
+  h.uiBridge()->fromUi(libraryLine(4, "getAll", ",\"store\":\"entries\""));
+  const auto r = answers(h, 4);
+  CHECK(r.size() == 1 && r[0]["items"][0]["label"]["name"].getString() == std::string("Dust"));
+  h.uiBridge()->fromUi(libraryLine(5, "delete", ",\"store\":\"entries\",\"key\":\"e1\""));
+  CHECK(answers(h, 5).size() == 1 && stored(h, 6) == 0);
+  CHECK(saved(h, 7, "{\"id\":\"a\"}") && saved(h, 8, "{\"id\":\"b\"}") && saved(h, 9, "{\"id\":\"c\"}"));
+  h.uiBridge()->fromUi(libraryLine(10, "deleteMany", ",\"store\":\"entries\",\"keys\":[\"a\",\"b\"]"));
+  CHECK(answers(h, 10).size() == 1 && stored(h, 11) == 1);
+  h.uiBridge()->fromUi(libraryLine(13, "put", ",\"store\":\"generations\",\"value\":{\"id\":\"g1\"}"));
+  CHECK(answers(h, 13).size() == 1 && stored(h, 14, "generations") == 1);
+  h.uiBridge()->fromUi(libraryLine(15, "clear", ",\"store\":\"generations\""));
+  CHECK(answers(h, 15).size() == 1 && stored(h, 16, "generations") == 0 && stored(h, 17) >= 1);
+}
+
+static void testALibraryRequestThatCannotBeServedIsAnsweredAsFailed() {
+  Host h;
+  h.uiBridge()->fromUi(libraryLine(1, "put", ",\"store\":\"nowhere\",\"value\":{\"id\":\"x\"}"));
+  auto r = answers(h, 1);
+  CHECK(r.size() == 1 && !r[0]["ok"].getWithDefault<bool>(true));
+  h.uiBridge()->fromUi(libraryLine(2, "put", ",\"store\":\"entries\",\"value\":5"));
+  r = answers(h, 2);
+  CHECK(r.size() == 1 && !r[0]["ok"].getWithDefault<bool>(true));
+  h.uiBridge()->fromUi(libraryLine(3, "teleport"));
+  r = answers(h, 3);
+  CHECK(r.size() == 1 && !r[0]["ok"].getWithDefault<bool>(true));
+  h.uiBridge()->fromUi("{\"t\":\"library\",\"op\":\"getAll\"}");  // no id: nobody to answer
+  CHECK(ofType(h.uiBridge()->poll(), "libraryResult").empty());
+}
+
+static void testADamagedLibraryFileIsReportedAndTheRestStillLoads() {
+  std::filesystem::remove_all(kLibrary);
+  Host h;
+  CHECK(saved(h, 1, "{\"id\":\"ok\"}"));
+  std::ofstream(kLibrary / "entries" / "broken.json") << "{\"id\":";
+  h.uiBridge()->fromUi(libraryLine(2, "getAll", ",\"store\":\"entries\""));
+  const auto r = answers(h, 2);
+  CHECK(r.size() == 1);
+  if (r.size() == 1) {
+    CHECK(r[0]["items"].size() == 1);
+    CHECK(r[0]["damaged"].size() == 1 && r[0]["damaged"][0].getString() == std::string("broken.json"));
+  }
+}
+
+static void testALargeLibraryComesInChunksTheLastOfWhichEndsIt() {
+  std::filesystem::remove_all(kLibrary);
+  Host h;
+  const std::string filler(40000, 'x');
+  for (int i = 0; i < 100; ++i) CHECK(saved(h, 100 + i, "{\"id\":\"big" + std::to_string(i) + "\",\"pad\":\"" + filler + "\"}"));
+  h.uiBridge()->fromUi(libraryLine(1, "getAll", ",\"store\":\"entries\""));
+  size_t items = 0, done = 0, chunks = 0;
+  for (int polls = 0; polls < 50 && done == 0; ++polls)
+    for (const auto& r : ofType(h.uiBridge()->poll(), "libraryResult")) {
+      ++chunks;
+      items += r["items"].size();
+      if (r["done"].getWithDefault<bool>(false)) ++done;
+    }
+  CHECK(items == 100 && done == 1 && chunks > 1);
+}
+
+static void testAnEntrySavedInOneInstanceShowsAtOnceInAnotherAndNotInItself() {
+  std::filesystem::remove_all(kLibrary);
+  Host a, b;
+  a.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  b.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  CHECK(stored(a, 1) == 0 && stored(b, 1) == 0);  // both have opened the Library
+  CHECK(saved(a, 2, "{\"id\":\"shared\",\"label\":{\"name\":\"Moon\"}}"));
+  CHECK(noticed(b));
+  CHECK(stored(b, 3) == 1);
+  CHECK(ofType(a.uiBridge()->poll(), "libraryChanged").empty());  // its own write
+  usleep(100000);
+  CHECK(ofType(a.uiBridge()->poll(), "libraryChanged").empty());
+  CHECK(ofType(b.uiBridge()->poll(), "libraryChanged").empty());  // told once
+}
+
+static void testFactoryFavouritesAreSharedToo() {
+  std::filesystem::remove_all(kLibrary);
+  Host a, b;
+  a.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  b.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  b.uiBridge()->fromUi(libraryLine(1, "getFavourites"));
+  auto r = answers(b, 1);
+  CHECK(r.size() == 1 && r[0]["value"].isVoid());
+  a.uiBridge()->fromUi(libraryLine(2, "putFavourites", ",\"value\":[\"factory:init\"]"));
+  CHECK(answers(a, 2).size() == 1);
+  CHECK(noticed(b));
+  b.uiBridge()->fromUi(libraryLine(3, "getFavourites"));
+  r = answers(b, 3);
+  CHECK(r.size() == 1 && r[0]["value"].size() == 1 && r[0]["value"][0].getString() == std::string("factory:init"));
+}
+
+static void testAnExportFromTheWindowIsSavedAsAFileAndItsPathIsReturned() {
+  const std::filesystem::path downloads = kLibrary.parent_path() / "downloads";
+  std::filesystem::remove_all(downloads);
+  setenv("XDG_DOWNLOAD_DIR", downloads.c_str(), 1);
+  Host h;
+  h.uiBridge()->fromUi(libraryLine(1, "export", ",\"name\":\"otomancer-library.json\",\"text\":\"{\\\"entries\\\":[]}\""));
+  const auto r = answers(h, 1);
+  CHECK(r.size() == 1 && r[0]["ok"].getWithDefault<bool>(false));
+  if (r.size() == 1) CHECK(std::string(r[0]["value"].getString()) == (downloads / "otomancer-library.json").string());
+  std::ifstream in(downloads / "otomancer-library.json");
+  std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  CHECK(text == "{\"entries\":[]}");
+  h.uiBridge()->fromUi(libraryLine(2, "export", ",\"name\":\"x.json\""));  // no text
+  CHECK(!answers(h, 2)[0]["ok"].getWithDefault<bool>(true));
+  unsetenv("XDG_DOWNLOAD_DIR");
+}
+
+static void testClosingTheWindowStopsWatchingTheLibrary() {
+  std::filesystem::remove_all(kLibrary);
+  Host a, b;
+  b.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  CHECK(stored(b, 1) == 0);
+  b.uiBridge()->closed();
+  CHECK(saved(a, 2, "{\"id\":\"x\"}"));
+  usleep(100000);
+  b.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  CHECK(ofType(b.uiBridge()->poll(), "libraryChanged").empty());
+}
 #endif
 
 int main() {
@@ -451,6 +609,14 @@ int main() {
   testTheWindowHasAMinimumSize();
   testTheWindowReopensAtTheLastSizeOnThisMachine();
   testADamagedSizeFileIsIgnored();
+  testTheWindowSavesAndReadsLibraryEntriesAsFilesInThePerUserFolder();
+  testALibraryRequestThatCannotBeServedIsAnsweredAsFailed();
+  testADamagedLibraryFileIsReportedAndTheRestStillLoads();
+  testALargeLibraryComesInChunksTheLastOfWhichEndsIt();
+  testAnEntrySavedInOneInstanceShowsAtOnceInAnotherAndNotInItself();
+  testFactoryFavouritesAreSharedToo();
+  testAnExportFromTheWindowIsSavedAsAFileAndItsPathIsReturned();
+  testClosingTheWindowStopsWatchingTheLibrary();
 #endif
   testHelloAnswersWithTheStateOfAFreshInstance();
   testHelloAnswersWithThePatchAndMacroPositionsTheInstanceHolds();

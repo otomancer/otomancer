@@ -8,12 +8,16 @@
 #pragma once
 #include <atomic>
 #include <cstdint>
+#include <deque>
 #include <functional>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "choc/containers/choc_Value.h"
 #include "instrument.h"
+#include "library_folder.h"
 
 namespace otomancer {
 
@@ -25,6 +29,7 @@ class UiBridge {
     std::function<void()> markDirty;                             // the project holds something new
   };
   UiBridge(Instrument& instrument, Hooks hooks);
+  ~UiBridge();
 
   // Main thread. One line from the window. A line that is not understood changes nothing.
   void fromUi(std::string_view line);
@@ -50,6 +55,8 @@ class UiBridge {
   static constexpr uint32_t kQueueSize = 1024;  // a power of two
   bool push(const Command& c);  // false when the queue is full
   void release();
+  void libraryRequest(const choc::value::ValueView& request);
+  void libraryReply(int id, bool ok);
 
   Instrument& instrument_;
   Hooks hooks_;
@@ -59,6 +66,10 @@ class UiBridge {
   // Main thread only: what the window already has.
   bool helloSeen_ = false;
   std::vector<std::string> outbox_;
+  // The Library on disk (docs/library.md, Storage): opened by the window's first request, dropped when the window goes. Its answers
+  // wait here and go out a few at a time, so that a large Library never makes one huge line.
+  std::unique_ptr<LibraryFolder> library_;
+  std::deque<std::string> libraryOut_;
   uint32_t seenRevision_ = 0;
   double seenParam_[5] = {};  // the instance's values as of the last poll (Macros 1-4, Morph position)
   double uiParam_[5] = {};    // the last value the window itself sent

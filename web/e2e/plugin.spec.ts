@@ -1,25 +1,40 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 // The Plugin window's page (docs/plugin-window.md), built by `build:plugin-ui`, with a stand-in for what the helper
 // process gives it: the bridge to the instance and the request for the keyboard.
 
 interface Stub {
-  sent: { t: string }[];
+  sent: { t: string; op?: string; store?: string; name?: string; value?: { id: string } }[];
   keyboard: boolean[];
+  /** The Library files the stand-in "disk" holds, and the names of damaged ones it reports. */
+  entries: Record<string, unknown>;
+  damaged: string[];
 }
 
-async function open(page: Page): Promise<void> {
-  await page.addInitScript(() => {
+async function open(page: Page, damaged: string[] = []): Promise<void> {
+  await page.addInitScript((damagedFiles) => {
     const w = window as unknown as { stub: Stub; otomancerSend(line: string): void; otomancerKeyboard(typing: boolean): void; otomancerReceive(line: string): void };
-    w.stub = { sent: [], keyboard: [] };
+    w.stub = { sent: [], keyboard: [], entries: {}, damaged: damagedFiles };
     w.otomancerKeyboard = (typing) => void w.stub.keyboard.push(typing);
     w.otomancerSend = (line) => {
       const message = JSON.parse(line) as { t: string };
       w.stub.sent.push(message);
       if (message.t === 'hello') setTimeout(() => w.otomancerReceive(JSON.stringify({ t: 'state', json: null, macros: [0, 0, 0, 0], morphPosition: 0 })));
+      // The Library on disk, as the instance answers for it (plugin/src/ui_bridge.cpp).
+      if (message.t === 'library') {
+        const request = message as unknown as { id: number; op: string; store?: string; value?: { id: string }; key?: string; name?: string };
+        const answer = (extra: object) => setTimeout(() => w.otomancerReceive(JSON.stringify({ t: 'libraryResult', id: request.id, ok: true, ...extra })));
+        if (request.op === 'getAll') answer({ done: true, items: request.store === 'entries' ? Object.values(w.stub.entries) : [], damaged: w.stub.damaged });
+        else if (request.op === 'put' && request.store === 'entries') (w.stub.entries[request.value!.id] = request.value, answer({}));
+        else if (request.op === 'getFavourites') answer({ value: null });
+        else if (request.op === 'export') answer({ value: `/home/me/Downloads/${request.name}` });
+        else answer({});
+      }
     };
-  });
+  }, damaged);
   await page.goto('/plugin.html');
   await expect(page.getByTestId('perform-mode')).toBeVisible();
 }
@@ -71,4 +86,48 @@ test('the layout fits the minimum window width', async ({ page }) => {
   const knobs = await page.locator('[data-testid^="macro-knob-"]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
   expect(knobs).toHaveLength(4);
   for (let i = 1; i < 4; i++) expect(knobs[i]!.left).toBeGreaterThanOrEqual(knobs[i - 1]!.right);
+});
+
+/** A Factory Patch with another tempo, so that it is a new sound and not one the Library already has. */
+const factoryPatch = (file: string): unknown => {
+  const { patch } = JSON.parse(readFileSync(fileURLToPath(new URL(`../../content/factory/${file}`, import.meta.url)), 'utf8')) as { patch: { tempo: number } };
+  return { ...patch, tempo: patch.tempo === 91 ? 92 : 91 };
+};
+
+test('the Library is the instance\'s files: an import is written through the bridge, and an export is a file the Plugin saves', async ({ page }) => {
+  await open(page);
+  await page.getByTestId('open-library').click();
+  await page.getByTestId('rail-import-file').setInputFiles({ name: 'moon.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(factoryPatch('breathing-vault.json'))) });
+  await expect(page.getByTestId('import-summary-text')).toContainText('1');
+  const puts = async () => (await stub(page)).sent.filter((m) => m.t === 'library' && m.op === 'put' && m.store === 'entries');
+  await expect.poll(async () => (await puts()).length).toBe(1);
+  expect(Object.keys((await stub(page)).entries)).toHaveLength(1);
+  await page.getByTestId('rail-export').click();
+  await expect(page.getByTestId('toast')).toContainText('/home/me/Downloads/otomancer-library.json');
+  expect((await stub(page)).sent.some((m) => m.op === 'export' && m.name === 'otomancer-library.json')).toBe(true);
+});
+
+test('a Library file the instance could not read is reported, and the Library still opens', async ({ page }) => {
+  await open(page, ['broken.json']);
+  await expect(page.getByTestId('library-skipped')).toContainText('broken.json');
+  await page.getByTestId('library-skipped').getByRole('button').click();
+  await expect(page.getByTestId('library-skipped')).toHaveCount(0);
+});
+
+test('a share link from the web app is pasted into the Library and opens as the Patch, with the same banner', async ({ page }) => {
+  await open(page);
+  const link = await page.evaluate(async (patch) => {
+    const stream = new Blob([JSON.stringify(patch)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    return 'https://otomancer.app/#p1.' + btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  }, factoryPatch('cathedral-slash.json'));
+  await page.getByTestId('open-library').click();
+  await page.getByTestId('rail-open-link').fill(link);
+  await page.getByTestId('rail-open-link-go').click();
+  await expect(page.getByTestId('shared-banner')).toBeVisible();
+  await page.getByTestId('rail-open-link').fill('not a link');
+  await page.getByTestId('rail-open-link-go').click();
+  await expect(page.getByTestId('toast').last()).toBeVisible();
+  await page.getByTestId('shared-save').click();
+  await expect.poll(async () => Object.keys((await stub(page)).entries).length).toBe(1);
 });
