@@ -26,9 +26,9 @@ function residualFor(patch: unknown, sampleRate: number): { total: number; worst
 }
 
 try {
-  // Every Patch at 48 kHz; Init also at the ends of the supported sample-rate range.
-  const jobs = checkedPatches().map((p) => ({ name: p.name, patch: p.patch, sampleRate: 48000 }));
-  for (const sampleRate of [44100, 96000]) jobs.push({ name: 'init', patch: initPatch(definition), sampleRate });
+  // Every Patch at 48 kHz and at 192 kHz; Init also at the other rates up to the ends of the supported range.
+  const jobs = [48000, 192000].flatMap((sampleRate) => checkedPatches().map((p) => ({ name: p.name, patch: p.patch, sampleRate })));
+  for (const sampleRate of [44100, 96000, 176400]) jobs.push({ name: 'init', patch: initPatch(definition), sampleRate });
   for (const job of jobs) {
     const { total, worstWindow } = residualFor(job.patch, job.sampleRate);
     const ok = total <= PARITY_LIMIT_DB && worstWindow <= PARITY_LIMIT_DB;

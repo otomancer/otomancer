@@ -51,6 +51,15 @@ int main() {
   for (int b = 0; b < 200; ++b) llm_process(l, r, 128);
   llm_init(44100.0f);  // re-initialising reuses the same storage
 
+  // The largest tables belong to the highest sample rate: the whole API at 192 kHz, with every effect on.
+  llm_init(192000.0f);
+  std::memcpy(llm_patch_buffer(0), &blob, sizeof(blob));
+  CHECK(llm_load_patch(0) == 0);
+  for (int n = 0; n < 40; ++n) llm_note_on(30 + n, 100);
+  for (int b = 0; b < 200; ++b) llm_process(l, r, 128);
+  llm_all_notes_off();
+  for (int b = 0; b < 200; ++b) llm_process(l, r, 128);
+
   CHECK(g_allocations == afterInit);
   return finish();
 }

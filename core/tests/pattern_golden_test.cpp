@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <vector>
 
 #include "check.h"
 #include "otomancer.h"
@@ -75,8 +76,8 @@ static PatchBlob base() {
   return b;
 }
 
-static void start(const PatchBlob& b) {
-  llm_init(kSr);
+static void start(const PatchBlob& b, float sr = kSr) {
+  llm_init(sr);
   llm_trace_enable(1);
   llm_seed(12345);
   std::memcpy(llm_patch_buffer(0), &b, sizeof b);
@@ -93,6 +94,30 @@ static void arpOrder(const char* name, int order, int octaves) {
   compare(name);
 }
 
+// The same Pattern at 192 kHz plays the same notes at the same musical times: each event lands at four times its
+// 48 kHz sample, give or take the control interval (events are placed on control-rate ticks).
+static void arpKeepsTimeAtTheHighestRate() {
+  struct Event {
+    unsigned sample;
+    int note;
+  };
+  auto play = [](float sr, std::vector<Event>& out) {
+    start(base(), sr);
+    llm_transport(1);
+    run(static_cast<int>(sr));
+    for (int i = 0; i < llm_trace_count(); ++i) out.push_back({llm_trace_sample(i), llm_trace_note(i)});
+  };
+  std::vector<Event> slow, fast;
+  play(kSr, slow);
+  play(4.0f * kSr, fast);
+  CHECK(slow.size() > 8 && slow.size() == fast.size());
+  for (size_t i = 0; i < slow.size() && i < fast.size(); ++i) {
+    CHECK(slow[i].note == fast[i].note);
+    const long diff = static_cast<long>(fast[i].sample) - 4L * static_cast<long>(slow[i].sample);
+    CHECK(diff >= -4 * 32 && diff <= 4 * 32);
+  }
+}
+
 int main(int argc, char** argv) {
   if (argc > 1) g_dir = argv[1];
 
@@ -100,6 +125,7 @@ int main(int argc, char** argv) {
   arpOrder("arp-down", 1, 2);
   arpOrder("arp-up-down", 2, 2);
   arpOrder("arp-random", 4, 2);
+  arpKeepsTimeAtTheHighestRate();
 
   {  // as played: the keys, in the order pressed
     PatchBlob b = base();

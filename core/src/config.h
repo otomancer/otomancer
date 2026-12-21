@@ -19,6 +19,6 @@ inline constexpr int kReverbLines = LLM_REVERB_LINES;
 inline constexpr int kControlInterval = 32;    // samples between control-rate updates
 inline constexpr int kMaxBlockFrames = 1024;   // largest block llm_process renders in one call
 inline constexpr float kMinSampleRate = 44100.0f;
-inline constexpr float kMaxSampleRate = 96000.0f;
+inline constexpr float kMaxSampleRate = 192000.0f;
 
 }  // namespace llmsynth

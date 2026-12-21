@@ -85,8 +85,8 @@ static double amplitudeAt(const std::vector<float>& x, double hz, float sr = kSr
   return 2.0 * std::sqrt(re * re + im * im) / n;
 }
 
-static int latency() {
-  g_fx.init(kSr);
+static int latency(float sr = kSr) {
+  g_fx.init(sr);
   return g_fx.latencySamples();
 }
 
@@ -531,7 +531,59 @@ static void testChainOrderIsDriveChorusDelayReverbTone() {
   CHECK(energy(out.l, 4800 + lat, 24000) > 1e-3);
 }
 
+// ---- The highest sample rate (192 kHz): every fixed buffer is sized for it -----------------------------------------
+
+static constexpr float kHighSr = 192000.0f;
+
+static void testDelayHoldsItsLongestTimeAtTheHighestRate() {
+  const int lat = latency(kHighSr);
+  const int echo = 2000 * 192;  // 2000 ms
+  const Stereo out = run(echoOnly(2000.0f, 0.0f), impulse(echo + 20000, 1000, 0.5f), impulse(echo + 20000, 1000, 0.5f), kHighSr);
+  CHECK(peakIndex(out.l, 3000, echo + 20000) == 1000 + echo + lat);
+}
+
+static void testReverbPreDelayHoldsItsLongestTimeAtTheHighestRate() {
+  const int lat = latency(kHighSr);
+  const int pre = 250 * 192;  // 250 ms
+  const int n = pre + 40000;
+  const Stereo out = run(reverbOnly(50.0f, 2.0f, 0.0f, 250.0f), impulse(n, 0), impulse(n, 0), kHighSr);
+  CHECK(peakAbs(std::vector<float>(out.l.begin(), out.l.begin() + pre - 100 + lat)) < 1e-4);
+  CHECK(energy(out.l, pre + lat, n) > 1e-3);
+}
+
+static void testReverbLinesFitAtTheLargestSizeAndHighestRate() {
+  // At 192 kHz and size 100 % the longest line is about 17,900 samples; a ring that wrapped earlier would shorten it
+  // and the tail would ring at the wrong pitch. The decay must still be the one asked for.
+  const int n = static_cast<int>(kHighSr * 3.0f);
+  const Stereo tail = run(reverbOnly(100.0f, 1.0f, 0.0f, 0.0f), impulse(n, 0), impulse(n, 0), kHighSr);
+  std::vector<double> edc(tail.l.size() + 1, 0.0);
+  for (size_t i = tail.l.size(); i-- > 0;) edc[i] = edc[i + 1] + static_cast<double>(tail.l[i]) * tail.l[i] + static_cast<double>(tail.r[i]) * tail.r[i];
+  int t5 = -1, t25 = -1;
+  for (size_t i = 0; i < tail.l.size(); ++i) {
+    const double db = 10.0 * std::log10(edc[i] / edc[0]);
+    if (t5 < 0 && db <= -5.0) t5 = static_cast<int>(i);
+    if (t25 < 0 && db <= -25.0) t25 = static_cast<int>(i);
+  }
+  CHECK(t5 > 0 && t25 > t5);
+  const double rt60 = 3.0 * static_cast<double>(t25 - t5) / kHighSr;
+  CHECK(rt60 > 0.8 && rt60 < 1.25);
+}
+
+static void testLimiterLookaheadIsOneAndAHalfMillisecondsAtTheHighestRate() {
+  CHECK(latency(kHighSr) == 287);  // a 288-sample lookahead (1.5 ms of 192 kHz) less one, not clamped by the ring
+  FxParams p;
+  std::vector<float> a = sine(40000, 220.0, 4.0, kHighSr);
+  a[9000] = -50.0f;
+  const Stereo out = run(p, a, a, kHighSr);
+  CHECK(peakAbs(out.l) <= 1.0);
+  CHECK(peakAbs(out.l) > 0.5);
+}
+
 int main() {
+  testDelayHoldsItsLongestTimeAtTheHighestRate();
+  testReverbPreDelayHoldsItsLongestTimeAtTheHighestRate();
+  testReverbLinesFitAtTheLargestSizeAndHighestRate();
+  testLimiterLookaheadIsOneAndAHalfMillisecondsAtTheHighestRate();
   testDelayTimeFollowsTheTempo();
   testSyncedDelayIsCappedAtTwoSeconds();
   testDefaultsPassTheSignalThroughUnchanged();

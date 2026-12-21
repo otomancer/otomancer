@@ -8,7 +8,7 @@ extern "C" {
 // Compile-time maximum polyphony of this build (web: 16; Daisy Seed3: 8, later).
 int llm_max_voices(void);
 
-// Prepares the core for a sample rate (clamped to 44100..96000), generates the wavetables and loads the
+// Prepares the core for a sample rate (clamped to 44100..192000), generates the wavetables and loads the
 // default Patch. The last call that may allocate: afterwards the core does not touch the heap.
 void llm_init(float sampleRate);
 

@@ -35,11 +35,16 @@ inline constexpr float kMaxDelayMs = 2000.0f;
 float delayTimeMs(bool sync, float timeMs, int division, float tempoBpm);
 
 namespace fxdetail {
-inline constexpr int kDelayLen = 262144;      // 2000 ms at the highest sample rate (96 kHz), rounded up to a power of two
+inline constexpr int kDelayLen = 524288;      // 2000 ms at the highest sample rate (192 kHz), rounded up to a power of two
 inline constexpr int kChorusLen = 4096;
-inline constexpr int kReverbLineLen = 16384;
-inline constexpr int kPreDelayLen = 32768;    // 250 ms at 96 kHz
-inline constexpr int kLimiterLen = 256;       // lookahead ring (a power of two above the longest lookahead)
+inline constexpr int kReverbLineLen = 32768;  // the longest line at 192 kHz and size 100 %: about 17,900 samples
+inline constexpr int kPreDelayLen = 65536;    // 250 ms at 192 kHz
+inline constexpr int kLimiterLen = 512;       // lookahead ring (a power of two above the longest lookahead: 288 samples at 192 kHz)
+// The fixed buffers must hold the longest times at the highest sample rate (the limiter lookahead is 1.5 ms).
+static_assert(kDelayLen >= static_cast<int>(kMaxDelayMs * 0.001f * kMaxSampleRate) + 4, "delay line too short for kMaxSampleRate");
+static_assert(kPreDelayLen >= static_cast<int>(0.25f * kMaxSampleRate) + 4, "reverb pre-delay too short for kMaxSampleRate");
+static_assert(kLimiterLen >= static_cast<int>(0.0015f * kMaxSampleRate) + 9, "limiter ring too short for kMaxSampleRate");
+static_assert(kReverbLineLen >= static_cast<int>(2713.0f * (kMaxSampleRate / 48000.0f) * 1.65f) + 100, "reverb line too short for kMaxSampleRate");
 }  // namespace fxdetail
 
 class Effects {

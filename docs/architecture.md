@@ -118,7 +118,7 @@ API keys are not part of this object. Key values live in their own `keys` object
 3. The worklet instantiates it and calls `init(sampleRate)`. The core generates its wavetables there, with the same code as on the Daisy. The worklet then posts `ready`.
 4. The `AudioContext` is created and resumed on the first user gesture. Until `ready` arrives, the UI shows an engine-loading state; the Library and Prompt entry are already usable.
 
-The core accepts any sample rate from 44.1 to 96 kHz. Boot time is a measured acceptance figure: ≤ 500 ms in the worklet, ≤ 3 s on the Daisy ([Test and evaluation strategy](testing.md#boot-time-in-the-browser)). If it is too slow, the fallback is precomputed tables shipped as an asset.
+The core accepts any sample rate from 44.1 to 192 kHz (a Plugin host may run at 176.4 or 192 kHz; the web build stays at the AudioContext rate). The fixed delay-line, reverb and limiter buffers are sized for 192 kHz, so memory does not grow with the rate; the render checks (finite, non-silent, no clipping) and the native-vs-WASM parity run at 192 kHz as well as 48 kHz; the delay, reverb and limiter buffers are about twice as large as before, which counts against the Daisy memory budget. Boot time is a measured acceptance figure: ≤ 500 ms in the worklet, ≤ 3 s on the Daisy ([Test and evaluation strategy](testing.md#boot-time-in-the-browser)). If it is too slow, the fallback is precomputed tables shipped as an asset.
 
 ## Engine failure
 

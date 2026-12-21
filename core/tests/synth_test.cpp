@@ -2,6 +2,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <initializer_list>
 
 #include "check.h"
 #include "otomancer.h"
@@ -368,6 +369,32 @@ static void testSetParamRoundsIntegers() {
   CHECK(c3 >= 3515 && c3 <= 3525);
 }
 
+static void testPlaysInTuneAtTheHighestSampleRates() {
+  for (const float sr : {176400.0f, 192000.0f}) {
+    freshEngine();
+    llm_init(sr);
+    llm_note_on(69, 100);
+    float l[kBlock], r[kBlock];
+    const int blocks = static_cast<int>(sr * 1.2f) / kBlock;
+    int crossings = 0, first = -1, last = -1;
+    float prev = 0.0f;
+    for (int b = 0; b < blocks; ++b) {
+      llm_process(l, r, kBlock);
+      for (int i = 0; i < kBlock; ++i) {
+        const int n = b * kBlock + i;
+        if (b > blocks / 10 && prev <= 0.0f && l[i] > 0.0f) {
+          if (first < 0) first = n;
+          last = n;
+          ++crossings;
+        }
+        prev = l[i];
+      }
+    }
+    CHECK(crossings > 400);
+    CHECK_NEAR(static_cast<double>(crossings - 1) * sr / static_cast<double>(last - first), 440.0, 0.01);
+  }
+}
+
 static void testInitClampsTheSampleRate() {
   llm_init(1000.0f);  // clamps to 44.1 kHz
   llm_note_on(69, 100);
@@ -383,7 +410,7 @@ static void testInitClampsTheSampleRate() {
   }
   const float seconds = 359.0f * kBlock / 44100.0f;
   CHECK_NEAR(static_cast<float>(crossings) / seconds, 440.0, 0.01);
-  llm_init(1e9f);  // clamps to 96 kHz, and must not crash
+  llm_init(1e9f);  // clamps to 192 kHz, and must not crash
   llm_note_on(69, 100);
   llm_process(l, r, kBlock);
 }
@@ -443,6 +470,7 @@ int main() {
   testSetParamClampsAndIgnoresBadIds();
   testSetParamRoundsIntegers();
   testInitClampsTheSampleRate();
+  testPlaysInTuneAtTheHighestSampleRates();
   testNoteArgumentsAreClamped();
   testEffectiveParamsReportWhatTheCoreHolds();
   return finish();

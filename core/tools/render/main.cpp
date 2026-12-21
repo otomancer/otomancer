@@ -23,7 +23,7 @@ void usage() {
       "usage: llm_render --patch-blob FILE [options]\n"
       "  --patch-blob FILE     the Patch as the core's flat binary blob (scripts/render.ts converts a Patch from JSON)\n"
       "  --script FILE         an event script (see event_script.h); default: the standard loudness test signal\n"
-      "  --sample-rate HZ      44100..96000, default 48000\n"
+      "  --sample-rate HZ      44100..192000, default 48000\n"
       "  --seed N              seed of the run, default 0\n"
       "  --out FILE.wav        write the render as 32-bit float stereo WAV\n"
       "  --write-script FILE   write the resolved event script (exact frames, the signal's length) for other hosts\n"
@@ -101,7 +101,7 @@ int main(int argc, char** argv) {
     else if (arg == "--tolerance" && (v = value())) expect.toleranceLu = std::atof(v);
     else { usage(); return 2; }
   }
-  if (blobPath.empty() || !(sampleRate >= 44100.0 && sampleRate <= 96000.0)) {
+  if (blobPath.empty() || !(sampleRate >= 44100.0 && sampleRate <= 192000.0)) {
     usage();
     return 2;
   }
