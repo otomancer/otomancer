@@ -50,6 +50,7 @@ The UI, `state`, `llm`, `library` and `settings` never touch the AudioWorklet di
 
 - The app (TypeScript `state`) is the source of truth for the current Patch and for Morph state (A, B, engaged, position). The core is a renderer: it receives whole Patches and single edits, and sends back only read-only data.
 - Macro positions and the Morph position set from MIDI also pass through the app, because the `input` module runs on the main thread.
+- Changes made outside the app arrive through `EngineHost.onOutsideChange` (a Patch, a Macro position, the Morph position; [ADR 0005](adr/0005-plugin-instance-owns-state.md)). `state` applies them by the usual rules: Macro and Morph positions are not undoable, a Patch load is one undo step, and nothing is sent back to the Plugin host. While Morph is engaged the store is locked, so an outside Patch load is refused then (Macro and Morph positions still move). The web EngineHost reports none.
 
 ## Undo / redo
 

@@ -1,5 +1,5 @@
 import { EngineClient } from './engineClient.ts';
-import type { AudioTap, EngineHost, EngineSnapshot } from './engineHost.ts';
+import type { AudioTap, EngineHost, EngineSnapshot, OutsideChange } from './engineHost.ts';
 import { noPattern, processorName } from './protocol.ts';
 import type { CaptureResult, EngineProcessorOptions, PatchSlot } from './protocol.ts';
 
@@ -93,6 +93,11 @@ export class WebEngineHost implements EngineHost {
 
   get snapshot(): EngineSnapshot {
     return this.#snapshot;
+  }
+
+  /** The web app owns its state: nothing changes from outside. */
+  onOutsideChange(_listener: (change: OutsideChange) => void): () => void {
+    return () => {};
   }
 
   subscribe(listener: (snapshot: EngineSnapshot) => void): () => void {

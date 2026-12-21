@@ -55,7 +55,8 @@ export interface Morph {
   engage(a: MorphSource): void;
   /** Picks B (loading it into the engine's second slot); the first B starts the blend at position 0. */
   setB(b: MorphSource): void;
-  setPosition(position: number): void;
+  /** `outside`: the Plugin host moved it (docs/adr/0005) and already has it, so it is not sent back. */
+  setPosition(position: number, options?: { readonly outside?: boolean }): void;
   /** Leaves Morph and keeps what is heard (nothing changes at position 0). */
   leave(): Promise<void>;
   /** Freezes the blend into a `capture` Library entry, makes it the current Patch and leaves Morph. `null`: nothing was captured, see `state.error`. */
@@ -144,10 +145,10 @@ export function createMorph(deps: MorphDeps): Morph {
       else host.loadPatch(1, patchToBlob(definition, b.patch));
       set({ b, summary: summarizeMorph(definition, state.a.patch, b.patch), error: null });
     },
-    setPosition(position) {
+    setPosition(position, positionOptions) {
       if (!state.engaged || !Number.isFinite(position)) return;
       const p = Math.min(1, Math.max(0, position));
-      if (state.b !== null) host.morphPosition(p);
+      if (state.b !== null && !positionOptions?.outside) host.morphPosition(p);
       set({ position: p });
     },
     async leave() {

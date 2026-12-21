@@ -16,6 +16,7 @@
   import { browserEnvironment } from './i18n/browser.ts';
   import { SETTINGS_KEY, loadSettings, updateSettings } from './settings/settings.ts';
   import { bindEngineToStore } from './state/engineSync.ts';
+  import { bindOutsideChanges } from './state/outsideChanges.ts';
   import { createPatchStore } from './state/patchStore.ts';
   import { createHoldState } from './state/holdState.ts';
   import { createKeyboardController } from './state/keyboardController.ts';
@@ -630,6 +631,8 @@
     const unsubscribe = host.subscribe((s) => (snapshot = s));
     // Every new engine (first start or restart) is loaded from the app's current Patch, edits made meanwhile included.
     const unbindEngine = bindEngineToStore(host, store);
+    // Changes made outside the app (none on the web) reach the state through the host.
+    const unbindOutside = bindOutsideChanges(host, { store, morph, definition });
     const unsubscribeInput = input.subscribe((s) => (inputState = s));
     const unsubscribeWheel = wheel.subscribe((v) => (wheelValue = v));
     // A new engine starts with the wheel down: send it where the wheel is.
@@ -706,6 +709,7 @@
     return () => {
       unsubscribe();
       unbindEngine();
+      unbindOutside();
       unsubscribeStore();
       unsubscribeMorph();
       unsubscribeResync();

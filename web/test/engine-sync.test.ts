@@ -24,6 +24,9 @@ class FakeHost implements EngineHost {
     this.snapshot = { ...this.snapshot, status };
     for (const l of this.#listeners) l(this.snapshot);
   }
+  onOutsideChange() {
+    return () => {};
+  }
   async start() {}
   async resume() {}
   async restart() {

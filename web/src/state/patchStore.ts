@@ -45,6 +45,8 @@ export interface LoadOptions {
    * step's result is replaced instead of a step being added. Otherwise it is a normal load.
    */
   readonly replaceLast?: boolean;
+  /** The change came from outside the app (the EngineHost already has it): it is not sent back. */
+  readonly outside?: boolean;
 }
 
 interface Step {
@@ -84,7 +86,7 @@ export interface PatchStore {
    */
   setMorphLocked(locked: boolean): void;
   /** A Macro position: a performance control, never an undo step and never an edit. */
-  setMacroPosition(index: number, value: number): void;
+  setMacroPosition(index: number, value: number, options?: { readonly outside?: boolean }): void;
   /**
    * Arm-and-move: the parameter `id` was moved to `moved`, which becomes an offset of Macro `index` while the base stays.
    * Part of the gesture in progress. Refused (and nothing changes) for a non-float parameter or a Macro with 8 targets.
@@ -229,16 +231,16 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
       }
       patch = next;
       loaded = baseline;
-      sendWhole();
+      if (!loadOptions?.outside) sendWhole();
       publish();
     },
-    setMacroPosition(index, value) {
+    setMacroPosition(index, value, positionOptions) {
       const macro = patch.macros[index];
       if (!macro || !Number.isFinite(value)) return;
       const v = Math.min(1, Math.max(0, value));
       if (macro.value === v) return;
       patch = { ...patch, macros: patch.macros.map((m, i) => (i === index ? { ...m, value: v } : m)) };
-      host.setMacro(index, v);
+      if (!positionOptions?.outside) host.setMacro(index, v);
       publish();
     },
     assignMacroOffset(index, id, moved) {

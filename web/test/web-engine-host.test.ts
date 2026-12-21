@@ -269,3 +269,9 @@ test('after a restart the same tap reads the new engine', async () => {
   assert.equal(tap.waveform(wave), true);
   assert.equal(wave[0], 0.75);
 });
+
+test('the web host never reports a change from outside', () => {
+  const host = new WebEngineHost({ wasmUrl: 'x', workletUrl: 'y' });
+  const unsubscribe = host.onOutsideChange(() => assert.fail('no outside change on the web'));
+  unsubscribe();
+});

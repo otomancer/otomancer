@@ -1,3 +1,4 @@
+import type { PatchJson } from '@otomancer/schema';
 import type { CaptureResult, PatchSlot, PatternStatus } from './protocol.ts';
 
 /** `idle`: not started. `loading`: the worklet is being set up. `ready`: the core answered. `failed`: it did not. */
@@ -33,6 +34,18 @@ export interface AudioTap {
 }
 
 /**
+ * A change made outside the app, reported by the host (docs/adr/0005): in the Plugin, a host preset load, automation
+ * or a MIDI CC reaches the instance with no UI. The web host never reports any.
+ */
+export type OutsideChange =
+  /** The current Patch (A) was replaced; the app validates it. */
+  | { readonly kind: 'patch'; readonly patch: PatchJson }
+  /** A Macro position, 0..1. */
+  | { readonly kind: 'macro'; readonly index: number; readonly value: number }
+  /** The Morph position, 0..1. */
+  | { readonly kind: 'morphPosition'; readonly value: number };
+
+/**
  * The only path from the app to the engine. The web implementation runs the core in an AudioWorklet;
  * a future plugin provides its own.
  */
@@ -42,6 +55,9 @@ export interface EngineHost {
   readonly output: AudioTap;
   /** Calls `listener` on every change; returns the unsubscribe function. */
   subscribe(listener: (snapshot: EngineSnapshot) => void): () => void;
+
+  /** Calls `listener` for every change made outside the app; returns the unsubscribe function. */
+  onOutsideChange(listener: (change: OutsideChange) => void): () => void;
 
   /** Compiles the core and sets the engine up. Safe to call more than once. */
   start(): Promise<void>;
