@@ -20,6 +20,10 @@ export type UiMessage =
   | { readonly t: 'modWheel'; readonly value: number }
   | { readonly t: 'transport'; readonly play: boolean }
   | { readonly t: 'latch'; readonly on: boolean }
+  /** An engine parameter the editor moved, by its number in the Patch schema: it sounds at once. The Patch follows in `loadPatch`. */
+  | { readonly t: 'param'; readonly id: number; readonly value: number }
+  /** The window's undo stack as the opaque text it made: the instance keeps it for the next window and never saves it in the project. */
+  | { readonly t: 'undo'; readonly data: string }
   /** A request to the Plugin's Library on disk ([Library, Storage](../../../docs/library.md#storage)); answered by `libraryResult` with the same `id`. */
   | ({ readonly t: 'library'; readonly id: number } & LibraryRequest);
 
@@ -39,7 +43,7 @@ export type LibraryStore = 'entries' | 'generations';
 /** What the instance reports: the answer to `hello`, then every change made outside the UI, and the engine's status. */
 export type InstanceMessage =
   /** `json` is the current Patch A as the project saved it, or null while the instance has none (it plays the default Patch). */
-  | { readonly t: 'state'; readonly json: string | null; readonly macros: readonly number[]; readonly morphPosition: number }
+  | { readonly t: 'state'; readonly json: string | null; readonly macros: readonly number[]; readonly morphPosition: number; readonly undo?: string }
   /** A Patch from the Plugin host (preset, project), with the Macro positions it holds; `json` null: the default Patch. */
   | { readonly t: 'patch'; readonly json: string | null; readonly macros?: readonly number[] }
   | { readonly t: 'macro'; readonly index: number; readonly value: number }

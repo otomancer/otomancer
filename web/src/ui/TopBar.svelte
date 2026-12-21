@@ -69,12 +69,10 @@
 
 <header class="topbar">
   <h1>Otomancer</h1>
-  {#if !plugin}
   <span class="views" role="group" aria-label={t(m.view_label)} title={t(m.view_title)}>
     <button type="button" data-testid="view-generate" aria-pressed={mode === 'generate'} onclick={() => onmode('generate')}>{t(m.view_generate)}</button>
     <button type="button" data-testid="view-perform" aria-pressed={mode === 'perform'} onclick={() => onmode('perform')}>{t(m.view_perform)}</button>
   </span>
-  {/if}
   {#if mode === 'perform'}
     <button type="button" data-testid="previous-patch" aria-label={t(m.topbar_previous)} title={t(m.topbar_previous)} onclick={() => onstep(-1)}>◀</button>
   {/if}

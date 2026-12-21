@@ -384,6 +384,81 @@ static void testAFullQueueDropsCommandsInsteadOfBlocking() {
   CHECK(a.left.size() == 4096);
 }
 
+// The editor (docs/plugin-window.md, Editor and undo): a parameter the player edits sounds at once, through the audio thread.
+static void testAParameterEditedInTheWindowReachesTheEngineThroughTheAudioThread() {
+  Host h;
+  const float before = h.instrument()->engine().effectiveParam(11);  // oscA.level
+  h.uiBridge()->fromUi("{\"t\":\"param\",\"id\":11,\"value\":33}");
+  CHECK(h.instrument()->engine().effectiveParam(11) == before);  // queued, not applied from the main thread
+  h.render({}, 512, 512);
+  CHECK_NEAR(h.instrument()->engine().effectiveParam(11), 33.0, 1e-4);
+  // An id or a value that is not one changes nothing.
+  h.uiBridge()->fromUi("{\"t\":\"param\",\"id\":999,\"value\":5}");
+  h.uiBridge()->fromUi("{\"t\":\"param\",\"id\":11,\"value\":\"loud\"}");
+  h.uiBridge()->fromUi("{\"t\":\"param\",\"id\":-1,\"value\":5}");
+  h.render({}, 512, 512);
+  CHECK_NEAR(h.instrument()->engine().effectiveParam(11), 33.0, 1e-4);
+}
+
+// Undo: the window hands its stack over as opaque text and takes it back when it opens again (ADR 0005).
+static std::string undoLine(const std::string& data) {
+  choc::value::Value m = choc::value::createObject("");
+  m.addMember("t", "undo");
+  m.addMember("data", data);
+  return choc::json::toString(m);
+}
+
+static void testTheUndoStackSurvivesClosingAndReopeningTheWindow() {
+  Host h;
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  auto first = ofType(h.uiBridge()->poll(), "state");
+  CHECK(first.size() == 1 && !first[0].hasObjectMember("undo"));  // a new instance has no stack
+  const std::string data = "{\"v\":1,\"opaque\":[\"\\u00e8\",1,2]}";
+  h.uiBridge()->fromUi(undoLine(data));
+  h.uiBridge()->closed();
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  auto again = ofType(h.uiBridge()->poll(), "state");
+  CHECK(again.size() == 1);
+  if (again.size() != 1) return;
+  CHECK(again[0].hasObjectMember("undo") && std::string(again[0]["undo"].getString()) == data);
+  // The latest stack replaces the earlier one, and an empty one clears it.
+  h.uiBridge()->fromUi(undoLine("second"));
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  CHECK(std::string(ofType(h.uiBridge()->poll(), "state")[0]["undo"].getString()) == "second");
+  h.uiBridge()->fromUi(undoLine(""));
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  CHECK(!ofType(h.uiBridge()->poll(), "state")[0].hasObjectMember("undo"));
+}
+
+static void testTheUndoStackIsNeverSavedInTheProjectAndAReopenedProjectStartsEmpty() {
+  std::vector<uint8_t> bare, withStack;
+  {
+    Host h;
+    CHECK(h.saveState(bare));
+  }
+  {
+    Host h;
+    h.uiBridge()->fromUi(undoLine("a stack the project must not hold"));
+    CHECK(h.saveState(withStack));
+    CHECK(bare == withStack);
+    CHECK(h.dirtyMarks() == 0);  // keeping it is not a change to the project
+  }
+  Host reopened;  // the project opened again: a new instance
+  CHECK(reopened.loadState(withStack));
+  reopened.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  CHECK(!ofType(reopened.uiBridge()->poll(), "state")[0].hasObjectMember("undo"));
+}
+
+static void testAnUndoStackThatIsTooLargeOrNotTextIsRefused() {
+  Host h;
+  h.uiBridge()->fromUi(undoLine("kept"));
+  h.uiBridge()->fromUi(undoLine(std::string((16u << 20) + 1, 'x')));
+  h.uiBridge()->fromUi("{\"t\":\"undo\",\"data\":5}");
+  h.uiBridge()->fromUi("{\"t\":\"undo\"}");
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  CHECK(std::string(ofType(h.uiBridge()->poll(), "state")[0]["undo"].getString()) == "kept");
+}
+
 #if defined(__linux__)
 // The window's size is remembered per machine, not per instance or project (docs/plugin-window.md, Size).
 namespace {
@@ -639,5 +714,9 @@ int main() {
   testTheStatusReportsVoicesAndThePatternWhileNotesSound();
   testWindowCommandsNeverAllocateOnTheAudioThread();
   testAFullQueueDropsCommandsInsteadOfBlocking();
+  testAParameterEditedInTheWindowReachesTheEngineThroughTheAudioThread();
+  testTheUndoStackSurvivesClosingAndReopeningTheWindow();
+  testTheUndoStackIsNeverSavedInTheProjectAndAReopenedProjectStartsEmpty();
+  testAnUndoStackThatIsTooLargeOrNotTextIsRefused();
   return finish();
 }

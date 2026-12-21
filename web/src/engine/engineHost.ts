@@ -75,6 +75,10 @@ export interface EngineHost {
    */
   loadPatch(slot: PatchSlot, patch: ArrayBuffer, source?: PatchJson): void;
   setParam(id: number, value: number): void;
+  /** Only a host that keeps the Patch itself (the Plugin): an edit ended, so it holds `patch` as edited. See `PatchSink.commitEdit`. */
+  commitEdit?(blob: ArrayBuffer, patch: PatchJson): void;
+  /** Only the Plugin: keeps the window's undo stack, as opaque text, for the next window. */
+  saveUndo?(data: string): void;
   /** A Macro position, 0..1 (a performance control; the core smooths it). */
   setMacro(index: number, value: number): void;
   noteOn(note: number, velocity: number): void;

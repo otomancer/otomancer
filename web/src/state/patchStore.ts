@@ -3,7 +3,7 @@
 // The undo stack holds one step per gesture, as before/after Patch snapshots.
 import { findParam } from '@otomancer/schema';
 import type { Definition, PatchJson } from '@otomancer/schema';
-import { patchToBlob } from '../validation/validate.ts';
+import { patchToBlob, validatePatch } from '../validation/validate.ts';
 import { assignOffset, removeTarget, renameMacro, setTargetAmount } from './macros.ts';
 import type { MacroRefusal } from './macros.ts';
 import { addChordInterval, removeChordInterval, setChordInterval, setPatternField, setStepCount, setStepValue, setTempo } from './pattern.ts';
@@ -19,6 +19,11 @@ export interface PatchSink {
   /** The tempo lock's tempo; 0 clears it. */
   setTempoOverride(bpm: number): void;
   setLatch(on: boolean): void;
+  /**
+   * A host that keeps the Patch itself (the Plugin's instance, which saves it with the project) is given the whole Patch, with the
+   * binary form the engine plays, when an edit ends: a parameter drag, a Macro rename. Absent in the web app.
+   */
+  commitEdit?(blob: ArrayBuffer, patch: PatchJson): void;
 }
 
 export interface PatchState {
@@ -35,6 +40,8 @@ export interface PatchState {
   readonly latch: boolean;
   /** Morph is engaged: the editor is read-only and undo and redo are suspended (docs/architecture.md, Undo / redo). */
   readonly morphLocked: boolean;
+  /** Moves whenever the undo stack changes (a step made, undone, redone, or the history restored); never for a Macro position. */
+  readonly historyRevision: number;
 }
 
 export interface LoadOptions {
@@ -114,6 +121,27 @@ export interface PatchStore {
   markSaved(): void;
   undo(): void;
   redo(): void;
+  /**
+   * The undo and redo stacks as text, for a host that keeps them while the UI is closed (the Plugin, ADR 0005). Each Patch is in it
+   * once. Opaque to the host; only `restoreHistory` reads it.
+   */
+  history(): string;
+  /**
+   * Takes back what `history` gave, on a store that starts from the Patch the instance holds. If that Patch is not the one the stack
+   * ended on (the instance changed meanwhile), the change is one more step. Text that cannot be read, or holds a Patch that fails
+   * validation, is refused and changes nothing.
+   */
+  restoreHistory(text: string): boolean;
+}
+
+const HISTORY_VERSION = 1;
+/** A step in the history text, its Patches by index: b/a = before/after, m = replacesMacros, lb/la = baselineBefore/baselineAfter. */
+interface StepJson {
+  readonly b: number;
+  readonly a: number;
+  readonly m: boolean;
+  readonly lb: number;
+  readonly la: number;
 }
 
 /** Whether two Patches are the same sound. Macro positions are performance controls, so they do not count. */
@@ -139,6 +167,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
   let lockedTempo: number | null = options.tempoLock ? options.initial.tempo : null;
   let latch = false;
   let locked = false;
+  let revision = 0;
 
   const snapshot = (): PatchState => ({
     patch,
@@ -149,6 +178,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
     tempo: lockedTempo ?? patch.tempo,
     tempoLock: lockedTempo !== null,
     latch,
+    historyRevision: revision,
   });
   let state = snapshot();
   const publish = () => {
@@ -162,6 +192,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
     past.push(step);
     if (past.length > maxHistory) past = past.slice(past.length - maxHistory);
     future = [];
+    revision++;
   };
 
   /** Restores a snapshot; the live Macro positions go over it unless the step replaced them. */
@@ -210,6 +241,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
       }
       push({ before: start, after: patch, replacesMacros: false, baselineBefore: loaded, baselineAfter: loaded });
       publish();
+      host.commitEdit?.(patchToBlob(definition, patch), patch);
     },
     setMorphLocked(on) {
       if (on === locked) return;
@@ -225,6 +257,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
       const last = past.at(-1);
       if (loadOptions?.replaceLast && last !== undefined && last === lastLoad && future.length === 0 && samePatch(patch, last.after)) {
         lastLoad = past[past.length - 1] = { ...last, after: next, baselineAfter: baseline };
+        revision++;
       } else {
         lastLoad = { before, after: next, replacesMacros: true, baselineBefore: loaded, baselineAfter: baseline };
         push(lastLoad);
@@ -305,6 +338,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
       const step = past.pop();
       if (!step) return;
       future.push(step);
+      revision++;
       loaded = step.baselineBefore;
       restore(step.before, step.replacesMacros);
       publish();
@@ -315,9 +349,66 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
       const step = future.pop();
       if (!step) return;
       past.push(step);
+      revision++;
       loaded = step.baselineAfter;
       restore(step.after, step.replacesMacros);
       publish();
+    },
+    history() {
+      const patches: PatchJson[] = [];
+      const index = new Map<PatchJson, number>();
+      const at = (p: PatchJson): number => {
+        let i = index.get(p);
+        if (i === undefined) index.set(p, (i = patches.push(p) - 1));
+        return i;
+      };
+      const encode = (s: Step): StepJson => ({ b: at(s.before), a: at(s.after), m: s.replacesMacros, lb: at(s.baselineBefore), la: at(s.baselineAfter) });
+      const encodedPast = past.map(encode);
+      const encodedFuture = future.map(encode);
+      return JSON.stringify({ v: HISTORY_VERSION, patches, current: at(patch), loaded: at(loaded), past: encodedPast, future: encodedFuture });
+    },
+    restoreHistory(text) {
+      try {
+        const data = JSON.parse(text) as { v?: unknown; patches?: unknown; current?: unknown; loaded?: unknown; past?: unknown; future?: unknown };
+        if (data === null || typeof data !== 'object' || data.v !== HISTORY_VERSION || !Array.isArray(data.patches) || !Array.isArray(data.past) || !Array.isArray(data.future)) return false;
+        const patches: PatchJson[] = [];
+        for (const raw of data.patches) {
+          const checked = validatePatch(definition, raw, 'import');
+          if (!checked.ok) return false;
+          patches.push(checked.patch);
+        }
+        const get = (i: unknown): PatchJson => {
+          const p = typeof i === 'number' ? patches[i] : undefined;
+          if (p === undefined) throw new Error('bad index');
+          return p;
+        };
+        const decode = (raw: unknown): Step => {
+          const s = raw as StepJson;
+          return { before: get(s.b), after: get(s.a), replacesMacros: s.m === true, baselineBefore: get(s.lb), baselineAfter: get(s.la) };
+        };
+        const restoredPast = (data.past as unknown[]).map(decode);
+        const restoredFuture = (data.future as unknown[]).map(decode);
+        const savedCurrent = get(data.current);
+        const savedLoaded = get(data.loaded);
+        store.endGesture();
+        lastLoad = null;
+        if (samePatch(savedCurrent, patch)) {
+          past = restoredPast;
+          future = restoredFuture;
+          loaded = savedLoaded;
+        } else {
+          // The instance changed while the window was closed: like any outside Patch load, one step, and nothing to redo.
+          past = [...restoredPast, { before: savedCurrent, after: patch, replacesMacros: true, baselineBefore: savedLoaded, baselineAfter: patch }];
+          future = [];
+          loaded = patch;
+        }
+        if (past.length > maxHistory) past = past.slice(past.length - maxHistory);
+        revision++;
+        publish();
+        return true;
+      } catch {
+        return false;
+      }
     },
   };
   return store;

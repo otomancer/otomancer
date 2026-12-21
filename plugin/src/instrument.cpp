@@ -277,6 +277,10 @@ void Instrument::applyState() {
 }
 void Instrument::seed(uint32_t seed) { engine_.seed(seed); }
 
+void Instrument::setEngineParam(int id, float value) {
+  if (activated_ && std::isfinite(value)) engine_.setParam(id, value);
+}
+
 void Instrument::noteOn(int note, int velocity) {
   if (note < 0 || note > 127) return;
   pedalHeld_[note] = false;

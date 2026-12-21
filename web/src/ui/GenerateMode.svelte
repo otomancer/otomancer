@@ -54,6 +54,8 @@
     onretryvariation,
     oncancelgeneration,
     onsettings,
+    plugin = false,
+    keysTo = null,
     draft = $bindable(),
   }: {
     draft: Draft;
@@ -92,6 +94,10 @@
     oncancelgeneration: () => void;
     /** Opens Settings › Providers. */
     onsettings: () => void;
+    /** The Plugin's window: no Generation thread or Prompt (they come with Generation), no Morph tab, and the computer keyboard is the Plugin host's. */
+    plugin?: boolean;
+    /** Where the computer keyboard goes; the Plugin's window ignores it. */
+    keysTo?: 'notes' | 'typing' | null;
   } = $props();
 
   // Arming a Macro (🎯): until Done or Esc, moving a float parameter sets that Macro's offset (docs/ui.md).
@@ -123,8 +129,9 @@
 <svelte:window onkeydown={onKey} />
 
 <!-- Generate mode: Library rail, Thread, Design panel (docs/ui.md). -->
-<div class="generate">
+<div class="generate" class:plugin>
   {@render rail()}
+  {#if !plugin}
   <section class="thread" data-testid="thread">
     <h2>{t(m.thread_title)}</h2>
     {#if thread.turns.length === 0}
@@ -135,14 +142,17 @@
     {/each}
     <Composer bind:draft running={thread.running} off={generationOff} {refineName} morph={morph.engaged} {ongenerate} {onrefine} oncancel={oncancelgeneration} onaddkey={onsettings} />
   </section>
+  {/if}
   <section class="design" data-testid="design-panel">
     <h2>{t(m.design_title)}</h2>
     <div class="tabs" role="tablist">
       <button type="button" role="tab" data-testid="tab-edit" aria-selected={tab === 'edit'} onclick={() => (tab = 'edit')}>{t(m.edit_tab)}</button>
       <button type="button" role="tab" data-testid="tab-pattern" aria-selected={tab === 'pattern'} onclick={() => (tab = 'pattern')}>{t(m.pattern_tab)}</button>
+      {#if !plugin}
       <button type="button" role="tab" data-testid="tab-morph" aria-selected={tab === 'morph'} onclick={() => (tab = 'morph')}>{t(m.morph_tab)}</button>
+      {/if}
     </div>
-    {#if morph.engaged}
+    {#if morph.engaged && !plugin}
       <MorphBanner canCapture={morph.b !== null} busy={morph.busy} oncapture={onmorphcapture} onleave={onmorphleave} />
     {/if}
     <div class="macro-row">
@@ -165,7 +175,7 @@
         onlearn={(on) => onlearn(on ? MORPH_TARGET : null)}
       />
     {/if}
-    <Keyboard {host} status={snapshot.status} {hold} {input} {inputState} {layout} {refusedByKeys} {onpanic} midiAvailable={midi !== null} midiEnabled={midi?.enabled ?? false} {onenablemidi} />
+    <Keyboard {host} status={snapshot.status} {hold} {input} {inputState} {layout} {refusedByKeys} {onpanic} keysTo={plugin ? null : keysTo} computerKeys={!plugin} midiAvailable={midi !== null} midiEnabled={midi?.enabled ?? false} {onenablemidi} />
   </section>
 </div>
 
@@ -176,6 +186,10 @@
     gap: 1rem;
     padding: 1rem;
     align-items: start;
+  }
+  /* The Plugin's window has no thread: the Library and the editor share the width. */
+  .generate.plugin {
+    grid-template-columns: minmax(10rem, 1fr) minmax(24rem, 3fr);
   }
   h2 {
     margin: 0 0 0.5rem;

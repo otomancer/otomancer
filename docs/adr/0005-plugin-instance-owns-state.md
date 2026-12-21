@@ -12,3 +12,4 @@ Status: proposed
 
 - The `state` module must accept changes from outside (a Plugin host preset, automation, a MIDI CC) through EngineHost. In the web app none arrive.
 - MIDI learn bindings and pickup run natively in the Plugin, from the per-machine settings, because no UI may be open.
+- The UI's undo stack is not state: while the window is closed the instance keeps it as opaque text in memory, for the next window, and never saves it in the project ([Plugin window, Editor and undo](../plugin-window.md#editor-and-undo)).

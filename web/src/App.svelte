@@ -74,6 +74,7 @@
   import { reasonText } from './ui/reasons.ts';
   import { decodeShare, REASONS, SHARE_PREFIX } from './library/transfer.ts';
   import type { PluginLibrary } from './library/plugin-storage.ts';
+  import { keepHistory } from './state/historyKeeping.ts';
   import type { ImportSummary } from './library/library.ts';
   import type { PatchJson } from '@otomancer/schema';
   import type { Provenance } from './library/entry.ts';
@@ -83,7 +84,7 @@
   // `plugin` is set only by the Plugin's window (docs/plugin-window.md): the app opens in Perform mode with the Patch the instance
   // holds, and Prompt, Generation and the Settings (providers, keys) stay hidden. Without it this is the web app, unchanged.
   // `library` is the Library the Plugin keeps on disk for every instance (ADR 0004), with `save`, which writes an export where the user can find it.
-  let { host, plugin }: { host: EngineHost; plugin?: { readonly initial: PatchJson; readonly library: PluginLibrary } } = $props();
+  let { host, plugin }: { host: EngineHost; plugin?: { readonly initial: PatchJson; readonly library: PluginLibrary; readonly undo: string | null } } = $props();
   // svelte-ignore state_referenced_locally: the Plugin options never change for the life of the app
   const inPlugin = plugin !== undefined;
 
@@ -101,6 +102,12 @@
     tempoLock: !inPlugin && settingsStorage !== null && loadSettings(settingsStorage).tempoLock === true,
     onTempoLockChange: (tempoLock) => settingsStorage !== null && updateSettings(settingsStorage, { tempoLock }),
   });
+  // The Plugin keeps the undo stack for the next window (docs/plugin-window.md, Editor and undo): taken back now, handed over at every change.
+  // svelte-ignore state_referenced_locally: the Plugin options never change for the life of the app
+  if (plugin) {
+    keepHistory(store, (text) => host.saveUndo?.(text)); // bound first: a restore that adds a step is handed back too
+    if (plugin.undo !== null) store.restoreHistory(plugin.undo);
+  }
   let patchState = $state(store.state);
 
   // The computer keyboard (docs/input.md): shared octave and velocity, the hold layer and the key behaviour.
@@ -530,7 +537,7 @@
   }
   /** Changes only the view: sound and state stay as they are. */
   function setMode(next: ViewMode) {
-    if (next === mode || inPlugin) return;
+    if (next === mode) return;
     // A slider being dragged goes away with its view: not every browser tells it that the drag ended.
     store.endGesture();
     mode = next;
@@ -901,7 +908,7 @@
   <p class="hint" data-testid="keyboard-hint">{t(m.keyboard_hint)}</p>
   {/if}
   {#if mode === 'generate'}
-    <GenerateMode {host} {store} state={patchState} {snapshot} {hold} {input} {inputState} {layout} {refusedByKeys}
+    <GenerateMode {host} {store} state={patchState} {snapshot} {hold} {input} {inputState} {layout} {refusedByKeys} plugin={inPlugin} {keysTo}
       onpanic={() => controller.panic()}
       midi={midiView}
       onlearn={(i) => (i === null ? midi.cancelLearn() : midi.startLearn(i))}

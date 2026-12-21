@@ -48,7 +48,7 @@ class UiBridge {
 
  private:
   struct Command {
-    enum Kind : uint8_t { NoteOn, NoteOff, AllNotesOff, PitchBend, ModWheel, Param, GestureEnd, Transport, Latch } kind;
+    enum Kind : uint8_t { NoteOn, NoteOff, AllNotesOff, PitchBend, ModWheel, Param, GestureEnd, Transport, Latch, EngineParam } kind;
     int a;
     double value;
   };
@@ -70,6 +70,9 @@ class UiBridge {
   // wait here and go out a few at a time, so that a large Library never makes one huge line.
   std::unique_ptr<LibraryFolder> library_;
   std::deque<std::string> libraryOut_;
+  // The window's undo stack, kept as the opaque text it handed over (ADR 0005): it outlives the window, is never read here and is
+  // never part of the project's state. A new instance, which is what a reopened project is, starts with none.
+  std::string undo_;
   uint32_t seenRevision_ = 0;
   double seenParam_[5] = {};  // the instance's values as of the last poll (Macros 1-4, Morph position)
   double uiParam_[5] = {};    // the last value the window itself sent

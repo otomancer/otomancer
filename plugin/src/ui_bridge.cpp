@@ -64,6 +64,7 @@ bool decodeBase64(std::string_view text, std::vector<uint8_t>& out) {
 
 constexpr size_t kChunk = 1u << 20;       // a Library answer's lines are about this long
 constexpr size_t kPerPoll = 2u << 20;     // and this much of them leaves per poll
+constexpr size_t kMaxUndoBytes = 16u << 20;  // the most undo text the instance keeps
 
 std::string line(Value& v) { return choc::json::toString(v); }
 Value object(const char* type) {
@@ -190,6 +191,7 @@ void UiBridge::drain(ParamMoved moved, Released released, void* context) {
       case Command::ModWheel: instrument_.modWheel(c.value); break;
       case Command::Transport: instrument_.transport(c.a != 0); break;
       case Command::Latch: instrument_.setLatch(c.a != 0); break;
+      case Command::EngineParam: instrument_.setEngineParam(c.a, static_cast<float>(c.value)); break;
       case Command::Param:
         instrument_.setParam(static_cast<uint32_t>(c.a), c.value);
         if (moved) moved(context, static_cast<uint32_t>(c.a), c.value);
@@ -225,6 +227,7 @@ void UiBridge::fromUi(std::string_view text) {
       for (int i = 0; i < 4; ++i) macros.addArrayElement(seenParam_[i]);
       state.addMember("macros", macros);
       state.addMember("morphPosition", seenParam_[4]);
+      if (!undo_.empty()) state.addMember("undo", undo_);
       outbox_.push_back(line(state));
     } else if (type == "noteOn") {
       int velocity;
@@ -253,6 +256,12 @@ void UiBridge::fromUi(std::string_view text) {
       pushedAt_[id] = head_.load(std::memory_order_relaxed);
       moving_ = true;
       if (hooks_.requestFlush) hooks_.requestFlush();
+    } else if (type == "param") {
+      // An engine parameter the editor moved (its number in the Patch schema): it sounds at once. The Patch itself reaches the
+      // instance, for the project, with the `loadPatch` that ends the edit.
+      if (integer(v, "id", 0, 4095, n) && member(v, "value", d)) push({Command::EngineParam, n, d});
+    } else if (type == "undo") {
+      if (v.hasObjectMember("data") && v["data"].isString() && v["data"].getString().size() <= kMaxUndoBytes) undo_ = std::string(v["data"].getString());
     } else if (type == "gestureEnd") {
       if (push({Command::GestureEnd, 0, 0.0})) moving_ = false;
       if (hooks_.requestFlush) hooks_.requestFlush();

@@ -149,7 +149,7 @@ test('fetching the instance state asks once and resolves with the answer', async
   const pending = fetchInstanceState(bridge);
   assert.deepEqual(sent, [{ t: 'hello' }]);
   say({ t: 'state', json: null, macros: [0.1, 0.2, 0.3, 0.4], morphPosition: 0.6 });
-  assert.deepEqual(await pending, { json: null, macros: [0.1, 0.2, 0.3, 0.4], morphPosition: 0.6 });
+  assert.deepEqual(await pending, { json: null, macros: [0.1, 0.2, 0.3, 0.4], morphPosition: 0.6, undo: null });
   assert.equal(listening(), 0, 'it stops listening');
 });
 
@@ -231,4 +231,35 @@ test('releasing the pointer ends the gesture, once, and only after something was
   host.endGesture();
   host.endGesture();
   assert.deepEqual(sent.slice(1), [{ t: 'gestureEnd' }]);
+});
+
+test('an engine parameter the editor moves goes to the instance at once, by its number', () => {
+  const { bridge, sent } = fakeBridge();
+  const host = new PluginEngineHost(bridge);
+  host.setParam(11, 33.5);
+  assert.deepEqual(sent, [{ t: 'param', id: 11, value: 33.5 }]);
+});
+
+test('an edit that ends hands the instance the whole Patch, which it saves with the project, even when it is the one it held', () => {
+  const { bridge, sent } = fakeBridge();
+  const host = new PluginEngineHost(bridge);
+  const patch = init();
+  host.adopt(patch);
+  host.commitEdit(patchToBlob(definition, patch), patch);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0]!.t, 'loadPatch');
+  assert.equal(JSON.parse((sent[0] as { json: string }).json).name, patch.name);
+});
+
+test('the undo stack goes to the instance as the text it is, and comes back with the state when the window opens', async () => {
+  const { bridge, sent, say } = fakeBridge();
+  const host = new PluginEngineHost(bridge);
+  host.saveUndo('stack text');
+  assert.deepEqual(sent, [{ t: 'undo', data: 'stack text' }]);
+  const asked = fetchInstanceState(bridge);
+  say({ t: 'state', json: null, macros: [0, 0, 0, 0], morphPosition: 0, undo: 'stack text' });
+  assert.equal((await asked).undo, 'stack text');
+  const fresh = fetchInstanceState(bridge);
+  say({ t: 'state', json: null, macros: [0, 0, 0, 0], morphPosition: 0 });
+  assert.equal((await fresh).undo, null, 'a new instance has none');
 });

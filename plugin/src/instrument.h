@@ -2,7 +2,7 @@
 // length over one core Engine. One Instrument per Plugin instance: the C ABI of the core is a single global engine and
 // cannot serve several instances in one process, so the Plugin uses the Engine class directly.
 //
-// Real-time rules: the audio thread (render, notes, MIDI, setParam, applyPendingState) never allocates and never waits for a lock.
+// Real-time rules: the audio thread (render, notes, MIDI, setParam, setEngineParam, applyPendingState) never allocates and never waits for a lock.
 // The main thread's setPatch, setMorphEngaged, loadState, saveState and activate may allocate and take the state lock; what
 // they change reaches the Engine at the next applyPendingState (render starts with it) or at activate.
 #pragma once
@@ -76,6 +76,8 @@ class Instrument {
   void modWheel(double value);   // 0..1
   void transport(bool play);     // Pattern Play and Stop: only the player's gesture starts a Pattern
   void setLatch(bool on);
+  // An engine parameter by its number in the Patch schema, as the window's editor moves it. Audio thread; ignored for an unknown number.
+  void setEngineParam(int id, float value);
   void reset();  // the host's reset: no notes, pedal up, bend and wheel centred
   // A three-byte MIDI message: note on/off, pitch bend, CC 1 (mod wheel), CC 16-19 (Macros 1-4), CC 20 (Morph position),
   // CC 64 (sustain), CC 120/123 (all notes off). Returns the id of the host parameter a CC moved (ParamId), else -1.

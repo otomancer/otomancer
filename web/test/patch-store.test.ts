@@ -459,3 +459,109 @@ test('`replaceLast` pushes a normal step when the last load was edited afterward
   assert.equal(store.state.patch.name, 'A');
   assert.equal(cutoff(store), 800);
 });
+
+// The undo stack handed over as opaque text and taken back (docs/plugin-window.md, Editor and undo; ADR 0005).
+const sameSound = (a: PatchJson, b: PatchJson) => JSON.stringify(a) === JSON.stringify(b);
+
+test('the history taken out as text and put into a new store gives the same undo and redo', () => {
+  const { store } = setup();
+  for (const v of [100, 200, 300]) {
+    store.setParam('filter.cutoff', v);
+    store.endGesture();
+  }
+  store.undo();
+  const text = store.history();
+  assert.equal(typeof text, 'string');
+  // A new window on the same instance: the store starts from the Patch the instance holds.
+  const reopened = createPatchStore({ host: fakeHost(), definition, initial: store.state.patch });
+  assert.equal(reopened.restoreHistory(text), true);
+  assert.equal(reopened.state.canUndo, true);
+  assert.equal(reopened.state.canRedo, true);
+  assert.equal(reopened.state.edited, store.state.edited);
+  assert.ok(sameSound(reopened.state.patch, store.state.patch));
+  reopened.redo();
+  assert.equal(cutoff(reopened), 300);
+  for (let i = 0; i < 3; i++) reopened.undo();
+  assert.equal(cutoff(reopened), 12000);
+  assert.equal(reopened.state.canUndo, false);
+  assert.equal(reopened.state.edited, false);
+});
+
+test('a Patch that the instance changed while the window was closed is one more step on the restored stack', () => {
+  const { store } = setup();
+  store.setParam('filter.cutoff', 100);
+  store.endGesture();
+  const text = store.history();
+  const other = loadInit().patch;
+  const changed = { ...other, name: 'From the host' };
+  const reopened = createPatchStore({ host: fakeHost(), definition, initial: changed });
+  assert.equal(reopened.restoreHistory(text), true);
+  assert.equal(reopened.state.patch.name, 'From the host');
+  assert.equal(reopened.state.canRedo, false);
+  reopened.undo();
+  assert.equal(cutoff(reopened), 100, 'back to what the window last showed');
+  reopened.undo();
+  assert.equal(cutoff(reopened), 12000);
+});
+
+test('history that cannot be read changes nothing and is refused', () => {
+  const { store } = setup();
+  store.setParam('filter.cutoff', 100);
+  store.endGesture();
+  const good = JSON.parse(store.history()) as { patches: unknown[] };
+  const broken = JSON.stringify({ ...good, patches: [{ ...(good.patches[0] as object), tempo: 'fast' }, ...good.patches.slice(1)] });
+  for (const text of ['', 'not json', '[]', '{"v":99}', '{"v":1,"patches":5}', broken, store.history().slice(0, 40)]) {
+    const target = createPatchStore({ host: fakeHost(), definition, initial: store.state.patch });
+    assert.equal(target.restoreHistory(text), false, text.slice(0, 30));
+    assert.equal(target.state.canUndo, false);
+    assert.equal(target.state.canRedo, false);
+  }
+});
+
+test('the text holds each Patch once, so a long stack stays small', () => {
+  const { store } = setup();
+  const alone = JSON.stringify(store.state.patch).length;
+  for (let i = 1; i <= 30; i++) {
+    store.setParam('filter.cutoff', 100 + i);
+    store.endGesture();
+  }
+  assert.ok(store.history().length < alone * 40, `${store.history().length} for ${alone} a Patch`);
+});
+
+test('the history revision moves with undo, redo and new steps, and not with Macro positions', () => {
+  const { store } = setup();
+  const at = () => store.state.historyRevision;
+  const start = at();
+  store.setMacroPosition(0, 0.5);
+  assert.equal(at(), start);
+  store.setParam('filter.cutoff', 100);
+  assert.equal(at(), start, 'a step is made when the gesture ends');
+  store.endGesture();
+  const stepped = at();
+  assert.notEqual(stepped, start);
+  store.undo();
+  assert.notEqual(at(), stepped);
+  const undone = at();
+  store.redo();
+  assert.notEqual(at(), undone);
+});
+
+test('an edit that ends is committed to a host that keeps the Patch, once, and nothing is committed for no change', () => {
+  const committed: PatchJson[] = [];
+  const host = { ...fakeHost(), commitEdit: (_blob: ArrayBuffer, patch: PatchJson) => void committed.push(patch) };
+  const store = createPatchStore({ host, definition, initial: loadInit().patch });
+  store.setParam('filter.cutoff', 100);
+  store.setParam('filter.cutoff', 200);
+  assert.equal(committed.length, 0, 'not while the drag goes on');
+  store.endGesture();
+  assert.equal(committed.length, 1);
+  assert.equal(paramValue(committed[0]!, 'filter.cutoff'), 200);
+  store.endGesture();
+  store.setParam('filter.cutoff', 200);
+  store.endGesture();
+  assert.equal(committed.length, 1);
+  store.renameMacro(0, 'Dust');
+  store.endGesture();
+  assert.equal(committed.length, 2, 'a rename is an edit too');
+  assert.equal(committed[1]!.macros[0]!.name, 'Dust');
+});

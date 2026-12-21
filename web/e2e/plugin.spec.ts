@@ -7,22 +7,22 @@ import { fileURLToPath } from 'node:url';
 // process gives it: the bridge to the instance and the request for the keyboard.
 
 interface Stub {
-  sent: { t: string; op?: string; store?: string; name?: string; value?: { id: string } }[];
+  sent: { t: string; op?: string; store?: string; name?: string; value?: { id: string } | number; id?: number; data?: string }[];
   keyboard: boolean[];
   /** The Library files the stand-in "disk" holds, and the names of damaged ones it reports. */
   entries: Record<string, unknown>;
   damaged: string[];
 }
 
-async function open(page: Page, damaged: string[] = []): Promise<void> {
-  await page.addInitScript((damagedFiles) => {
+async function open(page: Page, damaged: string[] = [], undo: string | null = null, patchJson: string | null = null): Promise<void> {
+  await page.addInitScript(({ damagedFiles, undoText, held }) => {
     const w = window as unknown as { stub: Stub; otomancerSend(line: string): void; otomancerKeyboard(typing: boolean): void; otomancerReceive(line: string): void };
     w.stub = { sent: [], keyboard: [], entries: {}, damaged: damagedFiles };
     w.otomancerKeyboard = (typing) => void w.stub.keyboard.push(typing);
     w.otomancerSend = (line) => {
       const message = JSON.parse(line) as { t: string };
       w.stub.sent.push(message);
-      if (message.t === 'hello') setTimeout(() => w.otomancerReceive(JSON.stringify({ t: 'state', json: null, macros: [0, 0, 0, 0], morphPosition: 0 })));
+      if (message.t === 'hello') setTimeout(() => w.otomancerReceive(JSON.stringify({ t: 'state', json: held, macros: [0, 0, 0, 0], morphPosition: 0, ...(undoText === null ? {} : { undo: undoText }) })));
       // The Library on disk, as the instance answers for it (plugin/src/ui_bridge.cpp).
       if (message.t === 'library') {
         const request = message as unknown as { id: number; op: string; store?: string; value?: { id: string }; key?: string; name?: string };
@@ -34,7 +34,7 @@ async function open(page: Page, damaged: string[] = []): Promise<void> {
         else answer({});
       }
     };
-  }, damaged);
+  }, { damagedFiles: damaged, undoText: undo, held: patchJson });
   await page.goto('/plugin.html');
   await expect(page.getByTestId('perform-mode')).toBeVisible();
 }
@@ -130,4 +130,77 @@ test('a share link from the web app is pasted into the Library and opens as the 
   await expect(page.getByTestId('toast').last()).toBeVisible();
   await page.getByTestId('shared-save').click();
   await expect.poll(async () => Object.keys((await stub(page)).entries).length).toBe(1);
+});
+
+const cutoffValue = (page: Page) => page.getByTestId('value-filter.cutoff');
+async function editCutoff(page: Page): Promise<void> {
+  const cutoff = page.locator('[data-param="filter.cutoff"] input[type="range"]');
+  await cutoff.focus();
+  await page.keyboard.press('Home');
+  await expect(cutoffValue(page)).toHaveText(/^20 Hz$/);
+}
+
+test('Generate mode has the editor and the Library, and no Prompt, Generation thread or Morph', async ({ page }) => {
+  await open(page);
+  await page.getByTestId('view-generate').click();
+  await expect(page.getByTestId('design-panel')).toBeVisible();
+  await expect(page.getByTestId('rail-search')).toBeVisible();
+  for (const id of ['thread', 'composer', 'tab-morph', 'settings', 'share']) await expect(page.getByTestId(id)).toHaveCount(0);
+  await expect(page.locator('[data-param]')).toHaveCount(83);
+  await page.getByTestId('tab-pattern').click();
+  await expect(page.getByTestId('tab-edit')).toBeVisible();
+  await page.getByTestId('view-perform').click();
+  await expect(page.getByTestId('perform-mode')).toBeVisible();
+});
+
+test('Generate mode fits the minimum window width', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 480 });
+  await open(page);
+  await page.getByTestId('view-generate').click();
+  await expect(page.getByTestId('design-panel')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(800);
+});
+
+test('editing a parameter sounds at once, the instance gets the edited Patch when the edit ends, and saving makes a Library entry', async ({ page }) => {
+  await open(page);
+  await page.getByTestId('view-generate').click();
+  await editCutoff(page);
+  await expect(page.getByTestId('edited-marker')).toBeVisible();
+  const sent = async () => (await stub(page)).sent;
+  expect((await sent()).filter((m) => m.t === 'param').length).toBeGreaterThan(0);
+  await expect.poll(async () => (await sent()).filter((m) => m.t === 'loadPatch').length).toBeGreaterThan(0);
+  const edited = (await sent()).filter((m) => m.t === 'loadPatch').at(-1) as unknown as { json: string };
+  expect((JSON.parse(edited.json) as { engine: { filter: { cutoff: number } } }).engine.filter.cutoff).toBe(20);
+  await page.getByTestId('save').click();
+  await expect.poll(async () => Object.keys((await stub(page)).entries).length).toBe(1);
+  await expect(page.getByTestId('edited-marker')).toHaveCount(0);
+});
+
+test('undo and redo work, and a new window on the same instance gets the stack back, as the instance kept it', async ({ page, context }) => {
+  await open(page);
+  await page.getByTestId('view-generate').click();
+  await expect(page.getByTestId('undo')).toBeDisabled();
+  await editCutoff(page);
+  await expect(page.getByTestId('undo')).toBeEnabled();
+  await page.getByTestId('undo').click();
+  await expect(cutoffValue(page)).toHaveText(/12,000 Hz/);
+  await page.getByTestId('redo').click();
+  await expect(cutoffValue(page)).toHaveText(/^20 Hz$/);
+  const kept = (await stub(page)).sent.filter((m) => m.t === 'undo').at(-1)?.data;
+  expect(typeof kept).toBe('string');
+  // The window closes and opens again: the instance hands the text back, and holds the edited Patch.
+  const second = await context.newPage();
+  const held = (await stub(page)).sent.filter((m) => m.t === 'loadPatch').at(-1) as unknown as { json: string };
+  await open(second, [], kept!, held.json);
+  await second.getByTestId('view-generate').click();
+  await expect(second.getByTestId('undo')).toBeEnabled();
+  await expect(second.getByTestId('redo')).toBeDisabled();
+  await second.getByTestId('undo').click();
+  await expect(second.getByTestId('undo')).toBeDisabled();
+  await expect(second.getByTestId('redo')).toBeEnabled();
+});
+
+test('an undo stack the instance hands back that is damaged is ignored', async ({ page }) => {
+  await open(page, [], '{"v":1,"patches":"nope"');
+  await expect(page.getByTestId('undo')).toBeDisabled();
 });

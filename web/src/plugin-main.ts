@@ -20,10 +20,11 @@ async function open(): Promise<void> {
   new MutationObserver(checkKeyboard).observe(document.body, { childList: true, subtree: true });
   // Letting go of a control ends the Plugin host's gesture (a knob turned with the arrow keys is let go on keyup).
   for (const type of ['pointerup', 'pointercancel', 'keyup', 'blur']) window.addEventListener(type, () => host.endGesture());
-  const initial = patchFromInstance(await fetchInstanceState(bridge), loadInit().patch);
+  const state = await fetchInstanceState(bridge);
+  const initial = patchFromInstance(state, loadInit().patch);
   host.adopt(initial); // the instance has it, with its own JSON
   // The Library is on disk, shared by every instance (ADR 0004); the favourite Factory Patches are read before the app starts.
   const library = await openPluginLibrary(bridge);
-  mount(App, { target: document.getElementById('app')!, props: { host, plugin: { initial, library } } });
+  mount(App, { target: document.getElementById('app')!, props: { host, plugin: { initial, library, undo: state.undo } } });
 }
 void open();

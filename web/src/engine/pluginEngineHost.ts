@@ -11,6 +11,8 @@ export interface InstanceState {
   readonly json: string | null;
   readonly macros: readonly number[];
   readonly morphPosition: number;
+  /** The undo stack the last window left, as the text it made; null for a new instance. */
+  readonly undo: string | null;
 }
 
 /** Asks the instance for its state (the window just opened) and resolves with the answer. */
@@ -19,7 +21,7 @@ export function fetchInstanceState(bridge: PluginBridge): Promise<InstanceState>
     const off = bridge.onMessage((m) => {
       if (m.t !== 'state') return;
       off();
-      resolve({ json: m.json, macros: m.macros, morphPosition: m.morphPosition });
+      resolve({ json: m.json, macros: m.macros, morphPosition: m.morphPosition, undo: m.undo ?? null });
     });
     bridge.send({ t: 'hello' });
   });
@@ -41,7 +43,7 @@ const withoutPositions = (patch: PatchJson): string => JSON.stringify({ ...patch
  * The Patch the UI starts from: the instance's (checked, as every incoming Patch is), or `fallback` while it has none or
  * its JSON is damaged; either way with the Macro positions the Plugin host holds, which win over the Patch's own.
  */
-export function patchFromInstance(state: InstanceState, fallback: PatchJson): PatchJson {
+export function patchFromInstance(state: Omit<InstanceState, 'undo'>, fallback: PatchJson): PatchJson {
   let patch = fallback;
   if (state.json !== null) {
     try {
@@ -135,8 +137,19 @@ export class PluginEngineHost implements EngineHost {
       ...(source ? { json: JSON.stringify(source), macroNames: source.macros.map((m: { name: string }) => m.name) } : {}),
     });
   }
-  /** Nothing yet: only the editor sets single parameters, and it comes with its own way to the instance. */
-  setParam(_id: number, _value: number): void {}
+  /** The editor moved a parameter: it sounds at once; the Patch reaches the instance, for the project, with `commitEdit`. */
+  setParam(id: number, value: number): void {
+    this.#bridge.send({ t: 'param', id, value });
+  }
+  /** An edit ended: the instance holds the Patch as edited (it saves it with the project), whatever it held before. */
+  commitEdit(blob: ArrayBuffer, patch: PatchJson): void {
+    this.#held = null;
+    this.loadPatch(0, blob, patch);
+  }
+  /** The window's undo stack, kept by the instance for the next window (never in the project). */
+  saveUndo(data: string): void {
+    this.#bridge.send({ t: 'undo', data });
+  }
   setMacro(index: number, value: number): void {
     this.#moved = true;
     this.#bridge.send({ t: 'macro', index, value });
