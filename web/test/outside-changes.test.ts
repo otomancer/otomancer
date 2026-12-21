@@ -106,3 +106,28 @@ test('while Morph is engaged an outside Patch load is refused and an outside Mac
   emit({ kind: 'macro', index: 0, value: 0.6 });
   assert.equal(store.state.patch.macros[0]!.value, 0.6);
 });
+
+test('a Patch that comes with a Morph engages it with the new Patch as A, and one that comes without leaves it', () => {
+  const { store, morph, emit } = setup();
+  const next = init();
+  next.name = 'New A';
+  const b = init();
+  b.name = 'New B';
+  emit({ kind: 'patch', patch: next, morph: { b, position: 0.3 } });
+  assert.equal(morph.state.engaged, true);
+  assert.equal(morph.state.a?.patch.name, 'New A');
+  assert.equal(morph.state.b?.name, 'New B');
+  assert.equal(morph.state.position, 0.3);
+  assert.equal(store.state.morphLocked, true);
+  // Engaged already: the next project's Patch replaces A and B even though the editor is locked.
+  const later = init();
+  later.name = 'Later A';
+  emit({ kind: 'patch', patch: later, morph: { b, position: 0.6 } });
+  assert.equal(store.state.patch.name, 'Later A');
+  assert.equal(morph.state.a?.patch.name, 'Later A');
+  assert.equal(morph.state.position, 0.6);
+  emit({ kind: 'patch', patch: next, morph: { b: null, position: 0 } });
+  assert.equal(morph.state.engaged, false);
+  assert.equal(store.state.morphLocked, false);
+  assert.equal(store.state.patch.name, 'New A');
+});

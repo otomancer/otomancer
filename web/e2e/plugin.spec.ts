@@ -14,15 +14,17 @@ interface Stub {
   damaged: string[];
 }
 
-async function open(page: Page, damaged: string[] = [], undo: string | null = null, patchJson: string | null = null): Promise<void> {
-  await page.addInitScript(({ damagedFiles, undoText, held }) => {
+async function open(page: Page, damaged: string[] = [], undo: string | null = null, patchJson: string | null = null, morph: { json: string; position: number } | null = null): Promise<void> {
+  await page.addInitScript(({ damagedFiles, undoText, held, morphHeld }) => {
     const w = window as unknown as { stub: Stub; otomancerSend(line: string): void; otomancerKeyboard(typing: boolean): void; otomancerReceive(line: string): void };
     w.stub = { sent: [], keyboard: [], entries: {}, damaged: damagedFiles };
     w.otomancerKeyboard = (typing) => void w.stub.keyboard.push(typing);
     w.otomancerSend = (line) => {
       const message = JSON.parse(line) as { t: string };
       w.stub.sent.push(message);
-      if (message.t === 'hello') setTimeout(() => w.otomancerReceive(JSON.stringify({ t: 'state', json: held, macros: [0, 0, 0, 0], morphPosition: 0, ...(undoText === null ? {} : { undo: undoText }) })));
+      // Capture: the instance has no engine here, so it answers that nothing was captured.
+      if (message.t === 'capture') setTimeout(() => w.otomancerReceive(JSON.stringify({ t: 'captured', ok: false })));
+      if (message.t === 'hello') setTimeout(() => w.otomancerReceive(JSON.stringify({ t: 'state', json: held, macros: [0, 0, 0, 0], morphPosition: morphHeld?.position ?? 0, ...(morphHeld ? { morph: { engaged: true, json: morphHeld.json } } : {}), ...(undoText === null ? {} : { undo: undoText }) })));
       // The Library on disk, as the instance answers for it (plugin/src/ui_bridge.cpp).
       if (message.t === 'library') {
         const request = message as unknown as { id: number; op: string; store?: string; value?: { id: string }; key?: string; name?: string };
@@ -34,7 +36,7 @@ async function open(page: Page, damaged: string[] = [], undo: string | null = nu
         else answer({});
       }
     };
-  }, { damagedFiles: damaged, undoText: undo, held: patchJson });
+  }, { damagedFiles: damaged, undoText: undo, held: patchJson, morphHeld: morph });
   await page.goto('/plugin.html');
   await expect(page.getByTestId('perform-mode')).toBeVisible();
 }
@@ -89,8 +91,8 @@ test('the layout fits the minimum window width', async ({ page }) => {
 });
 
 /** A Factory Patch with another tempo, so that it is a new sound and not one the Library already has. */
-const factoryPatch = (file: string): unknown => {
-  const { patch } = JSON.parse(readFileSync(fileURLToPath(new URL(`../../content/factory/${file}`, import.meta.url)), 'utf8')) as { patch: { tempo: number } };
+const factoryPatch = (file: string): { name: string; tempo: number } => {
+  const { patch } = JSON.parse(readFileSync(fileURLToPath(new URL(`../../content/factory/${file}`, import.meta.url)), 'utf8')) as { patch: { tempo: number; name: string } };
   return { ...patch, tempo: patch.tempo === 91 ? 92 : 91 };
 };
 
@@ -140,12 +142,12 @@ async function editCutoff(page: Page): Promise<void> {
   await expect(cutoffValue(page)).toHaveText(/^20 Hz$/);
 }
 
-test('Generate mode has the editor and the Library, and no Prompt, Generation thread or Morph', async ({ page }) => {
+test('Generate mode has the editor and the Library, and no Prompt or Generation thread', async ({ page }) => {
   await open(page);
   await page.getByTestId('view-generate').click();
   await expect(page.getByTestId('design-panel')).toBeVisible();
   await expect(page.getByTestId('rail-search')).toBeVisible();
-  for (const id of ['thread', 'composer', 'tab-morph', 'settings', 'share']) await expect(page.getByTestId(id)).toHaveCount(0);
+  for (const id of ['thread', 'composer', 'settings', 'share']) await expect(page.getByTestId(id)).toHaveCount(0);
   await expect(page.locator('[data-param]')).toHaveCount(83);
   await page.getByTestId('tab-pattern').click();
   await expect(page.getByTestId('tab-edit')).toBeVisible();
@@ -203,4 +205,54 @@ test('undo and redo work, and a new window on the same instance gets the stack b
 test('an undo stack the instance hands back that is damaged is ignored', async ({ page }) => {
   await open(page, [], '{"v":1,"patches":"nope"');
   await expect(page.getByTestId('undo')).toBeDisabled();
+});
+
+const morphSent = async (page: Page) => (await stub(page)).sent.filter((m) => m.t.startsWith('morph') || m.t === 'capture' || (m.t === 'loadPatch' && (m as { slot?: number }).slot === 1));
+
+test('Morph: engage, choose B from the Library, move the position, Capture asks the instance', async ({ page }) => {
+  await open(page);
+  await page.getByTestId('morph-toggle').click();
+  await expect(page.getByTestId('morph-pad-b')).toBeEnabled();
+  await page.getByTestId('morph-pad-b').click();
+  // B comes from the Library: there is no Prompt to describe it with.
+  await expect(page.getByTestId('morph-picker')).toBeVisible();
+  for (const id of ['morph-describe', 'morph-generate', 'morph-off-reason']) await expect(page.getByTestId(id)).toHaveCount(0);
+  await page.getByTestId('morph-choice').first().click();
+  await expect(page.getByTestId('morph-position')).toBeEnabled();
+  expect((await morphSent(page)).map((m) => m.t)).toEqual(['loadPatch', 'morphEngage', 'morphPosition']);
+  await page.getByTestId('morph-position').fill('0.5');
+  await expect(page.getByTestId('morph-percent')).toContainText('50');
+  expect((await morphSent(page)).filter((m) => m.t === 'morphPosition').at(-1)).toMatchObject({ value: 0.5 });
+  // The instance could not capture: the page says so, and stays engaged.
+  await page.getByTestId('morph-capture').click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  expect((await morphSent(page)).map((m) => m.t)).toContain('capture');
+  await expect(page.getByTestId('morph-toggle')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the Morph tab is in Generate mode, with the banner while Morph is engaged', async ({ page }) => {
+  await open(page, [], null, null, { json: JSON.stringify(factoryPatch('cathedral-slash.json')), position: 0.4 });
+  await page.getByTestId('view-generate').click();
+  await expect(page.getByTestId('morph-banner')).toBeVisible();
+  await page.getByTestId('tab-morph').click();
+  await expect(page.getByTestId('morph-position')).toBeVisible();
+});
+
+test('a project reopened mid-Morph shows the engaged Morph with B and the position, and sends nothing', async ({ page }) => {
+  const b = factoryPatch('cathedral-slash.json');
+  await open(page, [], null, null, { json: JSON.stringify(b), position: 0.4 });
+  await expect(page.getByTestId('morph-toggle')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('morph-pad-b')).toContainText(b.name);
+  await expect(page.getByTestId('morph-percent')).toContainText('40');
+  await expect(page.getByTestId('morph-position')).toBeEnabled();
+  expect(await morphSent(page)).toEqual([]);
+});
+
+test('the Morph block fits the minimum window width', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 480 });
+  await open(page, [], null, null, { json: JSON.stringify(factoryPatch('cathedral-slash.json')), position: 0.4 });
+  const overflow = await page.evaluate(() =>
+    [...document.querySelectorAll('[data-testid="morph-block"] button, [data-testid="morph-block"] input')].filter((el) => el.getBoundingClientRect().right > innerWidth + 0.5).length,
+  );
+  expect(overflow).toBe(0);
 });

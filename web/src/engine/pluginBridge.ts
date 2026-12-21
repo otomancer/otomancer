@@ -11,6 +11,8 @@ export type UiMessage =
   | { readonly t: 'morphEngage' }
   | { readonly t: 'morphPosition'; readonly value: number }
   | { readonly t: 'morphLeave' }
+  /** Freezes the blend on the instance's audio thread; answered by `captured`. */
+  | { readonly t: 'capture' }
   /** The player let go of a control: the Plugin host's gestures end. */
   | { readonly t: 'gestureEnd' }
   | { readonly t: 'noteOn'; readonly note: number; readonly velocity: number }
@@ -40,12 +42,20 @@ export type LibraryRequest =
   | { readonly op: 'putFavourites'; readonly value: readonly string[] };
 export type LibraryStore = 'entries' | 'generations';
 
+/** The Morph the instance holds (Patch B as saved, whether Morph is engaged): the Morph position is the host parameter, sent beside it. */
+export interface InstanceMorph {
+  readonly engaged: boolean;
+  readonly json: string | null;
+}
+
 /** What the instance reports: the answer to `hello`, then every change made outside the UI, and the engine's status. */
 export type InstanceMessage =
   /** `json` is the current Patch A as the project saved it, or null while the instance has none (it plays the default Patch). */
-  | { readonly t: 'state'; readonly json: string | null; readonly macros: readonly number[]; readonly morphPosition: number; readonly undo?: string }
+  | { readonly t: 'state'; readonly json: string | null; readonly macros: readonly number[]; readonly morphPosition: number; readonly morph?: InstanceMorph; readonly undo?: string }
   /** A Patch from the Plugin host (preset, project), with the Macro positions it holds; `json` null: the default Patch. */
-  | { readonly t: 'patch'; readonly json: string | null; readonly macros?: readonly number[] }
+  | { readonly t: 'patch'; readonly json: string | null; readonly macros?: readonly number[]; readonly morph?: InstanceMorph; readonly morphPosition?: number }
+  /** The answer to `capture`: the frozen blend as a binary Patch in base64, the side that dominated the discrete settings, the Macro targets dropped. `ok` false: nothing was captured. */
+  | { readonly t: 'captured'; readonly ok: boolean; readonly patch?: string; readonly side?: 0 | 1; readonly dropped?: readonly number[] }
   | { readonly t: 'macro'; readonly index: number; readonly value: number }
   | { readonly t: 'morphPosition'; readonly value: number }
   /**

@@ -48,7 +48,7 @@ class UiBridge {
 
  private:
   struct Command {
-    enum Kind : uint8_t { NoteOn, NoteOff, AllNotesOff, PitchBend, ModWheel, Param, GestureEnd, Transport, Latch, EngineParam } kind;
+    enum Kind : uint8_t { NoteOn, NoteOff, AllNotesOff, PitchBend, ModWheel, Param, GestureEnd, Transport, Latch, EngineParam, Capture } kind;
     int a;
     double value;
   };
@@ -57,6 +57,7 @@ class UiBridge {
   void release();
   void libraryRequest(const choc::value::ValueView& request);
   void libraryReply(int id, bool ok);
+  void addMorph(choc::value::Value& message) const;  // the Morph the instance holds: {engaged, json}
 
   Instrument& instrument_;
   Hooks hooks_;

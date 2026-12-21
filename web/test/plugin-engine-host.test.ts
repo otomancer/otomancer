@@ -4,7 +4,7 @@ import { definition } from '@otomancer/schema';
 import type { PatchJson } from '@otomancer/schema';
 import { loadInit } from '../src/factory/factory.ts';
 import { patchToBlob } from '../src/validation/validate.ts';
-import { PluginEngineHost, fetchInstanceState, patchFromInstance } from '../src/engine/pluginEngineHost.ts';
+import { PluginEngineHost, fetchInstanceState, morphFromInstance, patchFromInstance } from '../src/engine/pluginEngineHost.ts';
 import type { InstanceMessage, PluginBridge, UiMessage } from '../src/engine/pluginBridge.ts';
 import type { OutsideChange } from '../src/engine/engineHost.ts';
 
@@ -139,9 +139,78 @@ test('there is no audio tap in the window: the instance renders the sound', () =
   assert.equal(host.output.sampleRate, 0);
 });
 
-test('Capture is not available in the Plugin yet', async () => {
+test('Capture asks the instance, which freezes the blend on its audio thread, and resolves with the Patch it made', async () => {
+  const { bridge, sent, say } = fakeBridge();
+  const host = new PluginEngineHost(bridge);
+  const pending = host.capture();
+  assert.deepEqual(sent, [{ t: 'capture' }]);
+  const bytes = Uint8Array.from([1, 2, 3, 250, 251]);
+  say({ t: 'captured', ok: true, patch: btoa(String.fromCharCode(...bytes)), side: 1, dropped: [2, 0, 0, 1] });
+  const got = await pending;
+  assert.deepEqual([...new Uint8Array(got.patch)], [...bytes]);
+  assert.equal(got.side, 1);
+  assert.deepEqual(got.dropped, [2, 0, 0, 1]);
+});
+
+test('a Capture the instance could not make (Morph not engaged, queue full) rejects', async () => {
+  const { bridge, say } = fakeBridge();
+  const pending = new PluginEngineHost(bridge).capture();
+  say({ t: 'captured', ok: false });
+  await assert.rejects(pending, /Capture/);
+});
+
+test('a second Capture while one is waiting is refused, and a stray answer is ignored', async () => {
+  const { bridge, say } = fakeBridge();
+  const host = new PluginEngineHost(bridge);
+  say({ t: 'captured', ok: true, patch: '', side: 0, dropped: [0, 0, 0, 0] });
+  const first = host.capture();
+  await assert.rejects(host.capture(), /Capture/);
+  say({ t: 'captured', ok: false });
+  await assert.rejects(first);
+});
+
+test('a Capture the instance never answers is given up on, and the next one can be asked', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const { bridge } = fakeBridge();
-  await assert.rejects(new PluginEngineHost(bridge).capture(), /Plugin/);
+  const host = new PluginEngineHost(bridge);
+  const pending = host.capture();
+  t.mock.timers.tick(5000);
+  await assert.rejects(pending, /Capture/);
+  void host.capture().catch(() => {});
+});
+
+test('the Morph the instance holds comes back as a restore only when engaged with a valid Patch B', () => {
+  const b = { ...init(), name: 'B side' };
+  const base = { json: null, macros: [0, 0, 0, 0], morphPosition: 0.4 };
+  assert.deepEqual(morphFromInstance({ ...base, morph: { engaged: false, json: JSON.stringify(b) } }), null);
+  assert.deepEqual(morphFromInstance({ ...base, morph: { engaged: true, json: null } }), null);
+  assert.deepEqual(morphFromInstance({ ...base, morph: { engaged: true, json: '{nope' } }), null);
+  const got = morphFromInstance({ ...base, morph: { engaged: true, json: JSON.stringify(b) } });
+  assert.equal(got?.b.name, 'B side');
+  assert.equal(got?.position, 0.4);
+});
+
+test('a Patch B kept as a Library entry is read as the Patch inside it', () => {
+  const entry = { id: 'x', patch: { ...init(), name: 'Inside' } };
+  const got = morphFromInstance({ morphPosition: 0, morph: { engaged: true, json: JSON.stringify(entry) } });
+  assert.equal(got?.b.name, 'Inside');
+});
+
+test('a Patch from the Plugin host that comes with a Morph reports it, with the position', () => {
+  const { bridge, say } = fakeBridge();
+  const host = new PluginEngineHost(bridge, init());
+  const seen: OutsideChange[] = [];
+  host.onOutsideChange((c) => seen.push(c));
+  const b = { ...init(), name: 'B side' };
+  say({ t: 'patch', json: null, macros: [0, 0, 0, 0], morph: { engaged: true, json: JSON.stringify(b) }, morphPosition: 0.25 });
+  say({ t: 'patch', json: null, macros: [0, 0, 0, 0], morph: { engaged: false, json: null }, morphPosition: 0 });
+  say({ t: 'patch', json: null, macros: [0, 0, 0, 0] });
+  assert.equal(seen.length, 3);
+  const [first, second, third] = seen as Array<Extract<OutsideChange, { kind: 'patch' }>>;
+  assert.equal(first!.morph?.b?.name, 'B side');
+  assert.equal(first!.morph?.position, 0.25);
+  assert.deepEqual(second!.morph, { b: null, position: 0 });
+  assert.equal(third!.morph, undefined);
 });
 
 test('fetching the instance state asks once and resolves with the answer', async () => {
@@ -149,8 +218,15 @@ test('fetching the instance state asks once and resolves with the answer', async
   const pending = fetchInstanceState(bridge);
   assert.deepEqual(sent, [{ t: 'hello' }]);
   say({ t: 'state', json: null, macros: [0.1, 0.2, 0.3, 0.4], morphPosition: 0.6 });
-  assert.deepEqual(await pending, { json: null, macros: [0.1, 0.2, 0.3, 0.4], morphPosition: 0.6, undo: null });
+  assert.deepEqual(await pending, { json: null, macros: [0.1, 0.2, 0.3, 0.4], morphPosition: 0.6, undo: null, morph: { engaged: false, json: null } });
   assert.equal(listening(), 0, 'it stops listening');
+});
+
+test('the Morph the instance holds is part of the state', async () => {
+  const { bridge, say } = fakeBridge();
+  const pending = fetchInstanceState(bridge);
+  say({ t: 'state', json: null, macros: [0, 0, 0, 0], morphPosition: 0.5, morph: { engaged: true, json: '{"b":1}' } });
+  assert.deepEqual((await pending).morph, { engaged: true, json: '{"b":1}' });
 });
 
 test('the instance state becomes the first Patch, with the Macro positions the Plugin host holds', () => {

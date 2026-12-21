@@ -104,7 +104,7 @@
     drawerOpen: boolean;
     modWheel: { readonly value: number; onchange: (value: number) => void };
     keysTo: KeysTo;
-    /** In the Plugin's window: no Prompt bar or sheet (no Generation yet), no Morph (not carried over the bridge yet), no tempo lock. */
+    /** In the Plugin's window: no Prompt bar or sheet (no Generation yet), no tempo lock; the Morph block stays, with B from the Library only. */
     plugin?: boolean;
   } = $props();
 
@@ -152,9 +152,9 @@
     <div class="plate"><Visualizations tap={host.output} size="large" /></div>
   </div>
   <div class="row">
-    {#if !plugin}
     <div class="plate">
       <MorphBlock
+        {plugin}
         {morph}
         patchName={patchState.patch.name}
         {items}
@@ -176,7 +176,6 @@
         onlearn={(on) => onlearn(on ? MORPH_TARGET : null)}
       />
     </div>
-    {/if}
     <div class="plate">
       <h3>{t(m.pattern_title)}</h3>
       <PatternTab strip tempoLockable={!plugin} {host} {store} patch={patchState.patch} tempo={patchState.tempo} tempoLock={patchState.tempoLock} latch={patchState.latch} {snapshot} readOnly={patchState.morphLocked} />

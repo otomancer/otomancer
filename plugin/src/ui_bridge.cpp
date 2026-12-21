@@ -62,6 +62,20 @@ bool decodeBase64(std::string_view text, std::vector<uint8_t>& out) {
   return true;
 }
 
+std::string encodeBase64(const uint8_t* p, size_t n) {
+  static const char kDigits[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  std::string out;
+  out.reserve((n + 2) / 3 * 4);
+  for (size_t i = 0; i < n; i += 3) {
+    const uint32_t v = static_cast<uint32_t>(p[i]) << 16 | (i + 1 < n ? static_cast<uint32_t>(p[i + 1]) << 8 : 0u) | (i + 2 < n ? p[i + 2] : 0u);
+    out += kDigits[v >> 18 & 63];
+    out += kDigits[v >> 12 & 63];
+    out += i + 1 < n ? kDigits[v >> 6 & 63] : '=';
+    out += i + 2 < n ? kDigits[v & 63] : '=';
+  }
+  return out;
+}
+
 constexpr size_t kChunk = 1u << 20;       // a Library answer's lines are about this long
 constexpr size_t kPerPoll = 2u << 20;     // and this much of them leaves per poll
 constexpr size_t kMaxUndoBytes = 16u << 20;  // the most undo text the instance keeps
@@ -79,6 +93,14 @@ UiBridge::UiBridge(Instrument& instrument, Hooks hooks) : instrument_(instrument
 }
 
 UiBridge::~UiBridge() = default;
+
+void UiBridge::addMorph(Value& message) const {
+  Value morph = choc::value::createObject("");
+  morph.addMember("engaged", instrument_.morphEngaged());
+  const std::string json = instrument_.patchJson(1);
+  morph.addMember("json", json.empty() ? Value() : Value(json));
+  message.addMember("morph", morph);
+}
 
 void UiBridge::libraryReply(int id, bool ok) {
   Value m = object("libraryResult");
@@ -191,6 +213,7 @@ void UiBridge::drain(ParamMoved moved, Released released, void* context) {
       case Command::ModWheel: instrument_.modWheel(c.value); break;
       case Command::Transport: instrument_.transport(c.a != 0); break;
       case Command::Latch: instrument_.setLatch(c.a != 0); break;
+      case Command::Capture: instrument_.captureNow(); break;
       case Command::EngineParam: instrument_.setEngineParam(c.a, static_cast<float>(c.value)); break;
       case Command::Param:
         instrument_.setParam(static_cast<uint32_t>(c.a), c.value);
@@ -220,6 +243,8 @@ void UiBridge::fromUi(std::string_view text) {
         uiParam_[i] = kNone;
       }
       seenStatus_ = Status();
+      Instrument::Frozen stale;
+      while (instrument_.takeCapture(stale)) {}  // an answer the last window never took is not this one's
       Value state = object("state");
       const std::string json = instrument_.patchJson(0);
       state.addMember("json", json.empty() ? Value() : Value(json));
@@ -227,6 +252,7 @@ void UiBridge::fromUi(std::string_view text) {
       for (int i = 0; i < 4; ++i) macros.addArrayElement(seenParam_[i]);
       state.addMember("macros", macros);
       state.addMember("morphPosition", seenParam_[4]);
+      addMorph(state);
       if (!undo_.empty()) state.addMember("undo", undo_);
       outbox_.push_back(line(state));
     } else if (type == "noteOn") {
@@ -260,6 +286,15 @@ void UiBridge::fromUi(std::string_view text) {
       // An engine parameter the editor moved (its number in the Patch schema): it sounds at once. The Patch itself reaches the
       // instance, for the project, with the `loadPatch` that ends the edit.
       if (integer(v, "id", 0, 4095, n) && member(v, "value", d)) push({Command::EngineParam, n, d});
+    } else if (type == "capture") {
+      // The audio thread freezes the blend; the answer is `captured`, from `poll`.
+      if (push({Command::Capture, 0, 0.0})) {
+        if (hooks_.requestFlush) hooks_.requestFlush();
+      } else {
+        Value m = object("captured");
+        m.addMember("ok", false);
+        outbox_.push_back(line(m));
+      }
     } else if (type == "undo") {
       if (v.hasObjectMember("data") && v["data"].isString() && v["data"].getString().size() <= kMaxUndoBytes) undo_ = std::string(v["data"].getString());
     } else if (type == "gestureEnd") {
@@ -314,6 +349,21 @@ std::vector<std::string> UiBridge::poll() {
     Value macros = choc::value::createEmptyArray();
     for (int i = 0; i < 4; ++i) macros.addArrayElement(instrument_.param(static_cast<uint32_t>(i)));
     m.addMember("macros", macros);
+    m.addMember("morphPosition", instrument_.param(kParamMorphPosition));
+    addMorph(m);
+    out.push_back(line(m));
+  }
+  Instrument::Frozen frozen;
+  if (instrument_.takeCapture(frozen)) {
+    Value m = object("captured");
+    m.addMember("ok", frozen.ok);
+    if (frozen.ok) {
+      m.addMember("patch", encodeBase64(reinterpret_cast<const uint8_t*>(&frozen.blob), sizeof(frozen.blob)));
+      m.addMember("side", frozen.side);
+      Value dropped = choc::value::createEmptyArray();
+      for (int i = 0; i < 4; ++i) dropped.addArrayElement(frozen.dropped[i]);
+      m.addMember("dropped", dropped);
+    }
     out.push_back(line(m));
   }
   const uint32_t tail = tail_.load(std::memory_order_acquire);

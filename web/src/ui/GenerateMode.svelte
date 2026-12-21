@@ -94,7 +94,7 @@
     oncancelgeneration: () => void;
     /** Opens Settings › Providers. */
     onsettings: () => void;
-    /** The Plugin's window: no Generation thread or Prompt (they come with Generation), no Morph tab, and the computer keyboard is the Plugin host's. */
+    /** The Plugin's window: no Generation thread or Prompt (they come with Generation), and the computer keyboard is the Plugin host's. */
     plugin?: boolean;
     /** Where the computer keyboard goes; the Plugin's window ignores it. */
     keysTo?: 'notes' | 'typing' | null;
@@ -148,11 +148,9 @@
     <div class="tabs" role="tablist">
       <button type="button" role="tab" data-testid="tab-edit" aria-selected={tab === 'edit'} onclick={() => (tab = 'edit')}>{t(m.edit_tab)}</button>
       <button type="button" role="tab" data-testid="tab-pattern" aria-selected={tab === 'pattern'} onclick={() => (tab = 'pattern')}>{t(m.pattern_tab)}</button>
-      {#if !plugin}
       <button type="button" role="tab" data-testid="tab-morph" aria-selected={tab === 'morph'} onclick={() => (tab = 'morph')}>{t(m.morph_tab)}</button>
-      {/if}
     </div>
-    {#if morph.engaged && !plugin}
+    {#if morph.engaged}
       <MorphBanner canCapture={morph.b !== null} busy={morph.busy} oncapture={onmorphcapture} onleave={onmorphleave} />
     {/if}
     <div class="macro-row">

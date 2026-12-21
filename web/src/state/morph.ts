@@ -61,6 +61,8 @@ export interface Morph {
   leave(): Promise<void>;
   /** Freezes the blend into a `capture` Library entry, makes it the current Patch and leaves Morph. `null`: nothing was captured, see `state.error`. */
   capture(): Promise<CaptureOutcome | null>;
+  /** The instance already holds this Morph (a project reopened, a state loaded by the Plugin host): shown and locked, nothing sent. `null`: not engaged. */
+  restore(restored: { readonly a: MorphSource; readonly b: MorphSource; readonly position: number } | null): void;
   /** The engine restarted: send B, the engagement and the position again. */
   resync(): void;
 }
@@ -73,6 +75,9 @@ const parentOf = (s: MorphSource): ParentProvenance => ({
   ...(s.provenance.refinements && s.provenance.refinements.length > 0 ? { refinements: s.provenance.refinements } : {}),
   ...(s.provenance.explanation ? { explanation: s.provenance.explanation } : {}),
 });
+
+/** A side of a Morph known only by its Patch (a restored Morph): labelled by the Patch's name, with no Library id or Provenance. */
+export const sourceOfPatch = (patch: PatchJson): MorphSource => ({ id: null, name: patch.name, patch, provenance: {} });
 
 export function createMorph(deps: MorphDeps): Morph {
   const { host, store, definition } = deps;
@@ -183,6 +188,16 @@ export function createMorph(deps: MorphDeps): Morph {
       });
       end({ patch: result.patch, keepBaseline: false });
       return { item, dropped: result.dropped };
+    },
+    restore(restored) {
+      if (restored === null) {
+        store.setMorphLocked(false);
+        set({ ...idle });
+        return;
+      }
+      store.setMorphLocked(true);
+      const position = Math.min(1, Math.max(0, Number.isFinite(restored.position) ? restored.position : 0));
+      set({ ...idle, engaged: true, a: restored.a, b: restored.b, position, summary: summarizeMorph(definition, restored.a.patch, restored.b.patch) });
     },
     resync() {
       if (!state.engaged || !state.b) return;

@@ -145,6 +145,39 @@ bool Instrument::setMorphEngaged(bool engaged) {
   return true;
 }
 
+bool Instrument::morphEngaged() const {
+  const std::lock_guard<std::mutex> lock(stateMutex_);
+  return morphEngaged_;
+}
+
+void Instrument::captureNow() {
+  const uint32_t seq = captureSeq_.load(std::memory_order_relaxed);
+  captureSeq_.store(seq + 1, std::memory_order_relaxed);  // odd: being written
+  std::atomic_thread_fence(std::memory_order_release);
+  frozen_.ok = false;
+  if (activated_ && engine_.morphEngaged()) {
+    // Without audio running the glide to the position has not moved: the blend is taken where the parameter says.
+    engine_.morphPosition(static_cast<float>(param(kParamMorphPosition)), true);
+    if (engine_.capture() >= 0) {
+      frozen_.ok = true;
+      frozen_.side = engine_.morphSide();
+      std::memcpy(&frozen_.blob, engine_.captureBuffer(), sizeof(frozen_.blob));
+      for (int i = 0; i < 4; ++i) frozen_.dropped[i] = engine_.captureDropped(i);
+    }
+  }
+  captureSeq_.store(seq + 2, std::memory_order_release);
+}
+
+bool Instrument::takeCapture(Frozen& out) {
+  const uint32_t seq = captureSeq_.load(std::memory_order_acquire);
+  if (seq == capturesTaken_ || (seq & 1u)) return false;
+  out = frozen_;
+  std::atomic_thread_fence(std::memory_order_acquire);
+  if (captureSeq_.load(std::memory_order_relaxed) != seq) return false;  // written again meanwhile: the next poll takes it
+  capturesTaken_ = seq;
+  return true;
+}
+
 std::string Instrument::patchJson(int slot) const {
   const std::lock_guard<std::mutex> lock(stateMutex_);
   return slot == 0 || slot == 1 ? state_[slot].json : std::string();

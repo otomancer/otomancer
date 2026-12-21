@@ -5,7 +5,7 @@ import { mount } from 'svelte';
 import App from './App.svelte';
 import { loadInit } from './factory/factory.ts';
 import { webviewBridge } from './engine/pluginBridge.ts';
-import { PluginEngineHost, fetchInstanceState, patchFromInstance } from './engine/pluginEngineHost.ts';
+import { PluginEngineHost, fetchInstanceState, morphFromInstance, patchFromInstance } from './engine/pluginEngineHost.ts';
 import { bindVerticalDrag } from './engine/verticalDrag.ts';
 import { bindKeyboardCapture } from './engine/pluginKeyboard.ts';
 import { openPluginLibrary } from './library/plugin-storage.ts';
@@ -25,6 +25,6 @@ async function open(): Promise<void> {
   host.adopt(initial); // the instance has it, with its own JSON
   // The Library is on disk, shared by every instance (ADR 0004); the favourite Factory Patches are read before the app starts.
   const library = await openPluginLibrary(bridge);
-  mount(App, { target: document.getElementById('app')!, props: { host, plugin: { initial, library, undo: state.undo } } });
+  mount(App, { target: document.getElementById('app')!, props: { host, plugin: { initial, library, undo: state.undo, morph: morphFromInstance(state) } } });
 }
 void open();

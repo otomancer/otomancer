@@ -30,7 +30,7 @@
   import { createMidiInput } from './state/midiInput.ts';
   import type { MidiNotice } from './state/midiInput.ts';
   import { MORPH_TARGET, defaultBindings } from './state/midiBindings.ts';
-  import { createMorph } from './state/morph.ts';
+  import { createMorph, sourceOfPatch } from './state/morph.ts';
   import type { MorphSource, MorphState } from './state/morph.ts';
   import { createToasts } from './state/toasts.ts';
   import { createLevelling } from './loudness/meter.ts';
@@ -84,7 +84,7 @@
   // `plugin` is set only by the Plugin's window (docs/plugin-window.md): the app opens in Perform mode with the Patch the instance
   // holds, and Prompt, Generation and the Settings (providers, keys) stay hidden. Without it this is the web app, unchanged.
   // `library` is the Library the Plugin keeps on disk for every instance (ADR 0004), with `save`, which writes an export where the user can find it.
-  let { host, plugin }: { host: EngineHost; plugin?: { readonly initial: PatchJson; readonly library: PluginLibrary; readonly undo: string | null } } = $props();
+  let { host, plugin }: { host: EngineHost; plugin?: { readonly initial: PatchJson; readonly library: PluginLibrary; readonly undo: string | null; readonly morph: { readonly b: PatchJson; readonly position: number } | null } } = $props();
   // svelte-ignore state_referenced_locally: the Plugin options never change for the life of the app
   const inPlugin = plugin !== undefined;
 
@@ -336,6 +336,11 @@
   // Morph (docs/ui.md, Morph tab): the app owns A, B and the position; the core blends.
   // svelte-ignore state_referenced_locally: the host never changes for the life of the app
   const morph = createMorph({ host, store, definition, addCapture: (entry) => library.addEntry(entry) });
+  // A project reopened mid-Morph: the instance holds A, B, the engagement and the position, so nothing is sent (docs/plugin-window.md).
+  // svelte-ignore state_referenced_locally: the Plugin options never change for the life of the app
+  if (plugin?.morph) {
+    morph.restore({ a: sourceOfPatch(store.state.patch), b: sourceOfPatch(plugin.morph.b), position: plugin.morph.position });
+  }
   let morphState = $state<MorphState>(morph.state);
   const morphEngaged = () => morph.state.engaged;
   /** Loading another Patch is refused while Morph is engaged. Returns true when the caller must stop. */
@@ -652,7 +657,7 @@
     let wasReady = host.snapshot.status === 'ready';
     const unsubscribeResync = host.subscribe((s) => {
       const ready = s.status === 'ready';
-      if (ready && !wasReady) morph.resync();
+      if (ready && !wasReady && !inPlugin) morph.resync(); // the Plugin's instance holds the Morph, whatever the window does
       wasReady = ready;
     });
     const unsubscribeLibrary = library.subscribe((s) => (libraryState = s));

@@ -62,6 +62,34 @@ std::string loadPatchLine(int slot, const std::string& json, const char* const n
   return choc::json::toString(m);
 }
 
+std::vector<uint8_t> unbase64(const std::string& text) {
+  std::vector<uint8_t> out;
+  uint32_t acc = 0;
+  int bits = 0;
+  for (char c : text) {
+    const char* digits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    const char* at = c == '=' ? nullptr : std::strchr(digits, c);
+    if (!at) continue;
+    acc = acc << 6 | static_cast<uint32_t>(at - digits);
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out.push_back(static_cast<uint8_t>(acc >> bits));
+    }
+  }
+  return out;
+}
+
+// A loadPatch line for `slot` with `blob` and `json`.
+std::string loadBlobLine(int slot, const schema::PatchBlob& blob, const std::string& json) {
+  choc::value::Value m = choc::value::createObject("");
+  m.addMember("t", "loadPatch");
+  m.addMember("slot", slot);
+  m.addMember("blob", base64(reinterpret_cast<const uint8_t*>(&blob), sizeof(blob)));
+  m.addMember("json", json);
+  return choc::json::toString(m);
+}
+
 choc::value::Value parse(const std::string& line) { return choc::json::parse(line); }
 bool is(const std::string& line, const char* type) {
   const auto v = parse(line);
@@ -100,6 +128,46 @@ static void testHelloAnswersWithTheStateOfAFreshInstance() {
   CHECK(s["json"].isVoid());  // no Patch of its own: the default Patch plays
   CHECK(s["macros"].size() == 4 && s["macros"][0].getWithDefault<double>(-1) == 0.0);
   CHECK(s["morphPosition"].getWithDefault<double>(-1) == 0.0);
+}
+
+static void testHelloTellsTheMorphTheInstanceHolds() {
+  Host h;
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  auto states = ofType(h.uiBridge()->poll(), "state");
+  CHECK(states.size() == 1 && states[0]["morph"]["engaged"].getWithDefault<bool>(true) == false && states[0]["morph"]["json"].isVoid());
+  schema::PatchBlob b;
+  schema::setDefaults(b);
+  h.uiBridge()->fromUi(loadBlobLine(1, b, "{\"name\":\"B side\"}"));
+  CHECK(h.instrument()->setMorphEngaged(true));
+  h.instrument()->setParam(4, 0.35);
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  states = ofType(h.uiBridge()->poll(), "state");
+  CHECK(states.size() == 1);
+  if (states.size() != 1) return;
+  CHECK(states[0]["morph"]["engaged"].getWithDefault<bool>(false));
+  CHECK(std::string(states[0]["morph"]["json"].getString()) == "{\"name\":\"B side\"}");
+  CHECK_NEAR(states[0]["morphPosition"].getWithDefault<double>(-1), 0.35, 1e-9);
+}
+
+static void testAProjectStateLoadedMeanwhileReachesTheWindowWithItsMorph() {
+  Host source;
+  schema::PatchBlob b;
+  schema::setDefaults(b);
+  source.uiBridge()->fromUi(loadBlobLine(1, b, "{\"name\":\"B side\"}"));
+  CHECK(source.instrument()->setMorphEngaged(true));
+  source.instrument()->setParam(4, 0.6);
+  std::vector<uint8_t> state;
+  CHECK(source.saveState(state));
+  Host h;
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->poll();
+  CHECK(h.loadState(state));
+  const auto patches = ofType(h.uiBridge()->poll(), "patch");
+  CHECK(patches.size() == 1);
+  if (patches.size() != 1) return;
+  CHECK(patches[0]["morph"]["engaged"].getWithDefault<bool>(false));
+  CHECK(std::string(patches[0]["morph"]["json"].getString()) == "{\"name\":\"B side\"}");
+  CHECK_NEAR(patches[0]["morphPosition"].getWithDefault<double>(-1), 0.6, 1e-9);
 }
 
 static void testHelloAnswersWithThePatchAndMacroPositionsTheInstanceHolds() {
@@ -375,6 +443,90 @@ static void testWindowCommandsNeverAllocateOnTheAudioThread() {
   const long before = g_allocations;
   for (int i = 0; i < 8; ++i) h.block(nullptr, 0, static_cast<uint64_t>(i) * 512, 512, l, r);
   CHECK(g_allocations == before);
+}
+
+// Capture (docs/plugin-window.md, Morph): the audio thread freezes the blend, the window is told by `captured`.
+static void testCaptureFreezesTheBlendAtTheMorphPositionAndTheWindowIsToldOnce() {
+  Host h;
+  schema::PatchBlob a, b;
+  schema::setDefaults(a);
+  schema::setDefaults(b);
+  a.engine.oscA_level = 0.8f;
+  b.engine.oscA_level = 0.0f;
+  h.uiBridge()->fromUi(loadBlobLine(0, a, "{\"name\":\"A side\"}"));
+  h.uiBridge()->fromUi(loadBlobLine(1, b, "{\"name\":\"B side\"}"));
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->poll();
+  h.uiBridge()->fromUi("{\"t\":\"morphEngage\"}");
+  h.uiBridge()->fromUi("{\"t\":\"morphPosition\",\"value\":0.25}");
+  h.uiBridge()->fromUi("{\"t\":\"capture\"}");
+  CHECK(ofType(h.uiBridge()->poll(), "captured").empty());  // the audio thread has not run yet
+  h.render({}, 512, 512);
+  auto answers = ofType(h.uiBridge()->poll(), "captured");
+  CHECK(answers.size() == 1);
+  if (answers.size() != 1) return;
+  CHECK(answers[0]["ok"].getWithDefault<bool>(false));
+  const std::vector<uint8_t> bytes = unbase64(std::string(answers[0]["patch"].getString()));
+  CHECK(bytes.size() == sizeof(schema::PatchBlob));
+  if (bytes.size() != sizeof(schema::PatchBlob)) return;
+  schema::PatchBlob frozen;
+  std::memcpy(&frozen, bytes.data(), sizeof(frozen));
+  CHECK_NEAR(frozen.engine.oscA_level, 0.6, 1e-3);  // a quarter of the way from 0.8 to 0
+  CHECK(answers[0]["side"].getWithDefault<int>(-1) == 0);
+  CHECK(answers[0]["dropped"].size() == 4);
+  CHECK(ofType(h.uiBridge()->poll(), "captured").empty());  // told once
+}
+
+static void testCaptureAtTheMorphPositionEvenWhileTheHostIsNotProcessing() {
+  Host h;
+  schema::PatchBlob a, b;
+  schema::setDefaults(a);
+  schema::setDefaults(b);
+  a.engine.oscA_level = 0.8f;
+  b.engine.oscA_level = 0.0f;
+  h.uiBridge()->fromUi(loadBlobLine(0, a, "{}"));
+  h.uiBridge()->fromUi(loadBlobLine(1, b, "{}"));
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->poll();
+  h.uiBridge()->fromUi("{\"t\":\"morphEngage\"}");
+  h.uiBridge()->fromUi("{\"t\":\"morphPosition\",\"value\":0.5}");
+  h.uiBridge()->fromUi("{\"t\":\"capture\"}");
+  h.flush(nullptr, 0);  // no audio ran: the glide to the position has not moved
+  const auto answers = ofType(h.uiBridge()->poll(), "captured");
+  CHECK(answers.size() == 1);
+  if (answers.size() != 1) return;
+  const std::vector<uint8_t> bytes = unbase64(std::string(answers[0]["patch"].getString()));
+  schema::PatchBlob frozen;
+  CHECK(bytes.size() == sizeof(frozen));
+  if (bytes.size() != sizeof(frozen)) return;
+  std::memcpy(&frozen, bytes.data(), sizeof(frozen));
+  CHECK_NEAR(frozen.engine.oscA_level, 0.4, 1e-3);
+}
+
+static void testCaptureWithoutAnEngagedMorphIsAnsweredAsNothingCaptured() {
+  Host h;
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->poll();
+  h.uiBridge()->fromUi("{\"t\":\"capture\"}");
+  h.render({}, 512, 512);
+  const auto answers = ofType(h.uiBridge()->poll(), "captured");
+  CHECK(answers.size() == 1 && answers[0]["ok"].getWithDefault<bool>(true) == false);
+}
+
+static void testCaptureDoesNotAllocateOnTheAudioThread() {
+  Host h;
+  schema::PatchBlob b;
+  schema::setDefaults(b);
+  h.uiBridge()->fromUi(loadBlobLine(1, b, "{}"));
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->fromUi("{\"t\":\"morphEngage\"}");
+  float l[512], r[512];
+  for (int i = 0; i < 4; ++i) h.block(nullptr, 0, 0, 512, l, r);
+  h.uiBridge()->fromUi("{\"t\":\"capture\"}");
+  const long before = g_allocations;
+  h.block(nullptr, 0, 2048, 512, l, r);
+  CHECK(g_allocations == before);
+  CHECK(ofType(h.uiBridge()->poll(), "captured").size() == 1);
 }
 
 static void testAFullQueueDropsCommandsInsteadOfBlocking() {
@@ -694,6 +846,8 @@ int main() {
   testClosingTheWindowStopsWatchingTheLibrary();
 #endif
   testHelloAnswersWithTheStateOfAFreshInstance();
+  testHelloTellsTheMorphTheInstanceHolds();
+  testAProjectStateLoadedMeanwhileReachesTheWindowWithItsMorph();
   testHelloAnswersWithThePatchAndMacroPositionsTheInstanceHolds();
   testNotesFromTheWindowSoundAndStopThroughTheAudioThread();
   testTheWindowMovesAMacroAndTheHostRecordsItAsOneGesture();
@@ -713,6 +867,10 @@ int main() {
   testAChangeFromTheWindowMarksTheProjectAsChanged();
   testTheStatusReportsVoicesAndThePatternWhileNotesSound();
   testWindowCommandsNeverAllocateOnTheAudioThread();
+  testCaptureFreezesTheBlendAtTheMorphPositionAndTheWindowIsToldOnce();
+  testCaptureAtTheMorphPositionEvenWhileTheHostIsNotProcessing();
+  testCaptureWithoutAnEngagedMorphIsAnsweredAsNothingCaptured();
+  testCaptureDoesNotAllocateOnTheAudioThread();
   testAFullQueueDropsCommandsInsteadOfBlocking();
   testAParameterEditedInTheWindowReachesTheEngineThroughTheAudioThread();
   testTheUndoStackSurvivesClosingAndReopeningTheWindow();

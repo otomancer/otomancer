@@ -189,3 +189,28 @@ test('Leave without a B just ends Morph', async () => {
   assert.equal(store.state.morphLocked, false);
   assert.deepEqual(calls, []);
 });
+
+test('restore puts an engaged Morph back without sending anything to the engine, and locks the editor', () => {
+  const { calls, store, morph } = setup();
+  const a = source(null, named('A side'));
+  const b = source(null, named('B side', (p) => (p.engine.filter.cutoff = 900)));
+  morph.restore({ a, b, position: 0.4 });
+  assert.equal(morph.state.engaged, true);
+  assert.equal(morph.state.b?.name, 'B side');
+  assert.equal(morph.state.position, 0.4);
+  assert.notEqual(morph.state.summary, null);
+  assert.equal(store.state.morphLocked, true);
+  assert.deepEqual(calls, []);
+  morph.restore(null);
+  assert.equal(morph.state.engaged, false);
+  assert.equal(store.state.morphLocked, false);
+  assert.deepEqual(calls, []);
+});
+
+test('a restored Morph captures with both parents named', async () => {
+  const { added, morph } = setup(blended);
+  morph.restore({ a: source(null, named('A side')), b: source(null, named('B side')), position: 0.4 });
+  await morph.capture();
+  assert.equal(added[0]!.provenance.capture?.position, 0.4);
+  assert.deepEqual(added[0]!.provenance.capture?.parents.map((p) => p.name), ['A side', 'B side']);
+});

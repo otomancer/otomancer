@@ -32,6 +32,7 @@
     pickerOpen = $bindable(),
     midi = null,
     onlearn = () => {},
+    plugin = false,
   }: {
     morph: MorphState;
     /** The current Patch's name: what A will be. */
@@ -56,6 +57,8 @@
     pickerOpen: boolean;
     midi?: { readonly cc: number | null; readonly learning: boolean; readonly ghost: number | null } | null;
     onlearn?: (on: boolean) => void;
+    /** The Plugin's window has no Generation: B comes from the Library only. */
+    plugin?: boolean;
   } = $props();
 
   let query = $state('');
@@ -152,11 +155,13 @@
         <h3>{t(m.morph_picker_title)}</h3>
         <button type="button" data-testid="morph-picker-close" onclick={() => (pickerOpen = false)}>{t(m.morph_picker_close)}</button>
       </header>
+      {#if !plugin}
       <form onsubmit={(e) => (e.preventDefault(), describe())}>
         <input type="text" data-testid="morph-describe" aria-label={t(m.morph_picker_describe)} placeholder={t(m.morph_picker_describe)} bind:value={draft.describeB} />
         <button type="submit" data-testid="morph-generate" disabled={!canGenerate || draft.describeB.trim() === ''}>{t(m.composer_generate_b)}</button>
       </form>
-      {#if generationOff !== null}
+      {/if}
+      {#if generationOff !== null && !plugin}
         <p class="off" data-testid="morph-off-reason">
           {generationOff === 'nokey' ? t(m.composer_nokey) : t(m.composer_nomodel)}
           <button type="button" onclick={onsettings}>{generationOff === 'nokey' ? t(m.nokey_add) : t(m.nomodel_choose)}</button>

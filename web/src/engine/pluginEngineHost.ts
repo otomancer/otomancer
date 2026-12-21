@@ -4,13 +4,15 @@ import { validatePatch } from '../validation/validate.ts';
 import type { AudioTap, EngineHost, EngineSnapshot, OutsideChange } from './engineHost.ts';
 import { noPattern } from './protocol.ts';
 import type { CaptureResult, PatchSlot } from './protocol.ts';
-import type { InstanceMessage, PluginBridge } from './pluginBridge.ts';
+import type { InstanceMessage, InstanceMorph, PluginBridge } from './pluginBridge.ts';
 
 /** What the instance says when the window opens. */
 export interface InstanceState {
   readonly json: string | null;
   readonly macros: readonly number[];
   readonly morphPosition: number;
+  /** The Morph the instance holds: engaged or not, and its Patch B as saved (null when it has none). */
+  readonly morph: InstanceMorph;
   /** The undo stack the last window left, as the text it made; null for a new instance. */
   readonly undo: string | null;
 }
@@ -21,7 +23,7 @@ export function fetchInstanceState(bridge: PluginBridge): Promise<InstanceState>
     const off = bridge.onMessage((m) => {
       if (m.t !== 'state') return;
       off();
-      resolve({ json: m.json, macros: m.macros, morphPosition: m.morphPosition, undo: m.undo ?? null });
+      resolve({ json: m.json, macros: m.macros, morphPosition: m.morphPosition, undo: m.undo ?? null, morph: m.morph ?? { engaged: false, json: null } });
     });
     bridge.send({ t: 'hello' });
   });
@@ -43,7 +45,7 @@ const withoutPositions = (patch: PatchJson): string => JSON.stringify({ ...patch
  * The Patch the UI starts from: the instance's (checked, as every incoming Patch is), or `fallback` while it has none or
  * its JSON is damaged; either way with the Macro positions the Plugin host holds, which win over the Patch's own.
  */
-export function patchFromInstance(state: Omit<InstanceState, 'undo'>, fallback: PatchJson): PatchJson {
+export function patchFromInstance(state: Pick<InstanceState, 'json' | 'macros' | 'morphPosition'>, fallback: PatchJson): PatchJson {
   let patch = fallback;
   if (state.json !== null) {
     try {
@@ -55,6 +57,26 @@ export function patchFromInstance(state: Omit<InstanceState, 'undo'>, fallback: 
   }
   return { ...patch, macros: patch.macros.map((m: { value: number }, i: number) => ({ ...m, value: state.macros[i] ?? m.value })) };
 }
+
+/** The Patch B of an engaged Morph, checked as every incoming Patch is; null when Morph is not engaged or B is missing or damaged. */
+function morphB(morph: InstanceMorph | undefined): PatchJson | null {
+  if (!morph?.engaged || morph.json === null) return null;
+  try {
+    const checked = validatePatch(definition, patchOf(JSON.parse(morph.json)), 'import');
+    return checked.ok ? checked.patch : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The engaged Morph a project reopens with: its Patch B and the position. */
+export function morphFromInstance(state: Pick<InstanceState, 'morphPosition' | 'morph'>): { readonly b: PatchJson; readonly position: number } | null {
+  const b = morphB(state.morph);
+  return b ? { b, position: state.morphPosition } : null;
+}
+
+/** How long a Capture waits for the instance's answer. */
+const CAPTURE_TIMEOUT_MS = 5000;
 
 const noTap: AudioTap = {
   waveformLength: 2048,
@@ -83,6 +105,7 @@ export class PluginEngineHost implements EngineHost {
   readonly output: AudioTap = noTap;
   #held: PatchJson | null = null;
   #moved = false;
+  #capturing: { resolve: (r: CaptureResult) => void; reject: (e: Error) => void; timer: ReturnType<typeof setTimeout> } | null = null;
   readonly #fallback: PatchJson | null;
 
   /** `fallback` is the Patch shown when the instance holds none of its own (it plays the default Patch). */
@@ -193,8 +216,15 @@ export class PluginEngineHost implements EngineHost {
     this.#moved = false;
     this.#bridge.send({ t: 'gestureEnd' });
   }
+  /** The instance freezes the blend where the audio thread is, and answers with `captured`. One at a time. */
   capture(): Promise<CaptureResult> {
-    return Promise.reject(new Error('Capture is not available in the Plugin yet'));
+    if (this.#capturing) return Promise.reject(new Error('Capture is already under way'));
+    return new Promise((resolve, reject) => {
+      // A Plugin host that neither processes nor flushes never lets the instance answer: do not wait for ever.
+      const timer = setTimeout(() => this.#answerCapture(null), CAPTURE_TIMEOUT_MS);
+      this.#capturing = { resolve, reject, timer };
+      this.#bridge.send({ t: 'capture' });
+    });
   }
 
   #receive(m: InstanceMessage): void {
@@ -210,7 +240,12 @@ export class PluginEngineHost implements EngineHost {
         }
         const macros = m.macros;
         if (macros && Array.isArray(patch.macros)) patch = { ...patch, macros: patch.macros.map((x: { value: number }, i: number) => ({ ...x, value: macros[i] ?? x.value })) };
-        this.#emit({ kind: 'patch', patch });
+        let morph: { b: PatchJson | null; position: number } | undefined;
+        if (m.morph) {
+          const b = morphB(m.morph);
+          morph = { b, position: b ? (m.morphPosition ?? 0) : 0 };
+        }
+        this.#emit({ kind: 'patch', patch, ...(morph ? { morph } : {}) });
         return;
       }
       case 'macro':
@@ -222,9 +257,21 @@ export class PluginEngineHost implements EngineHost {
       case 'status':
         this.#set({ ...this.#snapshot, activeVoices: m.activeVoices, peak: m.peak, pattern: m.pattern });
         return;
+      case 'captured':
+        this.#answerCapture(m.ok && typeof m.patch === 'string' ? { patch: Uint8Array.from(atob(m.patch), (c) => c.charCodeAt(0)).buffer, side: m.side === 1 ? 1 : 0, dropped: m.dropped ?? [0, 0, 0, 0] } : null);
+        return;
       case 'state':
         return; // the answer to `hello`, read by fetchInstanceState
     }
+  }
+  /** Settles the Capture that is waiting (if any): with `result`, or as failed for null. */
+  #answerCapture(result: CaptureResult | null): void {
+    const waiting = this.#capturing;
+    this.#capturing = null;
+    if (!waiting) return;
+    clearTimeout(waiting.timer);
+    if (result) waiting.resolve(result);
+    else waiting.reject(new Error('Capture failed: Morph is not engaged or the Plugin did not answer'));
   }
   #emit(change: OutsideChange): void {
     for (const l of [...this.#outside]) l(change);

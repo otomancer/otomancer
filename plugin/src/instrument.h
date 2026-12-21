@@ -50,6 +50,7 @@ class Instrument {
   bool loadPatchBlob(const void* blob, size_t bytes) { return setPatch(0, blob, bytes, {}, nullptr); }
   // Morph is engaged at the position parameter's value; false while there is no Patch B.
   bool setMorphEngaged(bool engaged);
+  bool morphEngaged() const;  // as the project holds it: engaged, with a Patch B
   std::string patchJson(int slot) const;
   std::string macroName(int index) const;  // "" for the generic "Macro n"
   // The state as bytes: a header, the six parameter values, then each slot's blob, JSON and Macro names. Latch is not saved.
@@ -76,6 +77,18 @@ class Instrument {
   void modWheel(double value);   // 0..1
   void transport(bool play);     // Pattern Play and Stop: only the player's gesture starts a Pattern
   void setLatch(bool on);
+  // Capture (docs/plugin-window.md, Morph): freezes the Morph's blend into an ordinary Patch. The Engine is the audio thread's, so the
+  // window asks for it there: `captureNow` (audio thread, or the host's parameter flush; never allocates or waits) takes the blend at
+  // the Morph position parameter's value, as it stands when the host is not processing too, and `takeCapture` (main thread) hands the
+  // answer over once. `ok` is false when Morph was not engaged.
+  struct Frozen {
+    bool ok = false;
+    int side = 0;  // the side whose discrete settings the blend took: 0 A, 1 B
+    int dropped[4] = {};
+    llmsynth::schema::PatchBlob blob;
+  };
+  void captureNow();
+  bool takeCapture(Frozen& out);
   // An engine parameter by its number in the Patch schema, as the window's editor moves it. Audio thread; ignored for an unknown number.
   void setEngineParam(int id, float value);
   void reset();  // the host's reset: no notes, pedal up, bend and wheel centred
@@ -127,6 +140,9 @@ class Instrument {
   bool morphEngaged_ = false;
   bool slotDirty_[2] = {true, true};  // the slot's Patch changed since the Engine took it (both, until the first apply)
   std::atomic<uint32_t> revision_{0};
+  Frozen frozen_;                         // written by captureNow between two moves of captureSeq_ (odd while it writes)
+  std::atomic<uint32_t> captureSeq_{0};
+  uint32_t capturesTaken_ = 0;            // main thread: the sequence number takeCapture last handed over
   std::atomic<int> voices_{0};
   std::atomic<int> pattern_{0};  // running | playing << 1 | (step + 1) << 2
   std::atomic<float> peak_{0.0f};

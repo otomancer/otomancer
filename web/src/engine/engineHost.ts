@@ -38,8 +38,11 @@ export interface AudioTap {
  * or a MIDI CC reaches the instance with no UI. The web host never reports any.
  */
 export type OutsideChange =
-  /** The current Patch (A) was replaced; the app validates it. */
-  | { readonly kind: 'patch'; readonly patch: PatchJson }
+  /**
+   * The current Patch (A) was replaced; the app validates it. `morph`, when the instance says what its Morph is now (the Plugin
+   * host loaded a state): `b` is Patch B while Morph is engaged, null when it is not.
+   */
+  | { readonly kind: 'patch'; readonly patch: PatchJson; readonly morph?: { readonly b: PatchJson | null; readonly position: number } }
   /** A Macro position, 0..1. */
   | { readonly kind: 'macro'; readonly index: number; readonly value: number }
   /** The Morph position, 0..1. */

@@ -5,20 +5,27 @@
 import type { Definition } from '@otomancer/schema';
 import type { EngineHost } from '../engine/engineHost.ts';
 import { validatePatch } from '../validation/validate.ts';
+import { sourceOfPatch } from './morph.ts';
 import type { Morph } from './morph.ts';
 import type { PatchStore } from './patchStore.ts';
 
 /** Applies each outside change to the store and Morph. Returns the unbind function. */
 export function bindOutsideChanges(
   host: Pick<EngineHost, 'onOutsideChange'>,
-  parts: { readonly store: Pick<PatchStore, 'loadPatch' | 'setMacroPosition'>; readonly morph: Pick<Morph, 'setPosition'>; readonly definition: Definition },
+  parts: { readonly store: Pick<PatchStore, 'loadPatch' | 'setMacroPosition' | 'state'>; readonly morph: Pick<Morph, 'setPosition' | 'restore' | 'state'>; readonly definition: Definition },
 ): () => void {
   const { store, morph, definition } = parts;
   return host.onOutsideChange((change) => {
     switch (change.kind) {
       case 'patch': {
         const checked = validatePatch(definition, change.patch, 'import');
-        if (checked.ok) store.loadPatch(checked.patch, { outside: true });
+        if (!checked.ok) return;
+        // A state that says what its Morph is replaces the Morph in progress: unlocked for the Patch to load, locked again after it.
+        if (change.morph && morph.state.engaged) morph.restore(null);
+        store.loadPatch(checked.patch, { outside: true });
+        if (change.morph?.b) {
+          morph.restore({ a: sourceOfPatch(store.state.patch), b: sourceOfPatch(change.morph.b), position: change.morph.position });
+        }
         return;
       }
       case 'macro':

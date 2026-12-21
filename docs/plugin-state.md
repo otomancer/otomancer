@@ -5,7 +5,7 @@ What a Plugin instance saves in the Plugin host's project, and how it comes back
 ## What is saved
 
 - Patch A and Patch B, each as the binary blob the core plays (any `schemaVersion` it accepts; an older, shorter blob is saved as it came and loaded with `llm_load_patch_sized`'s rules, the defaults filling the new fields), as its JSON (name and Provenance, kept byte for byte and never read by the native side), and the four Macro names. Copies, not references to the Library: a project opens the same on a machine with no Library. No blob means the default Patch (A) or no Patch B.
-- The Morph state: engaged, and the position, which is the Morph position host parameter.
+- The Morph state: engaged, and the position, which is the Morph position host parameter. A reopened project shows its Morph engaged in the window ([Plugin window](plugin-window.md#morph)).
 - The Macro positions, which are the Macro host parameters, and the Output volume.
 - Not saved: Latch, held notes, the pedal, the Plugin host's transport.
 
