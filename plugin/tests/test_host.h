@@ -35,14 +35,16 @@ struct Audio {
 class Host {
  public:
   // `paramsRescan`: whether this host offers the params extension (and so can be told a parameter's name changed).
-  explicit Host(double sampleRate = 48000.0, uint32_t maxFrames = 8192, bool paramsRescan = true)
-      : sampleRate_(sampleRate), paramsRescan_(paramsRescan) {
+  // `activate`: false leaves the Plugin created and initialised but not activated, as a host that loads the state first does.
+  explicit Host(double sampleRate = 48000.0, uint32_t maxFrames = 8192, bool paramsRescan = true, bool activate = true)
+      : sampleRate_(sampleRate), maxFrames_(maxFrames), paramsRescan_(paramsRescan) {
     hostParams_ = {rescan, clear, requestFlush};
     host_ = {CLAP_VERSION, this, "test host", "test", "", "0", getHostExtension, nullptr, nullptr, nullptr};
     otomancer_entry_init("");
     factory_ = static_cast<const clap_plugin_factory*>(otomancer_entry_get_factory(CLAP_PLUGIN_FACTORY_ID));
     plugin_ = factory_->create_plugin(factory_, &host_, otomancer::kPluginId);
-    ok_ = plugin_ && plugin_->init(plugin_) && plugin_->activate(plugin_, sampleRate, 1, maxFrames) && plugin_->start_processing(plugin_);
+    ok_ = plugin_ && plugin_->init(plugin_);
+    if (activate) ok_ = ok_ && this->activate();
     events_ = {this, size, get};
     out_ = {this, tryPush};
   }
@@ -58,6 +60,40 @@ class Host {
   Host& operator=(const Host&) = delete;
 
   bool ok() const { return ok_; }
+  bool activate() { return plugin_->activate(plugin_, sampleRate_, 1, maxFrames_) && plugin_->start_processing(plugin_); }
+  void deactivate() {
+    plugin_->stop_processing(plugin_);
+    plugin_->deactivate(plugin_);
+  }
+
+  // The state extension: the bytes the Plugin saves, and loading bytes back. `chunk` caps what one stream call moves (a host
+  // may hand over a few bytes at a time); the stream is read until it returns 0.
+  const clap_plugin_state* stateExt() const {
+    return static_cast<const clap_plugin_state*>(plugin_->get_extension(plugin_, CLAP_EXT_STATE));
+  }
+  bool saveState(std::vector<uint8_t>& bytes, uint32_t chunk = 1u << 20) {
+    struct Out { std::vector<uint8_t>* bytes; uint32_t chunk; } o{&bytes, chunk};
+    bytes.clear();
+    clap_ostream stream = {&o, [](const clap_ostream* s, const void* buffer, uint64_t size) -> int64_t {
+                             Out* out = static_cast<Out*>(s->ctx);
+                             const uint64_t n = std::min<uint64_t>(size, out->chunk);
+                             const uint8_t* b = static_cast<const uint8_t*>(buffer);
+                             out->bytes->insert(out->bytes->end(), b, b + n);
+                             return static_cast<int64_t>(n);
+                           }};
+    return stateExt()->save(plugin_, &stream);
+  }
+  bool loadState(const std::vector<uint8_t>& bytes, uint32_t chunk = 1u << 20) {
+    struct In { const std::vector<uint8_t>* bytes; size_t at; uint32_t chunk; } in{&bytes, 0, chunk};
+    clap_istream stream = {&in, [](const clap_istream* s, void* buffer, uint64_t size) -> int64_t {
+                             In* i = static_cast<In*>(s->ctx);
+                             const uint64_t n = std::min<uint64_t>(std::min<uint64_t>(size, i->chunk), i->bytes->size() - i->at);
+                             std::memcpy(buffer, i->bytes->data() + i->at, n);
+                             i->at += n;
+                             return static_cast<int64_t>(n);
+                           }};
+    return stateExt()->load(plugin_, &stream);
+  }
   const clap_plugin* plugin() const { return plugin_; }
   // The Patch's Macro names, as the main thread learns them (stage 1 will call this when a Patch loads).
   void setMacroNames(const char* const names[4]) { otomancer::setMacroNames(plugin_, names); }
@@ -184,6 +220,7 @@ class Host {
   }
 
   double sampleRate_;
+  uint32_t maxFrames_;
   clap_host host_;
   const clap_plugin_factory* factory_ = nullptr;
   const clap_plugin* plugin_ = nullptr;

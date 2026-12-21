@@ -2,11 +2,17 @@
 // length over one core Engine. One Instrument per Plugin instance: the C ABI of the core is a single global engine and
 // cannot serve several instances in one process, so the Plugin uses the Engine class directly.
 //
-// Real-time rules: every method except the constructor, activate() and loadPatchBlob() is allocation-free and lock-free.
+// Real-time rules: the audio thread (render, notes, MIDI, setParam, applyPendingState) never allocates and never waits for a lock.
+// The main thread's setPatch, setMorphEngaged, loadState, saveState and activate may allocate and take the state lock; what
+// they change reaches the Engine at the next applyPendingState (render starts with it) or at activate.
 #pragma once
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <mutex>
+#include <string>
+#include <string_view>
+#include <vector>
 
 #include "engine.h"
 
@@ -33,8 +39,26 @@ class Instrument {
   // the nearest supported rate: free of crashes and of non-finite samples, but at the wrong pitch. False only for a rate that is not a positive number.
   bool activate(double sampleRate);
 
-  // The default Patch is what a new Instrument plays. A Patch blob of the current layout, as the core's schema generates it.
-  bool loadPatchBlob(const void* blob, size_t bytes);
+  // The state of the project (ADR 0003, 0005): the Instrument owns Patch A and Patch B (slots 0 and 1) as the binary blob the
+  // core plays and as the JSON the UI uses, Morph (engaged, position) and the Macro positions. The default Patch is what a
+  // new Instrument plays. Main thread; each returns false and changes nothing when it refuses.
+  //
+  // setPatch: `blob` is a Patch blob of the current schemaVersion or of an older one (shorter; the core fills the defaults for
+  // the fields appended since). `json` is kept byte for byte and never read here. `macroNames` (four names, or null) are the
+  // names the Plugin shows for the Macros, from the Patch A's JSON that the caller has read.
+  bool setPatch(int slot, const void* blob, size_t bytes, std::string_view json, const char* const macroNames[4]);
+  bool loadPatchBlob(const void* blob, size_t bytes) { return setPatch(0, blob, bytes, {}, nullptr); }
+  // Morph is engaged at the position parameter's value; false while there is no Patch B.
+  bool setMorphEngaged(bool engaged);
+  std::string patchJson(int slot) const;
+  std::string macroName(int index) const;  // "" for the generic "Macro n"
+  // The state as bytes: a header, the six parameter values, then each slot's blob, JSON and Macro names. Latch is not saved.
+  // loadState refuses damaged bytes without changing anything; bytes appended by a later version of the state are ignored.
+  std::vector<uint8_t> saveState() const;
+  bool loadState(const void* bytes, size_t size);
+  // Brings the Engine to what setPatch and loadState last stored. Audio thread (or main while not processing): never blocks;
+  // when the main thread is in the middle of a change it waits for the next call.
+  void applyPendingState();
   void seed(uint32_t seed);  // fixes the generator behind a Pattern's probability and random order (tests, offline renders)
 
   // Notes. The sustain pedal holds the note-offs it receives while it is down.
@@ -64,11 +88,23 @@ class Instrument {
   llmsynth::Engine& engine() { return engine_; }
 
  private:
+  struct PatchState {
+    std::vector<uint8_t> blob;  // empty: the default Patch
+    std::string json;
+    std::string macroNames[4];
+  };
   void releasePedal();
   void applyParam(uint32_t id);
+  void applyState();  // state_ into the Engine; stateMutex_ held, or no other thread running
   bool activated_ = false;  // the Engine is initialised: before that a parameter is only stored, and activate() applies it
 
   llmsynth::Engine engine_;
+  mutable std::mutex stateMutex_;  // guards state_ and morphEngaged_ between the main thread and the audio thread's apply
+  PatchState state_[2];
+  bool morphEngaged_ = false;
+  bool slotDirty_[2] = {true, true};  // the slot's Patch changed since the Engine took it (both, until the first apply)
+  std::atomic<bool> pending_{false};  // state_ changed since the Engine took it
+  bool snapGain_ = false;             // the next apply sets the output volume without a ramp (a state was loaded)
   bool sustain_ = false;
   bool pedalHeld_[128] = {};  // note-offs held back by the pedal
   std::atomic<double> params_[kParamCount];

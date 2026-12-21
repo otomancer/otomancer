@@ -65,6 +65,13 @@ double maxDiff(const Audio& a, const Audio& b) {
   for (size_t i = 0; i < a.left.size(); ++i) d = std::fmax(d, std::fmax(std::fabs(a.left[i] - b.left[i]), std::fabs(a.right[i] - b.right[i])));
   return d;
 }
+// As maxDiff, from a frame on: a live instance moves to its output volume over 10 ms, a restored one starts there.
+double maxDiffFrom(const Audio& a, const Audio& b, size_t from) {
+  if (a.left.size() != b.left.size()) return 1e9;
+  double d = 0.0;
+  for (size_t i = from; i < a.left.size(); ++i) d = std::fmax(d, std::fmax(std::fabs(a.left[i] - b.left[i]), std::fabs(a.right[i] - b.right[i])));
+  return d;
+}
 int zeroCrossings(const std::vector<float>& v, size_t from, size_t to) {
   int n = 0;
   for (size_t i = from + 1; i < to; ++i) n += (v[i - 1] < 0.0f) != (v[i] < 0.0f);
@@ -570,6 +577,182 @@ static void testParameterEventsAndOutputEventsNeverAllocate() {
   CHECK(g_allocations == start);
 }
 
+// ---- project state (ADR 0003) ---------------------------------------------------------------------------------------
+namespace {
+const char* const kJsonA = "{ \"name\": \"Lunar \xC3\xA8 Squirrels\",\n  \"provenance\": {\"prompt\": \"a \\\"dusty\\\" pad\"} }  ";
+const char* const kJsonB = "{\"name\":\"B\"}";
+
+schema::PatchBlob otherPatch() {
+  schema::PatchBlob p = defaultPatch();
+  p.engine.filter_cutoff = 900.0f;
+  p.engine.oscA_octave = 1;
+  return p;
+}
+
+// An instrument holding what a project would: Patch A and B with their JSON and names, Morph engaged, positions moved.
+void fillProject(Host& h) {
+  otomancer::Instrument* in = h.instrument();
+  const schema::PatchBlob a = macroPatch(), b = otherPatch();
+  const char* names[4] = {"Squirrel chatter", "", "Moon", "Dust"};
+  CHECK(in->setPatch(0, &a, sizeof(a), kJsonA, names));
+  CHECK(in->setPatch(1, &b, sizeof(b), kJsonB, nullptr));
+  in->setParam(kMacro1, 0.4);
+  in->setParam(kMacro3, 0.9);
+  in->setParam(kMorphPosition, 0.35);
+  in->setParam(kOutputVolume, -4.5);
+  CHECK(in->setMorphEngaged(true));
+}
+const std::vector<Event> kPhrase = {on(0, 57), on(3000, 64), off(30000, 57), on(31000, 60)};
+}  // namespace
+
+static void testAReopenedProjectSoundsTheSameAndKeepsItsPatchesJsonAndParameters() {
+  const size_t n = 48000;
+  Host original;
+  fillProject(original);
+  std::vector<uint8_t> state;
+  CHECK(original.saveState(state) && !state.empty());
+
+  Host reopened;  // a new instance, as on another machine: nothing but the bytes
+  CHECK(reopened.loadState(state));
+  CHECK(maxDiffFrom(original.render(kPhrase, n, 256), reopened.render(kPhrase, n, 128), 600) == 0.0);
+  CHECK(reopened.instrument()->engine().morphEngaged());
+  otomancer::Instrument* in = reopened.instrument();
+  CHECK(in->patchJson(0) == kJsonA && in->patchJson(1) == kJsonB);  // the JSON travels untouched
+  double v = 0.0;
+  const double want[6] = {0.4, 0.0, 0.9, 0.0, 0.35, -4.5};
+  for (clap_id id = 0; id < 6; ++id) CHECK(reopened.params()->get_value(reopened.plugin(), id, &v) && v == want[id]);
+  // the Macro names follow the Patch where the host can rename
+  clap_param_info info;
+  CHECK(reopened.params()->get_info(reopened.plugin(), 0, &info) && std::strcmp(info.name, "Squirrel chatter") == 0);
+  CHECK(reopened.params()->get_info(reopened.plugin(), 1, &info) && std::strcmp(info.name, "Macro 2") == 0);
+  CHECK(reopened.params()->get_info(reopened.plugin(), 3, &info) && std::strcmp(info.name, "Dust") == 0);
+  // and the state is the same bytes again: saving is deterministic
+  std::vector<uint8_t> again;
+  CHECK(reopened.saveState(again) && again == state);
+  // a host that moves the bytes a few at a time gets the same
+  std::vector<uint8_t> small;
+  CHECK(original.saveState(small, 7) && small == state);
+  Host slow;
+  CHECK(slow.loadState(state, 5));
+  CHECK(slow.instrument()->patchJson(0) == kJsonA);
+}
+
+static void testAFreshInstanceSavesTheDefaultAndRestoresIt() {
+  Host fresh;
+  std::vector<uint8_t> state;
+  CHECK(fresh.saveState(state));
+  Host other;
+  fillProject(other);
+  CHECK(other.loadState(state));  // loading over a configured instance replaces it
+  CHECK(maxDiff(fresh.render(kPhrase, 24000, 256), other.render(kPhrase, 24000, 256)) == 0.0);
+  CHECK(other.instrument()->patchJson(0).empty() && !other.instrument()->engine().morphEngaged());
+}
+
+static void testStateLoadedBeforeActivationAndKeptAcrossReactivation() {
+  Host original;
+  fillProject(original);
+  std::vector<uint8_t> state;
+  CHECK(original.saveState(state));
+  const Audio want = original.render(kPhrase, 24000, 256);
+  Host late(48000.0, 8192, true, false);  // the host loads the state, then activates
+  CHECK(late.loadState(state));
+  CHECK(late.activate());
+  CHECK(maxDiffFrom(want, late.render(kPhrase, 24000, 256), 600) == 0.0);
+  // a new activation (the host changed something) rebuilds the Engine: the project stays
+  late.deactivate();
+  CHECK(late.activate());
+  CHECK(maxDiffFrom(want, late.render(kPhrase, 24000, 256), 600) == 0.0);
+  std::vector<uint8_t> again;
+  CHECK(late.saveState(again) && again == state);
+}
+
+static void testStateWithoutAPatchBKeepsMorphOffAndANewerStateStillLoads() {
+  Host a;
+  const schema::PatchBlob p = macroPatch();
+  CHECK(a.instrument()->setPatch(0, &p, sizeof(p), "{}", nullptr));
+  CHECK(!a.instrument()->setMorphEngaged(true));  // no Patch B: nothing to blend
+  std::vector<uint8_t> state;
+  CHECK(a.saveState(state));
+  // fields appended by a later version of the state are ignored, and the version number may be higher
+  std::vector<uint8_t> newer = state;
+  newer[4] = 9;
+  for (int i = 0; i < 40; ++i) newer.push_back(static_cast<uint8_t>(i));
+  Host b;
+  CHECK(b.loadState(newer));
+  CHECK(!b.instrument()->engine().morphEngaged());
+  CHECK(maxDiff(a.render(kPhrase, 24000, 256), b.render(kPhrase, 24000, 256)) == 0.0);
+}
+
+static void testAStateThatIsDamagedIsRefusedAndChangesNothing() {
+  Host good;
+  fillProject(good);
+  std::vector<uint8_t> state;
+  CHECK(good.saveState(state));
+  Host h;
+  const schema::PatchBlob mine = otherPatch();
+  CHECK(h.instrument()->setPatch(0, &mine, sizeof(mine), "{\"mine\":1}", nullptr));
+  std::vector<uint8_t> before;
+  CHECK(h.saveState(before));
+  auto refused = [&](const std::vector<uint8_t>& bytes) {
+    std::vector<uint8_t> after;
+    return !h.loadState(bytes) && h.saveState(after) && after == before;
+  };
+  CHECK(refused({}));
+  CHECK(refused({'O', 'T', 'M'}));
+  for (size_t cut = 0; cut < state.size(); ++cut) {  // every proper prefix is damaged
+    if (!refused(std::vector<uint8_t>(state.begin(), state.begin() + static_cast<long>(cut)))) {
+      CHECK(false);
+      break;
+    }
+  }
+  std::vector<uint8_t> wrongMagic = state;
+  wrongMagic[0] = 'X';
+  CHECK(refused(wrongMagic));
+  std::vector<uint8_t> noVersion = state;
+  noVersion[4] = noVersion[5] = noVersion[6] = noVersion[7] = 0;
+  CHECK(refused(noVersion));
+  // a Patch blob that is not a Patch of this schema: the first blob's length is at 4 (magic) + 4 + 4 + 48 (six doubles)
+  const size_t lenAt = 4 + 4 + 4 + 48;
+  std::vector<uint8_t> shortBlob = state;
+  shortBlob[lenAt] -= 4;
+  CHECK(refused(shortBlob));
+  std::vector<uint8_t> hugeLength = state;
+  hugeLength[lenAt + 3] = 0x7F;
+  CHECK(refused(hugeLength));
+  std::vector<uint8_t> nanParam = state;
+  for (int i = 0; i < 8; ++i) nanParam[12 + static_cast<size_t>(i)] = 0xFF;  // Macro 1 is a NaN
+  CHECK(refused(nanParam));
+}
+
+static void testLoadingAStateWhileProcessingTakesEffectWithoutAllocatingOnTheAudioThread() {
+  Host original;
+  fillProject(original);
+  std::vector<uint8_t> state;
+  CHECK(original.saveState(state));
+  Host h;
+  std::vector<float> l(256), r(256);
+  h.block(nullptr, 0, 0, 256, l.data(), r.data());
+  CHECK(h.loadState(state));  // while the Plugin is active: applied by the audio thread at the next block
+  const long start = g_allocations;
+  h.block(kPhrase.data(), kPhrase.size(), 0, 256, l.data(), r.data());
+  CHECK(g_allocations == start);
+  CHECK(h.instrument()->engine().morphEngaged());
+  CHECK(rms(l, 0, 256) > 0.0);
+}
+
+static void testAPatchBlobIsAcceptedOnlyWhenTheCoreAcceptsIt() {
+  Host h;
+  const schema::PatchBlob p = macroPatch();
+  CHECK(!h.instrument()->setPatch(0, &p, sizeof(p) - 4, "", nullptr));  // shorter than its own schemaVersion
+  CHECK(!h.instrument()->setPatch(2, &p, sizeof(p), "", nullptr));      // there are two slots
+  std::vector<unsigned char> big(sizeof(p) + 8, 0);
+  CHECK(!h.instrument()->setPatch(0, big.data(), big.size(), "", nullptr));
+  schema::PatchBlob newer = p;
+  newer.schemaVersion = schema::kSchemaVersion + 1;
+  CHECK(!h.instrument()->setPatch(0, &newer, sizeof(newer), "", nullptr));
+  CHECK(h.instrument()->setPatch(0, &p, sizeof(p), "", nullptr));
+}
+
 int main() {
   testIdentityIsTheOneOfADR0006();
   testThePluginTakesNotesAndReturnsStereoAudioOnly();
@@ -595,5 +778,12 @@ int main() {
   testTheMorphPositionMovesAnEngagedMorphAndLeavesItEngaged();
   testMacroNamesFollowThePatchWhereTheHostCanRename();
   testParameterEventsAndOutputEventsNeverAllocate();
+  testAReopenedProjectSoundsTheSameAndKeepsItsPatchesJsonAndParameters();
+  testAFreshInstanceSavesTheDefaultAndRestoresIt();
+  testStateLoadedBeforeActivationAndKeptAcrossReactivation();
+  testStateWithoutAPatchBKeepsMorphOffAndANewerStateStillLoads();
+  testAStateThatIsDamagedIsRefusedAndChangesNothing();
+  testLoadingAStateWhileProcessingTakesEffectWithoutAllocatingOnTheAudioThread();
+  testAPatchBlobIsAcceptedOnlyWhenTheCoreAcceptsIt();
   return finish();
 }

@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <cmath>
 #include <iterator>
+#include <string>
+#include <vector>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -165,6 +167,7 @@ void closeStillGestures(Plugin* s, const clap_output_events* out) {
 // Parameter changes while the Plugin is not processing; the host calls this on the main thread, with no audio.
 void paramsFlush(const clap_plugin* p, const clap_input_events* in, const clap_output_events*) {
   Plugin* s = self(p);
+  s->instrument->applyPendingState();
   const uint32_t n = in ? in->size(in) : 0;
   for (uint32_t i = 0; i < n; ++i) {
     const clap_event_header* h = in->get(in, i);
@@ -176,6 +179,40 @@ void paramsFlush(const clap_plugin* p, const clap_input_events* in, const clap_o
 }
 
 const clap_plugin_params kParams = {paramsCount, paramsGetInfo, paramsGetValue, paramsValueToText, paramsTextToValue, paramsFlush};
+
+// --- state: the Instrument's bytes (docs/plugin-state.md) ---
+// The host may hand over or take the bytes in pieces: read until the stream ends, write until everything is taken.
+constexpr size_t kMaxStateBytes = 64u << 20;
+bool stateSave(const clap_plugin* p, const clap_ostream* stream) {
+  const std::vector<uint8_t> bytes = self(p)->instrument->saveState();
+  size_t done = 0;
+  while (done < bytes.size()) {
+    const int64_t n = stream->write(stream, bytes.data() + done, bytes.size() - done);
+    if (n <= 0) return false;
+    done += static_cast<size_t>(n);
+  }
+  return true;
+}
+bool stateLoad(const clap_plugin* p, const clap_istream* stream) {
+  Plugin* s = self(p);
+  std::vector<uint8_t> bytes;
+  uint8_t chunk[4096];
+  for (;;) {
+    const int64_t n = stream->read(stream, chunk, sizeof(chunk));
+    if (n < 0) return false;
+    if (n == 0) break;
+    if (static_cast<size_t>(n) > sizeof(chunk)) return false;  // a stream may not return more than was asked
+    bytes.insert(bytes.end(), chunk, chunk + n);
+    if (bytes.size() > kMaxStateBytes) return false;
+  }
+  if (!s->instrument->loadState(bytes.data(), bytes.size())) return false;
+  const std::string names[4] = {s->instrument->macroName(0), s->instrument->macroName(1), s->instrument->macroName(2), s->instrument->macroName(3)};
+  const char* const raw[4] = {names[0].c_str(), names[1].c_str(), names[2].c_str(), names[3].c_str()};
+  setMacroNames(p, raw);
+  if (s->hostParams) s->hostParams->rescan(s->host, CLAP_PARAM_RESCAN_VALUES);  // the parameter values moved with the state
+  return true;
+}
+const clap_plugin_state kState = {stateSave, stateLoad};
 
 // --- plugin ---
 bool init(const clap_plugin* p) {
@@ -265,6 +302,7 @@ clap_process_status process(const clap_plugin* p, const clap_process* proc) {
   float* left = proc->audio_outputs[0].data32[0];
   float* right = proc->audio_outputs[0].data32[1];
 
+  s->instrument->applyPendingState();  // a state loaded meanwhile is in before the first event
   applyTransport(s, proc->transport, frames);
   closeStillGestures(s, proc->out_events);
 
@@ -288,6 +326,7 @@ const void* getExtension(const clap_plugin*, const char* id) {
   if (!std::strcmp(id, CLAP_EXT_AUDIO_PORTS)) return &kAudioPorts;
   if (!std::strcmp(id, CLAP_EXT_NOTE_PORTS)) return &kNotePorts;
   if (!std::strcmp(id, CLAP_EXT_PARAMS)) return &kParams;
+  if (!std::strcmp(id, CLAP_EXT_STATE)) return &kState;
   return nullptr;
 }
 

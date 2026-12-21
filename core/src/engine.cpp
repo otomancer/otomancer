@@ -287,11 +287,16 @@ void Engine::snapMacros() {
   refreshEffective();
 }
 
-void Engine::setMacro(int index, float value) {
+void Engine::setMacro(int index, float value, bool immediate) {
   if (index < 0 || index >= schema::kMacroCount || value != value) return;
   macroTarget_[index] = clampFloat(value, schema::kMacroValueMin, schema::kMacroValueMax, 0.0f);
   patch_.macros[index].value = macroTarget_[index];
   patchB_.macros[index].value = macroTarget_[index];  // one position moves both sides
+  if (immediate) {
+    macroPosition_[index] = macroTarget_[index];
+    refreshEffective();
+    return;
+  }
   macroTicks_ = kMacroSmoothTicks;  // every position still on its way is re-aimed over the full time
 }
 

@@ -39,6 +39,6 @@ echo "clap-validator: $assets/Otomancer.clap"
 summary=$(clap-validator validate --hide-output "$assets/Otomancer.clap" 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tail -n 1)
 echo "$summary"
 case "$summary" in *" 0 failed"*) ;; *) echo "check-plugin: clap-validator reported failures" >&2; exit 1 ;; esac
-# Every test must pass or be skipped (the Plugin has no state yet): a failure exits non-zero.
+# Every test must pass or be skipped: a failure exits non-zero.
 echo "pluginval $pluginval_version, strictness 10: $assets/Otomancer.vst3"
 "$tools/$pluginval_bin" --validate-in-process --skip-gui-tests --strictness-level 10 "$assets/Otomancer.vst3" 2>&1 | tail -n 1

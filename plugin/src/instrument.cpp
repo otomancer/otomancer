@@ -1,5 +1,7 @@
 #include "instrument.h"
 
+#include "blob_load.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -24,10 +26,15 @@ Instrument::Instrument() {
   static_assert(std::atomic<double>::is_always_lock_free, "parameters are read from the main thread while the audio thread writes them");
 }
 
+namespace {
+double clampParam(uint32_t id, double value) {
+  return id == kParamOutputVolume ? std::clamp(value, kVolumeMinDb, kVolumeMaxDb) : std::clamp(value, 0.0, 1.0);
+}
+}  // namespace
+
 void Instrument::setParam(uint32_t id, double value) {
   if (id >= kParamCount || !std::isfinite(value)) return;
-  const double lo = id == kParamOutputVolume ? kVolumeMinDb : 0.0, hi = id == kParamOutputVolume ? kVolumeMaxDb : 1.0;
-  params_[id].store(std::clamp(value, lo, hi), std::memory_order_relaxed);
+  params_[id].store(clampParam(id, value), std::memory_order_relaxed);
   applyParam(id);
 }
 
@@ -52,17 +59,189 @@ bool Instrument::activate(double sampleRate) {
   for (uint32_t id = 0; id < kParamCount; ++id) applyParam(id);
   gain_ = gainTarget_;  // a fresh start has no ramp
   reset();
+  {
+    const std::lock_guard<std::mutex> lock(stateMutex_);  // the Engine was rebuilt: the project goes back in
+    slotDirty_[0] = slotDirty_[1] = true;
+    applyState();
+  }
   return true;
 }
 
-bool Instrument::loadPatchBlob(const void* blob, size_t bytes) {
-  if (bytes != static_cast<size_t>(llmsynth::schema::kPatchBlobSize)) return false;
-  std::memcpy(engine_.patchBuffer(0), blob, bytes);
-  if (!activated_ || engine_.loadPatch(0, static_cast<int>(bytes)) != 0) return false;
-  for (uint32_t id = kParamMacro1; id <= kParamMacro4; ++id) applyParam(id);  // the host's Macro positions, not the Patch's stored ones
+namespace {
+constexpr char kStateMagic[4] = {'O', 'T', 'M', 'S'};
+constexpr uint32_t kStateVersion = 1;
+constexpr size_t kMaxJsonBytes = 8u << 20, kMaxNameBytes = 4096;
+
+bool validBlob(const void* blob, size_t bytes) {
+  llmsynth::schema::PatchBlob scratch;
+  return bytes <= sizeof(llmsynth::schema::PatchBlob) &&
+         llmsynth::expandBlob(blob, static_cast<int>(bytes), llmsynth::schema::kBlobSizes, llmsynth::schema::kSchemaVersion, scratch);
+}
+void put32(std::vector<uint8_t>& out, uint32_t v) {
+  for (int i = 0; i < 4; ++i) out.push_back(static_cast<uint8_t>(v >> (8 * i)));
+}
+void putBytes(std::vector<uint8_t>& out, const void* p, size_t n) {
+  put32(out, static_cast<uint32_t>(n));
+  const uint8_t* b = static_cast<const uint8_t*>(p);
+  out.insert(out.end(), b, b + n);
+}
+struct Reader {
+  const uint8_t* p;
+  size_t left;
+  bool take(void* dst, size_t n) {
+    if (n > left) return false;
+    if (n) std::memcpy(dst, p, n);
+    p += n;
+    left -= n;
+    return true;
+  }
+  bool u32(uint32_t& v) {
+    uint8_t b[4];
+    if (!take(b, 4)) return false;
+    v = static_cast<uint32_t>(b[0]) | static_cast<uint32_t>(b[1]) << 8 | static_cast<uint32_t>(b[2]) << 16 | static_cast<uint32_t>(b[3]) << 24;
+    return true;
+  }
+  bool bytes(std::vector<uint8_t>& out, size_t cap) {
+    uint32_t n;
+    if (!u32(n) || n > cap || n > left) return false;
+    out.assign(p, p + n);
+    p += n;
+    left -= n;
+    return true;
+  }
+  bool string(std::string& out, size_t cap) {
+    uint32_t n;
+    if (!u32(n) || n > cap || n > left) return false;
+    out.assign(reinterpret_cast<const char*>(p), n);
+    p += n;
+    left -= n;
+    return true;
+  }
+};
+}  // namespace
+
+bool Instrument::setPatch(int slot, const void* blob, size_t bytes, std::string_view json, const char* const macroNames[4]) {
+  if (slot < 0 || slot > 1 || !blob || !validBlob(blob, bytes) || json.size() > kMaxJsonBytes) return false;
+  PatchState next;
+  next.blob.assign(static_cast<const uint8_t*>(blob), static_cast<const uint8_t*>(blob) + bytes);
+  next.json.assign(json);
+  for (int i = 0; i < 4; ++i)
+    if (macroNames && macroNames[i]) next.macroNames[i].assign(macroNames[i], strnlen(macroNames[i], kMaxNameBytes));
+  {
+    const std::lock_guard<std::mutex> lock(stateMutex_);
+    state_[slot] = std::move(next);
+    slotDirty_[slot] = true;
+    pending_.store(true, std::memory_order_release);
+  }
   return true;
 }
 
+bool Instrument::setMorphEngaged(bool engaged) {
+  const std::lock_guard<std::mutex> lock(stateMutex_);
+  if (engaged && state_[1].blob.empty()) return false;
+  morphEngaged_ = engaged;
+  pending_.store(true, std::memory_order_release);
+  return true;
+}
+
+std::string Instrument::patchJson(int slot) const {
+  const std::lock_guard<std::mutex> lock(stateMutex_);
+  return slot == 0 || slot == 1 ? state_[slot].json : std::string();
+}
+
+std::string Instrument::macroName(int index) const {
+  const std::lock_guard<std::mutex> lock(stateMutex_);
+  return index >= 0 && index < 4 ? state_[0].macroNames[index] : std::string();
+}
+
+// Layout (little-endian): "OTMS", u32 version, u32 flags (bit 0: Morph engaged), six float64 parameter values, then for each of
+// Patch A and B: u32 blob length and blob (0: the default Patch), u32 JSON length and JSON, four u32-length Macro names.
+std::vector<uint8_t> Instrument::saveState() const {
+  std::vector<uint8_t> out(kStateMagic, kStateMagic + 4);
+  const std::lock_guard<std::mutex> lock(stateMutex_);
+  put32(out, kStateVersion);
+  put32(out, morphEngaged_ ? 1u : 0u);
+  for (uint32_t id = 0; id < kParamCount; ++id) {
+    const double v = param(id);
+    uint64_t bits;
+    std::memcpy(&bits, &v, 8);
+    for (int i = 0; i < 8; ++i) out.push_back(static_cast<uint8_t>(bits >> (8 * i)));
+  }
+  for (const PatchState& p : state_) {
+    putBytes(out, p.blob.data(), p.blob.size());
+    putBytes(out, p.json.data(), p.json.size());
+    for (const std::string& n : p.macroNames) putBytes(out, n.data(), n.size());
+  }
+  return out;
+}
+
+bool Instrument::loadState(const void* bytes, size_t size) {
+  if (!bytes && size) return false;
+  Reader in{static_cast<const uint8_t*>(bytes), size};
+  char magic[4];
+  uint32_t version, flags;
+  if (!in.take(magic, 4) || std::memcmp(magic, kStateMagic, 4) != 0 || !in.u32(version) || version < 1 || !in.u32(flags)) return false;
+  double values[kParamCount];
+  for (double& v : values) {
+    uint8_t b[8];
+    uint64_t bits = 0;
+    if (!in.take(b, 8)) return false;
+    for (int i = 0; i < 8; ++i) bits |= static_cast<uint64_t>(b[i]) << (8 * i);
+    std::memcpy(&v, &bits, 8);
+    if (!std::isfinite(v)) return false;
+  }
+  PatchState next[2];
+  for (PatchState& p : next) {
+    if (!in.bytes(p.blob, sizeof(llmsynth::schema::PatchBlob)) || (!p.blob.empty() && !validBlob(p.blob.data(), p.blob.size()))) return false;
+    if (!in.string(p.json, kMaxJsonBytes)) return false;
+    for (std::string& n : p.macroNames)
+      if (!in.string(n, kMaxNameBytes)) return false;
+  }
+  const std::lock_guard<std::mutex> lock(stateMutex_);
+  for (uint32_t id = 0; id < kParamCount; ++id) params_[id].store(clampParam(id, values[id]), std::memory_order_relaxed);
+  state_[0] = std::move(next[0]);
+  state_[1] = std::move(next[1]);
+  slotDirty_[0] = slotDirty_[1] = true;
+  morphEngaged_ = (flags & 1u) != 0 && !state_[1].blob.empty();
+  snapGain_ = true;
+  pending_.store(true, std::memory_order_release);
+  return true;
+}
+
+void Instrument::applyPendingState() {
+  if (!pending_.load(std::memory_order_acquire)) return;
+  std::unique_lock<std::mutex> lock(stateMutex_, std::try_to_lock);
+  if (lock.owns_lock()) applyState();
+}
+
+void Instrument::applyState() {
+  if (!activated_) return;  // activate() brings it in
+  pending_.store(false, std::memory_order_relaxed);
+  engine_.morphLeave();
+  for (int slot = 0; slot < 2; ++slot) {
+    const std::vector<uint8_t>& blob = state_[slot].blob;
+    if (!slotDirty_[slot]) continue;
+    slotDirty_[slot] = false;
+    if (blob.empty() && slot == 1) continue;  // the Engine has no way to forget a Patch B; Morph stays off
+    if (blob.empty()) {
+      llmsynth::schema::PatchBlob defaults;
+      llmsynth::schema::setDefaults(defaults);
+      std::memcpy(engine_.patchBuffer(0), &defaults, sizeof(defaults));
+      engine_.loadPatch(0, static_cast<int>(sizeof(defaults)));
+    } else {
+      std::memcpy(engine_.patchBuffer(slot), blob.data(), blob.size());
+      engine_.loadPatch(slot, static_cast<int>(blob.size()));
+    }
+  }
+  // The host's Macro positions, not the Patch's stored ones, from the first sample.
+  for (uint32_t id = kParamMacro1; id <= kParamMacro4; ++id) engine_.setMacro(static_cast<int>(id), static_cast<float>(param(id)), true);
+  if (morphEngaged_ && engine_.morphEngage() == 0) engine_.morphPosition(static_cast<float>(param(kParamMorphPosition)), true);
+  if (snapGain_) {
+    snapGain_ = false;
+    applyParam(kParamOutputVolume);
+    gain_ = gainTarget_;
+  }
+}
 void Instrument::seed(uint32_t seed) { engine_.seed(seed); }
 
 void Instrument::noteOn(int note, int velocity) {
@@ -142,6 +321,7 @@ void Instrument::setClock(double tempoBpm, double beatPosition, bool running) {
 void Instrument::useInternalClock() { engine_.useInternalClock(); }
 
 void Instrument::render(float* left, float* right, int frames) {
+  applyPendingState();
   while (frames > 0) {
     const int n = std::min(frames, llmsynth::kMaxBlockFrames);
     engine_.process(left, right, n);
