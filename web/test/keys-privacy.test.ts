@@ -14,6 +14,7 @@ import { createOpenAiAdapter } from '../src/llm/openai.ts';
 import { createCompatibleAdapter } from '../src/llm/compatible.ts';
 import { newEndpoint } from '../src/providers/endpoints.ts';
 import { createMockAdapter, streamScript } from '../src/llm/mock.ts';
+import { indexedDbStorage } from '../src/library/idb-storage.ts';
 import { openDb } from '../src/library/idb.ts';
 import { GLASS_RAIN } from './support/glassRain.ts';
 import { definition } from '@otomancer/schema';
@@ -31,7 +32,7 @@ async function setup() {
   keys.set('openai', SECRET);
   keys.set('anthropic', 'sk-ant-SECOND-7777', { remember: false });
   let n = 0;
-  const library = createLibrary({ indexedDB: new IDBFactory(), local, storageManager: null, openChannel: null, now: () => 1000 + n, uuid: () => `id-${++n}` }, loadFactory());
+  const library = createLibrary({ storage: () => indexedDbStorage(new IDBFactory(), null), local, storageManager: null, now: () => 1000 + n, uuid: () => `id-${++n}` }, loadFactory());
   await library.open();
   return { local, keys, library };
 }
@@ -72,7 +73,7 @@ test('a Generation run with a key in the adapter leaves the key out of the recor
   const keys = createKeyStore({ local, session: shared() });
   keys.set('openai', SECRET);
   let n = 0;
-  const library = createLibrary({ indexedDB: idb, local, storageManager: null, openChannel: null, now: () => 2000 + n, uuid: () => `id-${++n}` }, loadFactory());
+  const library = createLibrary({ storage: () => indexedDbStorage(idb, null), local, storageManager: null, now: () => 2000 + n, uuid: () => `id-${++n}` }, loadFactory());
   await library.open();
   const host = { setParam: () => {}, setMacro: () => {}, loadPatch: () => {}, setTempoOverride: () => {}, setLatch: () => {} };
   const store = createPatchStore({ host, definition, initial: loadInit().patch });

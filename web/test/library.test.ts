@@ -4,7 +4,9 @@ import { IDBFactory } from 'fake-indexeddb';
 import { definition } from '@otomancer/schema';
 import type { PatchJson } from '@otomancer/schema';
 import { createLibrary } from '../src/library/library.ts';
-import type { ChannelLike, LibraryEnvironment, StorageManagerLike } from '../src/library/library.ts';
+import type { LibraryEnvironment, StorageManagerLike } from '../src/library/library.ts';
+import { indexedDbStorage } from '../src/library/idb-storage.ts';
+import type { ChannelLike } from '../src/library/idb-storage.ts';
 import { loadFactory, loadInit } from '../src/factory/factory.ts';
 import { openDb } from '../src/library/idb.ts';
 
@@ -28,9 +30,10 @@ function fakeStorageManager(persisted = false): StorageManagerLike & { persistCa
   return m;
 }
 /** Environments share one fake IndexedDB, like two tabs of one browser. */
-function envOn(idb: IDBFactory, extra: Partial<LibraryEnvironment> = {}): LibraryEnvironment & { local: ReturnType<typeof memoryLocal> } {
+function envOn(idb: IDBFactory, extra: Partial<LibraryEnvironment> & { indexedDB?: IDBFactory | null; openChannel?: (() => ChannelLike) | null } = {}): LibraryEnvironment & { local: ReturnType<typeof memoryLocal> } {
   let n = 0;
-  return { indexedDB: idb, local: memoryLocal(), storageManager: null, openChannel: null, now: () => 1000 + n, uuid: () => `id-${++n}`, ...extra } as never;
+  const { indexedDB: factory = idb, openChannel = null, ...rest } = extra;
+  return { storage: factory ? () => indexedDbStorage(factory, openChannel) : null, local: memoryLocal(), storageManager: null, now: () => 1000 + n, uuid: () => `id-${++n}`, ...rest } as never;
 }
 
 test('an entry is stored, survives a reopen, and carries origin, provenance and label', async () => {

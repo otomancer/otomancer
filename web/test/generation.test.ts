@@ -15,13 +15,14 @@ import { GLASS_RAIN } from './support/glassRain.ts';
 import type { GenerationRecord } from '../src/llm/record.ts';
 import type { RefineSource } from '../src/llm/refine.ts';
 import type { MorphSource } from '../src/state/morph.ts';
+import { indexedDbStorage } from '../src/library/idb-storage.ts';
 import { openDb } from '../src/library/idb.ts';
 import { createCompatibleAdapter } from '../src/llm/compatible.ts';
 
 async function setup(scripts: Parameters<typeof createMockAdapter>[0], overrides: Partial<GeneratorDeps> = {}) {
   const idb = new IDBFactory();
   let n = 0;
-  const library = createLibrary({ indexedDB: idb, local: null, storageManager: null, openChannel: null, now: () => 5000 + n, uuid: () => `id-${++n}` }, loadFactory());
+  const library = createLibrary({ storage: () => indexedDbStorage(idb, null), local: null, storageManager: null, now: () => 5000 + n, uuid: () => `id-${++n}` }, loadFactory());
   await library.open();
   const sent: unknown[][] = [];
   const host = {

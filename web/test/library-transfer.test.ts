@@ -7,6 +7,7 @@ import { createLibrary } from '../src/library/library.ts';
 import type { LibraryEnvironment } from '../src/library/library.ts';
 import { loadFactory, loadInit } from '../src/factory/factory.ts';
 import { decodeShare, encodeShare, exportPatch } from '../src/library/transfer.ts';
+import { indexedDbStorage } from '../src/library/idb-storage.ts';
 import { openDb } from '../src/library/idb.ts';
 
 const patchNamed = (name: string, tempo = 120): PatchJson => ({ ...structuredClone(loadInit().patch), name, tempo });
@@ -17,7 +18,7 @@ function memoryLocal(initial: Record<string, string> = {}) {
 }
 function envOn(idb: IDBFactory, prefix = 'id'): LibraryEnvironment {
   let n = 0;
-  return { indexedDB: idb, local: memoryLocal(), storageManager: null, openChannel: null, now: () => 1000 + n, uuid: () => `${prefix}-${++n}` };
+  return { storage: () => indexedDbStorage(idb, null), local: memoryLocal(), storageManager: null, now: () => 1000 + n, uuid: () => `${prefix}-${++n}` };
 }
 async function opened(idb = new IDBFactory(), prefix = 'id') {
   const lib = createLibrary(envOn(idb, prefix), loadFactory());

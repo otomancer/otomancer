@@ -1,11 +1,12 @@
 // A thin promise wrapper over IndexedDB, in the spirit of `idb` (no ORM). The database version tracks only the store
 // layout and is independent of the Patch `schemaVersion` ([Library v1, Storage](../../../docs/library.md#storage)).
 
+import { STORES } from './storage.ts';
+import type { StoreName } from './storage.ts';
+
 export const DB_NAME = 'otomancer-library';
 /** Bumped only when the set of object stores changes. */
 export const DB_VERSION = 1;
-export const STORES = ['entries', 'generations'] as const;
-export type StoreName = (typeof STORES)[number];
 
 export interface Db {
   getAll<T>(store: StoreName): Promise<T[]>;

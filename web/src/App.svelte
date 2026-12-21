@@ -3,7 +3,9 @@
   import { definition } from '@otomancer/schema';
   import { loadInit } from './factory/factory.ts';
   import { createLibrary } from './library/library.ts';
-  import type { ChannelLike, LibraryEnvironment } from './library/library.ts';
+  import type { LibraryEnvironment } from './library/library.ts';
+  import { indexedDbStorage } from './library/idb-storage.ts';
+  import type { ChannelLike } from './library/idb-storage.ts';
   import { stepTarget, visibleItems } from './library/browse.ts';
   import type { Filter } from './library/browse.ts';
   import type { EngineHost, EngineSnapshot } from './engine/engineHost.ts';
@@ -129,11 +131,12 @@
         return null; // reading these can throw when storage is blocked
       }
     };
+    const idb = guard(() => (typeof indexedDB === 'undefined' ? undefined : indexedDB));
+    const openChannel = typeof BroadcastChannel === 'undefined' ? null : () => new BroadcastChannel('otomancer-library') as unknown as ChannelLike;
     return {
-      indexedDB: guard(() => (typeof indexedDB === 'undefined' ? undefined : indexedDB)),
+      storage: idb ? () => indexedDbStorage(idb, openChannel) : null,
       local: settingsStorage,
       storageManager: guard(() => (typeof navigator === 'undefined' ? undefined : navigator.storage)),
-      openChannel: typeof BroadcastChannel === 'undefined' ? null : () => new BroadcastChannel('otomancer-library') as unknown as ChannelLike,
     };
   }
   // Factory text follows the UI language: the same Patches, shown (and sent out) with their translated texts.

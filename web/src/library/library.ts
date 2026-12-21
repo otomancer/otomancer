@@ -1,12 +1,10 @@
-// The Library: stored entries in IndexedDB merged with the bundled factory Patches ([Library v1](../../../docs/library.md)).
-// The app, not the engine, owns it. Everything environmental (IndexedDB, localStorage, the storage manager, the
-// cross-tab channel) is injected, so the logic is tested without a browser.
+// The Library: stored entries from a storage backend merged with the bundled factory Patches ([Library v1](../../../docs/library.md)).
+// The app, not the engine, owns it. Everything environmental (the storage backend, localStorage, the storage manager) is injected, so the logic is tested without a browser.
 import { definition } from '@otomancer/schema';
 import type { Definition, PatchJson } from '@otomancer/schema';
 import type { FactoryEntry } from '../factory/factory.ts';
 import { validatePatch } from '../validation/validate.ts';
-import { openDb } from './idb.ts';
-import type { Db } from './idb.ts';
+import type { LibraryStorage, OpenStorage } from './storage.ts';
 import type { LibraryEntry, Provenance, RailItem } from './entry.ts';
 import { migratePatch } from './migrate.ts';
 import { contentHash } from './hash.ts';
@@ -24,18 +22,12 @@ export interface StorageManagerLike {
   persisted(): Promise<boolean>;
   estimate(): Promise<{ usage?: number; quota?: number }>;
 }
-export interface ChannelLike {
-  postMessage(message: unknown): void;
-  onmessage: ((event: { data: unknown }) => void) | null;
-  close(): void;
-}
 
 export interface LibraryEnvironment {
-  /** `null` where IndexedDB is unavailable: the Library then lives in memory for the session. */
-  readonly indexedDB: IDBFactory | null;
+  /** `null` where there is no storage (IndexedDB unavailable): the Library then lives in memory for the session. */
+  readonly storage: OpenStorage | null;
   readonly local: LocalStore | null;
   readonly storageManager: StorageManagerLike | null;
-  readonly openChannel: (() => ChannelLike) | null;
   readonly now?: () => number;
   readonly uuid?: () => string;
 }
@@ -117,7 +109,7 @@ export function createLibrary(env: LibraryEnvironment, initialFactory: readonly 
   const uuid = env.uuid ?? (() => globalThis.crypto.randomUUID());
   /** The factory Patches with their texts in the UI language; `setFactory` swaps them when the language changes. */
   let factory = initialFactory;
-  let db: Db | null = null;
+  let db: LibraryStorage | null = null;
   let entries = new Map<string, LibraryEntry>();
   /** Entries whose write failed: kept in memory (and in a backup) until a later refresh finds them stored. */
   const unsaved = new Map<string, LibraryEntry>();
@@ -125,7 +117,6 @@ export function createLibrary(env: LibraryEnvironment, initialFactory: readonly 
   let writeFailed = false;
   let evicted = false;
   let persistAsked = false;
-  let channel: ChannelLike | null = null;
   const listeners = new Set<(s: LibraryState) => void>();
 
   function readFavourites(): Set<string> {
@@ -206,15 +197,11 @@ export function createLibrary(env: LibraryEnvironment, initialFactory: readonly 
   }
 
   const notifyOtherTabs = () => {
-    try {
-      channel?.postMessage({ type: 'library-changed' });
-    } catch {
-      // other tabs just refresh later
-    }
+    db?.notifyChanged();
   };
 
   /** Runs a write; a failure keeps the sound in memory and raises the banner instead of throwing. */
-  async function write(fn: (db: Db) => Promise<void>): Promise<boolean> {
+  async function write(fn: (db: LibraryStorage) => Promise<void>): Promise<boolean> {
     try {
       if (!db) throw new Error('the Library has no storage');
       await fn(db);
@@ -324,7 +311,7 @@ export function createLibrary(env: LibraryEnvironment, initialFactory: readonly 
         // no marker
       }
       try {
-        if (env.indexedDB) db = await openDb(env.indexedDB);
+        if (env.storage) db = await env.storage();
       } catch {
         db = null;
         writeFailed = true;
@@ -347,14 +334,7 @@ export function createLibrary(env: LibraryEnvironment, initialFactory: readonly 
       }
       markNonEmpty();
       publish();
-      if (env.openChannel) {
-        try {
-          channel = env.openChannel();
-          channel.onmessage = () => void refresh().catch(() => undefined);
-        } catch {
-          channel = null;
-        }
-      }
+      db?.onChanged(() => void refresh().catch(() => undefined));
     },
     async addEntry(input) {
       const entry: LibraryEntry = {
@@ -475,8 +455,6 @@ export function createLibrary(env: LibraryEnvironment, initialFactory: readonly 
       return { persisted, usage: estimate.usage ?? null, quota: estimate.quota ?? null };
     },
     close() {
-      channel?.close();
-      channel = null;
       db?.close();
       db = null;
     },

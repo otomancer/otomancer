@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
+import { indexedDbStorage } from '../src/library/idb-storage.ts';
 import { initPatch, definition } from '@otomancer/schema';
 import type { PatchJson } from '@otomancer/schema';
 import { loadFactory } from '../src/factory/factory.ts';
@@ -64,7 +65,7 @@ test('the bundled factory in English is the asset; the few-shot Patches stay Eng
 });
 
 test('the Library lists the factory Patch in the new language and an outgoing copy carries what the user sees', async () => {
-  const lib = createLibrary({ indexedDB: new IDBFactory(), local: null, storageManager: null, openChannel: null }, asset());
+  const lib = createLibrary({ storage: () => indexedDbStorage(new IDBFactory(), null), local: null, storageManager: null }, asset());
   await lib.open();
   const seen: string[] = [];
   lib.subscribe((s) => seen.push(s.items.find((i) => i.id === 'factory:glass-rain')!.name));
@@ -85,7 +86,7 @@ test('the Library lists the factory Patch in the new language and an outgoing co
 });
 
 test('Refinement of a factory Patch sends the Prompt and Macro names the user sees', async () => {
-  const lib = createLibrary({ indexedDB: new IDBFactory(), local: null, storageManager: null, openChannel: null }, localizeFactory(asset(), italian));
+  const lib = createLibrary({ storage: () => indexedDbStorage(new IDBFactory(), null), local: null, storageManager: null }, localizeFactory(asset(), italian));
   await lib.open();
   const item = lib.state.items.find((i) => i.id === 'factory:glass-rain')!;
   const copy = lib.read(item.id);

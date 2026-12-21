@@ -4,10 +4,10 @@ Status: decided by *Library, persistence and sharing*. Terms follow `CONTEXT.md`
 
 ## Storage
 
-- **Library**: IndexedDB, through a thin promise wrapper such as `idb` (no ORM). It has two object stores:
+- **Library**: the `library` module talks to a `LibraryStorage` interface (`web/src/library/storage.ts`), never to IndexedDB. The web app's implementation is IndexedDB, through a thin promise wrapper such as `idb` (no ORM); an in-memory implementation backs the unit tests; the Plugin's file backend ([ADR 0004](adr/0004-plugin-library-on-disk.md)) is a further implementation. The interface also carries the change notification: `notifyChanged()` after a write, `onChanged()` when another holder (another tab, later another Plugin instance) wrote. It has two stores:
   - `entries` holds Library entries;
   - `generations` holds Generation records.
-  - The IndexedDB database version tracks only the store layout. It is independent of the Patch `schemaVersion`.
+  - In IndexedDB, the database version tracks only the store layout. It is independent of the Patch `schemaVersion`.
 - **Settings**: unchanged. They stay in their own versioned `localStorage` object ([architecture](architecture.md#settings)) and are never part of the Library or any export.
 - **Persistence**: `navigator.storage.persist()` is requested when the first Generation or the first save is stored. Settings shows whether persistence was granted and how much storage is used.
 - **Factory Patches** are not in IndexedDB (see [Factory Patches](#factory-patches)).
@@ -114,4 +114,4 @@ There are three file shapes, and import recognises all of them.
 
 - **A failed write** (quota exceeded, private browsing, storage denied): the Generation or Capture still stays in memory and keeps playing. A banner says the Library could not be saved and offers **Export now**. A storage error never discards the current sound.
 - **Eviction**: a `localStorage` marker records that the Library was not empty. If at startup the Library is empty, the marker says it was not, and persistence was not granted, the app says the browser cleared the Library.
-- **Several tabs**: writes are IndexedDB transactions with no app-level lock. A `BroadcastChannel` tells other tabs to refresh their rail. Undo and the current Patch are per tab. Concurrent label edits (name, favourite) take the last write.
+- **Several tabs**: writes are IndexedDB transactions with no app-level lock. The storage's change notification (a `BroadcastChannel` for IndexedDB) tells other tabs to refresh their rail. Undo and the current Patch are per tab. Concurrent label edits (name, favourite) take the last write.
