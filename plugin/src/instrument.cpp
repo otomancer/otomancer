@@ -13,7 +13,33 @@ namespace {
 std::mutex g_initMutex;
 }  // namespace
 
-Instrument::Instrument() = default;
+namespace {
+constexpr int kCcMacro1 = 16, kCcMorphPosition = 20;  // CC 16-19 are Macros 1-4
+constexpr double kVolumeMinDb = -60.0, kVolumeMaxDb = 6.0;
+constexpr double kGainRampSeconds = 0.01;  // a full-scale gain change takes this long, so a change never steps
+}  // namespace
+
+Instrument::Instrument() {
+  for (auto& p : params_) p.store(0.0, std::memory_order_relaxed);
+  static_assert(std::atomic<double>::is_always_lock_free, "parameters are read from the main thread while the audio thread writes them");
+}
+
+void Instrument::setParam(uint32_t id, double value) {
+  if (id >= kParamCount || !std::isfinite(value)) return;
+  const double lo = id == kParamOutputVolume ? kVolumeMinDb : 0.0, hi = id == kParamOutputVolume ? kVolumeMaxDb : 1.0;
+  params_[id].store(std::clamp(value, lo, hi), std::memory_order_relaxed);
+  applyParam(id);
+}
+
+double Instrument::param(uint32_t id) const { return id < kParamCount ? params_[id].load(std::memory_order_relaxed) : 0.0; }
+
+void Instrument::applyParam(uint32_t id) {
+  if (!activated_) return;
+  const double v = param(id);
+  if (id <= kParamMacro4) engine_.setMacro(static_cast<int>(id), static_cast<float>(v));
+  else if (id == kParamMorphPosition) engine_.morphPosition(static_cast<float>(v));  // ignored by the core unless engaged
+  else if (id == kParamOutputVolume) gainTarget_ = v <= kVolumeMinDb ? 0.0f : static_cast<float>(std::pow(10.0, v / 20.0));
+}
 
 bool Instrument::activate(double sampleRate) {
   if (!(sampleRate > 0.0 && std::isfinite(sampleRate))) return false;
@@ -21,6 +47,10 @@ bool Instrument::activate(double sampleRate) {
     const std::lock_guard<std::mutex> lock(g_initMutex);
     engine_.init(static_cast<float>(sampleRate));
   }
+  activated_ = true;
+  gainStep_ = static_cast<float>(1.0 / (kGainRampSeconds * sampleRate));
+  for (uint32_t id = 0; id < kParamCount; ++id) applyParam(id);
+  gain_ = gainTarget_;  // a fresh start has no ramp
   reset();
   return true;
 }
@@ -28,7 +58,9 @@ bool Instrument::activate(double sampleRate) {
 bool Instrument::loadPatchBlob(const void* blob, size_t bytes) {
   if (bytes != static_cast<size_t>(llmsynth::schema::kPatchBlobSize)) return false;
   std::memcpy(engine_.patchBuffer(0), blob, bytes);
-  return engine_.loadPatch(0, static_cast<int>(bytes)) == 0;
+  if (!activated_ || engine_.loadPatch(0, static_cast<int>(bytes)) != 0) return false;
+  for (uint32_t id = kParamMacro1; id <= kParamMacro4; ++id) applyParam(id);  // the host's Macro positions, not the Patch's stored ones
+  return true;
 }
 
 void Instrument::seed(uint32_t seed) { engine_.seed(seed); }
@@ -68,7 +100,7 @@ void Instrument::releasePedal() {
   }
 }
 
-void Instrument::midi(uint8_t status, uint8_t data1, uint8_t data2) {
+int Instrument::midi(uint8_t status, uint8_t data1, uint8_t data2) {
   const int d1 = data1 & 0x7F, d2 = data2 & 0x7F;
   switch (status & 0xF0) {
     case 0x80: noteOff(d1); break;
@@ -82,6 +114,11 @@ void Instrument::midi(uint8_t status, uint8_t data1, uint8_t data2) {
       break;
     }
     case 0xB0:
+      if (d1 >= kCcMacro1 && d1 <= kCcMorphPosition) {
+        const uint32_t id = d1 == kCcMorphPosition ? kParamMorphPosition : static_cast<uint32_t>(kParamMacro1 + (d1 - kCcMacro1));
+        setParam(id, static_cast<double>(d2) / 127.0);
+        return static_cast<int>(id);
+      }
       if (d1 == 1) {
         engine_.modWheel(static_cast<float>(d2) / 127.0f);
       } else if (d1 == 64) {
@@ -94,6 +131,7 @@ void Instrument::midi(uint8_t status, uint8_t data1, uint8_t data2) {
       break;
     default: break;
   }
+  return -1;
 }
 
 void Instrument::setClock(double tempoBpm, double beatPosition, bool running) {
@@ -107,6 +145,13 @@ void Instrument::render(float* left, float* right, int frames) {
   while (frames > 0) {
     const int n = std::min(frames, llmsynth::kMaxBlockFrames);
     engine_.process(left, right, n);
+    if (gain_ != 1.0f || gainTarget_ != 1.0f) {
+      for (int i = 0; i < n; ++i) {
+        gain_ += std::clamp(gainTarget_ - gain_, -gainStep_, gainStep_);
+        left[i] *= gain_;
+        right[i] *= gain_;
+      }
+    }
     left += n;
     right += n;
     frames -= n;

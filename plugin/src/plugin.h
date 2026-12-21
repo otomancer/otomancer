@@ -11,6 +11,10 @@ namespace otomancer {
 inline constexpr const char* kPluginId = "app.otomancer.otomancer";
 inline constexpr const char* kVendor = "Otomancer";
 
+// Main thread. The current Patch's Macro names, shown by hosts that can rename a parameter; a null or empty name, or a host that
+// cannot rename, leaves "Macro 1" to "Macro 4".
+void setMacroNames(const clap_plugin* plugin, const char* const names[4]);
+
 // Test access to the Instrument behind a plugin created by this library (nullptr for a foreign plugin).
 Instrument* instrumentOf(const clap_plugin* plugin);
 

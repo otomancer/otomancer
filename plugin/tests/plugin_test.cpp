@@ -1,5 +1,5 @@
 // The Plugin through its CLAP entry points: identity, notes and MIDI from the host, any block size and sample rate, no
-// allocation while it processes, the Plugin host's clock, and independent instances.
+// allocation while it processes, the Plugin host's clock, independent instances, and the six host parameters.
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -40,6 +40,7 @@ namespace {
 Event on(uint64_t frame, int note, int velocity = 100) { return {frame, Event::NoteOn, note, velocity, 0}; }
 Event off(uint64_t frame, int note) { return {frame, Event::NoteOff, note, 0, 0}; }
 Event midi(uint64_t frame, int status, int d1, int d2) { return {frame, Event::Midi, status, d1, d2}; }
+Event param(uint64_t frame, int id, double value) { Event e{frame, Event::Param, id, 0, 0}; e.value = value; return e; }
 Event cc(uint64_t frame, int number, int value) { return midi(frame, 0xB0, number, value); }
 Event bend(uint64_t frame, int value14) { return midi(frame, 0xE0, value14 & 0x7F, value14 >> 7); }
 
@@ -320,6 +321,255 @@ static void testInstancesDoNotShareState() {
   CHECK(maxDiff(refB, outB) == 0.0);
 }
 
+// ---- host parameters (docs/plugin-parameters.md: the ids are permanent, saved automation depends on them) ----------------
+namespace {
+enum : clap_id { kMacro1 = 0, kMacro2 = 1, kMacro3 = 2, kMacro4 = 3, kMorphPosition = 4, kOutputVolume = 5 };
+
+int paramIdOf(const char* id) {
+  for (const schema::ParamInfo& p : schema::kParams)
+    if (std::strcmp(p.id, id) == 0) return p.num;
+  return -1;
+}
+
+// A Patch whose Macro 1 lowers Osc A's level by up to 100 %, so that its position is heard.
+schema::PatchBlob macroPatch() {
+  schema::PatchBlob p = defaultPatch();
+  p.macros[0].targets[0].param = paramIdOf("oscA.level");
+  p.macros[0].targets[0].amount = -100.0f;
+  p.macros[0].targetCount = 1;
+  return p;
+}
+
+// The core's own render of the same Patch and note with Macro 1 at `position`: the oracle for the Plugin's Macro parameters.
+Audio coreWithMacro(const schema::PatchBlob& patch, float position, size_t n) {
+  Audio a;
+  a.left.assign(n, 0.0f);
+  a.right.assign(n, 0.0f);
+  llm_init(48000.0f);
+  std::memcpy(llm_patch_buffer(0), &patch, sizeof(patch));
+  CHECK(llm_load_patch(0) == 0);
+  llm_set_macro(0, position);
+  llm_note_on(57, 100);
+  for (size_t at = 0; at < n; at += 128) llm_process(a.left.data() + at, a.right.data() + at, 128);
+  return a;
+}
+
+size_t count(const std::vector<testhost::OutEvent>& sent, uint16_t type, uint32_t id) {
+  size_t n = 0;
+  for (const auto& e : sent) n += e.type == type && e.id == id;
+  return n;
+}
+}  // namespace
+
+static void testTheSixParametersHaveTheirPermanentIds() {
+  Host h;
+  const clap_plugin_params* params = h.params();
+  CHECK(params && params->count(h.plugin()) == 6);
+  struct Row { clap_id id; const char* name; const char* module; double min, max, def; } rows[] = {
+      {0, "Macro 1", "Macros", 0.0, 1.0, 0.0},         {1, "Macro 2", "Macros", 0.0, 1.0, 0.0},
+      {2, "Macro 3", "Macros", 0.0, 1.0, 0.0},         {3, "Macro 4", "Macros", 0.0, 1.0, 0.0},
+      {4, "Morph position", "Morph", 0.0, 1.0, 0.0},   {5, "Output volume", "Output", -60.0, 6.0, 0.0},
+  };
+  for (uint32_t i = 0; i < 6; ++i) {
+    clap_param_info info;
+    CHECK(params->get_info(h.plugin(), i, &info));
+    CHECK(info.id == rows[i].id);
+    CHECK(std::strcmp(info.name, rows[i].name) == 0);
+    CHECK(std::strcmp(info.module, rows[i].module) == 0);
+    CHECK(info.min_value == rows[i].min && info.max_value == rows[i].max && info.default_value == rows[i].def);
+    CHECK((info.flags & CLAP_PARAM_IS_AUTOMATABLE) && !(info.flags & CLAP_PARAM_IS_STEPPED));
+    double v = -1.0;
+    CHECK(params->get_value(h.plugin(), info.id, &v) && v == rows[i].def);
+  }
+  clap_param_info info;
+  CHECK(!params->get_info(h.plugin(), 6, &info));
+  // the text round-trips
+  char text[64];
+  double back = 0.0;
+  CHECK(params->value_to_text(h.plugin(), kOutputVolume, -6.0, text, sizeof(text)) && std::strcmp(text, "-6.0 dB") == 0);
+  CHECK(params->text_to_value(h.plugin(), kOutputVolume, text, &back) && back == -6.0);
+  CHECK(params->value_to_text(h.plugin(), kMacro1, 0.5, text, sizeof(text)) && std::strcmp(text, "50 %") == 0);
+  CHECK(params->text_to_value(h.plugin(), kMacro1, text, &back) && back == 0.5);
+}
+
+static void testAutomatingAMacroMovesTheSoundLikeTheCoreDoes() {
+  const size_t n = 24064;
+  const schema::PatchBlob patch = macroPatch();
+  for (float position : {0.0f, 0.5f, 1.0f}) {
+    Host h;
+    CHECK(h.instrument()->loadPatchBlob(&patch, sizeof(patch)));
+    const Audio a = h.render({param(0, kMacro1, position), on(0, 57)}, n, 256);
+    CHECK(maxDiff(a, coreWithMacro(patch, position, n)) == 0.0);
+    CHECK(h.sent().empty());  // the host's own automation is never echoed back
+  }
+  Host h;  // and it is heard: the full position silences Osc A
+  CHECK(h.instrument()->loadPatchBlob(&patch, sizeof(patch)));
+  const Audio loud = h.render({param(0, kMacro1, 0.0), on(0, 57)}, n, 256);
+  Host h2;
+  CHECK(h2.instrument()->loadPatchBlob(&patch, sizeof(patch)));
+  const Audio quiet = h2.render({param(0, kMacro1, 1.0), on(0, 57)}, n, 256);
+  CHECK(rms(loud.left, 8000, n) > 0.01 && rms(quiet.left, 8000, n) < 1e-4);
+}
+
+static void testTheHostCanChangeAParameterWhileThePluginIsNotProcessing() {
+  Host h;
+  const Event events[] = {param(0, kMacro2, 0.25), param(0, kOutputVolume, -12.0)};
+  h.flush(events, 2);
+  double v = 0.0;
+  CHECK(h.params()->get_value(h.plugin(), kMacro2, &v) && v == 0.25);
+  CHECK(h.params()->get_value(h.plugin(), kOutputVolume, &v) && v == -12.0);
+}
+
+static void testCCs16To19MoveTheMacrosAndTellTheHost() {
+  const size_t n = 96000;
+  const schema::PatchBlob patch = macroPatch();
+  Host viaCc, viaParam;
+  CHECK(viaCc.instrument()->loadPatchBlob(&patch, sizeof(patch)));
+  CHECK(viaParam.instrument()->loadPatchBlob(&patch, sizeof(patch)));
+  const Audio a = viaCc.render({cc(0, 16, 127), on(0, 57), cc(1000, 16, 127)}, n, 256);
+  const Audio b = viaParam.render({param(0, kMacro1, 1.0), on(0, 57)}, n, 256);
+  CHECK(maxDiff(a, b) == 0.0);
+  // the host hears about each move, inside one gesture that it can record, closed once the controller is still
+  const auto& sent = viaCc.sent();
+  CHECK(count(sent, CLAP_EVENT_PARAM_GESTURE_BEGIN, kMacro1) == 1);
+  CHECK(count(sent, CLAP_EVENT_PARAM_VALUE, kMacro1) == 2);
+  CHECK(count(sent, CLAP_EVENT_PARAM_GESTURE_END, kMacro1) == 1);
+  CHECK(sent.size() == 4);
+  CHECK(sent[0].type == CLAP_EVENT_PARAM_GESTURE_BEGIN && sent[0].frame == 0);
+  CHECK(sent[1].type == CLAP_EVENT_PARAM_VALUE && sent[1].frame == 0 && sent[1].value == 1.0);
+  CHECK(sent[2].type == CLAP_EVENT_PARAM_VALUE && sent[2].frame == 1000);
+  CHECK(sent[3].type == CLAP_EVENT_PARAM_GESTURE_END && sent[3].frame > 1000 + 48000 / 10);
+  double v = 0.0;
+  CHECK(viaCc.params()->get_value(viaCc.plugin(), kMacro1, &v) && v == 1.0);
+  // each of the four CCs has its own parameter, and the value is the CC's 0..127 over 127
+  Host all;
+  all.render({cc(0, 16, 0), cc(0, 17, 127), cc(0, 18, 64), cc(0, 19, 1)}, 4096, 256);
+  const double want[4] = {0.0, 1.0, 64.0 / 127.0, 1.0 / 127.0};
+  for (clap_id id = 0; id < 4; ++id) CHECK(all.params()->get_value(all.plugin(), id, &v) && v == want[id]);
+  CHECK(count(all.sent(), CLAP_EVENT_PARAM_VALUE, 0) == 1);  // a move to the value it had is still reported: the DAW records the controller
+}
+
+static void testCC20MovesTheMorphPositionAndOtherCCsStayOutOfTheParameters() {
+  Host h;
+  h.render({cc(0, 20, 127), cc(10, 21, 100), cc(20, 15, 100), cc(30, 7, 50)}, 4096, 256);
+  double v = 0.0;
+  CHECK(h.params()->get_value(h.plugin(), kMorphPosition, &v) && v == 1.0);
+  CHECK(count(h.sent(), CLAP_EVENT_PARAM_VALUE, kMorphPosition) == 1);
+  size_t values = 0;
+  for (const auto& e : h.sent()) values += e.type == CLAP_EVENT_PARAM_VALUE;
+  CHECK(values == 1);
+}
+
+static void testTheOutputVolumeScalesTheSoundAndMinusSixtyIsSilence() {
+  const size_t n = 24000;
+  Host unity, half, mute, boost;
+  const Audio u = unity.render({on(0, 57)}, n, 256);
+  const Audio u0 = Host().render({param(0, kOutputVolume, 0.0), on(0, 57)}, n, 256);
+  CHECK(maxDiff(u, u0) == 0.0);  // 0 dB is the default and changes nothing, bit for bit
+  const Audio hf = half.render({param(0, kOutputVolume, -20.0 * std::log10(2.0)), on(0, 57)}, n, 256);
+  CHECK_NEAR(peak(hf.left, 12000, n) / peak(u.left, 12000, n), 0.5, 0.005);  // the gain has settled by then
+  const Audio m = mute.render({param(0, kOutputVolume, -60.0), on(0, 57)}, n, 256);
+  CHECK(peak(m.left, 12000, n) == 0.0 && peak(m.right, 12000, n) == 0.0);
+  const Audio bo = boost.render({param(0, kOutputVolume, 6.0), on(0, 57)}, n, 256);
+  CHECK_NEAR(peak(bo.left, 12000, n) / peak(u.left, 12000, n), std::pow(10.0, 6.0 / 20.0), 0.01);
+  // a change moves the gain over a few milliseconds instead of stepping: no jump between two samples
+  Host ramp;
+  const Audio r = ramp.render({on(0, 57), param(12000, kOutputVolume, -60.0)}, n, 256);
+  double step = 0.0, natural = 0.0;
+  for (size_t i = 12001; i < n; ++i) {
+    step = std::fmax(step, std::fabs(r.left[i] - r.left[i - 1]));
+    natural = std::fmax(natural, std::fabs(u.left[i] - u.left[i - 1]));
+  }
+  CHECK(step <= natural * 1.01);
+}
+
+static schema::PatchBlob morphPatchB() {
+  schema::PatchBlob b = defaultPatch();
+  b.engine.oscA_level = 0.0f;  // B is silent: an engaged Morph at 1 is silence
+  return b;
+}
+
+static void testTheMorphPositionDoesNothingWhileMorphIsNotEngagedAndNeverEngagesIt() {
+  const size_t n = 24064;
+  Host plain, automated, withB;
+  const Audio ref = plain.render({on(0, 57)}, n, 256);
+  const Audio a = automated.render({param(0, kMorphPosition, 1.0), on(0, 57)}, n, 256);
+  CHECK(maxDiff(ref, a) == 0.0);
+  CHECK(!automated.instrument()->engine().morphEngaged());
+  // a Patch B is loaded, Morph is still off: the position is still ignored and does not engage it
+  const schema::PatchBlob b = morphPatchB();
+  std::memcpy(withB.instrument()->engine().patchBuffer(1), &b, sizeof(b));
+  CHECK(withB.instrument()->engine().loadPatch(1, static_cast<int>(sizeof(b))) == 0);
+  const Audio c = withB.render({on(0, 57), param(0, kMorphPosition, 1.0), cc(10, 20, 127)}, n, 256);
+  CHECK(maxDiff(ref, c) == 0.0);
+  CHECK(!withB.instrument()->engine().morphEngaged());
+}
+
+static void testTheMorphPositionMovesAnEngagedMorphAndLeavesItEngaged() {
+  const size_t n = 48000;
+  Host h;
+  const schema::PatchBlob b = morphPatchB();
+  std::memcpy(h.instrument()->engine().patchBuffer(1), &b, sizeof(b));
+  CHECK(h.instrument()->engine().loadPatch(1, static_cast<int>(sizeof(b))) == 0);
+  CHECK(h.instrument()->engine().morphEngage() == 0);
+  const Audio a = h.render({on(0, 57), param(2000, kMorphPosition, 1.0)}, n, 256);
+  CHECK(rms(a.left, 1000, 2000) > 0.01);   // still all A
+  CHECK(rms(a.left, 40000, n) < 1e-4);     // all B, which is silent
+  CHECK(h.instrument()->engine().morphEngaged());
+  // and from the controller
+  Host h2;
+  std::memcpy(h2.instrument()->engine().patchBuffer(1), &b, sizeof(b));
+  CHECK(h2.instrument()->engine().loadPatch(1, static_cast<int>(sizeof(b))) == 0);
+  CHECK(h2.instrument()->engine().morphEngage() == 0);
+  const Audio c = h2.render({on(0, 57), cc(2000, 20, 127)}, n, 256);
+  CHECK(maxDiff(a, c) == 0.0);
+  CHECK(h2.instrument()->engine().morphEngaged());
+}
+
+static void testMacroNamesFollowThePatchWhereTheHostCanRename() {
+  const char* names[4] = {"Lunar dust", "Squirrel chatter", "Dune wind", "Cold orbit"};
+  Host h;  // a host with the params extension
+  h.setMacroNames(names);
+  CHECK(h.rescanFlags() & CLAP_PARAM_RESCAN_INFO);
+  CHECK(h.rescanFlags() & CLAP_PARAM_RESCAN_TEXT);
+  for (uint32_t i = 0; i < 4; ++i) {
+    clap_param_info info;
+    CHECK(h.params()->get_info(h.plugin(), i, &info) && std::strcmp(info.name, names[i]) == 0);
+    CHECK(info.id == i);  // the id never changes with the name
+  }
+  clap_param_info info;
+  CHECK(h.params()->get_info(h.plugin(), 4, &info) && std::strcmp(info.name, "Morph position") == 0);
+  // an empty name, a long one and one with a multi-byte character at the cut are kept valid
+  const char* odd[4] = {"", "A very long name for a Macro that goes on and on beyond any buffer of the host, really", "Ni\xC3\xB1o", nullptr};
+  h.setMacroNames(odd);
+  CHECK(h.params()->get_info(h.plugin(), 0, &info) && std::strcmp(info.name, "Macro 1") == 0);
+  CHECK(h.params()->get_info(h.plugin(), 1, &info) && std::strlen(info.name) > 0 && std::strlen(info.name) < CLAP_NAME_SIZE);
+  CHECK(h.params()->get_info(h.plugin(), 3, &info) && std::strcmp(info.name, "Macro 4") == 0);
+  // a host without the extension cannot be told: the names stay "Macro 1" to "Macro 4"
+  Host plain(48000.0, 8192, false);
+  plain.setMacroNames(names);
+  CHECK(plain.rescanFlags() == 0);
+  for (uint32_t i = 0; i < 4; ++i) {
+    char want[16];
+    std::snprintf(want, sizeof(want), "Macro %u", i + 1);
+    CHECK(plain.params()->get_info(plain.plugin(), i, &info) && std::strcmp(info.name, want) == 0);
+  }
+}
+
+static void testParameterEventsAndOutputEventsNeverAllocate() {
+  Host h(48000.0, 8192);
+  std::vector<float> l(4096), r(4096);
+  const schema::PatchBlob patch = macroPatch();
+  CHECK(h.instrument()->loadPatchBlob(&patch, sizeof(patch)));
+  std::vector<Event> events = {on(0, 57), param(10, kMacro1, 0.7), param(20, kOutputVolume, -3.0), cc(30, 16, 100), cc(40, 20, 3), param(50, kMorphPosition, 0.2)};
+  const long start = g_allocations;
+  for (int b = 0; b < 40; ++b) {
+    h.clearSent();
+    h.block(events.data(), events.size(), 0, 4096, l.data(), r.data());
+  }
+  CHECK(g_allocations == start);
+}
+
 int main() {
   testIdentityIsTheOneOfADR0006();
   testThePluginTakesNotesAndReturnsStereoAudioOnly();
@@ -335,5 +585,15 @@ int main() {
   testAPatternFollowsTheHostTempoFromHeldNotes();
   testTheHostTransportNeverStartsAPatternOnItsOwn();
   testInstancesDoNotShareState();
+  testTheSixParametersHaveTheirPermanentIds();
+  testAutomatingAMacroMovesTheSoundLikeTheCoreDoes();
+  testTheHostCanChangeAParameterWhileThePluginIsNotProcessing();
+  testCCs16To19MoveTheMacrosAndTellTheHost();
+  testCC20MovesTheMorphPositionAndOtherCCsStayOutOfTheParameters();
+  testTheOutputVolumeScalesTheSoundAndMinusSixtyIsSilence();
+  testTheMorphPositionDoesNothingWhileMorphIsNotEngagedAndNeverEngagesIt();
+  testTheMorphPositionMovesAnEngagedMorphAndLeavesItEngaged();
+  testMacroNamesFollowThePatchWhereTheHostCanRename();
+  testParameterEventsAndOutputEventsNeverAllocate();
   return finish();
 }

@@ -1,8 +1,11 @@
-// The CLAP plugin: an instrument with one stereo output and one note input, no parameters and no GUI (stage 0, walking skeleton).
+// The CLAP plugin: an instrument with one stereo output, one note input, six host parameters and no GUI (stage 0).
 #include "plugin.h"
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 #ifndef OTOMANCER_VERSION
@@ -27,9 +30,18 @@ const clap_plugin_descriptor kDescriptor = {
     kFeatures,
 };
 
+constexpr uint32_t kControllerParams = kParamMorphPosition + 1;  // the parameters a MIDI CC can move: Macros and Morph position
+constexpr double kGestureTailSeconds = 0.3;  // a controller move stays one gesture until the CC has been still this long
+
 struct Plugin {
   clap_plugin plugin;
+  const clap_host* host;
+  const clap_host_params* hostParams;  // null when the host cannot be told that a parameter changed
+  char macroNames[4][CLAP_NAME_SIZE];
   Instrument* instrument;
+  uint64_t clock;                      // frames processed, for the gestures
+  bool gestureOpen[kControllerParams];
+  uint64_t lastMove[kControllerParams];
   bool active;
   double sampleRate;
   double beat;  // own beat count, carried forward while the host gives a tempo but no beat position
@@ -63,8 +75,115 @@ bool notePortsGet(const clap_plugin*, uint32_t index, bool isInput, clap_note_po
 }
 const clap_plugin_note_ports kNotePorts = {notePortsCount, notePortsGet};
 
+// --- parameters (ids: ParamId in instrument.h; the table is documented in docs/plugin-parameters.md) ---
+struct ParamDef {
+  const char* name;
+  const char* module;
+  double min, max, def;
+};
+const ParamDef kParamDefs[kParamCount] = {
+    {"Macro 1", "Macros", 0.0, 1.0, 0.0},       {"Macro 2", "Macros", 0.0, 1.0, 0.0}, {"Macro 3", "Macros", 0.0, 1.0, 0.0},
+    {"Macro 4", "Macros", 0.0, 1.0, 0.0},       {"Morph position", "Morph", 0.0, 1.0, 0.0},
+    {"Output volume", "Output", -60.0, 6.0, 0.0},
+};
+
+uint32_t paramsCount(const clap_plugin*) { return kParamCount; }
+bool paramsGetInfo(const clap_plugin* p, uint32_t index, clap_param_info* info) {
+  if (index >= kParamCount) return false;
+  const ParamDef& d = kParamDefs[index];
+  *info = {};
+  info->id = index;
+  info->flags = CLAP_PARAM_IS_AUTOMATABLE;
+  std::strncpy(info->name, index <= kParamMacro4 ? self(p)->macroNames[index] : d.name, sizeof(info->name) - 1);
+  std::strncpy(info->module, d.module, sizeof(info->module) - 1);
+  info->min_value = d.min;
+  info->max_value = d.max;
+  info->default_value = d.def;
+  return true;
+}
+bool paramsGetValue(const clap_plugin* p, clap_id id, double* value) {
+  if (id >= kParamCount) return false;
+  *value = self(p)->instrument->param(id);
+  return true;
+}
+bool paramsValueToText(const clap_plugin*, clap_id id, double value, char* out, uint32_t size) {
+  if (id >= kParamCount) return false;
+  if (id == kParamOutputVolume) {
+    if (value <= kParamDefs[id].min) std::snprintf(out, size, "-inf dB");
+    else std::snprintf(out, size, "%.1f dB", value);
+  } else {
+    std::snprintf(out, size, "%.0f %%", value * 100.0);
+  }
+  return true;
+}
+bool paramsTextToValue(const clap_plugin*, clap_id id, const char* text, double* value) {
+  if (id >= kParamCount || !text) return false;
+  const ParamDef& d = kParamDefs[id];
+  if (id == kParamOutputVolume && !std::strncmp(text, "-inf", 4)) {
+    *value = d.min;
+    return true;
+  }
+  char* end = nullptr;
+  double v = std::strtod(text, &end);
+  if (end == text || !std::isfinite(v)) return false;
+  if (id != kParamOutputVolume) {
+    while (*end == ' ') ++end;
+    if (*end == '%') v /= 100.0;
+  }
+  *value = std::clamp(v, d.min, d.max);
+  return true;
+}
+
+// Sends the host what a controller did, so that a DAW whose automation is writing records it. One gesture spans a run of CC
+// moves; it closes once the controller has been still for kGestureTailSeconds, at the next process call (a host that stops
+// calling process() leaves it open: instruments are processed continuously by every host we know).
+bool pushOut(const clap_output_events* out, const clap_event_header* h) { return out && out->try_push(out, h); }
+bool pushParam(const clap_output_events* out, uint16_t type, uint32_t time, clap_id id, double value) {
+  if (type == CLAP_EVENT_PARAM_VALUE) {
+    clap_event_param_value e = {};
+    e.header = {sizeof(e), time, CLAP_CORE_EVENT_SPACE_ID, type, 0};
+    e.param_id = id;
+    e.note_id = e.port_index = e.channel = e.key = -1;
+    e.value = value;
+    return pushOut(out, &e.header);
+  } else {
+    clap_event_param_gesture e = {};
+    e.header = {sizeof(e), time, CLAP_CORE_EVENT_SPACE_ID, type, 0};
+    e.param_id = id;
+    return pushOut(out, &e.header);
+  }
+}
+void closeStillGestures(Plugin* s, const clap_output_events* out) {
+  const uint64_t tail = static_cast<uint64_t>(kGestureTailSeconds * s->sampleRate);
+  for (uint32_t id = 0; id < kControllerParams; ++id) {
+    if (!s->gestureOpen[id] || s->clock - s->lastMove[id] < tail) continue;
+    s->gestureOpen[id] = false;
+    pushParam(out, CLAP_EVENT_PARAM_GESTURE_END, 0, id, 0.0);
+  }
+}
+
+// Parameter changes while the Plugin is not processing; the host calls this on the main thread, with no audio.
+void paramsFlush(const clap_plugin* p, const clap_input_events* in, const clap_output_events*) {
+  Plugin* s = self(p);
+  const uint32_t n = in ? in->size(in) : 0;
+  for (uint32_t i = 0; i < n; ++i) {
+    const clap_event_header* h = in->get(in, i);
+    if (h->space_id == CLAP_CORE_EVENT_SPACE_ID && h->type == CLAP_EVENT_PARAM_VALUE) {
+      const auto* e = reinterpret_cast<const clap_event_param_value*>(h);
+      s->instrument->setParam(e->param_id, e->value);
+    }
+  }
+}
+
+const clap_plugin_params kParams = {paramsCount, paramsGetInfo, paramsGetValue, paramsValueToText, paramsTextToValue, paramsFlush};
+
 // --- plugin ---
-bool init(const clap_plugin*) { return true; }
+bool init(const clap_plugin* p) {
+  Plugin* s = self(p);
+  if (s->host && s->host->get_extension)
+    s->hostParams = static_cast<const clap_host_params*>(s->host->get_extension(s->host, CLAP_EXT_PARAMS));
+  return true;
+}
 
 void destroy(const clap_plugin* p) {
   Plugin* s = self(p);
@@ -77,6 +196,8 @@ bool activate(const clap_plugin* p, double sampleRate, uint32_t, uint32_t) {
   if (!s->instrument->activate(sampleRate)) return false;
   s->sampleRate = sampleRate;
   s->beat = 0.0;
+  s->clock = 0;
+  std::fill(std::begin(s->gestureOpen), std::end(s->gestureOpen), false);
   s->active = true;
   return true;
 }
@@ -101,7 +222,7 @@ void applyTransport(Plugin* s, const clap_event_transport* t, uint32_t frames) {
   s->beat = beat + (playing ? frames * t->tempo / 60.0 / s->sampleRate : 0.0);
 }
 
-void handleEvent(Plugin* s, const clap_event_header* h) {
+void handleEvent(Plugin* s, const clap_event_header* h, const clap_output_events* out, uint32_t frameInBlock) {
   if (h->space_id != CLAP_CORE_EVENT_SPACE_ID) return;
   switch (h->type) {
     case CLAP_EVENT_NOTE_ON: {
@@ -118,7 +239,18 @@ void handleEvent(Plugin* s, const clap_event_header* h) {
     }
     case CLAP_EVENT_MIDI: {
       const auto* e = reinterpret_cast<const clap_event_midi*>(h);
-      s->instrument->midi(e->data[0], e->data[1], e->data[2]);
+      const int moved = s->instrument->midi(e->data[0], e->data[1], e->data[2]);
+      if (moved >= 0) {
+        const uint32_t id = static_cast<uint32_t>(moved);
+        if (!s->gestureOpen[id]) s->gestureOpen[id] = pushParam(out, CLAP_EVENT_PARAM_GESTURE_BEGIN, frameInBlock, id, 0.0);
+        s->lastMove[id] = s->clock + frameInBlock;
+        pushParam(out, CLAP_EVENT_PARAM_VALUE, frameInBlock, id, s->instrument->param(id));
+      }
+      break;
+    }
+    case CLAP_EVENT_PARAM_VALUE: {  // the host's own automation or edit: applied, never echoed back
+      const auto* e = reinterpret_cast<const clap_event_param_value*>(h);
+      s->instrument->setParam(e->param_id, e->value);
       break;
     }
     default: break;
@@ -134,6 +266,7 @@ clap_process_status process(const clap_plugin* p, const clap_process* proc) {
   float* right = proc->audio_outputs[0].data32[1];
 
   applyTransport(s, proc->transport, frames);
+  closeStillGestures(s, proc->out_events);
 
   const uint32_t eventCount = proc->in_events ? proc->in_events->size(proc->in_events) : 0;
   uint32_t done = 0;
@@ -144,22 +277,26 @@ clap_process_status process(const clap_plugin* p, const clap_process* proc) {
       s->instrument->render(left + done, right + done, static_cast<int>(at - done));
       done = at;
     }
-    handleEvent(s, h);
+    handleEvent(s, h, proc->out_events, at);
   }
   if (frames > done) s->instrument->render(left + done, right + done, static_cast<int>(frames - done));
+  s->clock += frames;
   return CLAP_PROCESS_CONTINUE;
 }
 
 const void* getExtension(const clap_plugin*, const char* id) {
   if (!std::strcmp(id, CLAP_EXT_AUDIO_PORTS)) return &kAudioPorts;
   if (!std::strcmp(id, CLAP_EXT_NOTE_PORTS)) return &kNotePorts;
+  if (!std::strcmp(id, CLAP_EXT_PARAMS)) return &kParams;
   return nullptr;
 }
 
 void onMainThread(const clap_plugin*) {}
 
-const clap_plugin* createPlugin(const clap_host*) {
+const clap_plugin* createPlugin(const clap_host* host) {
   Plugin* s = new Plugin{};
+  s->host = host;
+  for (int i = 0; i < 4; ++i) std::snprintf(s->macroNames[i], CLAP_NAME_SIZE, "%s", kParamDefs[i].name);
   s->plugin = {&kDescriptor, s, init, destroy, activate, deactivate, startProcessing, stopProcessing, reset, process, getExtension, onMainThread};
   s->instrument = new Instrument();
   return &s->plugin;
@@ -176,6 +313,29 @@ const clap_plugin* factoryCreate(const clap_plugin_factory*, const clap_host* ho
 const clap_plugin_factory kFactory = {factoryCount, factoryDescriptor, factoryCreate};
 
 }  // namespace
+
+void setMacroNames(const clap_plugin* plugin, const char* const names[4]) {
+  if (!plugin || plugin->desc != &kDescriptor || !names) return;
+  Plugin* s = self(plugin);
+  if (!s->hostParams) return;  // the host cannot be told, and would keep showing the old names
+  bool changed = false;
+  for (int i = 0; i < 4; ++i) {
+    char next[CLAP_NAME_SIZE];
+    if (names[i] && *names[i]) {
+      size_t n = std::min(std::strlen(names[i]), static_cast<size_t>(CLAP_NAME_SIZE - 1));
+      while (n > 0 && (static_cast<unsigned char>(names[i][n]) & 0xC0) == 0x80) --n;  // never cut a multi-byte character
+      std::memcpy(next, names[i], n);
+      next[n] = '\0';
+    } else {
+      std::snprintf(next, sizeof(next), "%s", kParamDefs[i].name);
+    }
+    if (std::strcmp(next, s->macroNames[i]) != 0) {
+      std::memcpy(s->macroNames[i], next, sizeof(next));
+      changed = true;
+    }
+  }
+  if (changed) s->hostParams->rescan(s->host, CLAP_PARAM_RESCAN_INFO | CLAP_PARAM_RESCAN_TEXT);
+}
 
 Instrument* instrumentOf(const clap_plugin* plugin) {
   return plugin && plugin->desc == &kDescriptor ? self(plugin)->instrument : nullptr;

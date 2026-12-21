@@ -15,8 +15,17 @@ namespace testhost {
 
 struct Event {
   uint64_t frame = 0;  // absolute, from the start of the render
-  enum Kind { NoteOn, NoteOff, Midi } kind = NoteOn;
-  int a = 0, b = 0, c = 0;  // note, velocity 1..127 | note | status, data1, data2
+  enum Kind { NoteOn, NoteOff, Midi, Param } kind = NoteOn;
+  int a = 0, b = 0, c = 0;  // note, velocity 1..127 | note | status, data1, data2 | parameter id
+  double value = 0.0;       // Param: the value, in the parameter's own units
+};
+
+// What the Plugin sent back to the host while it processed (parameter changes and gestures).
+struct OutEvent {
+  uint16_t type = 0;
+  uint64_t frame = 0;  // absolute, as Event::frame
+  uint32_t id = 0;
+  double value = 0.0;
 };
 
 struct Audio {
@@ -25,13 +34,17 @@ struct Audio {
 
 class Host {
  public:
-  explicit Host(double sampleRate = 48000.0, uint32_t maxFrames = 8192) : sampleRate_(sampleRate) {
-    host_ = {CLAP_VERSION, this, "test host", "test", "", "0", nullptr, nullptr, nullptr, nullptr};
+  // `paramsRescan`: whether this host offers the params extension (and so can be told a parameter's name changed).
+  explicit Host(double sampleRate = 48000.0, uint32_t maxFrames = 8192, bool paramsRescan = true)
+      : sampleRate_(sampleRate), paramsRescan_(paramsRescan) {
+    hostParams_ = {rescan, clear, requestFlush};
+    host_ = {CLAP_VERSION, this, "test host", "test", "", "0", getHostExtension, nullptr, nullptr, nullptr};
     otomancer_entry_init("");
     factory_ = static_cast<const clap_plugin_factory*>(otomancer_entry_get_factory(CLAP_PLUGIN_FACTORY_ID));
     plugin_ = factory_->create_plugin(factory_, &host_, otomancer::kPluginId);
     ok_ = plugin_ && plugin_->init(plugin_) && plugin_->activate(plugin_, sampleRate, 1, maxFrames) && plugin_->start_processing(plugin_);
     events_ = {this, size, get};
+    out_ = {this, tryPush};
   }
   ~Host() {
     if (plugin_) {
@@ -46,6 +59,8 @@ class Host {
 
   bool ok() const { return ok_; }
   const clap_plugin* plugin() const { return plugin_; }
+  // The Patch's Macro names, as the main thread learns them (stage 1 will call this when a Patch loads).
+  void setMacroNames(const char* const names[4]) { otomancer::setMacroNames(plugin_, names); }
   otomancer::Instrument* instrument() { return otomancer::instrumentOf(plugin_); }
 
   // The host's transport for the following blocks; without it the blocks carry none.
@@ -59,26 +74,26 @@ class Host {
   }
   void clearTransport() { hasTransport_ = false; }
 
+  // The parameters extension of the Plugin, and what it sent out.
+  const clap_plugin_params* params() const {
+    return static_cast<const clap_plugin_params*>(plugin_->get_extension(plugin_, CLAP_EXT_PARAMS));
+  }
+  const std::vector<OutEvent>& sent() const { return sent_; }  // everything sent since the last clearSent()
+  void clearSent() { sent_.clear(); }
+  uint32_t rescanFlags() const { return rescanFlags_; }
+  // Main-thread parameter change while the host is not processing (what a host does with an inactive Plugin).
+  void flush(const Event* events, size_t count) {
+    queued_ = 0;
+    store(events, count, 0, uint64_t(1) << 30);
+    clap_output_events out = out_;
+    params()->flush(plugin_, &events_, &out);
+  }
+
   // One host block of `frames`: `events` are the ones that fall in [start, start + frames), at their offset in the block.
   // The output goes to left/right, which must hold `frames` floats. Allocation-free.
   clap_process_status block(const Event* events, size_t count, uint64_t start, uint32_t frames, float* left, float* right) {
-    queued_ = 0;
-    for (size_t i = 0; i < count && queued_ < kMaxQueued; ++i) {
-      const Event& e = events[i];
-      if (e.frame < start || e.frame >= start + frames) continue;
-      Stored& s = queue_[queued_++];
-      const uint32_t time = static_cast<uint32_t>(e.frame - start);
-      if (e.kind == Event::Midi) {
-        s.midi = {{sizeof(clap_event_midi), time, CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_MIDI, 0}, 0, {static_cast<uint8_t>(e.a), static_cast<uint8_t>(e.b), static_cast<uint8_t>(e.c)}};
-      } else {
-        s.note = {};
-        s.note.header = {sizeof(clap_event_note), time, CLAP_CORE_EVENT_SPACE_ID,
-                         e.kind == Event::NoteOn ? uint16_t(CLAP_EVENT_NOTE_ON) : uint16_t(CLAP_EVENT_NOTE_OFF), 0};
-        s.note.note_id = -1;
-        s.note.key = static_cast<int16_t>(e.a);
-        s.note.velocity = e.kind == Event::NoteOn ? e.b / 127.0 : 0.0;
-      }
-    }
+    curStart_ = start;
+    store(events, count, start, frames);
     float* channels[2] = {left, right};
     clap_audio_buffer out = {channels, nullptr, 2, 0, 0};
     clap_process p = {};
@@ -88,6 +103,7 @@ class Host {
     p.audio_outputs = &out;
     p.audio_outputs_count = 1;
     p.in_events = &events_;
+    p.out_events = &out_;
     return plugin_->process(plugin_, &p);
   }
 
@@ -108,7 +124,59 @@ class Host {
   union Stored {
     clap_event_note note;
     clap_event_midi midi;
+    clap_event_param_value param;
   };
+  void store(const Event* events, size_t count, uint64_t start, uint64_t frames) {
+    queued_ = 0;
+    for (size_t i = 0; i < count && queued_ < kMaxQueued; ++i) {
+      const Event& e = events[i];
+      if (e.frame < start || e.frame >= start + frames) continue;
+      Stored& s = queue_[queued_++];
+      const uint32_t time = static_cast<uint32_t>(e.frame - start);
+      if (e.kind == Event::Midi) {
+        s.midi = {{sizeof(clap_event_midi), time, CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_MIDI, 0}, 0, {static_cast<uint8_t>(e.a), static_cast<uint8_t>(e.b), static_cast<uint8_t>(e.c)}};
+      } else if (e.kind == Event::Param) {
+        s.param = {};
+        s.param.header = {sizeof(clap_event_param_value), time, CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_PARAM_VALUE, 0};
+        s.param.param_id = static_cast<clap_id>(e.a);
+        s.param.note_id = -1;
+        s.param.port_index = -1;
+        s.param.channel = -1;
+        s.param.key = -1;
+        s.param.value = e.value;
+      } else {
+        s.note = {};
+        s.note.header = {sizeof(clap_event_note), time, CLAP_CORE_EVENT_SPACE_ID,
+                         e.kind == Event::NoteOn ? uint16_t(CLAP_EVENT_NOTE_ON) : uint16_t(CLAP_EVENT_NOTE_OFF), 0};
+        s.note.note_id = -1;
+        s.note.key = static_cast<int16_t>(e.a);
+        s.note.velocity = e.kind == Event::NoteOn ? e.b / 127.0 : 0.0;
+      }
+    }
+  }
+  static bool tryPush(const clap_output_events* l, const clap_event_header* h) {
+    Host* self = static_cast<Host*>(l->ctx);
+    if (self->sent_.size() >= self->sent_.capacity()) return false;  // reserved up front: no allocation while processing
+    OutEvent o;
+    o.type = h->type;
+    o.frame = self->curStart_ + h->time;
+    if (h->type == CLAP_EVENT_PARAM_VALUE) {
+      const auto* e = reinterpret_cast<const clap_event_param_value*>(h);
+      o.id = e->param_id;
+      o.value = e->value;
+    } else if (h->type == CLAP_EVENT_PARAM_GESTURE_BEGIN || h->type == CLAP_EVENT_PARAM_GESTURE_END) {
+      o.id = reinterpret_cast<const clap_event_param_gesture*>(h)->param_id;
+    }
+    self->sent_.push_back(o);
+    return true;
+  }
+  static void rescan(const clap_host* h, clap_param_rescan_flags flags) { static_cast<Host*>(h->host_data)->rescanFlags_ |= flags; }
+  static void clear(const clap_host*, clap_id, clap_param_clear_flags) {}
+  static void requestFlush(const clap_host*) {}
+  static const void* getHostExtension(const clap_host* h, const char* id) {
+    const Host* self = static_cast<const Host*>(h->host_data);
+    return self->paramsRescan_ && !std::strcmp(id, CLAP_EXT_PARAMS) ? &self->hostParams_ : nullptr;
+  }
   static uint32_t size(const clap_input_events* l) { return static_cast<Host*>(l->ctx)->queued_; }
   static const clap_event_header* get(const clap_input_events* l, uint32_t i) {
     Host* h = static_cast<Host*>(l->ctx);
@@ -125,6 +193,12 @@ class Host {
   uint32_t queued_ = 0;
   clap_event_transport transport_ = {};
   bool hasTransport_ = false;
+  bool paramsRescan_ = true;
+  clap_host_params hostParams_;
+  clap_output_events out_;
+  std::vector<OutEvent> sent_ = [] { std::vector<OutEvent> v; v.reserve(512); return v; }();
+  uint32_t rescanFlags_ = 0;
+  uint64_t curStart_ = 0;
 };
 
 }  // namespace testhost

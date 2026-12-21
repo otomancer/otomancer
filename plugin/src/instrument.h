@@ -4,12 +4,25 @@
 //
 // Real-time rules: every method except the constructor, activate() and loadPatchBlob() is allocation-free and lock-free.
 #pragma once
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 
 #include "engine.h"
 
 namespace otomancer {
+
+// The host parameters. Their ids are permanent, because saved automation refers to them (docs/plugin-parameters.md): never
+// reorder, renumber or reuse them; new parameters get new ids at the end.
+enum ParamId : uint32_t {
+  kParamMacro1 = 0,  // Macro 1..4 are consecutive: ids 0 to 3
+  kParamMacro2 = 1,
+  kParamMacro3 = 2,
+  kParamMacro4 = 3,
+  kParamMorphPosition = 4,
+  kParamOutputVolume = 5,
+  kParamCount = 6,
+};
 
 class Instrument {
  public:
@@ -29,8 +42,16 @@ class Instrument {
   void noteOff(int note);
   void allNotesOff();
   void reset();  // the host's reset: no notes, pedal up, bend and wheel centred
-  // A three-byte MIDI message: note on/off, pitch bend, CC 1 (mod wheel), CC 64 (sustain), CC 120/123 (all notes off).
-  void midi(uint8_t status, uint8_t data1, uint8_t data2);
+  // A three-byte MIDI message: note on/off, pitch bend, CC 1 (mod wheel), CC 16-19 (Macros 1-4), CC 20 (Morph position),
+  // CC 64 (sustain), CC 120/123 (all notes off). Returns the id of the host parameter a CC moved (ParamId), else -1.
+  int midi(uint8_t status, uint8_t data1, uint8_t data2);
+
+  // The host parameters (ParamId, in the units of plugin.cpp's table: Macros and Morph position 0..1, output volume in dB,
+  // -60 and below is silence). Out-of-range values are clamped, NaN is ignored. Any thread may read; one writes.
+  // The Morph position moves nothing while Morph is not engaged, and never engages or leaves it.
+  // Main thread while the Plugin host is not processing (params.flush), else the audio thread: CLAP never overlaps the two.
+  void setParam(uint32_t id, double value);
+  double param(uint32_t id) const;
 
   // The Plugin host's clock for the block that starts now. Without it the Instrument runs on the Patch's own tempo.
   void setClock(double tempoBpm, double beatPosition, bool running);
@@ -44,10 +65,16 @@ class Instrument {
 
  private:
   void releasePedal();
+  void applyParam(uint32_t id);
+  bool activated_ = false;  // the Engine is initialised: before that a parameter is only stored, and activate() applies it
 
   llmsynth::Engine engine_;
   bool sustain_ = false;
   bool pedalHeld_[128] = {};  // note-offs held back by the pedal
+  std::atomic<double> params_[kParamCount];
+  float gain_ = 1.0f;         // the output volume as a linear gain, moving to gainTarget_ at a fixed rate
+  float gainTarget_ = 1.0f;
+  float gainStep_ = 0.0f;     // per sample
 };
 
 }  // namespace otomancer
