@@ -153,6 +153,7 @@ class Engine : private NoteSink {
   void newNote(Voice& v, bool restartLfo);  // a note begins on a voice: its Note Random value and, optionally, its LFO1 cycle
 
   float sampleRate_ = 48000.0f;
+  float noiseRateGain_ = 1.0f;  // sqrt(sampleRate_ / 48 kHz): keeps the noise as loud at every rate
   float driftCoef_ = 0.0f;   // the Drift low-pass coefficient and the scale that gives it a unit-range swing
   float driftScale_ = 1.0f;
   uint32_t nextOrder_ = 1;

@@ -217,6 +217,7 @@ SvfOut svfTick(SvfStage& s, float in, float g, float k) {
 
 void Engine::init(float sampleRate) {
   sampleRate_ = clampFloat(sampleRate, kMinSampleRate, kMaxSampleRate, 48000.0f);
+  noiseRateGain_ = std::sqrt(sampleRate_ / 48000.0f);
   generateWavetables();
   fx_.init(sampleRate_);
   driftCoef_ = 1.0f - std::exp(-6.2831853f * kDriftRate * static_cast<float>(kControlInterval) / sampleRate_);
@@ -593,8 +594,7 @@ void Engine::updateVoice(Voice& v, bool snap) {
   approach(v.b.frame, v.b.frameStep, clamp01(e.oscB_position * 0.01f + mod(ModDestination::osc_b_position)) * tablePos, snap);
   // White noise has a fixed level per sample, so its density per Hz falls as 1 / sr; sqrt(sr / 48 kHz) keeps the
   // noise as loud at every rate (exactly 1 at 48 kHz, where the factory Patches are calibrated).
-  const float noiseRateGain = std::sqrt(sampleRate_ / 48000.0f);
-  approach(v.noiseGain, v.noiseGainStep, clamp01(e.noise_level * 0.01f + mod(ModDestination::noise_level)) * voiceGain * noiseRateGain, snap);
+  approach(v.noiseGain, v.noiseGainStep, clamp01(e.noise_level * 0.01f + mod(ModDestination::noise_level)) * voiceGain * noiseRateGain_, snap);
   noiseColour(v, e.noise_color, sampleRate_);
   // oscA.fm 100 % is a phase-modulation index of 2 pi rad: one cycle of A's phase per unit of B's output.
   approach(v.fm, v.fmStep, clamp01(e.oscA_fm * 0.01f + mod(ModDestination::fm)), snap);

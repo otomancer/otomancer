@@ -11,10 +11,10 @@ const FM_ALIASING_AT_48K = new Set(['factory:midnight-chandelier', 'factory:spor
 
 let failed = 0;
 const jobs = [48000, 192000].flatMap((sampleRate) =>
-  checkedPatches().map(({ name, patch }) => ({ name: `${name} @ ${sampleRate} Hz`, patch, sampleRate })),
+  checkedPatches().map(({ name, patch }) => ({ patchName: name, name: `${name} @ ${sampleRate} Hz`, patch, sampleRate })),
 );
-for (const { name, patch, sampleRate } of jobs) {
-  const loudness = sampleRate !== 48000 && FM_ALIASING_AT_48K.has(name.split(' @ ')[0]) ? [] : ['--expect-lufs', String(LOUDNESS_TARGET_LUFS), '--tolerance', String(LOUDNESS_TOLERANCE_LU)];
+for (const { patchName, name, patch, sampleRate } of jobs) {
+  const loudness = sampleRate !== 48000 && FM_ALIASING_AT_48K.has(patchName) ? [] : ['--expect-lufs', String(LOUDNESS_TARGET_LUFS), '--tolerance', String(LOUDNESS_TOLERANCE_LU)];
   const r = runNative(patch, ['--sample-rate', String(sampleRate), '--check', ...loudness]);
   const report = r.report;
   if (!report || r.status !== 0) failed++;
