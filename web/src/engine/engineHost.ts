@@ -69,8 +69,11 @@ export interface EngineHost {
   /** Lets the audio run. Must be called from a user gesture; later calls are cheap. */
   resume(): Promise<void>;
 
-  /** Takes ownership of `patch` (the flat binary Patch): the buffer is transferred and is empty afterwards. */
-  loadPatch(slot: PatchSlot, patch: ArrayBuffer): void;
+  /**
+   * Takes ownership of `patch` (the flat binary Patch): the buffer is transferred and is empty afterwards. `source` is the same
+   * Patch as JSON, for a host that keeps it (the Plugin saves it with the project); the web host ignores it.
+   */
+  loadPatch(slot: PatchSlot, patch: ArrayBuffer, source?: PatchJson): void;
   setParam(id: number, value: number): void;
   /** A Macro position, 0..1 (a performance control; the core smooths it). */
   setMacro(index: number, value: number): void;

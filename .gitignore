@@ -11,3 +11,4 @@ eval/runs/*/listen/
 eval/runs/*/listen-round2.json
 firmware/daisy-bench/generated/
 firmware/daisy-bench/build/
+dist-plugin/

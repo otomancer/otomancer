@@ -25,6 +25,7 @@
     morphEngaged = false,
     onuseb = () => {},
     onshare = () => {},
+    shareable = true,
   }: {
     /** The visible rows, already filtered, searched and ordered. */
     items: readonly RailItem[];
@@ -45,6 +46,8 @@
     morphEngaged?: boolean;
     onuseb?: (id: string) => void;
     onshare?: (id: string) => void;
+    /** False in the Plugin's window: no Share button on the rows. */
+    shareable?: boolean;
   } = $props();
 
   let fileInput: HTMLInputElement;
@@ -146,7 +149,9 @@
             {#if morphEngaged}
               <button type="button" class="small" data-testid="rail-use-b" aria-label={t(m.morph_use_b_label, { name: item.name })} onclick={() => onuseb(item.id)}>{t(m.morph_use_b)}</button>
             {/if}
+            {#if shareable}
             <button type="button" class="small" data-testid="rail-share" aria-label={t(m.rail_share_label, { name: item.name })} onclick={() => onshare(item.id)}>{t(m.rail_share)}</button>
+            {/if}
             {#if !item.factory}
               <button type="button" class="small" data-testid="rail-rename" onclick={() => startRename(item)}>{t(m.rail_rename)}</button>
               <button type="button" class="small" data-testid="rail-delete" aria-label={t(m.rail_delete_label, { name: item.name })} onclick={() => ondelete(item.id)}>×</button>

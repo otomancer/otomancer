@@ -63,6 +63,7 @@
     drawerOpen = $bindable(),
     modWheel,
     keysTo,
+    plugin = false,
   }: {
     host: EngineHost;
     store: PatchStore;
@@ -103,6 +104,8 @@
     drawerOpen: boolean;
     modWheel: { readonly value: number; onchange: (value: number) => void };
     keysTo: KeysTo;
+    /** In the Plugin's window: no Prompt bar or sheet (no Generation yet), no Morph (not carried over the bridge yet), no tempo lock. */
+    plugin?: boolean;
   } = $props();
 
   let pickerOpen = $state(false);
@@ -125,10 +128,12 @@
 <svelte:window onkeydown={onKey} />
 
 <div class="perform" data-testid="perform-mode">
+  {#if !plugin}
   <button type="button" class="bar" data-testid="prompt-bar" aria-expanded={sheetOpen} onclick={() => (sheetOpen ? onclosesheet() : onopensheet())}>
     ✦ {thread.running ? t(m.turn_running) : t(m.perform_prompt_bar)}
   </button>
-  {#if sheetOpen}
+  {/if}
+  {#if !plugin && sheetOpen}
     <div class="sheet" role="dialog" aria-label={t(m.perform_sheet_title)} data-testid="prompt-sheet">
       <div class="close">
         <button type="button" data-testid="sheet-close" onclick={onclosesheet}>{t(m.perform_sheet_close)}</button>
@@ -147,6 +152,7 @@
     <div class="plate"><Visualizations tap={host.output} size="large" /></div>
   </div>
   <div class="row">
+    {#if !plugin}
     <div class="plate">
       <MorphBlock
         {morph}
@@ -170,9 +176,10 @@
         onlearn={(on) => onlearn(on ? MORPH_TARGET : null)}
       />
     </div>
+    {/if}
     <div class="plate">
       <h3>{t(m.pattern_title)}</h3>
-      <PatternTab strip {host} {store} patch={patchState.patch} tempo={patchState.tempo} tempoLock={patchState.tempoLock} latch={patchState.latch} {snapshot} readOnly={patchState.morphLocked} />
+      <PatternTab strip tempoLockable={!plugin} {host} {store} patch={patchState.patch} tempo={patchState.tempo} tempoLock={patchState.tempoLock} latch={patchState.latch} {snapshot} readOnly={patchState.morphLocked} />
     </div>
   </div>
   <Keyboard {host} status={snapshot.status} {hold} {input} {inputState} {layout} {refusedByKeys} {onpanic} octaves={3} {modWheel} {keysTo} midiAvailable={midi !== null} midiEnabled={midi?.enabled ?? false} {onenablemidi} />

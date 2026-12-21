@@ -1,0 +1,403 @@
+// The Plugin's window seen from the instance (docs/plugin-window.md): the lines that pass between the window and the UiBridge,
+// through the Plugin's own entry points and a test host. No window is opened: the helper process has its own test.
+#include <cmath>
+#include <cstring>
+#include <string>
+#include <vector>
+
+#include "alloc_counter.h"
+#include "check.h"
+#include "choc/text/choc_JSON.h"
+#include "factory_presets.h"
+#include "patch_schema.h"
+#include "test_host.h"
+#include "ui_bridge.h"
+
+namespace schema = llmsynth::schema;
+using testhost::Audio;
+using testhost::Event;
+using testhost::Host;
+using testhost::OutEvent;
+
+namespace {
+
+double rms(const std::vector<float>& v, size_t from, size_t to) {
+  double sum = 0.0;
+  for (size_t i = from; i < to; ++i) sum += static_cast<double>(v[i]) * v[i];
+  return std::sqrt(sum / static_cast<double>(to - from));
+}
+
+std::string base64(const uint8_t* p, size_t n) {
+  static const char* kDigits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  std::string out;
+  for (size_t i = 0; i < n; i += 3) {
+    const uint32_t v = static_cast<uint32_t>(p[i]) << 16 | (i + 1 < n ? static_cast<uint32_t>(p[i + 1]) << 8 : 0) | (i + 2 < n ? p[i + 2] : 0);
+    out += kDigits[v >> 18 & 63];
+    out += kDigits[v >> 12 & 63];
+    out += i + 1 < n ? kDigits[v >> 6 & 63] : '=';
+    out += i + 2 < n ? kDigits[v & 63] : '=';
+  }
+  return out;
+}
+
+// A loadPatch line with the default Patch as its blob, `json` as its JSON (a string) and four Macro names.
+std::string loadPatchLine(int slot, const std::string& json, const char* const names[4]) {
+  schema::PatchBlob blob;
+  schema::setDefaults(blob);
+  choc::value::Value m = choc::value::createObject("");
+  m.addMember("t", "loadPatch");
+  m.addMember("slot", slot);
+  m.addMember("blob", base64(reinterpret_cast<const uint8_t*>(&blob), sizeof(blob)));
+  m.addMember("json", json);
+  auto list = choc::value::createEmptyArray();
+  for (int i = 0; i < 4; ++i) list.addArrayElement(names[i]);
+  m.addMember("macroNames", list);
+  return choc::json::toString(m);
+}
+
+choc::value::Value parse(const std::string& line) { return choc::json::parse(line); }
+bool is(const std::string& line, const char* type) {
+  const auto v = parse(line);
+  return v.isObject() && v.hasObjectMember("t") && std::string(v["t"].getString()) == type;
+}
+// The lines of one type among `lines`.
+std::vector<choc::value::Value> ofType(const std::vector<std::string>& lines, const char* type) {
+  std::vector<choc::value::Value> found;
+  for (const auto& l : lines)
+    if (is(l, type)) found.push_back(parse(l));
+  return found;
+}
+// Drops the status lines: they come with every poll while a note sounds.
+std::vector<std::string> withoutStatus(std::vector<std::string> lines) {
+  std::vector<std::string> kept;
+  for (auto& l : lines)
+    if (!is(l, "status")) kept.push_back(std::move(l));
+  return kept;
+}
+
+std::string noteOn(int note, int velocity) { return "{\"t\":\"noteOn\",\"note\":" + std::to_string(note) + ",\"velocity\":" + std::to_string(velocity) + "}"; }
+std::string macroLine(int index, double value) { return "{\"t\":\"macro\",\"index\":" + std::to_string(index) + ",\"value\":" + std::to_string(value) + "}"; }
+
+}  // namespace
+
+static void testHelloAnswersWithTheStateOfAFreshInstance() {
+  Host h;
+  const auto out = h.uiBridge()->poll();  // nothing yet: the window has not asked
+  CHECK(ofType(out, "state").empty());
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  const auto lines = h.uiBridge()->poll();
+  const auto states = ofType(lines, "state");
+  CHECK(states.size() == 1);
+  if (states.size() != 1) return;
+  const auto& s = states[0];
+  CHECK(s["json"].isVoid());  // no Patch of its own: the default Patch plays
+  CHECK(s["macros"].size() == 4 && s["macros"][0].getWithDefault<double>(-1) == 0.0);
+  CHECK(s["morphPosition"].getWithDefault<double>(-1) == 0.0);
+}
+
+static void testHelloAnswersWithThePatchAndMacroPositionsTheInstanceHolds() {
+  Host h;
+  const char* names[4] = {"Dust", "Squirrels", "Wind", "Orbit"};
+  h.uiBridge()->fromUi(loadPatchLine(0, "{\"name\":\"Lunar\"}", names));
+  h.instrument()->setParam(1, 0.25);
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  const auto states = ofType(h.uiBridge()->poll(), "state");
+  CHECK(states.size() == 1);
+  if (states.size() != 1) return;
+  CHECK(std::string(states[0]["json"].getString()) == "{\"name\":\"Lunar\"}");
+  CHECK_NEAR(states[0]["macros"][1].getWithDefault<double>(-1), 0.25, 1e-9);
+}
+
+static void testNotesFromTheWindowSoundAndStopThroughTheAudioThread() {
+  Host h;
+  h.uiBridge()->fromUi(noteOn(60, 100));
+  Audio a = h.render({}, 24000, 512);
+  CHECK(rms(a.left, 2000, 20000) > 0.001);
+  h.uiBridge()->fromUi("{\"t\":\"noteOff\",\"note\":60}");
+  h.uiBridge()->fromUi("{\"t\":\"allNotesOff\"}");
+  Audio b = h.render({}, 96000, 512);
+  CHECK(rms(b.left, 90000, 96000) < 1e-4);
+}
+
+static void testTheWindowMovesAMacroAndTheHostRecordsItAsOneGesture() {
+  Host h;
+  h.uiBridge()->fromUi(macroLine(2, 0.5));
+  CHECK(h.flushRequests() > 0);  // the audio side (process, or a flush) is the only writer of a parameter
+  CHECK(ofType(h.uiBridge()->poll(), "macro").empty());  // and nothing is said about it before it arrived
+  h.render({}, 512, 512);
+  h.uiBridge()->fromUi(macroLine(2, 0.6));
+  h.render({}, 512, 512);
+  // begin, one value per move, and no end while the knob is held, however long it stays still (unlike a CC): touch automation
+  // would take the parameter back. The end comes with the release.
+  h.render({}, 48000, 512);
+  for (const OutEvent& e : h.sent()) CHECK(!(e.id == 2 && e.type == CLAP_EVENT_PARAM_GESTURE_END));
+  h.uiBridge()->fromUi("{\"t\":\"gestureEnd\"}");
+  h.render({}, 512, 512);
+  int begins = 0, ends = 0, values = 0;
+  double last = -1;
+  for (const OutEvent& e : h.sent()) {
+    if (e.id != 2) continue;
+    if (e.type == CLAP_EVENT_PARAM_GESTURE_BEGIN) ++begins;
+    if (e.type == CLAP_EVENT_PARAM_GESTURE_END) ++ends;
+    if (e.type == CLAP_EVENT_PARAM_VALUE) { ++values; last = e.value; }
+  }
+  CHECK(begins == 1 && ends == 1 && values == 2);
+  CHECK_NEAR(last, 0.6, 1e-9);
+  // and the window is not told about its own move
+  CHECK(ofType(h.uiBridge()->poll(), "macro").empty());
+}
+
+static void testAMacroMovedWhileTheHostIsNotProcessingIsAWholeGestureInTheFlushes() {
+  Host h;
+  h.uiBridge()->fromUi(macroLine(0, 0.9));
+  h.flush(nullptr, 0);
+  h.uiBridge()->fromUi("{\"t\":\"gestureEnd\"}");
+  h.flush(nullptr, 0);
+  std::vector<uint16_t> types;
+  for (const OutEvent& e : h.sent()) types.push_back(e.type);
+  CHECK(types.size() == 3);
+  if (types.size() == 3) {
+    CHECK(types[0] == CLAP_EVENT_PARAM_GESTURE_BEGIN && types[1] == CLAP_EVENT_PARAM_VALUE && types[2] == CLAP_EVENT_PARAM_GESTURE_END);
+  }
+}
+
+static void testAutomationAndCCsReachTheWindowOnceAndNotAsItsOwnEcho() {
+  Host h;
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->poll();
+  Event ev[1] = {{100, Event::Param, 1, 0, 0}};
+  ev[0].value = 0.75;
+  h.render({ev[0]}, 512, 512);
+  auto moved = ofType(h.uiBridge()->poll(), "macro");
+  CHECK(moved.size() == 1);
+  if (moved.size() == 1) {
+    CHECK(moved[0]["index"].getWithDefault<int>(-1) == 1);
+    CHECK_NEAR(moved[0]["value"].getWithDefault<double>(-1), 0.75, 1e-9);
+  }
+  CHECK(ofType(h.uiBridge()->poll(), "macro").empty());  // told once
+  // the Morph position
+  Event mp = {10, Event::Param, 4, 0, 0};
+  mp.value = 0.4;
+  h.render({mp}, 512, 512);
+  const auto morph = ofType(h.uiBridge()->poll(), "morphPosition");
+  CHECK(morph.size() == 1);
+}
+
+static void testAPatchFromTheWindowIsKeptForTheProjectAndRenamesTheMacros() {
+  Host h;
+  const char* names[4] = {"Dust", "Squirrels", "Wind", "Orbit"};
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->poll();
+  h.uiBridge()->fromUi(loadPatchLine(0, "{\"name\":\"Lunar\"}", names));
+  CHECK(h.instrument()->patchJson(0) == "{\"name\":\"Lunar\"}");
+  CHECK(h.instrument()->macroName(1) == "Squirrels");
+  clap_param_info info;
+  CHECK(h.params()->get_info(h.plugin(), 1, &info) && std::strcmp(info.name, "Squirrels") == 0);
+  CHECK(ofType(h.uiBridge()->poll(), "patch").empty());  // its own change does not come back
+  // and a project saved now reopens with it
+  std::vector<uint8_t> state;
+  CHECK(h.saveState(state));
+  Host again(48000.0, 8192, true, false);
+  CHECK(again.loadState(state));
+  CHECK(again.instrument()->patchJson(0) == "{\"name\":\"Lunar\"}");
+}
+
+static void testAPatchLineThatIsDamagedOrIncompleteChangesNothing() {
+  Host h;
+  const char* names[4] = {"A", "B", "C", "D"};
+  std::string bad = loadPatchLine(0, "{}", names);
+  bad.replace(bad.find("\"blob\":\"") + 8, 4, "!!!!");  // not base64
+  h.uiBridge()->fromUi(bad);
+  h.uiBridge()->fromUi("{\"t\":\"loadPatch\",\"slot\":0,\"blob\":\"AAAA\",\"json\":\"{}\"}");  // not a Patch the core accepts
+  h.uiBridge()->fromUi("{\"t\":\"loadPatch\",\"slot\":7}");
+  CHECK(h.instrument()->patchJson(0).empty());
+}
+
+static void testLinesThatAreNotUnderstoodChangeNothing() {
+  Host h;
+  const char* junk[] = {"", "not json", "[]", "{}", "{\"t\":5}", "{\"t\":\"nope\"}", "{\"t\":\"noteOn\"}", "{\"t\":\"noteOn\",\"note\":\"x\",\"velocity\":1}",
+                        "{\"t\":\"macro\",\"index\":9,\"value\":0.5}", "{\"t\":\"macro\",\"index\":0,\"value\":null}", "{\"t\":\"macro\",\"index\":0}"};
+  for (const char* line : junk) h.uiBridge()->fromUi(line);
+  h.render({}, 4096, 512);
+  CHECK(h.instrument()->param(0) == 0.0);
+  CHECK(rms(h.render({}, 4096, 512).left, 0, 4096) < 1e-6);
+}
+
+static void testAFactoryPresetFromTheHostReachesTheOpenWindow() {
+  Host h;
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->poll();
+  size_t count = 0;
+  const otomancer::FactoryPreset* presets = otomancer::factoryPresets(&count);
+  CHECK(count > 1);
+  CHECK(h.loadPreset(presets[1].loadKey));
+  const auto lines = h.uiBridge()->poll();
+  const auto patches = ofType(lines, "patch");
+  CHECK(patches.size() == 1);
+  if (patches.size() == 1) CHECK(std::string(patches[0]["json"].getString()) == h.instrument()->patchJson(0));
+  CHECK(ofType(h.uiBridge()->poll(), "patch").empty());  // told once
+}
+
+static void testOpeningTheWindowLeavesAMorphAsItIs() {
+  Host h;
+  const char* names[4] = {"A", "B", "C", "D"};
+  h.uiBridge()->fromUi(loadPatchLine(1, "{\"name\":\"B\"}", names));
+  CHECK(h.instrument()->setMorphEngaged(true));
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.render({}, 512, 512);
+  CHECK(h.instrument()->engine().morphEngaged());
+}
+
+static void testAfterAPatchLoadedInTheWindowItIsToldTheMacroPositionsTheHostKeeps() {
+  Host h;
+  const char* names[4] = {"A", "B", "C", "D"};
+  h.instrument()->setParam(1, 0.25);
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->poll();
+  h.uiBridge()->fromUi(loadPatchLine(0, "{\"name\":\"Loaded\"}", names));
+  const auto lines = h.uiBridge()->poll();
+  CHECK(ofType(lines, "patch").empty());
+  const auto macros = ofType(lines, "macro");
+  CHECK(macros.size() == 4);
+  if (macros.size() == 4) CHECK_NEAR(macros[1]["value"].getWithDefault<double>(-1), 0.25, 1e-9);
+}
+
+static void testAPatchFromTheHostCarriesItsMacroPositionsAndMayHaveNoJson() {
+  Host fresh;
+  std::vector<uint8_t> plain;
+  CHECK(fresh.saveState(plain));  // the default Patch: no JSON
+  Host h;
+  h.instrument()->setParam(2, 0.5);
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->poll();
+  CHECK(h.loadState(plain));
+  const auto patches = ofType(h.uiBridge()->poll(), "patch");
+  CHECK(patches.size() == 1);
+  if (patches.size() != 1) return;
+  CHECK(patches[0]["json"].isVoid());
+  CHECK(patches[0]["macros"].size() == 4 && patches[0]["macros"][2].getWithDefault<double>(-1) == 0.0);
+}
+
+static void testAQueuedMoveIsNeverEchoedBackWhileNewerOnesWait() {
+  Host h;
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->poll();
+  h.uiBridge()->fromUi(macroLine(0, 0.2));
+  h.uiBridge()->fromUi(macroLine(0, 0.8));
+  h.render({}, 512, 512);
+  CHECK_NEAR(h.instrument()->param(0), 0.8, 1e-9);
+  CHECK(ofType(h.uiBridge()->poll(), "macro").empty());
+}
+
+static void testReleasingTheKnobEndsTheGestureAtOnce() {
+  Host h;
+  h.uiBridge()->fromUi(macroLine(1, 0.4));
+  h.uiBridge()->fromUi("{\"t\":\"gestureEnd\"}");
+  h.render({}, 512, 512);  // far less than the 300 ms a CC needs
+  int ends = 0;
+  for (const OutEvent& e : h.sent()) ends += e.type == CLAP_EVENT_PARAM_GESTURE_END && e.id == 1;
+  CHECK(ends == 1);
+}
+
+static void testClosingOrReopeningTheWindowReleasesWhatItHeld() {
+  for (const bool reopen : {false, true}) {
+    Host h;
+    h.uiBridge()->fromUi("{\"t\":\"latch\",\"on\":true}");
+    h.uiBridge()->fromUi(noteOn(60, 100));
+    CHECK(rms(h.render({}, 24000, 512).left, 2000, 20000) > 0.001);
+    if (reopen) h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+    else h.uiBridge()->closed();
+    CHECK(rms(h.render({}, 96000, 512).left, 90000, 96000) < 1e-4);
+  }
+}
+
+static void testAPresetLoadedJustBeforeTheWindowSendsPatchBIsStillToldToIt() {
+  Host h;
+  const char* names[4] = {"A", "B", "C", "D"};
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->poll();
+  size_t count = 0;
+  const otomancer::FactoryPreset* presets = otomancer::factoryPresets(&count);
+  CHECK(h.loadPreset(presets[1].loadKey));
+  h.uiBridge()->fromUi(loadPatchLine(1, "{\"name\":\"B\"}", names));
+  CHECK(ofType(h.uiBridge()->poll(), "patch").size() == 1);
+}
+
+static void testAChangeFromTheWindowMarksTheProjectAsChanged() {
+  Host h;
+  const char* names[4] = {"A", "B", "C", "D"};
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  CHECK(h.dirtyMarks() == 0);
+  h.uiBridge()->fromUi(loadPatchLine(0, "{\"name\":\"Loaded\"}", names));
+  CHECK(h.dirtyMarks() == 1);
+}
+
+static void testTheStatusReportsVoicesAndThePatternWhileNotesSound() {
+  Host h;
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->poll();
+  h.uiBridge()->fromUi(noteOn(64, 100));
+  h.render({}, 4096, 512);
+  const auto st = ofType(h.uiBridge()->poll(), "status");
+  CHECK(st.size() == 1);
+  if (st.size() == 1) {
+    CHECK(st[0]["activeVoices"].getWithDefault<int>(0) >= 1);
+    CHECK(st[0]["peak"].getWithDefault<double>(0) > 0.0);
+    CHECK(st[0]["pattern"]["playing"].getWithDefault<bool>(true) == false);
+  }
+  // unchanged: not repeated
+  h.uiBridge()->fromUi("{\"t\":\"allNotesOff\"}");
+  h.render({}, 96000, 512);
+  h.uiBridge()->poll();  // the voices end, and the peak since the last poll is the tail's
+  h.uiBridge()->poll();  // the peak falls back to nothing
+  CHECK(ofType(h.uiBridge()->poll(), "status").empty());
+}
+
+static void testWindowCommandsNeverAllocateOnTheAudioThread() {
+  Host h;
+  float l[512], r[512];
+  for (int i = 0; i < 4; ++i) h.block(nullptr, 0, 0, 512, l, r);
+  for (int i = 0; i < 50; ++i) {  // queue the commands (main thread, allocation allowed), then process
+    h.uiBridge()->fromUi(noteOn(40 + i % 20, 90));
+    h.uiBridge()->fromUi(macroLine(i % 4, (i % 10) / 10.0));
+    h.uiBridge()->fromUi("{\"t\":\"pitchBend\",\"value\":0.3}");
+    h.uiBridge()->fromUi("{\"t\":\"modWheel\",\"value\":0.3}");
+    h.uiBridge()->fromUi("{\"t\":\"transport\",\"play\":true}");
+    h.uiBridge()->fromUi("{\"t\":\"latch\",\"on\":true}");
+  }
+  const long before = g_allocations;
+  for (int i = 0; i < 8; ++i) h.block(nullptr, 0, static_cast<uint64_t>(i) * 512, 512, l, r);
+  CHECK(g_allocations == before);
+}
+
+static void testAFullQueueDropsCommandsInsteadOfBlocking() {
+  Host h;
+  for (int i = 0; i < 5000; ++i) h.uiBridge()->fromUi(noteOn(60, 100));
+  Audio a = h.render({}, 4096, 512);  // drains what fitted; must come back
+  CHECK(a.left.size() == 4096);
+}
+
+int main() {
+  testHelloAnswersWithTheStateOfAFreshInstance();
+  testHelloAnswersWithThePatchAndMacroPositionsTheInstanceHolds();
+  testNotesFromTheWindowSoundAndStopThroughTheAudioThread();
+  testTheWindowMovesAMacroAndTheHostRecordsItAsOneGesture();
+  testAMacroMovedWhileTheHostIsNotProcessingIsAWholeGestureInTheFlushes();
+  testAutomationAndCCsReachTheWindowOnceAndNotAsItsOwnEcho();
+  testAPatchFromTheWindowIsKeptForTheProjectAndRenamesTheMacros();
+  testAPatchLineThatIsDamagedOrIncompleteChangesNothing();
+  testLinesThatAreNotUnderstoodChangeNothing();
+  testAFactoryPresetFromTheHostReachesTheOpenWindow();
+  testOpeningTheWindowLeavesAMorphAsItIs();
+  testAfterAPatchLoadedInTheWindowItIsToldTheMacroPositionsTheHostKeeps();
+  testAPatchFromTheHostCarriesItsMacroPositionsAndMayHaveNoJson();
+  testAQueuedMoveIsNeverEchoedBackWhileNewerOnesWait();
+  testReleasingTheKnobEndsTheGestureAtOnce();
+  testClosingOrReopeningTheWindowReleasesWhatItHeld();
+  testAPresetLoadedJustBeforeTheWindowSendsPatchBIsStillToldToIt();
+  testAChangeFromTheWindowMarksTheProjectAsChanged();
+  testTheStatusReportsVoicesAndThePatternWhileNotesSound();
+  testWindowCommandsNeverAllocateOnTheAudioThread();
+  testAFullQueueDropsCommandsInsteadOfBlocking();
+  return finish();
+}

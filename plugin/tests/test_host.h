@@ -96,6 +96,15 @@ class Host {
   }
   const clap_plugin* plugin() const { return plugin_; }
 
+  // Timer support, as a host that drives the window's messages: `fireTimer` is one tick of the timer the Plugin registered.
+  const clap_plugin_gui* guiExt() const { return static_cast<const clap_plugin_gui*>(plugin_->get_extension(plugin_, CLAP_EXT_GUI)); }
+  bool timerRegistered() const { return timerId_ != CLAP_INVALID_ID; }
+  uint32_t timerPeriod() const { return timerPeriod_; }
+  void fireTimer() {
+    const auto* ext = static_cast<const clap_plugin_timer_support*>(plugin_->get_extension(plugin_, CLAP_EXT_TIMER_SUPPORT));
+    if (ext && timerId_ != CLAP_INVALID_ID) ext->on_timer(plugin_, timerId_);
+  }
+
   // Preset load (the factory presets): the plugin's extension, and what it told this host.
   const clap_plugin_preset_load* presetLoadExt() const {
     return static_cast<const clap_plugin_preset_load*>(plugin_->get_extension(plugin_, CLAP_EXT_PRESET_LOAD));
@@ -103,11 +112,14 @@ class Host {
   bool loadPreset(const char* loadKey, uint32_t kind = CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN, const char* location = nullptr) {
     return presetLoadExt()->from_location(plugin_, kind, location, loadKey);
   }
+  int flushRequests() const { return flushRequests_; }  // request_flush() calls
+  int dirtyMarks() const { return dirtyMarks_; }  // state mark_dirty() calls
   int presetsLoaded() const { return presetsLoaded_; }  // loaded() calls
   int presetErrors() const { return presetErrors_; }    // on_error() calls
   // The Patch's Macro names, as the main thread learns them (stage 1 will call this when a Patch loads).
   void setMacroNames(const char* const names[4]) { otomancer::setMacroNames(plugin_, names); }
   otomancer::Instrument* instrument() { return otomancer::instrumentOf(plugin_); }
+  otomancer::UiBridge* uiBridge() { return otomancer::uiBridgeOf(plugin_); }
 
   // The host's transport for the following blocks; without it the blocks carry none.
   void setTransport(double tempo, double beat, bool playing) {
@@ -218,12 +230,25 @@ class Host {
   }
   static void rescan(const clap_host* h, clap_param_rescan_flags flags) { static_cast<Host*>(h->host_data)->rescanFlags_ |= flags; }
   static void clear(const clap_host*, clap_id, clap_param_clear_flags) {}
-  static void requestFlush(const clap_host*) {}
+  static void requestFlush(const clap_host* h) { ++static_cast<Host*>(h->host_data)->flushRequests_; }
+  static bool registerTimer(const clap_host* h, uint32_t period, clap_id* id) {
+    Host* self = static_cast<Host*>(h->host_data);
+    self->timerPeriod_ = period;
+    *id = self->timerId_ = 77;
+    return true;
+  }
+  static bool unregisterTimer(const clap_host* h, clap_id) {
+    static_cast<Host*>(h->host_data)->timerId_ = CLAP_INVALID_ID;
+    return true;
+  }
+  static void markDirty(const clap_host* h) { ++static_cast<Host*>(h->host_data)->dirtyMarks_; }
   static void presetOnError(const clap_host* h, uint32_t, const char*, const char*, int32_t, const char*) { ++static_cast<Host*>(h->host_data)->presetErrors_; }
   static void presetLoaded(const clap_host* h, uint32_t, const char*, const char*) { ++static_cast<Host*>(h->host_data)->presetsLoaded_; }
   static const void* getHostExtension(const clap_host* h, const char* id) {
     const Host* self = static_cast<const Host*>(h->host_data);
     if (!std::strcmp(id, CLAP_EXT_PRESET_LOAD)) return &self->hostPresetLoad_;
+    if (!std::strcmp(id, CLAP_EXT_STATE)) return &self->hostState_;
+    if (!std::strcmp(id, CLAP_EXT_TIMER_SUPPORT)) return &self->hostTimer_;
     return self->paramsRescan_ && !std::strcmp(id, CLAP_EXT_PARAMS) ? &self->hostParams_ : nullptr;
   }
   static uint32_t size(const clap_input_events* l) { return static_cast<Host*>(l->ctx)->queued_; }
@@ -245,8 +270,13 @@ class Host {
   bool hasTransport_ = false;
   bool paramsRescan_ = true;
   clap_host_params hostParams_;
+  clap_host_state hostState_ = {markDirty};
+  int dirtyMarks_ = 0;
   clap_host_preset_load hostPresetLoad_ = {presetOnError, presetLoaded};
-  int presetsLoaded_ = 0, presetErrors_ = 0;
+  clap_host_timer_support hostTimer_ = {registerTimer, unregisterTimer};
+  clap_id timerId_ = CLAP_INVALID_ID;
+  uint32_t timerPeriod_ = 0;
+  int presetsLoaded_ = 0, presetErrors_ = 0, flushRequests_ = 0;
   clap_output_events out_;
   std::vector<OutEvent> sent_ = [] { std::vector<OutEvent> v; v.reserve(512); return v; }();
   uint32_t rescanFlags_ = 0;

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Runs the third-party validators on the built Plugin (Linux, macOS, Windows in Git Bash): clap-validator on the .clap and pluginval on the .vst3.
+# On Linux pluginval's editor tests open the Plugin's window (the helper process, docs/plugin-window.md) on a virtual X display: Xvfb,
+# or a nested Xephyr where there is a display; with neither they are skipped and the script says so.
 # clap-validator must be installed (cargo install --locked --git https://github.com/free-audio/clap-validator --rev 152b982, the commit CI uses); pluginval (a
-# pinned release, checked against its SHA-256) is downloaded to build/tools the first time. pluginval does not check CLAP,
-# and has no GUI tests here because the Plugin has no GUI yet.
+# pinned release, checked against its SHA-256) is downloaded to build/tools the first time. pluginval does not check CLAP.
 # usage: scripts/check-plugin.sh   (after `pnpm build:plugin`)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -40,5 +41,26 @@ summary=$(clap-validator validate --hide-output "$assets/Otomancer.clap" 2>&1 | 
 echo "$summary"
 case "$summary" in *" 0 failed"*) ;; *) echo "check-plugin: clap-validator reported failures" >&2; exit 1 ;; esac
 # Every test must pass or be skipped: a failure exits non-zero.
+gui_args=(--skip-gui-tests)
+xserver_pid=""
+if [ "$(uname -s)" = Linux ]; then
+  xserver=""
+  if command -v Xvfb >/dev/null; then xserver=Xvfb; elif command -v Xephyr >/dev/null && [ -n "${DISPLAY:-}" ]; then xserver=Xephyr; fi
+  if [ -n "$xserver" ]; then
+    display_file=$(mktemp)
+    if [ "$xserver" = Xvfb ]; then screen=(-screen 0 1200x900x24); else screen=(-screen 1200x900); fi
+    "$xserver" -displayfd 3 "${screen[@]}" -ac -nolisten tcp 3>"$display_file" >/dev/null 2>&1 &
+    xserver_pid=$!
+    trap '[ -n "$xserver_pid" ] && kill "$xserver_pid" 2>/dev/null; rm -f "$display_file"' EXIT
+    for _ in $(seq 50); do [ -s "$display_file" ] && break; sleep 0.2; done
+    if [ -s "$display_file" ]; then
+      export DISPLAY=":$(cat "$display_file")"
+      unset WAYLAND_DISPLAY
+      gui_args=()
+      echo "pluginval GUI tests on the virtual display $DISPLAY ($xserver)"
+    fi
+  fi
+  [ ${#gui_args[@]} -eq 0 ] || echo "check-plugin: no virtual display (Xvfb, or Xephyr with a display): pluginval's GUI tests are skipped"
+fi
 echo "pluginval $pluginval_version, strictness 10: $assets/Otomancer.vst3"
-"$tools/$pluginval_bin" --validate-in-process --skip-gui-tests --strictness-level 10 "$assets/Otomancer.vst3" 2>&1 | tail -n 1
+"$tools/$pluginval_bin" --validate-in-process "${gui_args[@]}" --strictness-level 10 "$assets/Otomancer.vst3" 2>&1 | tail -n 1

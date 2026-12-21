@@ -1,3 +1,4 @@
+import type { PatchJson } from '@otomancer/schema';
 import { EngineClient } from './engineClient.ts';
 import type { AudioTap, EngineHost, EngineSnapshot, OutsideChange } from './engineHost.ts';
 import { noPattern, processorName } from './protocol.ts';
@@ -156,7 +157,7 @@ export class WebEngineHost implements EngineHost {
     if (context.state !== 'running') await context.resume();
   }
 
-  loadPatch(slot: PatchSlot, patch: ArrayBuffer): void {
+  loadPatch(slot: PatchSlot, patch: ArrayBuffer, _source?: PatchJson): void {
     this.#send((c) => c.loadPatch(slot, patch));
   }
   setParam(id: number, value: number): void {

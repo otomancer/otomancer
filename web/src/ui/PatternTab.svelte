@@ -24,6 +24,7 @@
     patch,
     tempo,
     tempoLock,
+    tempoLockable = true,
     latch,
     snapshot,
     readOnly = false,
@@ -37,6 +38,8 @@
     /** The tempo in force (the locked one while the lock is on). */
     tempo: number;
     tempoLock: boolean;
+    /** False in the Plugin's window, where the Plugin host's tempo always wins. */
+    tempoLockable?: boolean;
     latch: boolean;
     snapshot: EngineSnapshot;
     /** Morph is engaged: the Pattern is shown but cannot be edited. */
@@ -93,10 +96,12 @@
       />
       <output data-testid="pattern-tempo-value">{t(m.pattern_tempo_value, { bpm: fmt.number(tempo, { maximumFractionDigits: 0 }) })}</output>
     </label>
+    {#if tempoLockable}
     <label class="lock">
       <input type="checkbox" data-testid="pattern-tempo-lock" checked={tempoLock} onchange={(e) => store.setTempoLock(e.currentTarget.checked)} />
       {t(m.pattern_tempo_lock)}
     </label>
+    {/if}
   </div>
 
   <fieldset class="frame" disabled={readOnly}>

@@ -63,12 +63,19 @@ class Instrument {
   // as a Patch load does. Patch B, Morph, the Morph position and the output volume stay as they are. Main thread; false and no
   // change for bytes loadState would refuse.
   bool loadPreset(const void* bytes, size_t size);
+  // Bumped by every change to Patch A or B that does not come through setParam: a Patch set, a state or a preset loaded. The window
+  // polls it (any thread) to know that it must be told.
+  uint32_t revision() const { return revision_.load(std::memory_order_acquire); }
   void seed(uint32_t seed);  // fixes the generator behind a Pattern's probability and random order (tests, offline renders)
 
   // Notes. The sustain pedal holds the note-offs it receives while it is down.
   void noteOn(int note, int velocity);  // velocity 1..127
   void noteOff(int note);
   void allNotesOff();
+  void pitchBend(double value);  // -1..+1
+  void modWheel(double value);   // 0..1
+  void transport(bool play);     // Pattern Play and Stop: only the player's gesture starts a Pattern
+  void setLatch(bool on);
   void reset();  // the host's reset: no notes, pedal up, bend and wheel centred
   // A three-byte MIDI message: note on/off, pitch bend, CC 1 (mod wheel), CC 16-19 (Macros 1-4), CC 20 (Morph position),
   // CC 64 (sustain), CC 120/123 (all notes off). Returns the id of the host parameter a CC moved (ParamId), else -1.
@@ -87,6 +94,16 @@ class Instrument {
 
   // Renders any number of frames: a block larger than the core's maximum is rendered in pieces.
   void render(float* left, float* right, int frames);
+
+  // What the engine is doing, for the window: written by render() (audio thread), read from any thread. `peak` is the largest
+  // output sample since the previous call, which resets it.
+  struct Status {
+    int voices;
+    float peak;
+    bool running, playing;
+    int step;  // the step that played last, or -1
+  };
+  Status status();
 
   // For tests and tools that read the Engine (the Pattern trace); the Plugin itself never goes through it.
   llmsynth::Engine& engine() { return engine_; }
@@ -107,6 +124,10 @@ class Instrument {
   PatchState state_[2];
   bool morphEngaged_ = false;
   bool slotDirty_[2] = {true, true};  // the slot's Patch changed since the Engine took it (both, until the first apply)
+  std::atomic<uint32_t> revision_{0};
+  std::atomic<int> voices_{0};
+  std::atomic<int> pattern_{0};  // running | playing << 1 | (step + 1) << 2
+  std::atomic<float> peak_{0.0f};
   std::atomic<bool> pending_{false};  // state_ changed since the Engine took it
   bool snapGain_ = false;             // the next apply sets the output volume without a ramp (a state was loaded)
   bool sustain_ = false;

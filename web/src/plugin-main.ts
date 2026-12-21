@@ -1,0 +1,21 @@
+// The Plugin's window (docs/plugin-window.md): the same app over a bridge to the instance, which owns the state (ADR 0005).
+// The window asks the instance for its Patch and Macro positions first, so the app starts from them and never from Init.
+import './fonts.css';
+import { mount } from 'svelte';
+import App from './App.svelte';
+import { loadInit } from './factory/factory.ts';
+import { webviewBridge } from './engine/pluginBridge.ts';
+import { PluginEngineHost, fetchInstanceState, patchFromInstance } from './engine/pluginEngineHost.ts';
+import { bindVerticalDrag } from './engine/verticalDrag.ts';
+
+async function open(): Promise<void> {
+  const bridge = webviewBridge();
+  const host = new PluginEngineHost(bridge, loadInit().patch);
+  bindVerticalDrag(window, '.dial input');
+  // Letting go of a control ends the Plugin host's gesture (a knob turned with the arrow keys is let go on keyup).
+  for (const type of ['pointerup', 'pointercancel', 'keyup', 'blur']) window.addEventListener(type, () => host.endGesture());
+  const initial = patchFromInstance(await fetchInstanceState(bridge), loadInit().patch);
+  host.adopt(initial); // the instance has it, with its own JSON
+  mount(App, { target: document.getElementById('app')!, props: { host, plugin: { initial } } });
+}
+void open();

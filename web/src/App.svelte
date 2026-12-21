@@ -5,6 +5,7 @@
   import { createLibrary } from './library/library.ts';
   import type { LibraryEnvironment } from './library/library.ts';
   import { indexedDbStorage } from './library/idb-storage.ts';
+  import { createMemoryBackend } from './library/memory-storage.ts';
   import type { ChannelLike } from './library/idb-storage.ts';
   import { stepTarget, visibleItems } from './library/browse.ts';
   import type { Filter } from './library/browse.ts';
@@ -79,7 +80,11 @@
   import type { RefineSource } from './llm/refine.ts';
 
   // The UI reaches the engine only through EngineHost.
-  let { host }: { host: EngineHost } = $props();
+  // `plugin` is set only by the Plugin's window (docs/plugin-window.md): the app opens in Perform mode with the Patch the instance
+  // holds, and Prompt, Generation and the Settings (providers, keys) stay hidden. Without it this is the web app, unchanged.
+  let { host, plugin }: { host: EngineHost; plugin?: { readonly initial: PatchJson } } = $props();
+  // svelte-ignore state_referenced_locally: the Plugin options never change for the life of the app
+  const inPlugin = plugin !== undefined;
 
   let snapshot = $state<EngineSnapshot>({ status: 'idle', activeVoices: 0, peak: 0, effective: [], pattern: noPattern });
 
@@ -90,8 +95,9 @@
   const store = createPatchStore({
     host,
     definition,
-    initial: loadInit().patch,
-    tempoLock: settingsStorage !== null && loadSettings(settingsStorage).tempoLock === true,
+    initial: plugin?.initial ?? loadInit().patch,
+    // The Plugin has no tempo lock: the Plugin host's tempo always wins.
+    tempoLock: !inPlugin && settingsStorage !== null && loadSettings(settingsStorage).tempoLock === true,
     onTempoLockChange: (tempoLock) => settingsStorage !== null && updateSettings(settingsStorage, { tempoLock }),
   });
   let patchState = $state(store.state);
@@ -107,7 +113,7 @@
   let focusKeysTo = $state<KeysTo>('notes');
 
   // The two modes are views over the same state (docs/ui.md, Two modes). Generate is the start-up default.
-  let mode = $state<ViewMode>('generate');
+  let mode = $state<ViewMode>(inPlugin ? 'perform' : 'generate');
   let sheetOpen = $state(false);
   let drawerOpen = $state(false);
   let draft = $state<Draft>({ text: '', mode: 'new', count: 1, describeB: '' });
@@ -135,7 +141,8 @@
     const idb = guard(() => (typeof indexedDB === 'undefined' ? undefined : indexedDB));
     const openChannel = typeof BroadcastChannel === 'undefined' ? null : () => new BroadcastChannel('otomancer-library') as unknown as ChannelLike;
     return {
-      storage: idb ? () => indexedDbStorage(idb, openChannel) : null,
+      // The Plugin's Library lives in memory for now: the one on disk, shared by every instance, is ADR 0004's.
+    storage: inPlugin ? createMemoryBackend().open : idb ? () => indexedDbStorage(idb, openChannel) : null,
       local: settingsStorage,
       storageManager: guard(() => (typeof navigator === 'undefined' ? undefined : navigator.storage)),
     };
@@ -153,7 +160,8 @@
   let filter = $state<Filter>('all');
   let query = $state('');
   /** The Library entry the current Patch was loaded from or saved as; `null` for a new sound. */
-  let currentId = $state<string | null>('factory:init');
+  // The Plugin's window does not know which entry the instance's Patch came from, if any.
+  let currentId = $state<string | null>(inPlugin ? null : 'factory:init');
   let evictedDismissed = $state(false);
   let settingsOpen = $state(false);
   let settingsSection = $state<Section>('providers');
@@ -505,7 +513,7 @@
   }
   /** Changes only the view: sound and state stay as they are. */
   function setMode(next: ViewMode) {
-    if (next === mode) return;
+    if (next === mode || inPlugin) return;
     // A slider being dragged goes away with its view: not every browser tells it that the drag ended.
     store.endGesture();
     mode = next;
@@ -531,7 +539,7 @@
     },
     stopPattern: () => host.transport(false),
     // Enter: the Prompt sheet in Perform mode, the composer in Generate mode (docs/input.md).
-    focusPrompt: () => (mode === 'perform' ? void openSheet() : focusComposer()),
+    focusPrompt: () => (inPlugin ? undefined : mode === 'perform' ? void openSheet() : focusComposer()),
     toggleMode: () => setMode(mode === 'generate' ? 'perform' : 'generate'),
     promptSheetOpen: () => sheetOpen,
     stepLibrary,
@@ -633,6 +641,8 @@
     const unbindEngine = bindEngineToStore(host, store);
     // Changes made outside the app (none on the web) reach the state through the host.
     const unbindOutside = bindOutsideChanges(host, { store, morph, definition });
+    // A Patch loaded by the Plugin host is not the Library entry that was current.
+    const unbindEntry = host.onOutsideChange((change) => change.kind === 'patch' && (currentId = null));
     const unsubscribeInput = input.subscribe((s) => (inputState = s));
     const unsubscribeWheel = wheel.subscribe((v) => (wheelValue = v));
     // A new engine starts with the wheel down: send it where the wheel is.
@@ -710,6 +720,7 @@
       unsubscribe();
       unbindEngine();
       unbindOutside();
+      unbindEntry();
       unsubscribeStore();
       unsubscribeMorph();
       unsubscribeResync();
@@ -766,6 +777,7 @@
   morph={morphState.engaged ? { position: morphState.position } : null}
   {mode}
   onmode={setMode}
+  plugin={inPlugin}
   onstep={stepLibrary}
   onlibrary={() => (drawerOpen = !drawerOpen)}
 />
@@ -843,10 +855,11 @@
       morphEngaged={morphState.engaged}
       onuseb={useAsB}
       onshare={shareRow}
+      shareable={!inPlugin}
     />
   {/snippet}
   <EngineBanner {host} {snapshot} />
-  {#if generationOff !== null}
+  {#if generationOff !== null && !inPlugin}
     <NoKeyBanner provider={providerName(activeProvider)} reason={generationOff} onadd={() => openSettings('providers')} />
   {/if}
   <LibraryBanner writeFailed={libraryState.writeFailed} evicted={libraryState.evicted && !evictedDismissed} onexport={() => void exportNow()} ondismissevicted={() => (evictedDismissed = true)} />
@@ -928,6 +941,7 @@
       modWheel={{ value: wheelValue, onchange: (v) => wheel.set(v) }}
       {rail}
       {keysTo}
+      plugin={inPlugin}
     />
   {/if}
 </main>

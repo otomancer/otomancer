@@ -131,6 +131,7 @@ bool Instrument::setPatch(int slot, const void* blob, size_t bytes, std::string_
     const std::lock_guard<std::mutex> lock(stateMutex_);
     state_[slot] = std::move(next);
     slotDirty_[slot] = true;
+    revision_.fetch_add(1, std::memory_order_release);
     pending_.store(true, std::memory_order_release);
   }
   return true;
@@ -221,6 +222,7 @@ bool Instrument::loadState(const void* bytes, size_t size) {
   slotDirty_[0] = slotDirty_[1] = true;
   morphEngaged_ = (s.flags & 1u) != 0 && !state_[1].blob.empty();
   snapGain_ = true;
+  revision_.fetch_add(1, std::memory_order_release);
   pending_.store(true, std::memory_order_release);
   return true;
 }
@@ -234,6 +236,7 @@ bool Instrument::loadPreset(const void* bytes, size_t size) {
   state_[0].json = std::move(s.json[0]);
   for (int i = 0; i < 4; ++i) state_[0].macroNames[i] = std::move(s.macroNames[0][i]);
   slotDirty_[0] = true;
+  revision_.fetch_add(1, std::memory_order_release);
   pending_.store(true, std::memory_order_release);
   return true;
 }
@@ -293,6 +296,11 @@ void Instrument::allNotesOff() {
   std::fill(std::begin(pedalHeld_), std::end(pedalHeld_), false);
   engine_.allNotesOff();
 }
+
+void Instrument::pitchBend(double value) { engine_.pitchBend(static_cast<float>(std::clamp(value, -1.0, 1.0))); }
+void Instrument::modWheel(double value) { engine_.modWheel(static_cast<float>(std::clamp(value, 0.0, 1.0))); }
+void Instrument::transport(bool play) { engine_.transport(play); }
+void Instrument::setLatch(bool on) { engine_.setLatch(on); }
 
 void Instrument::reset() {
   allNotesOff();
@@ -362,10 +370,21 @@ void Instrument::render(float* left, float* right, int frames) {
         right[i] *= gain_;
       }
     }
+    float top = 0.0f;
+    for (int i = 0; i < n; ++i) top = std::max(top, std::max(std::fabs(left[i]), std::fabs(right[i])));
+    if (top > peak_.load(std::memory_order_relaxed)) peak_.store(top, std::memory_order_relaxed);
     left += n;
     right += n;
     frames -= n;
   }
+  const llmsynth::PatternPlayer& pattern = engine_.pattern();
+  voices_.store(engine_.activeVoices(), std::memory_order_relaxed);
+  pattern_.store((pattern.running() ? 1 : 0) | (pattern.playing() ? 2 : 0) | (pattern.step() + 1) << 2, std::memory_order_relaxed);
+}
+
+Instrument::Status Instrument::status() {
+  const int p = pattern_.load(std::memory_order_relaxed);
+  return {voices_.load(std::memory_order_relaxed), peak_.exchange(0.0f, std::memory_order_relaxed), (p & 1) != 0, (p & 2) != 0, (p >> 2) - 1};
 }
 
 }  // namespace otomancer

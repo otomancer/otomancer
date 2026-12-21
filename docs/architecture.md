@@ -44,7 +44,7 @@ Each module depends only on modules listed before it.
 | `state` | stores, undo/redo, orchestration |
 | `ui` | Svelte components; talks to the engine only through EngineHost |
 
-The UI, `state`, `llm`, `library` and `settings` never touch the AudioWorklet directly. A future plugin can reuse them in a webview by providing its own EngineHost; nothing more about the plugin UI is specified for v1.
+The UI, `state`, `llm`, `library` and `settings` never touch the AudioWorklet directly. The Plugin reuses them in a webview by providing its own EngineHost over a bridge to the instance ([Plugin window](plugin-window.md)).
 
 ## State ownership
 

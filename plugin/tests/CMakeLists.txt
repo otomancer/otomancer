@@ -6,6 +6,12 @@ target_include_directories(plugin_test PRIVATE ${CORE_TESTS})
 target_link_libraries(plugin_test PRIVATE otomancer_plugin_impl)
 add_test(NAME plugin_test COMMAND plugin_test)
 
+# The window's side of the instance: the messages of the UI bridge, through the CLAP entry points, with no window.
+add_executable(plugin_window_test window_test.cpp)
+target_include_directories(plugin_window_test PRIVATE ${CORE_TESTS})
+target_link_libraries(plugin_window_test PRIVATE otomancer_plugin_impl)
+add_test(NAME plugin_window_test COMMAND plugin_window_test)
+
 # Parity render: the Plugin against the core's own render, on the Patch blobs scripts/check-plugin-parity.ts hands it.
 add_executable(plugin_parity ../tools/parity.cpp)
 target_include_directories(plugin_parity PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../../core/tools/render)
@@ -19,4 +25,16 @@ if(UNIX AND NOT APPLE)
   add_dependencies(plugin_vst3_identity_test otomancer_vst3)
   add_test(NAME plugin_vst3_identity COMMAND plugin_vst3_identity_test
            ${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/${CMAKE_SYSTEM_PROCESSOR}-linux/Otomancer.so)
+endif()
+
+# The window for real, on a virtual X display (docs/plugin-window.md). Skipped (77) where there is no Xvfb and no display for Xephyr.
+if(UNIX AND NOT APPLE)
+  add_executable(plugin_gui_test gui_test.cpp)
+  pkg_check_modules(XTST REQUIRED xtst)
+  target_include_directories(plugin_gui_test PRIVATE ${CORE_TESTS} ${X11_INCLUDE_DIRS} ${XTST_INCLUDE_DIRS})
+  target_link_libraries(plugin_gui_test PRIVATE otomancer_plugin_impl ${X11_LIBRARIES} ${XTST_LIBRARIES})
+  add_dependencies(plugin_gui_test otomancer_ui_helper)
+  add_test(NAME plugin_gui_test COMMAND plugin_gui_test)
+  set_tests_properties(plugin_gui_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 240
+    ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper>")
 endif()

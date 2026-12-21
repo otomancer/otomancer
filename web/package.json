@@ -7,6 +7,7 @@
     "paraglide": "pnpm generate:schema && paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy globalVariable baseLocale --silent",
     "dev": "pnpm paraglide && vite",
     "build": "pnpm paraglide && vite build && NODE_ENV=development vite build --mode development --outDir dist-dev",
+    "build:plugin-ui": "pnpm paraglide && vite build --config vite.plugin.config.ts",
     "preview": "vite preview",
     "check": "pnpm paraglide && svelte-check --tsconfig ./tsconfig.json",
     "check:i18n": "pnpm generate:schema && inlang check --project ./project.inlang",

@@ -14,6 +14,7 @@ function fakeAssets(dir: string): string {
   const assets = join(dir, 'assets');
   mkdirSync(join(assets, 'Otomancer.vst3/Contents/x86_64-linux'), { recursive: true });
   writeFileSync(join(assets, 'Otomancer.clap'), 'clap');
+  writeFileSync(join(assets, 'otomancer-ui-helper'), 'helper');
   writeFileSync(join(assets, 'Otomancer.vst3/Contents/x86_64-linux/Otomancer.so'), 'vst3');
   return assets;
 }
@@ -41,6 +42,7 @@ test('Linux: a tar.gz with the .clap, the .vst3 and the instructions in one fold
     assert.ok(existsSync(archive), r.stdout);
     const names = listing(archive);
     assert.ok(names.includes('Otomancer-plugin-linux/Otomancer.clap'));
+    assert.ok(names.includes('Otomancer-plugin-linux/otomancer-ui-helper'), 'the window\'s helper process goes beside the .clap');
     assert.ok(names.includes('Otomancer-plugin-linux/Otomancer.vst3/Contents/x86_64-linux/Otomancer.so'));
     assert.ok(names.includes('Otomancer-plugin-linux/INSTALL.txt'));
   } finally {

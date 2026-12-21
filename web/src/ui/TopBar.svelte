@@ -23,12 +23,15 @@
     onmode,
     onstep = () => {},
     onlibrary = () => {},
+    plugin = false,
   }: {
     mode: ViewMode;
     onmode: (mode: ViewMode) => void;
     /** Perform mode: ◀ ▶ and the Library drawer. */
     onstep?: (direction: -1 | 1) => void;
     onlibrary?: () => void;
+    /** In the Plugin: no mode switch (Perform only for now), no Settings (providers and keys have no use yet), no Share (its link would carry the webview's address). */
+    plugin?: boolean;
     store: PatchStore;
     state: PatchStore['state'];
     snapshot: EngineSnapshot;
@@ -66,10 +69,12 @@
 
 <header class="topbar">
   <h1>Otomancer</h1>
+  {#if !plugin}
   <span class="views" role="group" aria-label={t(m.view_label)} title={t(m.view_title)}>
     <button type="button" data-testid="view-generate" aria-pressed={mode === 'generate'} onclick={() => onmode('generate')}>{t(m.view_generate)}</button>
     <button type="button" data-testid="view-perform" aria-pressed={mode === 'perform'} onclick={() => onmode('perform')}>{t(m.view_perform)}</button>
   </span>
+  {/if}
   {#if mode === 'perform'}
     <button type="button" data-testid="previous-patch" aria-label={t(m.topbar_previous)} title={t(m.topbar_previous)} onclick={() => onstep(-1)}>◀</button>
   {/if}
@@ -98,8 +103,12 @@
   <button type="button" data-testid="redo" disabled={!patchState.canRedo} onclick={() => store.redo()}>{t(m.topbar_redo)}</button>
   <button type="button" data-testid="favourite" aria-pressed={favourite === true} disabled={favourite === null} title={favourite ? t(m.rail_unfavourite) : t(m.rail_favourite)} onclick={onfavourite}>{favourite ? '★' : '☆'}</button>
   <button type="button" data-testid="save" title={t(m.topbar_save_title)} onclick={onsave}>{t(m.topbar_save)}</button>
+  {#if !plugin}
   <button type="button" data-testid="share" title={t(m.topbar_share_title)} onclick={onshare}>{t(m.topbar_share)}</button>
+  {/if}
+  {#if !plugin}
   <button type="button" data-testid="settings" onclick={onsettings}>{t(m.topbar_settings)}</button>
+  {/if}
 </header>
 
 <style>

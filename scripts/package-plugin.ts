@@ -14,10 +14,12 @@ type Os = 'linux' | 'macos' | 'windows';
 const instructions: Record<Os, string> = {
   linux: `Otomancer Plugin (Linux)
 
-Copy Otomancer.clap to ~/.clap and the Otomancer.vst3 folder to ~/.vst3, then rescan plugins in your Plugin host.
+Copy Otomancer.clap and otomancer-ui-helper (together) to ~/.clap and the Otomancer.vst3 folder to ~/.vst3, then rescan
+plugins in your Plugin host.
 
 The Plugin is an instrument (notes in, stereo audio out). Nothing is signed.
-The Plugin's window, once it exists, needs libwebkit2gtk-4.1 (Debian and Ubuntu: apt install libwebkit2gtk-4.1-0).
+The Plugin's window needs libwebkit2gtk-4.1 (Debian and Ubuntu: apt install libwebkit2gtk-4.1-0) and a Plugin host that
+uses X11 (or XWayland). Without the library the Plugin still plays, with no window.
 `,
   windows: `Otomancer Plugin (Windows)
 
@@ -50,7 +52,7 @@ if (!(os in instructions)) {
 }
 const assets = resolve(values.assets ?? join(root, 'build/plugin/assets'));
 const out = resolve(values.out ?? join(root, 'build/plugin/archives'));
-for (const f of ['Otomancer.clap', 'Otomancer.vst3']) {
+for (const f of ['Otomancer.clap', 'Otomancer.vst3', ...(os === 'linux' ? ['otomancer-ui-helper'] : [])]) {
   if (!existsSync(join(assets, f))) {
     console.error(`package-plugin: ${join(assets, f)} is missing: run "pnpm build:plugin" first`);
     process.exit(2);
@@ -64,7 +66,9 @@ const folder = `Otomancer-plugin-${os}`;
 const archive = join(out, `otomancer-plugin-${values.version ? `${values.version}-` : ''}${os}.${os === 'windows' ? 'zip' : 'tar.gz'}`);
 const stage = mkdtempSync(join(tmpdir(), 'otomancer-package-'));
 try {
-  for (const f of ['Otomancer.clap', 'Otomancer.vst3']) cpSync(join(assets, f), join(stage, folder, f), { recursive: true, verbatimSymlinks: true });
+  // On Linux the window's helper process sits beside the .clap (the .vst3 bundle already holds its own copy).
+  const files = ['Otomancer.clap', 'Otomancer.vst3', ...(os === 'linux' ? ['otomancer-ui-helper'] : [])];
+  for (const f of files) cpSync(join(assets, f), join(stage, folder, f), { recursive: true, verbatimSymlinks: true });
   writeFileSync(join(stage, folder, 'INSTALL.txt'), instructions[os].replace(/\n/g, os === 'windows' ? '\r\n' : '\n'));
   mkdirSync(out, { recursive: true });
   rmSync(archive, { force: true });

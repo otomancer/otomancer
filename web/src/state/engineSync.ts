@@ -18,7 +18,7 @@ export function bindEngineToStore(host: Pick<EngineHost, 'snapshot' | 'subscribe
     }
     if (loaded) return;
     loaded = true;
-    host.loadPatch(0, patchToBlob(definition, store.state.patch));
+    host.loadPatch(0, patchToBlob(definition, store.state.patch), store.state.patch);
     // The tempo lock and Latch live in the app; a new engine knows nothing of them.
     if (store.state.tempoLock) host.setTempoOverride(store.state.tempo);
     if (store.state.latch) host.setLatch(true);

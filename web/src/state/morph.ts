@@ -113,7 +113,7 @@ export function createMorph(deps: MorphDeps): Morph {
   }
 
   const sendB = (b: MorphSource, position: number) => {
-    host.loadPatch(1, patchToBlob(definition, b.patch));
+    host.loadPatch(1, patchToBlob(definition, b.patch), b.patch);
     host.morphEngage();
     host.morphPosition(position);
   };
@@ -142,7 +142,7 @@ export function createMorph(deps: MorphDeps): Morph {
     setB(b) {
       if (!state.engaged || !state.a) return;
       if (state.b === null) sendB(b, state.position);
-      else host.loadPatch(1, patchToBlob(definition, b.patch));
+      else host.loadPatch(1, patchToBlob(definition, b.patch), b.patch);
       set({ b, summary: summarizeMorph(definition, state.a.patch, b.patch), error: null });
     },
     setPosition(position, positionOptions) {

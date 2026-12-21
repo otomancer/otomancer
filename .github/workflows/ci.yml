@@ -125,6 +125,10 @@ jobs:
       - name: Use Ninja for CMake
         if: matrix.name == 'Windows'
         run: echo "CMAKE_GENERATOR=Ninja" >> "$GITHUB_ENV"
+      # Linux: the window's helper process builds against GTK and WebKitGTK, and its tests run on a virtual X display (docs/plugin-window.md).
+      - name: Install the window's build dependencies and Xvfb
+        if: matrix.name == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev libx11-dev libxtst-dev pkg-config xvfb
       - run: pnpm install --frozen-lockfile
       # clap-validator has no stable release for all three OSs: build the pinned commit once per OS and cache it.
       - uses: actions/cache@v4

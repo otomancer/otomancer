@@ -15,7 +15,7 @@ import type { ParamValue } from './params.ts';
 export interface PatchSink {
   setParam(id: number, value: number): void;
   setMacro(index: number, value: number): void;
-  loadPatch(slot: 0, patch: ArrayBuffer): void;
+  loadPatch(slot: 0, patch: ArrayBuffer, source?: PatchJson): void;
   /** The tempo lock's tempo; 0 clears it. */
   setTempoOverride(bpm: number): void;
   setLatch(on: boolean): void;
@@ -157,7 +157,7 @@ export function createPatchStore(options: PatchStoreOptions): PatchStore {
     for (const l of listeners) l(state);
   };
 
-  const sendWhole = () => host.loadPatch(0, patchToBlob(definition, patch));
+  const sendWhole = () => host.loadPatch(0, patchToBlob(definition, patch), patch);
   const push = (step: Step) => {
     past.push(step);
     if (past.length > maxHistory) past = past.slice(past.length - maxHistory);

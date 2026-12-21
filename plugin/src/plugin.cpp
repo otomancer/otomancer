@@ -1,7 +1,8 @@
-// The CLAP plugin: an instrument with one stereo output, one note input, six host parameters and no GUI (stage 0).
+// The CLAP plugin: an instrument with one stereo output, one note input, six host parameters and, on Linux, a window (docs/plugin-window.md).
 #include "plugin.h"
 
 #include "factory_presets.h"
+#include "gui/gui.h"
 
 #include <algorithm>
 #include <cmath>
@@ -43,9 +44,12 @@ struct Plugin {
   const clap_host_params* hostParams;  // null when the host cannot be told that a parameter changed
   char macroNames[4][CLAP_NAME_SIZE];
   Instrument* instrument;
+  UiBridge* bridge;                    // the window's messages (docs/plugin-window.md)
+  GuiController* gui;                  // the window (null where the platform has none)
   uint64_t clock;                      // frames processed, for the gestures
   bool gestureOpen[kControllerParams];
   uint64_t lastMove[kControllerParams];
+  bool uiHolds[kControllerParams];      // the open gesture is the window's: it ends on release, not by stillness
   bool active;
   double sampleRate;
   double beat;  // own beat count, carried forward while the host gives a tempo but no beat position
@@ -160,16 +164,47 @@ bool pushParam(const clap_output_events* out, uint16_t type, uint32_t time, clap
 void closeStillGestures(Plugin* s, const clap_output_events* out) {
   const uint64_t tail = static_cast<uint64_t>(kGestureTailSeconds * s->sampleRate);
   for (uint32_t id = 0; id < kControllerParams; ++id) {
-    if (!s->gestureOpen[id] || s->clock - s->lastMove[id] < tail) continue;
+    if (!s->gestureOpen[id] || s->uiHolds[id] || s->clock - s->lastMove[id] < tail) continue;
     s->gestureOpen[id] = false;
     pushParam(out, CLAP_EVENT_PARAM_GESTURE_END, 0, id, 0.0);
   }
 }
 
+// What the window moved, as the Plugin host must hear it: a gesture that begins with the first move and ends when the window says the
+// control was let go (or the window closes).
+struct UiMoves {
+  Plugin* s;
+  const clap_output_events* out;
+};
+void uiParamMoved(void* context, uint32_t id, double value) {
+  const UiMoves* m = static_cast<const UiMoves*>(context);
+  Plugin* s = m->s;
+  if (id >= kControllerParams) return;
+  if (!s->gestureOpen[id]) s->gestureOpen[id] = pushParam(m->out, CLAP_EVENT_PARAM_GESTURE_BEGIN, 0, id, 0.0);
+  s->uiHolds[id] = true;
+  pushParam(m->out, CLAP_EVENT_PARAM_VALUE, 0, id, value);
+}
+
+void uiReleased(void* context) {
+  const UiMoves* m = static_cast<const UiMoves*>(context);
+  for (uint32_t id = 0; id < kControllerParams; ++id) {
+    if (!m->s->gestureOpen[id] || !m->s->uiHolds[id]) continue;
+    m->s->gestureOpen[id] = m->s->uiHolds[id] = false;
+    pushParam(m->out, CLAP_EVENT_PARAM_GESTURE_END, 0, id, 0.0);
+  }
+}
+
 // Parameter changes while the Plugin is not processing; the host calls this on the main thread, with no audio.
-void paramsFlush(const clap_plugin* p, const clap_input_events* in, const clap_output_events*) {
+void paramsFlush(const clap_plugin* p, const clap_input_events* in, const clap_output_events* out) {
   Plugin* s = self(p);
   s->instrument->applyPendingState();
+  UiMoves moves{s, out};
+  s->bridge->drain(uiParamMoved, uiReleased, &moves);
+  for (uint32_t id = 0; id < kControllerParams; ++id)  // not processing: nothing would close a CC's gesture later
+    if (s->gestureOpen[id] && !s->uiHolds[id]) {
+      s->gestureOpen[id] = false;
+      pushParam(out, CLAP_EVENT_PARAM_GESTURE_END, 0, id, 0.0);
+    }
   const uint32_t n = in ? in->size(in) : 0;
   for (uint32_t i = 0; i < n; ++i) {
     const clap_event_header* h = in->get(in, i);
@@ -304,6 +339,8 @@ bool init(const clap_plugin* p) {
 
 void destroy(const clap_plugin* p) {
   Plugin* s = self(p);
+  destroyGui(s->gui);
+  delete s->bridge;
   delete s->instrument;
   delete s;
 }
@@ -315,6 +352,7 @@ bool activate(const clap_plugin* p, double sampleRate, uint32_t, uint32_t) {
   s->beat = 0.0;
   s->clock = 0;
   std::fill(std::begin(s->gestureOpen), std::end(s->gestureOpen), false);
+  std::fill(std::begin(s->uiHolds), std::end(s->uiHolds), false);
   s->active = true;
   return true;
 }
@@ -385,6 +423,8 @@ clap_process_status process(const clap_plugin* p, const clap_process* proc) {
   s->instrument->applyPendingState();  // a state loaded meanwhile is in before the first event
   applyTransport(s, proc->transport, frames);
   closeStillGestures(s, proc->out_events);
+  UiMoves moves{s, proc->out_events};
+  s->bridge->drain(uiParamMoved, uiReleased, &moves);  // what the window did since the last block
 
   const uint32_t eventCount = proc->in_events ? proc->in_events->size(proc->in_events) : 0;
   uint32_t done = 0;
@@ -407,6 +447,8 @@ const void* getExtension(const clap_plugin*, const char* id) {
   if (!std::strcmp(id, CLAP_EXT_NOTE_PORTS)) return &kNotePorts;
   if (!std::strcmp(id, CLAP_EXT_PARAMS)) return &kParams;
   if (!std::strcmp(id, CLAP_EXT_STATE)) return &kState;
+  if (!std::strcmp(id, CLAP_EXT_GUI)) return guiExtension();
+  if (!std::strcmp(id, CLAP_EXT_TIMER_SUPPORT)) return timerSupportExtension();
   if (!std::strcmp(id, CLAP_EXT_PRESET_LOAD) || !std::strcmp(id, CLAP_EXT_PRESET_LOAD_COMPAT)) return &kPresetLoad;
   return nullptr;
 }
@@ -419,6 +461,20 @@ const clap_plugin* createPlugin(const clap_host* host) {
   for (int i = 0; i < 4; ++i) std::snprintf(s->macroNames[i], CLAP_NAME_SIZE, "%s", kParamDefs[i].name);
   s->plugin = {&kDescriptor, s, init, destroy, activate, deactivate, startProcessing, stopProcessing, reset, process, getExtension, onMainThread};
   s->instrument = new Instrument();
+  UiBridge::Hooks hooks;
+  hooks.requestFlush = [s] {
+    if (s->hostParams && s->hostParams->request_flush) s->hostParams->request_flush(s->host);
+  };
+  hooks.macroNames = [s](const std::string (&names)[4]) {
+    const char* const raw[4] = {names[0].c_str(), names[1].c_str(), names[2].c_str(), names[3].c_str()};
+    setMacroNames(&s->plugin, raw);
+  };
+  hooks.markDirty = [s] {
+    const auto* hostState = s->host && s->host->get_extension ? static_cast<const clap_host_state*>(s->host->get_extension(s->host, CLAP_EXT_STATE)) : nullptr;
+    if (hostState && hostState->mark_dirty) hostState->mark_dirty(s->host);
+  };
+  s->bridge = new UiBridge(*s->instrument, std::move(hooks));
+  s->gui = createGui(&s->plugin, host, s->bridge);
   return &s->plugin;
 }
 
@@ -455,6 +511,12 @@ void setMacroNames(const clap_plugin* plugin, const char* const names[4]) {
     }
   }
   if (changed) s->hostParams->rescan(s->host, CLAP_PARAM_RESCAN_INFO | CLAP_PARAM_RESCAN_TEXT);
+}
+
+GuiController* guiOf(const clap_plugin* plugin) { return plugin && plugin->desc == &kDescriptor ? self(plugin)->gui : nullptr; }
+
+UiBridge* uiBridgeOf(const clap_plugin* plugin) {
+  return plugin && plugin->desc == &kDescriptor ? self(plugin)->bridge : nullptr;
 }
 
 Instrument* instrumentOf(const clap_plugin* plugin) {
