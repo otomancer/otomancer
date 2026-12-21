@@ -10,6 +10,7 @@ import { bindVerticalDrag } from './engine/verticalDrag.ts';
 import { bindKeyboardCapture } from './engine/pluginKeyboard.ts';
 import { openPluginLibrary } from './library/plugin-storage.ts';
 import { openPluginSettings } from './engine/pluginSettings.ts';
+import { openPluginKeys } from './engine/pluginKeys.ts';
 import { i18n } from './i18n/i18n.svelte.ts';
 
 async function open(): Promise<void> {
@@ -26,10 +27,12 @@ async function open(): Promise<void> {
   // The settings are one file for the machine, shared by every instance (docs/plugin-midi.md): read before the app starts, so it starts in the saved language.
   const settings = await openPluginSettings(bridge);
   i18n.followStorage(settings.storage);
+  // The provider keys are the instance's: the OS keychain, or a file only the user can read (docs/privacy.md, Plugin). Never this page's storage.
+  const keys = await openPluginKeys(bridge);
   const initial = patchFromInstance(state, loadInit().patch);
   host.adopt(initial); // the instance has it, with its own JSON
   // The Library is on disk, shared by every instance (ADR 0004); the favourite Factory Patches are read before the app starts.
   const library = await openPluginLibrary(bridge);
-  mount(App, { target: document.getElementById('app')!, props: { host, plugin: { initial, library, settings, undo: state.undo, morph: morphFromInstance(state) } } });
+  mount(App, { target: document.getElementById('app')!, props: { host, plugin: { initial, library, settings, keys, interrupted: state.interrupted, undo: state.undo, morph: morphFromInstance(state) } } });
 }
 void open();

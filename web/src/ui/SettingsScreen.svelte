@@ -24,14 +24,18 @@
     status,
     providers,
     midi,
+    plugin = false,
+    keysWhere = null,
     onclose,
   }: {
     section?: Section;
-    /** The sections to offer: the Plugin has only MIDI and Language (docs/plugin-midi.md). */
+    /** The sections to offer: the Plugin has no Storage (the browser's storage status) (docs/privacy.md, Plugin). */
     sections?: readonly Section[];
     status: () => Promise<StorageStatus>;
-    /** Absent in the Plugin, which has no Generation. */
     providers: Omit<ComponentProps<typeof ProvidersSection>, 'ondetails'> | null;
+    /** The Plugin's window: its Privacy text, and where its keys are kept. */
+    plugin?: boolean;
+    keysWhere?: 'keychain' | 'file' | null;
     /** Absent when the browser has no WebMIDI. */
     midi: ComponentProps<typeof MidiSettings> | null;
     onclose: () => void;
@@ -60,7 +64,7 @@
   {:else if section === 'language'}
     <LanguageSelect />
   {:else if section === 'privacy'}
-    <PrivacySection />
+    <PrivacySection {plugin} {keysWhere} />
   {:else}
     <h3>{t(m.settings_storage)}</h3>
     <dl>

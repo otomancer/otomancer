@@ -51,11 +51,14 @@
     onconnect,
     onredirect,
     oncancelconnect,
+    plugin = false,
   }: EndpointsProps & {
     keys: KeyState;
     models: Readonly<Record<string, string>>;
     onmodel: (id: string, model: string) => void;
     ondetails: () => void;
+    /** The Plugin's window: no OpenRouter connect (it needs a pop-up window and a page that reloads), no browser-specific notes. */
+    plugin?: boolean;
   } = $props();
 
   const origin = typeof window === 'undefined' ? '' : window.location.origin;
@@ -130,7 +133,7 @@
       {/if}
 
       <!-- The key it creates is OpenRouter's, so only for an endpoint that points there. -->
-      {#if PRESETS[e.preset].connects && pointsToOpenRouter(e)}
+      {#if !plugin && PRESETS[e.preset].connects && pointsToOpenRouter(e)}
         <div class="row">
           <button type="button" data-testid="openrouter-connect" disabled={connecting?.status === 'waiting'} onclick={() => onconnect(e.id, rememberOf(e))}>{t(m.openrouter_connect)}</button>
         </div>
@@ -169,10 +172,10 @@
         <input type="checkbox" data-testid="endpoint-remember-{e.preset}" checked={rememberOf(e)} onchange={(ev) => (remember[e.id] = ev.currentTarget.checked)} />
         {t(m.providers_remember)}
       </label>
-      {#if !rememberOf(e)}<p class="hint">{t(m.providers_remember_off_hint)}</p>{/if}
+      {#if !rememberOf(e)}<p class="hint">{plugin ? t(m.providers_remember_off_hint_plugin) : t(m.providers_remember_off_hint)}</p>{/if}
 
       <!-- Before the first call, so Chrome's prompt is expected (docs/privacy.md, Local runtimes). -->
-      {#if local}<p class="hint" data-testid="loopback-notice-{e.preset}">{t(m.endpoints_loopback_notice)}</p>{/if}
+      {#if local && !plugin}<p class="hint" data-testid="loopback-notice-{e.preset}">{t(m.endpoints_loopback_notice)}</p>{/if}
       <div class="row">
         <button
           type="button"
@@ -208,7 +211,7 @@
       {/if}
 
       <p class="hint" data-testid="endpoint-disclosure-{e.preset}">
-        {local ? t(m.disclosure_local) : t(m.disclosure_cloud, { provider: recipientOf(e) })}
+        {local ? t(m.disclosure_local) : plugin ? t(m.disclosure_cloud_plugin, { provider: recipientOf(e) }) : t(m.disclosure_cloud, { provider: recipientOf(e) })}
         <button type="button" class="link" onclick={ondetails}>{t(m.disclosure_details)}</button>
       </p>
     </fieldset>

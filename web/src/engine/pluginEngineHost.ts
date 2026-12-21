@@ -15,6 +15,8 @@ export interface InstanceState {
   readonly morph: InstanceMorph;
   /** The undo stack the last window left, as the text it made; null for a new instance. */
   readonly undo: string | null;
+  /** The Generation the last window was running when it closed (a note from `saveRunning`), told once; null when there was none. */
+  readonly interrupted: string | null;
 }
 
 /** Asks the instance for its state (the window just opened) and resolves with the answer. */
@@ -23,7 +25,7 @@ export function fetchInstanceState(bridge: PluginBridge): Promise<InstanceState>
     const off = bridge.onMessage((m) => {
       if (m.t !== 'state') return;
       off();
-      resolve({ json: m.json, macros: m.macros, morphPosition: m.morphPosition, undo: m.undo ?? null, morph: m.morph ?? { engaged: false, json: null } });
+      resolve({ json: m.json, macros: m.macros, morphPosition: m.morphPosition, undo: m.undo ?? null, interrupted: m.interrupted ?? null, morph: m.morph ?? { engaged: false, json: null } });
     });
     bridge.send({ t: 'hello' });
   });
@@ -168,6 +170,10 @@ export class PluginEngineHost implements EngineHost {
   commitEdit(blob: ArrayBuffer, patch: PatchJson): void {
     this.#held = null;
     this.loadPatch(0, blob, patch);
+  }
+  /** The Generation running in this window, kept by the instance until it ends: what a closed window leaves is shown as interrupted. */
+  saveRunning(data: string | null): void {
+    this.#bridge.send({ t: 'running', data });
   }
   /** The window's undo stack, kept by the instance for the next window (never in the project). */
   saveUndo(data: string): void {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
 import { coverOf } from '../src/state/cover.ts';
 import { definition } from '@otomancer/schema';
-import { createGenerator } from '../src/state/generation.ts';
+import { createGenerator, parseRunningNote, runningNote } from '../src/state/generation.ts';
 import type { GeneratorDeps, GeneratorState } from '../src/state/generation.ts';
 import { createLibrary } from '../src/library/library.ts';
 import { createPatchStore } from '../src/state/patchStore.ts';
@@ -567,4 +567,42 @@ test('the level correction reaches the Library entry, the current Patch, the car
   const stored = await records();
   assert.equal(stored.length, 2);
   for (const g of stored) assert.equal(g.variations[0]!.validationReport?.at(-1)?.kind, 'levelled');
+});
+
+// Closing the Plugin's window during a Generation cancels it; the next window shows the turn as interrupted
+// (docs/plugin-window.md, Generation). The instance hands back what the page said it was running.
+test('the Generation in flight is noted as text, and a new window restores it as an interrupted turn that changes nothing', async () => {
+  const { generator, states, library, store, records } = await setup([[{ wait: 50 }, ...streamScript(GLASS_RAIN)]]);
+  const notes: (string | null)[] = [];
+  generator.subscribe((s) => {
+    const note = s.running ? runningNote(s.turns.at(-1)!) : null;
+    if (notes.at(-1) !== note) notes.push(note);
+  });
+  await generator.generate('glassy rain', 2);
+  assert.equal(notes.length, 2); // running, then none
+  const during = parseRunningNote(notes[0]!)!;
+  assert.deepEqual({ kind: during.kind, text: during.text, count: during.count, provider: during.provider }, { kind: 'new', text: 'glassy rain', count: 2, provider: 'openai' });
+  assert.equal(notes[1], null);
+  void states;
+
+  const second = await setup([]);
+  second.generator.restoreInterrupted(during);
+  const turn = second.generator.state.turns[0]!;
+  assert.equal(turn.text, 'glassy rain');
+  assert.equal(turn.status, 'cancelled');
+  assert.equal(turn.interrupted, true);
+  assert.deepEqual(turn.variations.map((v) => v.status), ['cancelled', 'cancelled']);
+  assert.equal(second.generator.state.running, false);
+  assert.equal(second.store.state.patch.name, 'Init'); // nothing loaded
+  assert.equal((await second.records()).length, 0); // nothing archived
+  assert.equal(second.library.state.items.filter((i) => i.origin === 'variation').length, 0);
+  await second.generator.retry(turn.id); // a cancelled card of a restored turn has nothing to run again: it does nothing
+  assert.equal(second.adapter.requests.length, 0);
+  void library; void store; void records;
+});
+
+test('a note that is not a Generation in flight is not restored', async () => {
+  assert.equal(parseRunningNote('not json'), null);
+  assert.equal(parseRunningNote('{"id":5}'), null);
+  assert.equal(parseRunningNote(JSON.stringify({ id: 'g', kind: 'new', text: 'x', sourceName: null, target: 'a', provider: 'openai', model: 'm', local: false, count: 9 })), null);
 });

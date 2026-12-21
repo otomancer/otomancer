@@ -129,9 +129,8 @@
 <svelte:window onkeydown={onKey} />
 
 <!-- Generate mode: Library rail, Thread, Design panel (docs/ui.md). -->
-<div class="generate" class:plugin>
+<div class="generate">
   {@render rail()}
-  {#if !plugin}
   <section class="thread" data-testid="thread">
     <h2>{t(m.thread_title)}</h2>
     {#if thread.turns.length === 0}
@@ -142,7 +141,6 @@
     {/each}
     <Composer bind:draft running={thread.running} off={generationOff} {refineName} morph={morph.engaged} {ongenerate} {onrefine} oncancel={oncancelgeneration} onaddkey={onsettings} />
   </section>
-  {/if}
   <section class="design" data-testid="design-panel">
     <h2>{t(m.design_title)}</h2>
     <div class="tabs" role="tablist">
@@ -184,10 +182,6 @@
     gap: 1rem;
     padding: 1rem;
     align-items: start;
-  }
-  /* The Plugin's window has no thread: the Library and the editor share the width. */
-  .generate.plugin {
-    grid-template-columns: minmax(10rem, 1fr) minmax(24rem, 3fr);
   }
   h2 {
     margin: 0 0 0.5rem;

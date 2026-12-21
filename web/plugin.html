@@ -2,10 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!-- The Plugin's window (docs/plugin-window.md). Nothing leaves the machine: no connect-src beyond the page's own origin. -->
+    <!-- The Plugin's window (docs/plugin-window.md). The only network is the provider calls of Generation (docs/privacy.md, Plugin): the web app's connect-src. No WASM core here, so no 'wasm-unsafe-eval'. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'"
+      content="default-src 'self'; script-src 'self'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Otomancer</title>

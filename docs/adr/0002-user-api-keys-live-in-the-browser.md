@@ -15,4 +15,5 @@ v1 is a static web app with no backend, and the user brings their own provider k
   - keys in their own object, never exported;
   - advice to use a dedicated key with a spending limit;
   - OpenRouter OAuth PKCE with a pre-filled limit, for a user-owned, revocable key.
+- The Plugin is not a browser: its keys live in the OS keychain or a private file ([API keys and privacy, Plugin](../privacy.md#plugin)), while its Generation calls still go straight from its page to the provider, with no proxy.
 - Browser access stays undocumented for OpenAI and Gemini. A CORS change on their side breaks those providers until a proxy exists; the typed `network` error and OpenRouter are the fallback.

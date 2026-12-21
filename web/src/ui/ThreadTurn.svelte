@@ -102,7 +102,7 @@
           {#if i === 0}<p class="muted">{t(m.turn_running)}</p>{/if}
         </section>
       {:else if v.status === 'cancelled'}
-        <p class="muted" data-testid="turn-cancelled" data-index={i}>{@render letter(i)}{t(m.turn_cancelled)}</p>
+        <p class="muted" data-testid="turn-cancelled" data-index={i}>{@render letter(i)}{turn.interrupted ? t(m.turn_interrupted) : t(m.turn_cancelled)}</p>
       {:else if v.status === 'failed' && v.failure !== null}
         <div class="error" role="alert" data-testid="variation-failed" data-index={i} data-failure={v.failure}>
           {@render letter(i)}

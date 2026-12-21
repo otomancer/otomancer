@@ -87,6 +87,41 @@ export interface Turn {
   readonly variations: readonly VariationView[];
   /** The card that is the current Patch, or null. */
   readonly selected: number | null;
+  /** The Plugin's window was closed during this Generation, which cancelled it: restored from the instance when a window opens again. */
+  readonly interrupted?: boolean;
+}
+
+/** What the Plugin's instance keeps of a Generation in flight, to show it as interrupted if the window closes ([Plugin window](../../../docs/plugin-window.md)). */
+export interface RunningNote {
+  readonly id: string;
+  readonly kind: 'new' | 'refinement';
+  readonly text: string;
+  readonly sourceName: string | null;
+  readonly target: 'a' | 'b';
+  readonly provider: string;
+  readonly model: string;
+  readonly local: boolean;
+  readonly count: number;
+}
+
+/** The turn as the text the instance keeps; never the key, and no Patch. */
+export function runningNote(turn: Turn): string {
+  const note: RunningNote = { id: turn.id, kind: turn.kind, text: turn.text, sourceName: turn.sourceName, target: turn.target, provider: turn.provider, model: turn.model, local: turn.local, count: turn.variations.length };
+  return JSON.stringify(note);
+}
+
+/** The note read back, or null when it is not one (the instance only keeps text, so anything may come). */
+export function parseRunningNote(text: string): RunningNote | null {
+  try {
+    const n = JSON.parse(text) as Partial<Record<keyof RunningNote, unknown>> | null;
+    if (n === null || typeof n !== 'object') return null;
+    const ok =
+      typeof n.id === 'string' && (n.kind === 'new' || n.kind === 'refinement') && typeof n.text === 'string' && (n.sourceName === null || typeof n.sourceName === 'string') && (n.target === 'a' || n.target === 'b') &&
+      typeof n.provider === 'string' && typeof n.model === 'string' && typeof n.local === 'boolean' && typeof n.count === 'number' && Number.isInteger(n.count) && n.count >= 1 && n.count <= MAX_VARIATIONS;
+    return ok ? (n as unknown as RunningNote) : null;
+  } catch {
+    return null;
+  }
 }
 
 export interface GeneratorState {
@@ -141,6 +176,8 @@ export interface Generator {
   retry(turnId: string, index?: number): Promise<void>;
   /** Aborts every call in flight. */
   cancel(): void;
+  /** Adds the turn of a Generation that a closed window cancelled, as interrupted. It changes nothing else and cannot be run again. */
+  restoreInterrupted(note: RunningNote): void;
 }
 
 /** What the generator keeps per turn beyond the view: the Patches, entries and the record being built. */
@@ -374,8 +411,16 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       if (!turn || turn.variations[index]?.status !== 'ok') return;
       apply(turnId, index);
     },
+    restoreInterrupted(note) {
+      if (turns.some((t) => t.id === note.id)) return;
+      turns = [
+        ...turns,
+        { id: note.id, kind: note.kind, text: note.text, sourceName: note.sourceName, target: note.target, status: 'cancelled', provider: note.provider, model: note.model, local: note.local, variations: DIRECTIONS.slice(0, note.count).map((d) => ({ ...emptyCard(d.id), status: 'cancelled' as const })), selected: null, interrupted: true },
+      ];
+      publish();
+    },
     async retry(turnId, index) {
-      if (running) return;
+      if (running || !data.has(turnId)) return; // a restored turn has nothing to run again
       const turn = turns.find((t) => t.id === turnId);
       if (!turn) return;
       const again = (v: VariationView | undefined) => v?.status === 'failed' || v?.status === 'cancelled';

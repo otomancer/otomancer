@@ -24,6 +24,7 @@
     onforgetall,
     ondetails,
     endpoints,
+    plugin = false,
   }: {
     keys: KeyState;
     /** A first-party provider or a saved endpoint's id. */
@@ -39,6 +40,8 @@
     onforgetall: () => void;
     ondetails: () => void;
     endpoints: EndpointsProps;
+    /** The Plugin's window: the key stays on this computer, not in a browser (docs/privacy.md, Plugin). */
+    plugin?: boolean;
   } = $props();
 
   let drafts = $state<Record<string, string>>({});
@@ -133,7 +136,7 @@
         <input type="checkbox" data-testid="key-remember-{p}" checked={rememberOf(p)} onchange={(e) => (remember[p] = e.currentTarget.checked)} />
         {t(m.providers_remember)}
       </label>
-      {#if !rememberOf(p)}<p class="hint">{t(m.providers_remember_off_hint)}</p>{/if}
+      {#if !rememberOf(p)}<p class="hint">{plugin ? t(m.providers_remember_off_hint_plugin) : t(m.providers_remember_off_hint)}</p>{/if}
       <button type="button" data-testid="key-save-{p}" disabled={(drafts[p] ?? '').trim() === '' || result === 'testing'} onclick={() => void save(p)}>
         {result === 'testing' ? t(m.providers_testing) : t(m.providers_save)}
       </button>
@@ -143,13 +146,13 @@
 
       <!-- The disclosure, visible before saving (docs/privacy.md, Disclosure). -->
       <p class="disclosure" data-testid="disclosure-{p}">
-        {t(m.disclosure_cloud, { provider: PROVIDER_NAMES[p] })}
+        {plugin ? t(m.disclosure_cloud_plugin, { provider: PROVIDER_NAMES[p] }) : t(m.disclosure_cloud, { provider: PROVIDER_NAMES[p] })}
         <button type="button" class="link" data-testid="disclosure-details-{p}" onclick={ondetails}>{t(m.disclosure_details)}</button>
       </p>
     </fieldset>
   {/each}
 
-  <EndpointsSection {...endpoints} {keys} {models} {onmodel} {ondetails} />
+  <EndpointsSection {...endpoints} {keys} {models} {onmodel} {ondetails} {plugin} />
 
   <button type="button" data-testid="keys-forget-all" disabled={Object.keys(keys.entries).length === 0} onclick={() => {
       results = {};

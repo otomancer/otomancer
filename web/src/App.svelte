@@ -34,7 +34,7 @@
   import type { MorphSource, MorphState } from './state/morph.ts';
   import { createToasts } from './state/toasts.ts';
   import { createLevelling } from './loudness/meter.ts';
-  import { createGenerator } from './state/generation.ts';
+  import { createGenerator, parseRunningNote, runningNote } from './state/generation.ts';
   import type { GeneratorState } from './state/generation.ts';
   import { createAdapter } from './llm/adapters.ts';
   import type { StreamFetch } from './llm/adapter.ts';
@@ -75,6 +75,8 @@
   import { decodeShare, REASONS, SHARE_PREFIX } from './library/transfer.ts';
   import type { PluginLibrary } from './library/plugin-storage.ts';
   import type { PluginSettings } from './engine/pluginSettings.ts';
+  import { memoryKeyStorage } from './engine/pluginKeys.ts';
+  import type { KeysWhere, PluginKeys } from './engine/pluginKeys.ts';
   import { createPluginMidi } from './state/pluginMidi.ts';
   import type { PluginMidi } from './state/pluginMidi.ts';
   import { keepHistory } from './state/historyKeeping.ts';
@@ -85,9 +87,10 @@
 
   // The UI reaches the engine only through EngineHost.
   // `plugin` is set only by the Plugin's window (docs/plugin-window.md): the app opens in Perform mode with the Patch the instance
-  // holds, and Prompt, Generation and the Settings (providers, keys) stay hidden. Without it this is the web app, unchanged.
+  // holds. Its provider keys are the instance's (keychain or private file, never the page's storage), and a Generation a closed window
+  // cancelled comes back as `interrupted`. Without it this is the web app, unchanged.
   // `library` is the Library the Plugin keeps on disk for every instance (ADR 0004), with `save`, which writes an export where the user can find it.
-  let { host, plugin }: { host: EngineHost; plugin?: { readonly initial: PatchJson; readonly library: PluginLibrary; readonly settings: PluginSettings; readonly undo: string | null; readonly morph: { readonly b: PatchJson; readonly position: number } | null } } = $props();
+  let { host, plugin }: { host: EngineHost; plugin?: { readonly initial: PatchJson; readonly library: PluginLibrary; readonly settings: PluginSettings; readonly keys: PluginKeys; readonly interrupted: string | null; readonly undo: string | null; readonly morph: { readonly b: PatchJson; readonly position: number } | null } } = $props();
   // svelte-ignore state_referenced_locally: the Plugin options never change for the life of the app
   const inPlugin = plugin !== undefined;
 
@@ -193,12 +196,15 @@
       return null; // reading these can throw when storage is blocked
     }
   }
-  const keyEnvironment = { local: browserKeyStorage('localStorage'), session: browserKeyStorage('sessionStorage') };
+  // In the Plugin the remembered keys are the instance's, and a key not remembered lives in the page's memory only (docs/privacy.md, Plugin).
+  // svelte-ignore state_referenced_locally: the Plugin options never change for the life of the app
+  const keyEnvironment = plugin ? { local: plugin.keys.storage, session: memoryKeyStorage() } : { local: browserKeyStorage('localStorage'), session: browserKeyStorage('sessionStorage') };
   const keyStore = createKeyStore(keyEnvironment);
   let keyState = $state(keyStore.state);
   // "Connect with OpenRouter" (docs/privacy.md, OpenRouter connect).
   const connect = createOpenRouterConnect({
-    appUrl: new URL(import.meta.env.BASE_URL, window.location.origin).href,
+    // svelte-ignore state_referenced_locally: the Plugin options never change for the life of the app
+    appUrl: plugin ? 'http://localhost/' : new URL(import.meta.env.BASE_URL, window.location.origin).href, // the Plugin cannot connect (no pop-up, no address bar): the module only needs a valid base
     // Not `noopener`, which would hide a blocked popup; the module cuts `opener` itself.
     open: () => window.open('', '_blank', 'popup,width=600,height=760') as PopupLike | null,
     navigate: (url) => window.location.assign(url),
@@ -300,6 +306,17 @@
     const key = keyStore.get(provider);
     return key === null ? ({ kind: 'rejected' } as const) : testKey(provider, key, providerFetch);
   }
+  /** Another tab (or, in the Plugin, another instance) changed the endpoints or the models: follow, so a key is never sent to an older URL. */
+  function adoptProviderSettings() {
+    if (settingsStorage === null) return;
+    const stored = loadSettings(settingsStorage);
+    endpointStore.adopt(stored.endpoints ?? []);
+    chosenModels = stored.models ?? {};
+    if (!isProvider(activeProvider) && !endpointStore.find(activeProvider)) activeProvider = DEFAULT_PROVIDER;
+  }
+  // Where the keys are kept (the keychain or the private file), for Settings › Privacy in the Plugin.
+  // svelte-ignore state_referenced_locally: the Plugin options never change for the life of the app
+  let keysWhere = $state<KeysWhere | null>(plugin?.keys.where() ?? null);
   const visible = $derived(visibleItems(libraryState.items, filter, query));
 
   // Generation (docs/generation-contract.md): the calls run here, on the main thread, with async `fetch`; audio keeps playing.
@@ -334,8 +351,21 @@
     },
     onLoaded: (entry) => (currentId = entry.id),
     // The level correction on the LLM path: measured with the same WASM core the sound is played with.
-    levelling: createLevelling({ loadModule: async () => WebAssembly.compile(await (await fetch(`${import.meta.env.BASE_URL}otomancer_core.wasm`)).arrayBuffer()) }),
+    // The Plugin's page carries no WASM core, so its Variations are shown as they came (docs/plugin-window.md, Generation).
+    // svelte-ignore state_referenced_locally: the Plugin options never change for the life of the app
+    ...(plugin ? {} : { levelling: createLevelling({ loadModule: async () => WebAssembly.compile(await (await fetch(`${import.meta.env.BASE_URL}otomancer_core.wasm`)).arrayBuffer()) }) }),
   });
+  // A Generation the last window was running when it closed was cancelled with it: shown as interrupted (docs/plugin-window.md).
+  // svelte-ignore state_referenced_locally: the Plugin options never change for the life of the app
+  const interruptedNote = plugin?.interrupted ? parseRunningNote(plugin.interrupted) : null;
+  if (interruptedNote) generator.restoreInterrupted(interruptedNote);
+  /** The Plugin's instance keeps which Generation is running, so a closed window can say it was interrupted. */
+  let runningNoted = false;
+  function noteRunning(s: GeneratorState) {
+    if (!plugin || s.running === runningNoted) return;
+    runningNoted = s.running;
+    host.saveRunning?.(s.running ? runningNote(s.turns.find((turn) => turn.status === 'running') ?? s.turns.at(-1)!) : null);
+  }
   let generatorState = $state<GeneratorState>(generator.state);
 
   // Morph (docs/ui.md, Morph tab): the app owns A, B and the position; the core blends.
@@ -678,7 +708,10 @@
       wasReady = ready;
     });
     const unsubscribeLibrary = library.subscribe((s) => (libraryState = s));
-    const unsubscribeGenerator = generator.subscribe((s) => (generatorState = s));
+    const unsubscribeGenerator = generator.subscribe((s) => {
+      generatorState = s;
+      noteRunning(s);
+    });
     void library.open();
     void openShareLink();
     const onHashChange = () => void openShareLink();
@@ -706,23 +739,22 @@
           plugin.settings.onChanged(() => {
             (midi as PluginMidi).adopt(loadSettings(plugin.settings.storage).midiBindings ?? defaultBindings());
             i18n.followStorage(plugin.settings.storage);
+            adoptProviderSettings(); // the endpoints, the active provider and the models are shared too; the keys are read when a window opens
           }),
+          plugin.keys.onFailure(() => toasts.show(t(m.keys_save_failed))),
+          plugin.keys.onWhere((where) => (keysWhere = where)),
         ]
       : [];
     const unsubscribeConnection = connection.subscribe((s) => (connState = s));
     const unsubscribeToasts = toasts.subscribe((l) => (toastList = l));
+    if (interruptedNote) toasts.show(t(m.turn_interrupted));
     // Several tabs: another tab saving or forgetting a key reaches this one through the `storage` event.
     const unsubscribeKeys = keyStore.subscribe((s) => (keyState = s));
     // A same-tab OpenRouter connect comes back here with its code.
-    void connect.resume();
+    if (!plugin) void connect.resume();
     const onStorage = (e: StorageEvent) => {
       // Another tab changed the endpoints: follow, so a key saved there is never sent to this tab's older URL.
-      if (e.key === SETTINGS_KEY && settingsStorage !== null) {
-        const stored = loadSettings(settingsStorage);
-        endpointStore.adopt(stored.endpoints ?? []);
-        chosenModels = stored.models ?? {};
-        if (!isProvider(activeProvider) && !endpointStore.find(activeProvider)) activeProvider = DEFAULT_PROVIDER;
-      }
+      if (e.key === SETTINGS_KEY) adoptProviderSettings();
       keyStore.handleStorageEvent(e);
     };
     window.addEventListener('storage', onStorage);
@@ -831,7 +863,7 @@
     rowShare = null;
     shareOpen = !shareOpen;
   }}
-  onsettings={() => (settingsOpen ? (settingsOpen = false) : openSettings(inPlugin ? 'midi' : 'providers'))}
+  onsettings={() => (settingsOpen ? (settingsOpen = false) : openSettings('providers'))}
   morph={morphState.engaged ? { position: morphState.position } : null}
   {mode}
   onmode={setMode}
@@ -842,9 +874,12 @@
 {#if settingsOpen}
   <SettingsScreen
     bind:section={settingsSection}
-    sections={inPlugin ? ['midi', 'language'] : undefined}
+    sections={inPlugin ? ['providers', 'midi', 'language', 'privacy'] : undefined}
+    plugin={inPlugin}
+    {keysWhere}
     status={() => library.storageStatus()}
-    providers={inPlugin ? null : {
+    providers={{
+      plugin: inPlugin,
       keys: keyState,
       provider: activeProvider,
       models: shownModels,
@@ -929,7 +964,7 @@
     />
   {/snippet}
   <EngineBanner {host} {snapshot} />
-  {#if generationOff !== null && !inPlugin}
+  {#if generationOff !== null}
     <NoKeyBanner provider={providerName(activeProvider)} reason={generationOff} onadd={() => openSettings('providers')} />
   {/if}
   <LibraryBanner writeFailed={libraryState.writeFailed} evicted={libraryState.evicted && !evictedDismissed} skipped={skippedDismissed === libraryState.skipped.join('\n') ? [] : libraryState.skipped} ondismissskipped={() => (skippedDismissed = libraryState.skipped.join('\n'))} onexport={() => void exportNow()} ondismissevicted={() => (evictedDismissed = true)} />

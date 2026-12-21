@@ -42,7 +42,7 @@ if(UNIX AND NOT APPLE)
   add_dependencies(plugin_gui_test otomancer_ui_helper)
   add_test(NAME plugin_gui_test COMMAND plugin_gui_test)
   set_tests_properties(plugin_gui_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 240
-    ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper>")
+    ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper>;OTOMANCER_KEYCHAIN=off")
 endif()
 
 # Without libwebkit2gtk the Plugin must still load and its window still start: neither the Plugin nor the helper links it
@@ -56,3 +56,10 @@ if(UNIX AND NOT APPLE)
     endforeach()
   endif()
 endif()
+
+# Where the provider keys live: a keychain (a fake here) or a file only the user can read, with no window and no real keychain.
+add_executable(plugin_key_vault_test key_vault_test.cpp)
+target_include_directories(plugin_key_vault_test PRIVATE ${CORE_TESTS})
+target_link_libraries(plugin_key_vault_test PRIVATE otomancer_plugin_impl)
+add_test(NAME plugin_key_vault_test COMMAND plugin_key_vault_test)
+set_tests_properties(plugin_key_vault_test PROPERTIES ENVIRONMENT "OTOMANCER_KEYCHAIN=off")

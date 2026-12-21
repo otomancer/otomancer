@@ -128,12 +128,10 @@
 <svelte:window onkeydown={onKey} />
 
 <div class="perform" data-testid="perform-mode">
-  {#if !plugin}
   <button type="button" class="bar" data-testid="prompt-bar" aria-expanded={sheetOpen} onclick={() => (sheetOpen ? onclosesheet() : onopensheet())}>
     ✦ {thread.running ? t(m.turn_running) : t(m.perform_prompt_bar)}
   </button>
-  {/if}
-  {#if !plugin && sheetOpen}
+  {#if sheetOpen}
     <div class="sheet" role="dialog" aria-label={t(m.perform_sheet_title)} data-testid="prompt-sheet">
       <div class="close">
         <button type="button" data-testid="sheet-close" onclick={onclosesheet}>{t(m.perform_sheet_close)}</button>
@@ -154,7 +152,6 @@
   <div class="row">
     <div class="plate">
       <MorphBlock
-        {plugin}
         {morph}
         patchName={patchState.patch.name}
         {items}

@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstring>
 #if defined(__linux__)
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include <cstdlib>
@@ -939,6 +940,113 @@ static void testADamagedOrForeignSettingsFileMeansTheDefaultsAndIsNeverFatal() {
   CHECK(!settingsAnswers(h, 5)[0]["ok"].getWithDefault<bool>(true));
 }
 
+
+// The provider keys (docs/privacy.md, Plugin): kept by the native side, in the keychain or a private file. These tests never reach a real
+// keychain (OTOMANCER_KEYCHAIN=off, set in main), so the file is what is under test; the keychain is tested with a fake in key_vault_test.
+namespace {
+const std::filesystem::path kKeysFile = kDataHome / "Otomancer" / "keys.json";
+std::string keysLine(int id, const char* op, const std::string& rest = "") {
+  return "{\"t\":\"keys\",\"op\":\"" + std::string(op) + "\",\"id\":" + std::to_string(id) + rest + "}";
+}
+// The answer to one keys request (it comes from a worker thread, so a poll or two may pass first).
+bool keysAnswer(Host& h, int id, choc::value::Value& out) {
+  return eventually([&] {
+    for (auto& v : ofType(h.uiBridge()->poll(), "keysResult"))
+      if (v["id"].getWithDefault<int>(-1) == id) {
+        out = std::move(v);
+        return true;
+      }
+    return false;
+  });
+}
+}  // namespace
+
+static void testTheKeysAreSavedInAPrivateFileAndEveryInstanceReadsThem() {
+  std::filesystem::remove_all(kDataHome);
+  const std::string keys = "{\"version\":1,\"keys\":{\"openai\":\"sk-plugin-0001\"}}";
+  choc::value::Value r;
+  {
+    Host a;
+    a.uiBridge()->fromUi("{\"t\":\"hello\"}");
+    a.uiBridge()->fromUi(keysLine(1, "get"));
+    CHECK(keysAnswer(a, 1, r) && r["ok"].getWithDefault<bool>(false) && r["value"].isVoid());  // no keys yet
+    a.uiBridge()->fromUi(keysLine(2, "put", ",\"value\":" + choc::json::getEscapedQuotedString(keys)));
+    CHECK(keysAnswer(a, 2, r) && r["ok"].getWithDefault<bool>(false) && std::string(r["where"].getString()) == "file");
+  }
+  struct stat st {};
+  CHECK(::stat(kKeysFile.c_str(), &st) == 0 && (st.st_mode & 0777) == 0600);
+  Host b;  // a restarted DAW, another instance
+  b.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  b.uiBridge()->fromUi(keysLine(1, "get"));
+  CHECK(keysAnswer(b, 1, r) && std::string(r["value"].getString()) == keys && std::string(r["where"].getString()) == "file");
+  b.uiBridge()->fromUi(keysLine(2, "delete"));
+  CHECK(keysAnswer(b, 2, r) && r["ok"].getWithDefault<bool>(false));
+  CHECK(!std::filesystem::exists(kKeysFile));
+  b.uiBridge()->fromUi(keysLine(3, "get"));
+  CHECK(keysAnswer(b, 3, r) && r["value"].isVoid());
+}
+
+static void testAKeysRequestThatIsNotUnderstoodIsAnsweredAsFailedAndSavesNothing() {
+  std::filesystem::remove_all(kDataHome);
+  Host h;
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  choc::value::Value r;
+  h.uiBridge()->fromUi(keysLine(1, "put"));  // no value
+  CHECK(keysAnswer(h, 1, r) && !r["ok"].getWithDefault<bool>(true));
+  h.uiBridge()->fromUi(keysLine(2, "put", ",\"value\":5"));  // not text
+  CHECK(keysAnswer(h, 2, r) && !r["ok"].getWithDefault<bool>(true));
+  h.uiBridge()->fromUi(keysLine(3, "teleport"));
+  CHECK(keysAnswer(h, 3, r) && !r["ok"].getWithDefault<bool>(true));
+  h.uiBridge()->fromUi(keysLine(4, "put", ",\"value\":" + choc::json::getEscapedQuotedString(std::string(2 * 1024 * 1024, 'k'))));  // too large
+  CHECK(keysAnswer(h, 4, r) && !r["ok"].getWithDefault<bool>(true));
+  CHECK(!std::filesystem::exists(kKeysFile));
+}
+
+static void testAnAnswerForAWindowThatIsGoneIsNeverGivenToTheNextOne() {
+  std::filesystem::remove_all(kDataHome);
+  Host h;
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->fromUi(keysLine(1, "get"));
+  h.uiBridge()->closed();  // the request is answered by the worker after this, or before: either way the next window must not see it
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  usleep(200000);
+  CHECK(ofType(h.uiBridge()->poll(), "keysResult").empty());
+  choc::value::Value r;
+  h.uiBridge()->fromUi(keysLine(1, "get"));  // the new page numbers its requests from 1 again
+  CHECK(keysAnswer(h, 1, r) && r["ok"].getWithDefault<bool>(false));
+}
+
+// Closing the window during a Generation cancels it (the page and its calls go with the helper process); the instance keeps what the
+// page said it was running, so that the next window shows it as interrupted. Once.
+static void testAGenerationRunningWhenTheWindowClosesIsHandedToTheNextWindowOnce() {
+  Host h;
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  const std::string turn = "{\"id\":\"g1\",\"text\":\"glassy rain\",\"count\":2}";
+  h.uiBridge()->fromUi("{\"t\":\"running\",\"data\":" + choc::json::getEscapedQuotedString(turn) + "}");
+  h.uiBridge()->closed();
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  auto again = ofType(h.uiBridge()->poll(), "state");
+  CHECK(again.size() == 1 && again[0].hasObjectMember("interrupted") && std::string(again[0]["interrupted"].getString()) == turn);
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  CHECK(!ofType(h.uiBridge()->poll(), "state")[0].hasObjectMember("interrupted"));  // shown once
+}
+
+static void testAGenerationThatEndedIsNotInterruptedAndTheStateIsNeverInTheProject() {
+  Host h;
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->fromUi("{\"t\":\"running\",\"data\":\"{\\\"id\\\":\\\"g1\\\"}\"}");
+  h.uiBridge()->fromUi("{\"t\":\"running\",\"data\":null}");  // it ended
+  h.uiBridge()->closed();
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  CHECK(!ofType(h.uiBridge()->poll(), "state")[0].hasObjectMember("interrupted"));
+  // A note that is too large, or not text, is ignored; a reopened project (a new instance) has none.
+  h.uiBridge()->fromUi("{\"t\":\"running\",\"data\":" + choc::json::getEscapedQuotedString(std::string(200 * 1024, 'x')) + "}");
+  h.uiBridge()->fromUi("{\"t\":\"running\",\"data\":5}");
+  h.uiBridge()->closed();
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  CHECK(!ofType(h.uiBridge()->poll(), "state")[0].hasObjectMember("interrupted"));
+}
+
 static void testLearnThroughTheWindowTellsWhichCCArrivedAndClosingTheWindowCancelsIt() {
   std::filesystem::remove_all(kDataHome);
   Host h;
@@ -985,6 +1093,7 @@ static void testALearnedCCMovesTheHostParameterWithTheWindowClosed() {
 int main() {
 #if defined(__linux__)
   setenv("XDG_DATA_HOME", kDataHome.c_str(), 1);  // never the developer's own
+  setenv("OTOMANCER_KEYCHAIN", "off", 1);         // nor the developer's keychain
   testTheWindowHasAMinimumSize();
   testTheWindowReopensAtTheLastSizeOnThisMachine();
   testADamagedSizeFileIsIgnored();
@@ -1001,6 +1110,11 @@ int main() {
   testADamagedOrForeignSettingsFileMeansTheDefaultsAndIsNeverFatal();
   testLearnThroughTheWindowTellsWhichCCArrivedAndClosingTheWindowCancelsIt();
   testALearnedCCMovesTheHostParameterWithTheWindowClosed();
+  testTheKeysAreSavedInAPrivateFileAndEveryInstanceReadsThem();
+  testAKeysRequestThatIsNotUnderstoodIsAnsweredAsFailedAndSavesNothing();
+  testAnAnswerForAWindowThatIsGoneIsNeverGivenToTheNextOne();
+  testAGenerationRunningWhenTheWindowClosesIsHandedToTheNextWindowOnce();
+  testAGenerationThatEndedIsNotInterruptedAndTheStateIsNeverInTheProject();
 #endif
   testHelloAnswersWithTheStateOfAFreshInstance();
   testHelloTellsTheMorphTheInstanceHolds();

@@ -48,7 +48,7 @@ add_custom_command(
   VERBATIM)
 
 # Everything the plugin does, as a static library: the entry points, no export. The tests link it directly.
-add_library(otomancer_plugin_impl STATIC src/instrument.cpp src/plugin.cpp src/ui_bridge.cpp src/gui/gui.cpp src/gui/window_size.cpp src/library_folder.cpp src/settings_file.cpp ${FACTORY_PRESETS_CPP})
+add_library(otomancer_plugin_impl STATIC src/instrument.cpp src/plugin.cpp src/ui_bridge.cpp src/gui/gui.cpp src/gui/window_size.cpp src/library_folder.cpp src/settings_file.cpp src/key_vault.cpp ${FACTORY_PRESETS_CPP})
 target_include_directories(otomancer_plugin_impl PUBLIC src src/gui ${CMAKE_CURRENT_SOURCE_DIR}/../core/src)
 target_include_directories(otomancer_plugin_impl SYSTEM PUBLIC ${choc_SOURCE_DIR})
 find_package(Threads REQUIRED)  # the settings file is watched for another process's changes (src/settings_file.cpp)

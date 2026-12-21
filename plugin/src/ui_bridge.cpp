@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstring>
 #include <limits>
+#include <thread>
 
 #include "choc/text/choc_JSON.h"
 
@@ -78,6 +79,7 @@ std::string encodeBase64(const uint8_t* p, size_t n) {
 
 constexpr size_t kChunk = 1u << 20;       // a Library answer's lines are about this long
 constexpr size_t kPerPoll = 2u << 20;     // and this much of them leaves per poll
+constexpr size_t kMaxRunningBytes = 64u << 10;  // the most the instance keeps of the Generation in flight
 constexpr size_t kMaxUndoBytes = 16u << 20;  // the most undo text the instance keeps
 
 std::string line(Value& v) { return choc::json::toString(v); }
@@ -88,6 +90,60 @@ Value object(const char* type) {
 }
 }  // namespace
 
+// The keys requests of one instance: queued by the main thread, run one at a time by a worker thread that opens the vault itself (the
+// OS keychain is reached from there only), answered into `done`. `epoch` moves on whenever the window changes, so an answer to a
+// request of a window that is gone is never given to the next one (whose request ids start again).
+struct UiBridge::KeyJobs {
+  struct Job {
+    int id;
+    std::string op;
+    std::string value;
+    uint32_t epoch;
+  };
+  std::mutex mutex;
+  std::condition_variable wake;
+  std::deque<Job> jobs;
+  std::vector<std::pair<uint32_t, std::string>> done;  // epoch, the line
+  uint32_t epoch = 0;
+  bool stop = false, busy = false, started = false;
+  std::thread worker;
+
+  void run() {
+    KeyVault vault = KeyVault::openDefault();
+    std::unique_lock<std::mutex> lock(mutex);
+    for (;;) {
+      wake.wait(lock, [&] { return stop || !jobs.empty(); });
+      if (stop && jobs.empty()) return;  // what was queued is still done: a key saved just before the window closed is not lost
+      Job job = std::move(jobs.front());
+      jobs.pop_front();
+      busy = true;
+      lock.unlock();
+      KeyVault::Reading r;
+      bool ok = false;
+      bool hasValue = false;
+      if (job.op == "get") {
+        r = vault.read();
+        ok = r.ok;
+        hasValue = ok && !r.text.empty();
+      } else if (job.op == "put") {
+        r = vault.write(job.value);
+        ok = r.ok;
+      } else if (job.op == "delete") {
+        ok = vault.clear();
+      }
+      Value m = object("keysResult");
+      m.addMember("id", job.id);
+      m.addMember("ok", ok);
+      m.addMember("value", hasValue ? Value(r.text) : Value());
+      m.addMember("where", r.where == KeyVault::Where::Keychain ? "keychain" : r.where == KeyVault::Where::File ? "file" : "none");
+      const std::string text = line(m);
+      lock.lock();
+      busy = false;
+      if (job.epoch == epoch) done.emplace_back(job.epoch, text);
+    }
+  }
+};
+
 UiBridge::UiBridge(Instrument& instrument, Hooks hooks) : instrument_(instrument), hooks_(std::move(hooks)) {
   for (int i = 0; i < 5; ++i) seenParam_[i] = uiParam_[i] = kNone;
   settings_ = SettingsFile::shared();
@@ -95,7 +151,20 @@ UiBridge::UiBridge(Instrument& instrument, Hooks hooks) : instrument_(instrument
   seenSettings_ = settings_->revision();
 }
 
-UiBridge::~UiBridge() { settings_->detach(&instrument_); }
+UiBridge::~UiBridge() {
+  settings_->detach(&instrument_);
+  if (!keyJobs_) return;
+  bool idle;
+  {
+    std::lock_guard<std::mutex> lock(keyJobs_->mutex);
+    keyJobs_->stop = true;
+    idle = !keyJobs_->busy && keyJobs_->jobs.empty();
+  }
+  keyJobs_->wake.notify_all();
+  // A worker waiting on the keychain (a locked keyring waiting for a password) is not waited for: it ends by itself, holding the state alive.
+  if (idle) keyJobs_->worker.join();
+  else keyJobs_->worker.detach();
+}
 
 // The settings file as the page reads and writes it (web/src/engine/pluginSettings.ts): `get`, answered by `settingsResult` with the
 // stored object (null where there is none), and `put` of a whole object, which every instance applies. Either is answered with the
@@ -119,6 +188,32 @@ void UiBridge::settingsRequest(const ValueView& v) {
     }
   }
   outbox_.push_back("{\"t\":\"settingsResult\",\"id\":" + std::to_string(id) + ",\"ok\":" + (ok ? "true" : "false") + ",\"value\":" + (text.empty() ? "null" : text) + "}");
+}
+
+// A request about the provider keys (web/src/engine/pluginKeys.ts): `get` the keys object, `put` it whole, or `delete` it; answered by
+// `keysResult` with the request's `id`. The keys object is the text the page keeps; it is never read or logged here.
+void UiBridge::keysRequest(const ValueView& v) {
+  int id;
+  if (!integer(v, "id", 0, std::numeric_limits<int>::max(), id) || !v.hasObjectMember("op") || !v["op"].isString()) return;  // nobody to answer
+  const std::string op(v["op"].getString());
+  constexpr size_t kMaxKeysBytes = 256 * 1024;
+  const bool put = op == "put";
+  const bool valid = op == "get" || op == "delete" || (put && v.hasObjectMember("value") && v["value"].isString() && v["value"].getString().size() <= kMaxKeysBytes);
+  if (!valid) {
+    outbox_.push_back("{\"t\":\"keysResult\",\"id\":" + std::to_string(id) + ",\"ok\":false,\"value\":null,\"where\":\"none\"}");
+    return;
+  }
+  if (!keyJobs_) keyJobs_ = std::make_shared<KeyJobs>();
+  const std::shared_ptr<KeyJobs> jobs = keyJobs_;
+  {
+    std::lock_guard<std::mutex> lock(jobs->mutex);
+    jobs->jobs.push_back({id, op, put ? std::string(v["value"].getString()) : std::string(), jobs->epoch});
+    if (!jobs->started) {
+      jobs->started = true;
+      jobs->worker = std::thread([jobs] { jobs->run(); });
+    }
+  }
+  jobs->wake.notify_all();
 }
 
 void UiBridge::addMorph(Value& message) const {
@@ -218,6 +313,13 @@ void UiBridge::release() {
   if (moving_ && push({Command::GestureEnd, 0, 0.0})) moving_ = false;
 }
 
+void UiBridge::newKeysEpoch() {
+  if (!keyJobs_) return;
+  std::lock_guard<std::mutex> lock(keyJobs_->mutex);
+  ++keyJobs_->epoch;
+  keyJobs_->done.clear();
+}
+
 void UiBridge::closed() {
   release();
   instrument_.armLearn(-1);
@@ -225,6 +327,7 @@ void UiBridge::closed() {
   outbox_.clear();
   libraryOut_.clear();
   library_.reset();
+  newKeysEpoch();
   if (hooks_.requestFlush) hooks_.requestFlush();
 }
 
@@ -264,6 +367,7 @@ void UiBridge::fromUi(std::string_view text) {
     int n;
     if (type == "hello") {
       release();  // a new page holds nothing: whatever the last one held is let go
+      newKeysEpoch();  // and its requests are not the last page's
       helloSeen_ = true;
       seenRevision_ = instrument_.revision();
       for (int i = 0; i < 5; ++i) {
@@ -285,6 +389,10 @@ void UiBridge::fromUi(std::string_view text) {
       state.addMember("morphPosition", seenParam_[4]);
       addMorph(state);
       if (!undo_.empty()) state.addMember("undo", undo_);
+      if (!running_.empty()) {
+        state.addMember("interrupted", running_);  // the last window went away in the middle of a Generation: told once
+        running_.clear();
+      }
       outbox_.push_back(line(state));
     } else if (type == "noteOn") {
       int velocity;
@@ -328,6 +436,10 @@ void UiBridge::fromUi(std::string_view text) {
       }
     } else if (type == "undo") {
       if (v.hasObjectMember("data") && v["data"].isString() && v["data"].getString().size() <= kMaxUndoBytes) undo_ = std::string(v["data"].getString());
+    } else if (type == "running") {
+      // The window's Generation in flight, as one opaque text, or null when there is none (it ended).
+      if (v.hasObjectMember("data") && v["data"].isString() && v["data"].getString().size() <= kMaxRunningBytes) running_ = std::string(v["data"].getString());
+      else if (v.hasObjectMember("data") && v["data"].isVoid()) running_.clear();
     } else if (type == "gestureEnd") {
       if (push({Command::GestureEnd, 0, 0.0})) moving_ = false;
       if (hooks_.requestFlush) hooks_.requestFlush();
@@ -337,6 +449,8 @@ void UiBridge::fromUi(std::string_view text) {
       libraryRequest(v);
     } else if (type == "settings") {
       settingsRequest(v);
+    } else if (type == "keys") {
+      keysRequest(v);
     } else if (type == "learn") {
       // Arms MIDI learn for a target (0-3 Macros, 4 the Morph position); null cancels. The CC that arrives is told in `learned`.
       if (v.hasObjectMember("target") && v["target"].isVoid()) instrument_.armLearn(-1);
@@ -372,6 +486,11 @@ std::vector<std::string> UiBridge::poll() {
   for (size_t sent = 0; !libraryOut_.empty() && sent < kPerPoll; libraryOut_.pop_front()) {
     sent += libraryOut_.front().size();
     out.push_back(std::move(libraryOut_.front()));
+  }
+  if (keyJobs_) {
+    std::lock_guard<std::mutex> lock(keyJobs_->mutex);
+    for (auto& answer : keyJobs_->done) out.push_back(std::move(answer.second));
+    keyJobs_->done.clear();
   }
   if (library_ && library_->changedByOthers()) out.push_back("{\"t\":\"libraryChanged\"}");
   if (!helloSeen_) return out;

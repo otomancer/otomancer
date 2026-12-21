@@ -218,8 +218,18 @@ test('fetching the instance state asks once and resolves with the answer', async
   const pending = fetchInstanceState(bridge);
   assert.deepEqual(sent, [{ t: 'hello' }]);
   say({ t: 'state', json: null, macros: [0.1, 0.2, 0.3, 0.4], morphPosition: 0.6 });
-  assert.deepEqual(await pending, { json: null, macros: [0.1, 0.2, 0.3, 0.4], morphPosition: 0.6, undo: null, morph: { engaged: false, json: null } });
+  assert.deepEqual(await pending, { json: null, macros: [0.1, 0.2, 0.3, 0.4], morphPosition: 0.6, undo: null, interrupted: null, morph: { engaged: false, json: null } });
   assert.equal(listening(), 0, 'it stops listening');
+});
+
+test('the Generation a closed window left running is part of the state, and the window tells the instance which one it runs', async () => {
+  const { bridge, say, sent } = fakeBridge();
+  const pending = fetchInstanceState(bridge);
+  say({ t: 'state', json: null, macros: [0, 0, 0, 0], morphPosition: 0, interrupted: '{"id":"g1"}' });
+  assert.equal((await pending).interrupted, '{"id":"g1"}');
+  new PluginEngineHost(bridge, init()).saveRunning('{"id":"g2"}');
+  new PluginEngineHost(bridge, init()).saveRunning(null);
+  assert.deepEqual(sent.slice(-2), [{ t: 'running', data: '{"id":"g2"}' }, { t: 'running', data: null }]);
 });
 
 test('the Morph the instance holds is part of the state', async () => {

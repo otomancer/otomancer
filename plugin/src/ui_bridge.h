@@ -7,16 +7,19 @@
 // (the process call, or the host's parameter flush when it is not processing); nothing there allocates or waits.
 #pragma once
 #include <atomic>
+#include <condition_variable>
 #include <cstdint>
 #include <deque>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "choc/containers/choc_Value.h"
 #include "instrument.h"
+#include "key_vault.h"
 #include "library_folder.h"
 #include "settings_file.h"
 
@@ -59,6 +62,8 @@ class UiBridge {
   void libraryRequest(const choc::value::ValueView& request);
   void libraryReply(int id, bool ok);
   void settingsRequest(const choc::value::ValueView& request);
+  void keysRequest(const choc::value::ValueView& request);
+  void newKeysEpoch();  // the window changed: answers owed to the last one are dropped
   void addMorph(choc::value::Value& message) const;  // the Morph the instance holds: {engaged, json}
 
   Instrument& instrument_;
@@ -80,6 +85,14 @@ class UiBridge {
   // The window's undo stack, kept as the opaque text it handed over (ADR 0005): it outlives the window, is never read here and is
   // never part of the project's state. A new instance, which is what a reopened project is, starts with none.
   std::string undo_;
+  // What the window said it was generating, as the opaque text it handed over, until it says it is done. A window that goes away in the
+  // middle of a Generation cancels it (its calls die with it), and the next window is told once, in `state`, that it was interrupted.
+  // Kept in memory only: never part of the project.
+  std::string running_;
+  // The provider keys (docs/privacy.md, Plugin). The keychain can block (a locked keyring asks for a password), so its calls run on a
+  // worker thread of their own and the answers are collected by `poll`. Answers for a window that has gone are dropped.
+  struct KeyJobs;
+  std::shared_ptr<KeyJobs> keyJobs_;
   uint32_t seenRevision_ = 0;
   double seenParam_[5] = {};  // the instance's values as of the last poll (Macros 1-4, Morph position)
   double uiParam_[5] = {};    // the last value the window itself sent

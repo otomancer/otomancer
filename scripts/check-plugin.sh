@@ -39,6 +39,8 @@ fi
 # The validators open the window: it must not read or write the developer's remembered window size.
 data_home=$(mktemp -d)
 export XDG_DATA_HOME="$data_home"
+# ... nor ask the developer's keychain for the provider keys the window looks for when it opens (docs/privacy.md, Plugin).
+export OTOMANCER_KEYCHAIN=off
 trap 'rm -rf "$data_home"' EXIT
 
 echo "clap-validator: $assets/Otomancer.clap"

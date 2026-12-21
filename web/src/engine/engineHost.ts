@@ -82,6 +82,8 @@ export interface EngineHost {
   commitEdit?(blob: ArrayBuffer, patch: PatchJson): void;
   /** Only the Plugin: keeps the window's undo stack, as opaque text, for the next window. */
   saveUndo?(data: string): void;
+  /** Only the Plugin: tells the instance which Generation is running (null: none), so a window closed in the middle can show it as interrupted. */
+  saveRunning?(data: string | null): void;
   /** A Macro position, 0..1 (a performance control; the core smooths it). */
   setMacro(index: number, value: number): void;
   noteOn(note: number, velocity: number): void;

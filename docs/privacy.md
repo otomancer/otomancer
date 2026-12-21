@@ -130,6 +130,27 @@ The disclosure does not claim that a Gemini key can be locked to the app's site:
 
   `frame-ancestors` is added as an HTTP header (`web/public/_headers`, Cloudflare Pages), because a `<meta>` CSP ignores it. `connect-src` cannot be a closed list, because OpenAI-compatible endpoints have arbitrary URLs.
 
+## Plugin
+
+The Plugin's window (Linux only for now, [Plugin window](plugin-window.md)) is the same app in a webview, with Generation: the Prompt, Variations and Refinement. What changes is where keys live and what the page may reach. The web view's own storage is not used for keys: it would be per page, not shared between instances, and not protected by the system.
+
+- **Where keys live.** The native side of the Plugin holds the keys object (the same versioned object as in the web app, apart from the settings and the Library). On Linux it is one secret in the user's keyring through libsecret (the Secret Service: GNOME Keyring, KWallet), found when the window needs it; where there is no keyring running, or no libsecret, it is the file `keys.json` in the Plugin's per-user folder (`~/.local/share/Otomancer/`, `$XDG_DATA_HOME/Otomancer/`), created readable and writable by the user alone (mode 0600) and replaced by writing a new one aside. A key saved in the file moves to the keyring the next time the keyring takes a save, and the file is then deleted. Keys are shared by every instance and every Plugin host on the machine, read when a window opens, and survive restarting the DAW. A key added in one window shows in another window when that one is opened again, not while it is open. The keyring is asked on a thread of its own, so a locked keyring waiting for a password does not stop the DAW; the window waits for it when it opens. macOS (Keychain) and Windows (Credential Manager) have no window yet, so nothing there reads keys; the same file is used there if the code runs.
+- **Never in the page's storage.** The page reads the keys object once, before it starts, and hands it back whole when it changes, through the bridge; `localStorage` and `sessionStorage` hold no key, and a key to be remembered nowhere ("Remember on this device" off) stays in the page's memory until the window closes and is never given to the native side. The key values are in the page's memory while the window is open, because the page makes the calls. Keys are not in the Library, a backup, a share link, a Generation record or a log, and the native side never logs them.
+- **Calls.** The calls to a provider are the web app's: `fetch` from the page with the same adapters, key in the request header and nowhere else. A native proxy is the fallback if a provider fails from the webview (its origin is not the web app's, so a provider's CORS rules may differ); none exists yet. A Generation is cancelled by closing the window, whose calls die with it.
+- **What leaves the machine.** Only what leaves the web app: the Prompt or instruction, the examples and system prompt, and for a Refinement the current Patch and the text chain of earlier Prompts, sent to the provider the user chose, and the token-free key test call. Nothing is sent to us: the Plugin has no backend, analytics or telemetry. The Plugin's audio, the Library and the settings stay on the machine. The disclosure next to the key field and Settings > Privacy say so, with "this computer" where the web app says "this browser", and show where the keys are kept right now.
+- **Plugin's Content Security Policy** in the page's `<meta>` tag (a test keeps it equal to this block):
+
+  ```
+  default-src 'self';
+  script-src 'self';
+  connect-src 'self' https: http://localhost:* http://127.0.0.1:*;
+  object-src 'none';
+  base-uri 'none'
+  ```
+
+  It is the web app's minimum without `'wasm-unsafe-eval'`: the page has no WASM core (the instance renders the sound), so a Variation's loudness is **not** corrected in the Plugin, and is shown as the model made it. Links in Settings > Privacy are shown as addresses to copy, since the window opens no page, and OpenRouter connect (a pop-up and a page that reloads) is not offered: the OpenRouter key is pasted.
+- **Test hooks.** `OTOMANCER_KEYCHAIN=off` makes the Plugin ignore the keyring and use the file only; the tests and the validators set it, so they never reach a real keyring.
+
 ## Tests
 
 In CI ([Test and evaluation strategy](testing.md)):

@@ -31,6 +31,14 @@ export type UiMessage =
   /** The Plugin's settings file ([Plugin MIDI and settings](../../../docs/plugin-midi.md)): `get` it, or `put` the whole object; answered by `settingsResult` with the same `id`. */
   | { readonly t: 'settings'; readonly id: number; readonly op: 'get' }
   | { readonly t: 'settings'; readonly id: number; readonly op: 'put'; readonly value: Readonly<Record<string, unknown>> }
+  /**
+   * The provider keys object (the text the page keeps as `otomancer.keys`) in the instance's keychain or private file, never in the page's
+   * own storage ([Privacy, Plugin](../../../docs/privacy.md)): `get` it, `put` it whole, or `delete` it; answered by `keysResult` with the same `id`.
+   */
+  | { readonly t: 'keys'; readonly id: number; readonly op: 'get' | 'delete' }
+  | { readonly t: 'keys'; readonly id: number; readonly op: 'put'; readonly value: string }
+  /** The Generation the window is running, as one opaque text (null: none, it ended). A window that closes in the middle leaves it interrupted. */
+  | { readonly t: 'running'; readonly data: string | null }
   /** Arms MIDI learn for a target (0-3 the Macros, 4 the Morph position), or cancels it (null): the next CC arrives as `learned`. */
   | { readonly t: 'learn'; readonly target: number | null };
 
@@ -56,7 +64,7 @@ export interface InstanceMorph {
 /** What the instance reports: the answer to `hello`, then every change made outside the UI, and the engine's status. */
 export type InstanceMessage =
   /** `json` is the current Patch A as the project saved it, or null while the instance has none (it plays the default Patch). */
-  | { readonly t: 'state'; readonly json: string | null; readonly macros: readonly number[]; readonly morphPosition: number; readonly morph?: InstanceMorph; readonly undo?: string }
+  | { readonly t: 'state'; readonly json: string | null; readonly macros: readonly number[]; readonly morphPosition: number; readonly morph?: InstanceMorph; readonly undo?: string; readonly interrupted?: string }
   /** A Patch from the Plugin host (preset, project), with the Macro positions it holds; `json` null: the default Patch. */
   | { readonly t: 'patch'; readonly json: string | null; readonly macros?: readonly number[]; readonly morph?: InstanceMorph; readonly morphPosition?: number }
   /** The answer to `capture`: the frozen blend as a binary Patch in base64, the side that dominated the discrete settings, the Macro targets dropped. `ok` false: nothing was captured. */
@@ -72,6 +80,8 @@ export type InstanceMessage =
   | { readonly t: 'libraryChanged' }
   /** The answer to a settings request: `value` is the settings object, or null where there is none (a `put` answers with what it stored). */
   | { readonly t: 'settingsResult'; readonly id: number; readonly ok: boolean; readonly value: Readonly<Record<string, unknown>> | null }
+  /** The answer to a keys request: `value` is the keys object (null where there is none), `where` what holds it (`none`: nothing could). */
+  | { readonly t: 'keysResult'; readonly id: number; readonly ok: boolean; readonly value: string | null; readonly where: 'keychain' | 'file' | 'none' }
   /** Another instance or process changed the settings file. */
   | { readonly t: 'settingsChanged'; readonly value: Readonly<Record<string, unknown>> | null }
   /** The CC that arrived while learn was armed; `reserved` ones (1, 64, 120-127) have a fixed meaning and cannot be learned, and learn stays armed. */

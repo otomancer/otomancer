@@ -1,0 +1,223 @@
+// Where the provider keys live (docs/privacy.md, Plugin): the keychain where there is one, a private file where there is none.
+// Linux only, as the window is. Nothing here touches a real keychain: the keychain is a fake, and the one real-keychain test only
+// checks that a library that is not there is reported as no keychain.
+#if !defined(__linux__)
+// The real libsecret path, against a session bus that does not exist (so no real keyring can be reached): it is found and called, and
+// reports no keychain. Where libsecret is not installed the keychain is simply absent, which is the same answer.
+static void testTheRealKeychainWithNoServiceIsUnavailableAndTouchesNothing() {
+  const fs::path dir = freshFolder("nobus");
+  fs::create_directories(dir);
+  ::setenv("DBUS_SESSION_BUS_ADDRESS", ("unix:path=" + (dir / "no-bus").string()).c_str(), 1);
+  ::setenv("XDG_RUNTIME_DIR", dir.c_str(), 1);
+  ::unsetenv("OTOMANCER_KEYCHAIN");
+  auto chain = otomancer::openOsKeychain();
+  std::puts(chain ? "libsecret found: its calls were made against a bus that does not exist" : "libsecret not found: no keychain, as on a machine without it");
+  if (chain) {
+    std::string secret;
+    CHECK(chain->lookup(secret) == Keychain::Status::Unavailable);
+    CHECK(!chain->store("{\"keys\":{}}"));
+    KeyVault vault(std::move(chain), dir / "keys.json");  // the vault then falls back to the file
+    CHECK(vault.write("{\"keys\":{\"openai\":\"sk-9\"}}").where == KeyVault::Where::File);
+    CHECK(vault.read().where == KeyVault::Where::File);
+  }
+  ::setenv("OTOMANCER_KEYCHAIN", "off", 1);
+}
+
+int main() { return 0; }
+#else
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+#include <string>
+
+#include "check.h"
+#include "key_vault.h"
+
+namespace fs = std::filesystem;
+using otomancer::Keychain;
+using otomancer::KeyVault;
+
+namespace {
+fs::path freshFolder(const char* name) {
+  const fs::path dir = fs::temp_directory_path() / (std::string("otomancer_key_vault_test_") + std::to_string(getpid())) / name;
+  fs::remove_all(dir);
+  return dir;
+}
+std::string slurp(const fs::path& file) {
+  std::ifstream in(file);
+  std::ostringstream text;
+  text << in.rdbuf();
+  return text.str();
+}
+
+// A keychain in memory. `running` false is a machine with no keyring service: every call fails as "unavailable".
+struct FakeKeychain : Keychain {
+  bool running = true;
+  bool has = false;
+  std::string secret;
+  Status lookup(std::string& out) override {
+    if (!running) return Status::Unavailable;
+    if (!has) return Status::Missing;
+    out = secret;
+    return Status::Found;
+  }
+  bool store(const std::string& s) override {
+    if (!running) return false;
+    has = true;
+    secret = s;
+    return true;
+  }
+  bool clear() override {
+    if (!running) return false;
+    has = false;
+    secret.clear();
+    return true;
+  }
+};
+// Lets a test look at the fake the vault owns.
+struct Shared : Keychain {
+  explicit Shared(FakeKeychain* inner) : inner_(inner) {}
+  Status lookup(std::string& out) override { return inner_->lookup(out); }
+  bool store(const std::string& s) override { return inner_->store(s); }
+  bool clear() override { return inner_->clear(); }
+  FakeKeychain* inner_;
+};
+}  // namespace
+
+static void testAKeyGoesToTheKeychainAndNotToAFile() {
+  const fs::path dir = freshFolder("keychain");
+  FakeKeychain chain;
+  KeyVault vault(std::make_unique<Shared>(&chain), dir / "keys.json");
+  CHECK(vault.read().ok && vault.read().text.empty() && vault.read().where == KeyVault::Where::None);
+  const auto saved = vault.write("{\"version\":1,\"keys\":{\"openai\":\"sk-1\"}}");
+  CHECK(saved.ok && saved.where == KeyVault::Where::Keychain);
+  CHECK(chain.has && chain.secret.find("sk-1") != std::string::npos);
+  CHECK(!fs::exists(dir / "keys.json"));  // nothing on disk
+  const auto again = vault.read();
+  CHECK(again.ok && again.where == KeyVault::Where::Keychain && again.text.find("sk-1") != std::string::npos);
+}
+
+static void testWithNoKeyringTheKeysAreInAFileOnlyTheUserCanRead() {
+  const fs::path dir = freshFolder("file");
+  FakeKeychain chain;
+  chain.running = false;
+  {
+    KeyVault vault(std::make_unique<Shared>(&chain), dir / "keys.json");
+    const auto saved = vault.write("{\"version\":1,\"keys\":{\"gemini\":\"AIza-2\"}}");
+    CHECK(saved.ok && saved.where == KeyVault::Where::File);
+  }
+  struct stat st {};
+  CHECK(::stat((dir / "keys.json").c_str(), &st) == 0);
+  CHECK((st.st_mode & 0777) == 0600);  // readable and writable by the user alone
+  // A new vault (a restarted DAW) finds them.
+  KeyVault restarted(std::make_unique<Shared>(&chain), dir / "keys.json");
+  const auto found = restarted.read();
+  CHECK(found.ok && found.where == KeyVault::Where::File && found.text.find("AIza-2") != std::string::npos);
+  // A file that was group-readable (made by hand, or by an older run) is closed again when the keys are saved.
+  ::chmod((dir / "keys.json").c_str(), 0644);
+  CHECK(restarted.write("{\"version\":1,\"keys\":{\"gemini\":\"AIza-3\"}}").ok);
+  CHECK(::stat((dir / "keys.json").c_str(), &st) == 0 && (st.st_mode & 0777) == 0600);
+}
+
+static void testAKeychainThatAppearsTakesTheKeysOverFromTheFile() {
+  const fs::path dir = freshFolder("move");
+  FakeKeychain chain;
+  chain.running = false;
+  KeyVault vault(std::make_unique<Shared>(&chain), dir / "keys.json");
+  CHECK(vault.write("{\"version\":1,\"keys\":{\"openai\":\"sk-old\"}}").where == KeyVault::Where::File);
+  chain.running = true;  // the keyring is started later
+  CHECK(vault.read().where == KeyVault::Where::File && vault.read().text.find("sk-old") != std::string::npos);
+  CHECK(vault.write("{\"version\":1,\"keys\":{\"openai\":\"sk-new\"}}").where == KeyVault::Where::Keychain);
+  CHECK(!fs::exists(dir / "keys.json"));  // the plain file does not outlive the move
+  CHECK(vault.read().text.find("sk-new") != std::string::npos);
+}
+
+static void testNewerKeysInTheFileBeatAnOlderSecretAKeychainWouldNotLetGo() {
+  const fs::path dir = freshFolder("stale");
+  FakeKeychain chain;
+  KeyVault vault(std::make_unique<Shared>(&chain), dir / "keys.json");
+  CHECK(vault.write("{\"keys\":{\"a\":\"old\"}}").where == KeyVault::Where::Keychain);
+  chain.running = false;  // a locked keyring: the next save goes to the file, and the old secret cannot be cleared
+  CHECK(vault.write("{\"keys\":{\"a\":\"new\"}}").where == KeyVault::Where::File);
+  chain.running = true;
+  const auto r = vault.read();
+  CHECK(r.ok && r.text.find("new") != std::string::npos && r.where == KeyVault::Where::File);
+}
+
+static void testForgettingClearsBothPlaces() {
+  const fs::path dir = freshFolder("clear");
+  FakeKeychain chain;
+  KeyVault vault(std::make_unique<Shared>(&chain), dir / "keys.json");
+  CHECK(vault.write("{\"keys\":{\"a\":\"b\"}}").ok);
+  chain.running = false;
+  CHECK(vault.write("{\"keys\":{\"a\":\"c\"}}").where == KeyVault::Where::File);  // now one in each place is possible
+  chain.running = true;
+  chain.has = true;
+  chain.secret = "{\"keys\":{\"a\":\"stale\"}}";
+  CHECK(vault.clear());
+  CHECK(!chain.has && !fs::exists(dir / "keys.json"));
+  CHECK(vault.read().ok && vault.read().text.empty());
+}
+
+static void testNothingSavedIsNotClaimedSaved() {
+  FakeKeychain chain;
+  chain.running = false;
+  KeyVault noFolder(std::make_unique<Shared>(&chain), fs::path());  // no keychain and no per-user folder
+  CHECK(!noFolder.write("{\"keys\":{}}").ok);
+  const fs::path dir = freshFolder("blocked");
+  fs::create_directories(dir);
+  { std::ofstream(dir / "keys.json" ) << ""; }
+  fs::remove(dir / "keys.json");
+  fs::create_directories(dir / "keys.json");  // a folder where the file should go
+  KeyVault blocked(nullptr, dir / "keys.json");
+  CHECK(!blocked.write("{\"keys\":{}}").ok);
+}
+
+static void testALibraryThatIsNotThereIsNoKeychain() {
+  ::setenv("OTOMANCER_KEYCHAIN", "off", 1);
+  CHECK(otomancer::openOsKeychain() == nullptr);  // the switch for tests and headless runs
+  ::unsetenv("OTOMANCER_KEYCHAIN");
+}
+
+// The real libsecret path, against a session bus that does not exist (so no real keyring can be reached): it is found and called, and
+// reports no keychain. Where libsecret is not installed the keychain is simply absent, which is the same answer.
+static void testTheRealKeychainWithNoServiceIsUnavailableAndTouchesNothing() {
+  const fs::path dir = freshFolder("nobus");
+  fs::create_directories(dir);
+  ::setenv("DBUS_SESSION_BUS_ADDRESS", ("unix:path=" + (dir / "no-bus").string()).c_str(), 1);
+  ::setenv("XDG_RUNTIME_DIR", dir.c_str(), 1);
+  ::unsetenv("OTOMANCER_KEYCHAIN");
+  auto chain = otomancer::openOsKeychain();
+  std::puts(chain ? "libsecret found: its calls were made against a bus that does not exist" : "libsecret not found: no keychain, as on a machine without it");
+  if (chain) {
+    std::string secret;
+    CHECK(chain->lookup(secret) == Keychain::Status::Unavailable);
+    CHECK(!chain->store("{\"keys\":{}}"));
+    KeyVault vault(std::move(chain), dir / "keys.json");  // the vault then falls back to the file
+    CHECK(vault.write("{\"keys\":{\"openai\":\"sk-9\"}}").where == KeyVault::Where::File);
+    CHECK(vault.read().where == KeyVault::Where::File);
+  }
+  ::setenv("OTOMANCER_KEYCHAIN", "off", 1);
+}
+
+int main() {
+  testAKeyGoesToTheKeychainAndNotToAFile();
+  testWithNoKeyringTheKeysAreInAFileOnlyTheUserCanRead();
+  testAKeychainThatAppearsTakesTheKeysOverFromTheFile();
+  testNewerKeysInTheFileBeatAnOlderSecretAKeychainWouldNotLetGo();
+  testForgettingClearsBothPlaces();
+  testNothingSavedIsNotClaimedSaved();
+  testALibraryThatIsNotThereIsNoKeychain();
+  testTheRealKeychainWithNoServiceIsUnavailableAndTouchesNothing();
+  if (g_failures != 0) {
+    std::fprintf(stderr, "%d check(s) failed\n", g_failures);
+    return 1;
+  }
+  std::puts("ok");
+  return 0;
+}
+#endif
