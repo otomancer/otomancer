@@ -374,14 +374,85 @@ static void testExternalClockAlignsAStartToTheGrid() {
   CHECK(e.size() >= 1 && near(e[0].sample, 3600));  // 0.15 beats = 3600 samples
 }
 
-static void testExternalTransportPlaysAndStops() {
+// A Plugin host's transport only gives the Pattern its timing: it never starts or stops it.
+static void testHostTransportDoesNotStartAPattern() {
   Rig r;
   r.load();
   llm_set_clock(120.0f, 0.0, 1);
-  run(kStep16);
-  CHECK(llm_pattern_running() == 1);
-  llm_set_clock(120.0f, 1.0, 0);
+  run(4 * kStep16);
   CHECK(llm_pattern_running() == 0);
+  CHECK(llm_trace_count() == 0);
+  CHECK(llm_active_voices() == 0);
+  llm_set_clock(120.0f, 4.0, 0);
+  CHECK(llm_pattern_running() == 0);
+}
+
+static void testHeldNotesRunThePatternOnTheHostsTempoAndGrid() {
+  Rig r;  // the Patch's tempo is 120: the steps below can only come from the host's 60
+  r.load();
+  llm_set_clock(60.0f, 0.1, 0);  // transport stopped; a 1/16 grid point is at 0.25 beats: 0.15 beats = 7200 samples away
+  llm_note_on(60, 127);
+  run(7200 + 2 * 2 * kStep16);
+  const std::vector<Ev> e = ons();
+  CHECK(e.size() >= 3);
+  CHECK(e.size() >= 1 && near(e[0].sample, 7200));
+  CHECK(e.size() >= 2 && near(e[1].sample, 7200 + 2 * kStep16));
+  CHECK(e.size() >= 3 && near(e[2].sample, 7200 + 4 * kStep16));
+}
+
+static void testHeldNotesStartExactlyOnTheGridWhenTheBeatIsOnIt() {
+  Rig r;
+  r.load();
+  llm_set_clock(120.0f, 0.25, 1);
+  llm_note_on(60, 127);
+  run(kStep16);
+  const std::vector<Ev> e = ons();
+  CHECK(e.size() >= 1 && near(e[0].sample, 0));
+}
+
+static void testHostTransportWithHeldNotesNeverStopsThePattern() {
+  Rig r;
+  r.load();
+  llm_set_clock(120.0f, 0.0, 1);
+  llm_note_on(60, 127);
+  run(2 * kStep16);
+  llm_set_clock(120.0f, 2.0, 0);  // the host stops: held notes keep playing the Pattern
+  run(2 * kStep16);
+  CHECK(llm_pattern_running() == 1);
+  CHECK(ons().size() >= 4);
+}
+
+static void testHostStopDoesNotStopAPatternStartedByPlay() {
+  Rig r;
+  r.load();
+  llm_set_clock(120.0f, 0.0, 1);
+  llm_transport(1);
+  run(kStep16);
+  llm_set_clock(120.0f, 1.0, 0);
+  run(kStep16);
+  CHECK(llm_pattern_running() == 1 && llm_transport_playing() == 1);
+}
+
+static void testHostTransportDoesNotStartADrone() {
+  Rig r;
+  r.blob.pattern.mode = 3;
+  r.load();
+  llm_set_clock(120.0f, 0.0, 1);
+  run(kStep16);
+  CHECK(llm_pattern_running() == 0 && llm_active_voices() == 0);
+  llm_transport(1);  // only Play in Perform mode starts the drone
+  run(1000);
+  CHECK(llm_pattern_running() == 1 && llm_active_voices() == 3);
+}
+
+static void testPlayFromThePerformModeStartsTheChordWithAHostTransport() {
+  Rig r;
+  r.load();
+  llm_set_clock(120.0f, 0.0, 1);
+  llm_transport(1);
+  run(kStep16);
+  CHECK(llm_pattern_running() == 1 && llm_transport_playing() == 1);
+  CHECK(ons().size() >= 1);
 }
 
 static void testLatchHoldsTheNoteSetUntilAFreshSet() {
@@ -499,7 +570,13 @@ int main() {
   testTempoOverrideAndExternalClock();
   testTempoChangeTakesEffectFromTheNextStep();
   testExternalClockAlignsAStartToTheGrid();
-  testExternalTransportPlaysAndStops();
+  testHostTransportDoesNotStartAPattern();
+  testHeldNotesRunThePatternOnTheHostsTempoAndGrid();
+  testHeldNotesStartExactlyOnTheGridWhenTheBeatIsOnIt();
+  testHostTransportWithHeldNotesNeverStopsThePattern();
+  testHostStopDoesNotStopAPatternStartedByPlay();
+  testHostTransportDoesNotStartADrone();
+  testPlayFromThePerformModeStartsTheChordWithAHostTransport();
   testLatchHoldsTheNoteSetUntilAFreshSet();
   testLatchHoldsPlayedNotesWithoutAPattern();
   testDroneHoldsTheChordUntilStopAndKeysPlayOnTop();

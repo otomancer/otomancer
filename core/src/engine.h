@@ -174,7 +174,7 @@ class Engine : private NoteSink {
   float tempoOverride_ = 0.0f;   // 0: none
   bool externalClock_ = false;
   float externalTempo_ = 120.0f;
-  bool externalRunning_ = false;
+  bool externalRunning_ = false;  // the host's transport as last reported; kept for the interface, it never starts or stops a Pattern
   float clockTempo_ = 120.0f;    // the tempo the beat clock runs at: kept for the length of a step, so a change applies from the next one
   float beat_ = 0.0f;            // beat position, wrapped at PatternPlayer::kBeatWrap
   schema::PatchBlob patch_;                  // the sounding Patch (slot A): base values, as the user set them

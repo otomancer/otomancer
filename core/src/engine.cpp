@@ -961,8 +961,7 @@ void Engine::setClock(float tempoBpm, float beat, bool running) {
   beat_ = std::fmod(clampFloat(beat, 0.0f, 1e9f, 0.0f), PatternPlayer::kBeatWrap);
   refreshEffective();
   player_.setBeat(beat_, true);
-  if (running && !externalRunning_) player_.play();
-  if (!running && externalRunning_) player_.stop();
+  // A host's transport only gives the Pattern its timing: it never starts or stops it (notes do, or Play in Perform mode).
   externalRunning_ = running;
 }
 

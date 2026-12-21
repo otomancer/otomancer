@@ -215,7 +215,7 @@ Decided in *Pattern model*.
 
 - Top-level field of the Patch (outside `engine` and `pattern`), because synced LFOs and delay use it even when no Pattern plays. Written by the LLM.
 - An external clock (plugin host, later MIDI clock on hardware) always overrides it. The app's **tempo lock** setting (default off) keeps the current tempo when another Patch is loaded.
-- v1 web uses the internal clock only. The core receives clock data through an interface (tempo, beat position, transport running) so that host sync and hardware MIDI clock need no core change.
+- v1 web uses the internal clock only. The core receives clock data through an interface (tempo, beat position, transport running) so that host sync and hardware MIDI clock need no core change. A Plugin host's transport gives a Pattern only its timing (tempo, beat position, start on the division grid): it never starts or stops one.
 - Not a Macro target.
 
 ## Pattern
@@ -250,7 +250,7 @@ Starting and stopping:
 
 - Loading a Patch never starts the Pattern; it starts only from a gesture.
 - **Keys, no Play**: `arp` and `sequence` start at step 1 on the first key and stop when the last key is released (subject to Latch and sustain).
-- **Play/Stop** (app transport): the step clock runs freely on the stored chord; keys pressed while it runs replace the note set on the grid, and releasing them returns to the stored chord.
+- **Play/Stop** (app transport): the step clock runs freely on the stored chord; keys pressed while it runs replace the note set on the grid, and releasing them returns to the stored chord. With an external clock (Plugin host), Play in Perform mode still starts it; the host's own transport does not.
 - **Latch** is a runtime performance control, not stored in the Patch. It works in every mode: with `arp`/`sequence` it holds the Note set, with `off`/`drone` it holds played notes ([Input mapping v1](input.md#holding-notes-keys-sustain-pedal-and-latch)).
 - On Stop, or when the note set empties, sounding notes enter their release; they are not cut.
 
