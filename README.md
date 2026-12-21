@@ -4,7 +4,7 @@ Otomancer is a browser synthesizer you program with words. Describe a sound ("fa
 
 The output is an instrument, not a recording. There is no account, no subscription and no server of ours in the middle.
 
-Status: v1, web app only, at https://otomancer.app. The showcase page (demo clips, a song made with the engine, screenshots) is at https://www.otomancer.app. The specification and the docs are in `docs/`; terms are defined in `CONTEXT.md`.
+Status: v1 web app at https://otomancer.app, and a **Plugin** (CLAP and VST3 instrument) under development in `plugin/`: for now a headless walking skeleton that plays the default Patch from a DAW, with no window, no Library and no Generation yet ([ADR 0006](docs/adr/0006-plugin-scope-and-identity.md)). The showcase page (demo clips, a song made with the engine, screenshots) is at https://www.otomancer.app. The specification and the docs are in `docs/`; terms are defined in `CONTEXT.md`.
 
 ## What you can do without a key
 
@@ -12,7 +12,7 @@ Generation needs an API key. Everything else works without one: 25 Factory Patch
 
 ## Run and build
 
-Requirements: Node 26, pnpm 10, CMake and a C++20 compiler (native tests), and Emscripten (`emcc`, pinned to 7.0.5 in CI) for the WebAssembly core. `scripts/build-wasm.sh` sources `~/emsdk` if `emcc` is not on `PATH`.
+Requirements: Node 26, pnpm 10, CMake and a C++20 compiler (native tests), network access at the first Plugin build (clap-wrapper, the CLAP headers and the VST3 SDK are downloaded by CMake), [clap-validator](https://github.com/free-audio/clap-validator) on the `PATH` (Plugin checks, Linux; pluginval is fetched by the script), and Emscripten (`emcc`, pinned to 7.0.5 in CI) for the WebAssembly core. `scripts/build-wasm.sh` sources `~/emsdk` if `emcc` is not on `PATH`.
 
 ```sh
 pnpm install
@@ -24,10 +24,11 @@ The scripts in the root `package.json`:
 
 | Script | What it does |
 |---|---|
-| `pnpm build` | everything CI runs, in order: schema check, typecheck, i18n check, WASM build, TS tests, native tests, script tests, render and parity checks, eval tests, web build, Playwright E2E, listening tests |
+| `pnpm build` | everything CI runs, in order: schema check, typecheck, i18n check, WASM build, TS tests, native tests, the Plugin build and checks, script tests, render and parity checks, eval tests, web build, Playwright E2E, listening tests |
 | `pnpm build:web` | production build of the web app |
 | `pnpm build:wasm` | the DSP core as WebAssembly |
 | `pnpm build:native`, `pnpm test:core` | native C++ build and its tests (`ctest`) |
+| `pnpm build:plugin`, `pnpm test:plugin` | the Plugin (`build/plugin/assets/Otomancer.clap` and `Otomancer.vst3`), then its tests, the parity render against the core, clap-validator and pluginval |
 | `pnpm test:ts`, `pnpm test:scripts`, `pnpm test:eval` | TypeScript, script and evaluation tests |
 | `pnpm test:e2e` | Playwright smoke test (production CSP enforced) |
 | `pnpm typecheck` | TypeScript and Svelte checks |
@@ -69,9 +70,15 @@ The UI ships in seven languages: English (source), Italian, French, Spanish, Ger
 
 **Machine-drafted translations.** The Italian texts were reviewed by the project owner. French, Spanish, German, Japanese and Simplified Chinese (UI and Factory Patch text) were drafted by an AI agent and have **not been reviewed by native speakers**. Mistakes are likely, and corrections are welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)). See [docs/localization.md](docs/localization.md).
 
+## Plugin
+
+`plugin/` builds Otomancer as an instrument for a Plugin host (a DAW), in CLAP and VST3, with [clap-wrapper](https://github.com/free-audio/clap-wrapper) over the same C++ core as the web app. It takes notes, pitch bend, the mod wheel (CC 1) and the sustain pedal (CC 64) from the track, follows the Plugin host's tempo and transport, and returns stereo audio at any block size and at sample rates from 44.1 to 192 kHz (a host at another rate gets the nearest supported one, at the wrong pitch). Its identity is permanent: vendor `Otomancer`, CLAP id `app.otomancer.otomancer`, and the VST3 class UID derived from it (ADR 0006).
+
+What exists today is **stage 0, first part**: no window, no host parameters, no state, no Factory Patch browser; it plays the default Patch (Init). A Pattern runs only from notes the DAW plays, never from the transport. Host parameters, project state, CI on three operating systems and archives are the next stages. Build and checks on Linux: `pnpm build:plugin && pnpm test:plugin`; copy `build/plugin/assets/Otomancer.clap` to `~/.clap` and `Otomancer.vst3` to `~/.vst3` to try it. **Not yet verified by hand in Reaper or Bitwig**; clap-validator, pluginval and the parity render pass.
+
 ## Hardware status
 
-The DSP core is plain C++20, float32 and allocation-free after init, with the aim of running later in a plugin or on an Electro-Smith Daisy Seed3. **v1 ships as the web app only.** Neither a plugin nor a hardware build is part of it, and nothing in this repository claims that the core runs on the Daisy.
+The DSP core is plain C++20, float32 and allocation-free after init, and runs in the web app (as WebAssembly) and in the Plugin (native). The aim is also to run it on an Electro-Smith Daisy Seed3. **v1 shipped as the web app only.** The Plugin is built in `plugin/` and is not released yet (see Plugin below); no hardware build exists, and nothing in this repository claims that the core runs on the Daisy.
 
 The acceptance figures for the Daisy (8 voices plus effects at most 70 % of the cycle budget, boot at most 3 s) have **not been measured**: no board has run the benchmark firmware yet, and `firmware/daisy-bench/` has never been built against the real libDaisy. See [firmware/daisy-bench/README.md](firmware/daisy-bench/README.md).
 

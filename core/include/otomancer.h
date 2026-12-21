@@ -77,7 +77,7 @@ int llm_capture_dropped(int macro);
 // `tempo`. Synced LFOs, the synced delay and the Pattern all follow it. An override of 0 (or below 1) clears it.
 void llm_set_tempo_override(float bpm);
 // The host's clock (plugin host, later MIDI clock): tempo, beat position (quarter notes) and whether its transport
-// runs. Calling it switches the core to the external clock; a rising `running` plays the Pattern, a falling one stops it.
+// runs. Calling it switches the core to the external clock; `running` is only recorded, it never starts or stops a Pattern (notes do).
 // With an external clock a Pattern starts on the division grid of the beat position.
 void llm_set_clock(float tempoBpm, double beatPosition, int running);
 // Back to the internal clock (the only one the web build uses).

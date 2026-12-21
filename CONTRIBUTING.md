@@ -1,6 +1,6 @@
 # Contributing to Otomancer
 
-The project is at v1 (web app only), so the most useful contributions are small and concrete.
+The project is at v1 (the web app; the Plugin in `plugin/` is not released yet), so the most useful contributions are small and concrete.
 
 ## Translation corrections
 
@@ -21,6 +21,7 @@ The Anthropic and Gemini adapters have only been verified against mock streams, 
 
 - Requirements and scripts: see the README. `pnpm build` runs everything CI runs, and needs no API key.
 - Changes to Patch fields go through the schema definition in `schema/`; the generated files are not edited by hand.
+- The Plugin is built and checked by `pnpm build:plugin` and `pnpm test:plugin`; its identity (vendor, CLAP id, VST3 UID) is permanent and pinned by tests, see [ADR 0006](docs/adr/0006-plugin-scope-and-identity.md).
 - The DSP core stays plain C++20, float32, allocation-free after init, with no exceptions or RTTI, and is built without `-ffast-math`.
 - Terms follow `CONTEXT.md`; design decisions are in `docs/`.
 

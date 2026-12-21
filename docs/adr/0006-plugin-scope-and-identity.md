@@ -4,7 +4,7 @@ Status: proposed
 
 Otomancer becomes a Plugin: an instrument (notes in, stereo audio out; no audio input, no notes out) in CLAP and VST3, built with clap-wrapper over the C++ core, for Linux and Windows, plus an unsigned, experimental macOS build. AU, LV2, the clap-wrapper standalone app, installers and code signing come later, when there is demand. Outside a DAW, the web app remains the way to play. The Plugin lives in this repository (`plugin/` beside `core/`) and shares one version number with the web app, so a Patch exported from web app vX opens in Plugin vX.
 
-Its identity is permanent, because DAW projects store it: vendor **Otomancer**, CLAP id **`app.otomancer.otomancer`** (from the project's domain, otomancer.app), and the VST3 class UID that clap-wrapper derives from that id. Changing any of them after the first release orphans every saved project.
+Its identity is permanent, because DAW projects store it: vendor **Otomancer**, CLAP id **`app.otomancer.otomancer`** (from the project's domain, otomancer.app), and the VST3 class UID that clap-wrapper derives from that id. The class UID is `6F84A5CE3989591A9AB8D25A36C934A3` (clap-wrapper v0.18.0); `plugin/tests/vst3_identity_test.cpp` pins it, so a clap-wrapper upgrade that changed the derivation fails the build. Changing any of them after the first release orphans every saved project.
 
 ## Stages
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Plugin, stage 0 first part (`plugin/`): a CLAP and VST3 instrument over the core, built with clap-wrapper. It plays the default Patch from the DAW's notes, pitch bend, mod wheel and sustain, follows the host's tempo and transport (which never starts a Pattern), renders host blocks of any size in pieces, never allocates while processing, and runs at sample rates up to 192 kHz. Identity per ADR 0006: vendor `Otomancer`, CLAP id `app.otomancer.otomancer`, VST3 class UID `6F84A5CE3989591A9AB8D25A36C934A3`. `pnpm build:plugin` and `pnpm test:plugin` (also part of `pnpm build`) build it and run its tests, a parity render against the core, clap-validator and pluginval.
+
 - The binary Patch layout is append-only across `schemaVersion`s: the schema generator fails on any change but new fields at the end (recorded in `schema/layout-history.json`), and the core loads a shorter blob from an older `schemaVersion` with `llm_load_patch_sized`, filling the missing fields with their defaults.
 - Showcase site in `site/`: one static English page with a clip for each Factory Patch (rendered by the core), screenshots made by a script, and no third-party requests. Published by `deploy-site.yml` to its own Pages project.
 

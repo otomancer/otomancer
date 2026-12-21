@@ -4,7 +4,7 @@ Status: decided in *Application architecture and module boundaries*. Builds on [
 
 ## Packaging
 
-- v1 is a static web app, installable as a PWA on Chromium (Chrome, Edge). No desktop wrapper (Electron, Tauri) in v1.
+- v1 is a static web app, installable as a PWA on Chromium (Chrome, Edge). The same C++ core also ships as the **Plugin** (CLAP and VST3 instrument, `plugin/`, built with clap-wrapper), whose scope and permanent identity are in [ADR 0006](adr/0006-plugin-scope-and-identity.md); it is not part of the web app, and the web app stays the way to play outside a DAW. No desktop wrapper (Electron, Tauri) in v1.
 - Browser tiers as in *Web audio platform constraints*: Chromium tier 1, Firefox tier 2, Safari tier 3 (no MIDI).
 
 ## Repository layout
@@ -13,7 +13,8 @@ Status: decided in *Application architecture and module boundaries*. Builds on [
 schema/   machine-readable Patch schema definition + code generator
 core/     C++20 DSP core (CMake, native unit tests)
 web/      one Vite + Svelte + TypeScript app, modules as folders
-          (later: plugin/, hardware/ next to core/)
+plugin/   the Plugin: CLAP and VST3 over core/ (CMake, clap-wrapper), its own tests
+          (later: hardware/ next to core/)
 ```
 
 ## Patch schema as single source
