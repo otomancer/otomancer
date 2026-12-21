@@ -377,6 +377,7 @@ Ordered: `1/32`, `1/16T`, `1/16`, `1/16D`, `1/8T`, `1/8`, `1/8D`, `1/4T`, `1/4`,
 - A new parameter gets a default that **preserves the sound** of older Patches.
 - Removed ids are never reused.
 - The core's flat binary Patch (for hardware delivery) carries the same version number; its layout is generated from the schema definition (see [architecture](architecture.md#ts--core-boundary)).
+- The binary layout is **append-only** across versions ([ADR 0003](adr/0003-plugin-state-json-plus-append-only-blob.md)): a new version may only add fields at the end, each with its schema default. `schema/layout-history.json` records the layout of every `schemaVersion` (written by `pnpm generate`, committed). The generator fails the build when the definition reorders, removes or retypes a recorded field, adds one anywhere but the end, or changes the layout without raising `schemaVersion`. The core loads a blob of an older `schemaVersion`, which is shorter, by filling the appended fields with their defaults (`llm_load_patch_sized`); a longer blob, or one from a newer `schemaVersion`, is rejected. A change that alters the meaning of an existing field, rather than adding one, still needs a C++ migration of the blob, and the generator makes such a change fail.
 
 ## Implementation notes
 

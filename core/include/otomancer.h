@@ -14,11 +14,17 @@ void llm_init(float sampleRate);
 
 // Patch delivery: the host writes the flat binary Patch (generated layout) into the staging buffer of a slot
 // (0 = A, 1 = B) and calls llm_load_patch. Returns 0 on success, a negative code if the blob is rejected
-// (wrong size or schemaVersion). Every field is clamped, and the accepted, clamped Patch is written back into the
+// (wrong size or schemaVersion; llm_load_patch takes exactly llm_patch_size() bytes). Every field is clamped, and the accepted, clamped Patch is written back into the
 // staging buffer, so the host can read what the core took. Slot A sounds; slot B only matters to Morph.
 void* llm_patch_buffer(int slot);
 int llm_patch_size(void);
 int llm_load_patch(int slot);
+
+// Like llm_load_patch, for a host that wrote only `bytes` bytes: a blob of an older schemaVersion is shorter, because the
+// layout is append-only (docs/adr/0003). The core fills the fields appended since with their defaults. `bytes` must be
+// the size of the blob of the schemaVersion the blob announces: a longer blob, a shorter one of the current version, or a
+// newer or unknown schemaVersion is rejected (negative code). llm_load_patch(slot) is llm_load_patch_sized(slot, llm_patch_size()).
+int llm_load_patch_sized(int slot, int bytes);
 
 // A single edit of an Engine parameter by its generated numeric id. Out-of-range ids are ignored,
 // values are clamped to the parameter's range (NaN falls back to the default; ints and enums are rounded).

@@ -95,7 +95,7 @@ struct Voice {
 class Engine : private NoteSink {
  public:
   void init(float sampleRate);
-  int loadPatch(int slot);       // from the staging buffer of the slot
+  int loadPatch(int slot, int bytes);  // from the first `bytes` bytes of the staging buffer of the slot (an older schemaVersion is shorter)
   void setParam(int id, float value);
   void setMacro(int index, float value);  // normalized 0..1; smoothed towards at control rate
   float effectiveParam(int id) const;  // real units, pre-modulation (base + Macro offsets); 0 for an unknown id

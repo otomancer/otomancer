@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The binary Patch layout is append-only across `schemaVersion`s: the schema generator fails on any change but new fields at the end (recorded in `schema/layout-history.json`), and the core loads a shorter blob from an older `schemaVersion` with `llm_load_patch_sized`, filling the missing fields with their defaults.
 - Showcase site in `site/`: one static English page with a clip for each Factory Patch (rendered by the core), screenshots made by a script, and no third-party requests. Published by `deploy-site.yml` to its own Pages project.
 
 ## 1.0.0 — web app

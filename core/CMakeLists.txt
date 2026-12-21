@@ -61,7 +61,7 @@ if(EMSCRIPTEN)
   add_executable(otomancer_core_wasm wasm/entry.cpp)
   set_target_properties(otomancer_core_wasm PROPERTIES OUTPUT_NAME otomancer_core SUFFIX ".wasm")
   target_link_libraries(otomancer_core_wasm PRIVATE otomancer_core)
-  set(_exports llm_max_voices llm_init llm_patch_buffer llm_patch_size llm_load_patch llm_set_param llm_param_count llm_effective_param
+  set(_exports llm_max_voices llm_init llm_patch_buffer llm_patch_size llm_load_patch llm_load_patch_sized llm_set_param llm_param_count llm_effective_param
       llm_note_on llm_note_off llm_all_notes_off llm_pitch_bend llm_mod_wheel llm_set_macro
       llm_morph_engage llm_morph_leave llm_morph_position llm_morph_position_now llm_morph_engaged llm_morph_side llm_capture_buffer llm_capture llm_capture_dropped llm_current_tempo
       llm_set_tempo_override llm_set_clock llm_use_internal_clock llm_transport llm_set_latch llm_seed llm_pattern_running llm_transport_playing llm_pattern_step
@@ -105,6 +105,12 @@ else()
   target_include_directories(effects_lite_test PRIVATE src)
   target_compile_definitions(effects_lite_test PRIVATE LLM_REVERB_LINES=4 LLM_REVERB_LINES_TEST_EXPECTED=4)
   add_test(NAME effects_lite_test COMMAND effects_lite_test)
+
+  # Loading a blob of an older schemaVersion (append-only layout, docs/adr/0003), with a simulated schema bump.
+  add_executable(blob_load_test tests/blob_load_test.cpp)
+  target_include_directories(blob_load_test PRIVATE src)
+  target_link_libraries(blob_load_test PRIVATE otomancer_schema)
+  add_test(NAME blob_load_test COMMAND blob_load_test)
 
   # Licensing guard: only MIT DaisySP modules may be vendored; the LGPL submodule must not be in the tree.
   add_test(NAME no_lgpl_vendored

@@ -11,3 +11,5 @@ export type { BlobTexts, PatchJson } from './patchJson.ts';
 export { LLM_SHAPES, llmJsonSchema, llmToPatch, patchToLlm } from './llmShape.ts';
 export type { LlmOptions, LlmShape, LlmShapeError, LlmToPatch } from './llmShape.ts';
 export { groupKey, paramKey } from './emit/messages.ts';
+export { blobSizes, checkLayoutHistory, recordLayout } from './layoutHistory.ts';
+export type { LayoutHistory } from './layoutHistory.ts';

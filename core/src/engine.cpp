@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstring>
 
+#include "blob_load.h"
 #include "hash.h"
 #include "sanitize.h"
 #include "wavetables.h"
@@ -255,11 +256,10 @@ void Engine::init(float sampleRate) {
 
 void* Engine::patchBuffer(int slot) { return staging_[clampInt(slot, 0, 1)]; }
 
-int Engine::loadPatch(int slot) {
+int Engine::loadPatch(int slot, int bytes) {
   const int s = clampInt(slot, 0, 1);
   schema::PatchBlob blob;
-  std::memcpy(&blob, staging_[s], sizeof(blob));
-  if (blob.schemaVersion != schema::kSchemaVersion) return -1;
+  if (!expandBlob(staging_[s], bytes, schema::kBlobSizes, schema::kSchemaVersion, blob)) return -1;
   sanitizeBlob(blob);
   std::memcpy(staging_[s], &blob, sizeof(blob));  // the host can read back what was accepted
   if (s == 0) {

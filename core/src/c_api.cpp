@@ -18,7 +18,8 @@ int llm_max_voices(void) { return llmsynth::kMaxVoices; }
 void llm_init(float sampleRate) { g_engine.init(sampleRate); }
 void* llm_patch_buffer(int slot) { return g_engine.patchBuffer(llmsynth::clampInt(slot, 0, 1)); }
 int llm_patch_size(void) { return llmsynth::schema::kPatchBlobSize; }
-int llm_load_patch(int slot) { return g_engine.loadPatch(llmsynth::clampInt(slot, 0, 1)); }
+int llm_load_patch(int slot) { return g_engine.loadPatch(llmsynth::clampInt(slot, 0, 1), llmsynth::schema::kPatchBlobSize); }
+int llm_load_patch_sized(int slot, int bytes) { return g_engine.loadPatch(llmsynth::clampInt(slot, 0, 1), bytes); }
 void llm_set_param(int id, float value) { g_engine.setParam(id, value); }
 int llm_param_count(void) { return llmsynth::schema::kParamCount; }
 void llm_set_macro(int index, float value) { g_engine.setMacro(index, value); }

@@ -13,5 +13,5 @@ The state saves Patch A, Patch B, the Morph state (engaged, position) and the Ma
 
 ## Consequences
 
-- `llm_load_patch` must accept a blob shorter than the current size, from an older `schemaVersion`, instead of rejecting it.
+- The core must accept a blob shorter than the current size, from an older `schemaVersion`, instead of rejecting it. `llm_load_patch` takes only full-size blobs; `llm_load_patch_sized(slot, bytes)` takes the older, shorter ones, and the layout history (`schema/layout-history.json`) tells the core each version's size.
 - A schema bump that changes the meaning of an existing field, instead of adding one, still needs a C++ migration of the blob. The generator should make such a bump fail loudly.

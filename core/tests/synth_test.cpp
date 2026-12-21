@@ -208,6 +208,31 @@ static void testLoadPatchRejectsAForeignSchemaVersion() {
   CHECK(c >= 438 && c <= 442);  // the previous (default) Patch is still in force
 }
 
+// llm_load_patch_sized: the host says how many bytes of the staging buffer it wrote (docs/adr/0003).
+static void testLoadPatchSizedTakesTheFullBlobAndRejectsOtherLengths() {
+  freshEngine();
+  PatchBlob blob;
+  setDefaults(blob);
+  blob.engine.oscA_octave = 1;
+  std::memcpy(llm_patch_buffer(0), &blob, sizeof(blob));
+  CHECK(llm_load_patch_sized(0, llm_patch_size()) == 0);
+  int c = crossingsOfA4();
+  CHECK(c >= 878 && c <= 882);
+
+  freshEngine();
+  std::memcpy(llm_patch_buffer(0), &blob, sizeof(blob));
+  CHECK(llm_load_patch_sized(0, llm_patch_size() - 4) < 0);  // shorter than its own schemaVersion
+  CHECK(llm_load_patch_sized(0, llm_patch_size() + 4) < 0);  // longer
+  CHECK(llm_load_patch_sized(0, 0) < 0);
+  CHECK(llm_load_patch_sized(0, -1) < 0);
+  c = crossingsOfA4();
+  CHECK(c >= 438 && c <= 442);  // the previous (default) Patch is still in force
+
+  blob.schemaVersion = kSchemaVersion + 1;  // a newer schemaVersion, full length
+  std::memcpy(llm_patch_buffer(0), &blob, sizeof(blob));
+  CHECK(llm_load_patch_sized(0, llm_patch_size()) < 0);
+}
+
 static void testLoadPatchClampsEveryField() {
   freshEngine();
   PatchBlob blob;
@@ -463,6 +488,7 @@ int main() {
   testAllNotesOffReleasesEverything();
   testLoadPatchReadsTheGeneratedBinaryLayout();
   testLoadPatchRejectsAForeignSchemaVersion();
+  testLoadPatchSizedTakesTheFullBlobAndRejectsOtherLengths();
   testLoadPatchClampsEveryField();
   testLoadPatchClampsEveryFieldOfAHostileBlob();
   testDecayReachesSustainInTheDecayTime();

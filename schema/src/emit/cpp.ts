@@ -1,6 +1,8 @@
 import { LOG0_SPAN } from '../curves.ts';
 import { stepFieldKey } from '../ids.ts';
 import { computeLayout } from '../layout.ts';
+import { blobSizes } from '../layoutHistory.ts';
+import type { LayoutHistory } from '../layoutHistory.ts';
 import type { Definition, EnumSpec, FieldSpec, NumberSpec } from '../types.ts';
 import { enumLists, enumOf, memberName, valueName } from './names.ts';
 
@@ -25,7 +27,7 @@ function defaultOf(f: FieldSpec): number {
 }
 
 /** The C++ header: ids, ranges, curves, defaults, enums, the flat binary Patch struct and curve mapping. */
-export function emitCppHeader(def: Definition): string {
+export function emitCppHeader(def: Definition, history: LayoutHistory): string {
   const layout = computeLayout(def);
   const offsetOf = (path: string): number => {
     const f = layout.fields.find((x) => x.path === path);
@@ -161,6 +163,10 @@ export function emitCppHeader(def: Definition): string {
   w('};');
   w('');
   w(`inline constexpr int kPatchBlobSize = ${layout.size};`);
+  const sizes = blobSizes(history);
+  w('// Size in bytes of the blob of each schemaVersion, from 1 (docs/adr/0003: the layout is append-only, an older blob is shorter).');
+  w(`inline constexpr int kBlobSizes[${sizes.length}] = { ${sizes.join(', ')} };`);
+  w('static_assert(kBlobSizes[kSchemaVersion - 1] == kPatchBlobSize, "the layout history lacks the current schemaVersion");');
   w('static_assert(sizeof(PatchBlob) == kPatchBlobSize, "PatchBlob size differs from the generated layout");');
   w('static_assert(sizeof(float) == 4 && sizeof(int32_t) == 4, "PatchBlob needs 32-bit float and int");');
   w(`static_assert(offsetof(PatchBlob, schemaVersion) == ${offsetOf('schemaVersion')}, "layout");`);

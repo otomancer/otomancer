@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { definition, llmJsonSchema } from '../src/index.ts';
+import { computeLayout, definition, llmJsonSchema } from '../src/index.ts';
 import { writeGenerated } from '../src/cli.ts';
 
 const outDir = mkdtempSync(join(tmpdir(), 'otomancer-gen-'));
@@ -60,4 +60,8 @@ test('the LLM-facing schemas are generated for both shapes', () => {
   assert.deepEqual(Object.keys(schemas), ['arrays', 'fixed']);
   assert.deepEqual(schemas.arrays, llmJsonSchema(definition, 'arrays'));
   assert.deepEqual(schemas.fixed, llmJsonSchema(definition, 'fixed'));
+});
+
+test('the C++ header lists the blob size of every recorded schemaVersion', () => {
+  assert.match(readFileSync(join(outDir, 'patch_schema.h'), 'utf8'), new RegExp(`kBlobSizes\\[1\\] = \\{ ${computeLayout(definition).size} \\};`));
 });
