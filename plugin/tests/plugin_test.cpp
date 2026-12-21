@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <filesystem>
+#include <unistd.h>
 #include <cstring>
 #include <new>
 #include <string>
@@ -419,39 +421,135 @@ static void testCCs16To19MoveTheMacrosAndTellTheHost() {
   Host viaCc, viaParam;
   CHECK(viaCc.instrument()->loadPatchBlob(&patch, sizeof(patch)));
   CHECK(viaParam.instrument()->loadPatchBlob(&patch, sizeof(patch)));
-  const Audio a = viaCc.render({cc(0, 16, 127), on(0, 57), cc(1000, 16, 127)}, n, 256);
+  // The CC picks the Macro up where it is (0), so the first message at 0 takes it and 127 follows (docs/input.md, Pickup).
+  const Audio a = viaCc.render({cc(0, 16, 0), cc(0, 16, 127), on(0, 57), cc(1000, 16, 127)}, n, 256);
   const Audio b = viaParam.render({param(0, kMacro1, 1.0), on(0, 57)}, n, 256);
   CHECK(maxDiff(a, b) == 0.0);
   // the host hears about each move, inside one gesture that it can record, closed once the controller is still
   const auto& sent = viaCc.sent();
   CHECK(count(sent, CLAP_EVENT_PARAM_GESTURE_BEGIN, kMacro1) == 1);
-  CHECK(count(sent, CLAP_EVENT_PARAM_VALUE, kMacro1) == 2);
+  CHECK(count(sent, CLAP_EVENT_PARAM_VALUE, kMacro1) == 3);
   CHECK(count(sent, CLAP_EVENT_PARAM_GESTURE_END, kMacro1) == 1);
-  CHECK(sent.size() == 4);
+  CHECK(sent.size() == 5);
   CHECK(sent[0].type == CLAP_EVENT_PARAM_GESTURE_BEGIN && sent[0].frame == 0);
-  CHECK(sent[1].type == CLAP_EVENT_PARAM_VALUE && sent[1].frame == 0 && sent[1].value == 1.0);
-  CHECK(sent[2].type == CLAP_EVENT_PARAM_VALUE && sent[2].frame == 1000);
-  CHECK(sent[3].type == CLAP_EVENT_PARAM_GESTURE_END && sent[3].frame > 1000 + 48000 / 10);
+  CHECK(sent[1].type == CLAP_EVENT_PARAM_VALUE && sent[1].frame == 0 && sent[1].value == 0.0);
+  CHECK(sent[2].type == CLAP_EVENT_PARAM_VALUE && sent[2].frame == 0 && sent[2].value == 1.0);
+  CHECK(sent[3].type == CLAP_EVENT_PARAM_VALUE && sent[3].frame == 1000);
+  CHECK(sent[4].type == CLAP_EVENT_PARAM_GESTURE_END && sent[4].frame > 1000 + 48000 / 10);
   double v = 0.0;
   CHECK(viaCc.params()->get_value(viaCc.plugin(), kMacro1, &v) && v == 1.0);
   // each of the four CCs has its own parameter, and the value is the CC's 0..127 over 127
   Host all;
-  all.render({cc(0, 16, 0), cc(0, 17, 127), cc(0, 18, 64), cc(0, 19, 1)}, 4096, 256);
+  all.render({cc(0, 16, 0), cc(0, 17, 0), cc(0, 18, 0), cc(0, 19, 0), cc(1, 16, 0), cc(1, 17, 127), cc(1, 18, 64), cc(1, 19, 1)}, 4096, 256);
   const double want[4] = {0.0, 1.0, 64.0 / 127.0, 1.0 / 127.0};
   for (clap_id id = 0; id < 4; ++id) CHECK(all.params()->get_value(all.plugin(), id, &v) && v == want[id]);
-  CHECK(count(all.sent(), CLAP_EVENT_PARAM_VALUE, 0) == 1);  // a move to the value it had is still reported: the DAW records the controller
+  CHECK(count(all.sent(), CLAP_EVENT_PARAM_VALUE, 0) == 2);  // a move to the value it had is still reported: the DAW records the controller
 }
 
-static void testCC20MovesTheMorphPositionAndOtherCCsStayOutOfTheParameters() {
+static schema::PatchBlob morphPatchB();
+
+static void testCC20MovesTheEngagedMorphPositionAndOtherCCsStayOutOfTheParameters() {
   Host h;
-  h.render({cc(0, 20, 127), cc(10, 21, 100), cc(20, 15, 100), cc(30, 7, 50)}, 4096, 256);
+  const schema::PatchBlob b = morphPatchB();
+  std::memcpy(h.instrument()->engine().patchBuffer(1), &b, sizeof(b));
+  CHECK(h.instrument()->engine().loadPatch(1, static_cast<int>(sizeof(b))) == 0);
+  CHECK(h.instrument()->engine().morphEngage() == 0);
+  h.render({cc(0, 20, 0), cc(0, 20, 127), cc(10, 21, 100), cc(20, 15, 100), cc(30, 7, 50)}, 4096, 256);
   double v = 0.0;
   CHECK(h.params()->get_value(h.plugin(), kMorphPosition, &v) && v == 1.0);
-  CHECK(count(h.sent(), CLAP_EVENT_PARAM_VALUE, kMorphPosition) == 1);
+  CHECK(count(h.sent(), CLAP_EVENT_PARAM_VALUE, kMorphPosition) == 2);
   size_t values = 0;
   for (const auto& e : h.sent()) values += e.type == CLAP_EVENT_PARAM_VALUE;
-  CHECK(values == 1);
+  CHECK(values == 2);
 }
+
+// ---- MIDI bindings, pickup and learn (docs/input.md, docs/plugin-midi.md) -------------------------------------------------
+static double paramValue(Host& h, clap_id id) {
+  double v = -1.0;
+  h.params()->get_value(h.plugin(), id, &v);
+  return v;
+}
+
+static void testABoundCCIsIgnoredUntilTheControllerCrossesTheMacroAndThenFollowsIt() {
+  Host h;
+  // Macro 1 stands at 0.5. A controller at 10/127 is far from it: nothing moves and the host is told nothing.
+  h.render({param(0, kMacro1, 0.5), cc(10, 16, 10)}, 256, 256);
+  CHECK(paramValue(h, kMacro1) == 0.5);
+  CHECK(count(h.sent(), CLAP_EVENT_PARAM_VALUE, kMacro1) == 0 && count(h.sent(), CLAP_EVENT_PARAM_GESTURE_BEGIN, kMacro1) == 0);
+  // It crosses 0.5 with the next message: the Macro takes the controller's value, and follows from then on.
+  h.render({cc(300, 16, 100)}, 512, 256);
+  CHECK(paramValue(h, kMacro1) == 100.0 / 127.0);
+  h.render({cc(600, 16, 120)}, 768, 256);
+  CHECK(paramValue(h, kMacro1) == 120.0 / 127.0);
+  CHECK(count(h.sent(), CLAP_EVENT_PARAM_VALUE, kMacro1) == 2);
+  // Automation (or the window) moves the Macro: the pickup is armed again, and a controller on the far side is ignored.
+  h.render({param(800, kMacro1, 0.2), cc(900, 16, 121)}, 1024, 256);
+  CHECK(paramValue(h, kMacro1) == 0.2);
+  h.render({cc(1100, 16, 20)}, 1280, 256);  // 20/127 is below 0.2: crossed
+  CHECK(paramValue(h, kMacro1) == 20.0 / 127.0);
+}
+
+static void testACCStartingExactlyOnTheMacroPicksItUpAtOnce() {
+  Host h;
+  h.render({cc(0, 17, 0)}, 256, 256);  // the Macro is at 0 and so is the controller
+  CHECK(count(h.sent(), CLAP_EVENT_PARAM_VALUE, kMacro2) == 1);
+}
+
+static void testTheBindingsAreOneCCPerTargetAndRebindingMovesTheControl() {
+  Host h;
+  const int custom[5] = {30, 17, -1, 19, 21};  // Macro 1 on CC 30, Macro 3 unbound, Morph position on CC 21
+  h.instrument()->setMidiBindings(custom);
+  h.render({cc(0, 30, 0), cc(1, 30, 64), cc(2, 16, 0), cc(3, 18, 0), cc(4, 18, 90)}, 256, 256);
+  CHECK(paramValue(h, kMacro1) == 64.0 / 127.0);  // CC 30 drives Macro 1; the old CC 16 no longer does
+  CHECK(count(h.sent(), CLAP_EVENT_PARAM_VALUE, kMacro1) == 2);
+  CHECK(paramValue(h, kMacro3) == 0.0 && count(h.sent(), CLAP_EVENT_PARAM_VALUE, kMacro3) == 0);  // unbound
+  // A binding that is reserved, out of range, or already taken is dropped; the rest stand.
+  const int bad[5] = {1, 200, 33, 33, 64};
+  h.instrument()->setMidiBindings(bad);
+  h.clearSent();
+  h.render({cc(300, 1, 0), cc(301, 33, 0), cc(302, 33, 5)}, 512, 256);
+  CHECK(paramValue(h, kMacro3) == 5.0 / 127.0 && count(h.sent(), CLAP_EVENT_PARAM_VALUE, kMacro3) == 2);  // 33 is the first claim: Macro 3
+  CHECK(count(h.sent(), CLAP_EVENT_PARAM_VALUE, kMacro4) == 0 && paramValue(h, kMacro2) == 0.0);
+}
+
+static void testACCBoundToTheMorphPositionIsIgnoredWhileMorphIsNotEngaged() {
+  Host h;
+  h.render({cc(0, 20, 0), cc(1, 20, 127)}, 256, 256);
+  CHECK(paramValue(h, kMorphPosition) == 0.0 && count(h.sent(), CLAP_EVENT_PARAM_VALUE, kMorphPosition) == 0);
+  CHECK(!h.instrument()->engine().morphEngaged());
+}
+
+static void testLearnTakesTheFirstFreeCCForTheArmedTargetAndExplainsAReservedOne() {
+  Host h;
+  h.instrument()->armLearn(2);  // Macro 3
+  h.render({param(0, kMacro3, 0.5), cc(10, 64, 127), cc(20, 40, 90), cc(30, 41, 10)}, 256, 256);
+  otomancer::Instrument::LearnEvent e;
+  CHECK(h.instrument()->takeLearnEvent(e) && e.cc == 40 && e.target == 2 && !e.reserved);  // the reserved CC left a message which the CC 40 replaced
+  CHECK(!h.instrument()->takeLearnEvent(e));
+  CHECK(paramValue(h, kMacro3) == 0.5 && count(h.sent(), CLAP_EVENT_PARAM_VALUE, kMacro3) == 0);  // learning drives nothing
+  // Armed once only: CC 41 did nothing, and CC 64 kept its fixed meaning (the sustain pedal) while learning.
+  h.instrument()->armLearn(0);
+  h.render({cc(300, 64, 127)}, 512, 256);
+  CHECK(h.instrument()->takeLearnEvent(e) && e.reserved && e.cc == 64 && e.target == 0);
+  h.render({cc(310, 1, 0)}, 768, 256);  // still armed: the mod wheel is explained too
+  CHECK(h.instrument()->takeLearnEvent(e) && e.reserved && e.cc == 1);
+  h.instrument()->armLearn(-1);  // cancelled: the next CC is just an unbound CC
+  h.render({cc(600, 50, 10)}, 1024, 256);
+  CHECK(!h.instrument()->takeLearnEvent(e));
+}
+
+static void testTheCCThatLearnBoundIsPickedUpFromWhereItWas() {
+  Host h;
+  h.instrument()->armLearn(2);
+  h.render({param(0, kMacro3, 0.5), cc(10, 40, 90)}, 256, 256);  // the controller is at 90/127 = 0.71
+  otomancer::Instrument::LearnEvent e;
+  CHECK(h.instrument()->takeLearnEvent(e));
+  const int bound[5] = {16, 17, 40, 19, 20};
+  h.instrument()->setMidiBindings(bound);  // what the window's write to the settings file ends in
+  h.render({cc(300, 40, 50)}, 512, 256);  // 0.39 crosses 0.5 from the learned position: picked up at once
+  CHECK(paramValue(h, kMacro3) == 50.0 / 127.0);
+}
+
 
 static void testTheOutputVolumeScalesTheSoundAndMinusSixtyIsSilence() {
   const size_t n = 24000;
@@ -514,7 +612,7 @@ static void testTheMorphPositionMovesAnEngagedMorphAndLeavesItEngaged() {
   std::memcpy(h2.instrument()->engine().patchBuffer(1), &b, sizeof(b));
   CHECK(h2.instrument()->engine().loadPatch(1, static_cast<int>(sizeof(b))) == 0);
   CHECK(h2.instrument()->engine().morphEngage() == 0);
-  const Audio c = h2.render({on(0, 57), cc(2000, 20, 127)}, n, 256);
+  const Audio c = h2.render({on(0, 57), cc(1000, 20, 0), cc(2000, 20, 127)}, n, 256);
   CHECK(maxDiff(a, c) == 0.0);
   CHECK(h2.instrument()->engine().morphEngaged());
 }
@@ -909,6 +1007,7 @@ static void testLoadingAFactoryPresetWhileProcessingNeverAllocatesOnTheAudioThre
 }
 
 int main() {
+  setenv("XDG_DATA_HOME", (std::filesystem::temp_directory_path() / ("otomancer_plugin_test_" + std::to_string(getpid()))).c_str(), 1);  // never the developer's own settings
   testIdentityIsTheOneOfADR0006();
   testThePluginTakesNotesAndReturnsStereoAudioOnly();
   testANoteFromTheHostSoundsFromItsFrameAndFallsSilentAfterItsRelease();
@@ -927,7 +1026,13 @@ int main() {
   testAutomatingAMacroMovesTheSoundLikeTheCoreDoes();
   testTheHostCanChangeAParameterWhileThePluginIsNotProcessing();
   testCCs16To19MoveTheMacrosAndTellTheHost();
-  testCC20MovesTheMorphPositionAndOtherCCsStayOutOfTheParameters();
+  testCC20MovesTheEngagedMorphPositionAndOtherCCsStayOutOfTheParameters();
+  testABoundCCIsIgnoredUntilTheControllerCrossesTheMacroAndThenFollowsIt();
+  testACCStartingExactlyOnTheMacroPicksItUpAtOnce();
+  testTheBindingsAreOneCCPerTargetAndRebindingMovesTheControl();
+  testACCBoundToTheMorphPositionIsIgnoredWhileMorphIsNotEngaged();
+  testLearnTakesTheFirstFreeCCForTheArmedTargetAndExplainsAReservedOne();
+  testTheCCThatLearnBoundIsPickedUpFromWhereItWas();
   testTheOutputVolumeScalesTheSoundAndMinusSixtyIsSilence();
   testTheMorphPositionDoesNothingWhileMorphIsNotEngagedAndNeverEngagesIt();
   testTheMorphPositionMovesAnEngagedMorphAndLeavesItEngaged();

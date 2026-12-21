@@ -9,7 +9,8 @@ import { formatDate, formatNumber } from './format.ts';
 import { availableLanguages } from './languages.ts';
 import type { Language, MessageFunction } from './languages.ts';
 import { PSEUDO_LANGUAGE, pseudoLocalize, sourceLanguageOf } from './pseudo.ts';
-import { saveLanguage } from './settings.ts';
+import { loadSavedLanguage, saveLanguage } from './settings.ts';
+import type { KeyValueStorage } from './settings.ts';
 import { translate } from './translate.ts';
 
 // The one place that decides whether the pseudo-locale exists: development builds only. `import.meta.env.DEV` is a
@@ -31,10 +32,12 @@ const setHtmlLang = (language: Language) => {
 
 let current = $state(store.current);
 setHtmlLang(store.current);
+// Where the language is kept: the browser's storage, or in the Plugin the settings file shared by every instance (`followStorage`).
+let languageStorage: KeyValueStorage | null = env.storage;
 store.subscribe((language) => {
   current = language;
   setHtmlLang(language);
-  if (env.storage !== null) saveLanguage(env.storage, language);
+  if (languageStorage !== null) saveLanguage(languageStorage, language);
 });
 
 export const i18n = {
@@ -47,6 +50,16 @@ export const i18n = {
   isPseudo: (language: Language) => pseudo !== null && language === PSEUDO_LANGUAGE,
   /** Switches the UI language in place: no reload, no re-mount, the engine is untouched. */
   setLanguage: (language: string) => store.set(language),
+  /**
+   * Keeps the language in `storage` from now on, and takes the one it holds (if any, and available) without writing it back. The
+   * Plugin calls it with its settings, at start and whenever another instance changes them, so every window shows one language.
+   */
+  followStorage(storage: KeyValueStorage) {
+    languageStorage = null;
+    const saved = loadSavedLanguage(storage);
+    if (saved !== null) store.set(saved);
+    languageStorage = storage;
+  },
 };
 
 /** A message in the active language: `t(m.app_title)`, `t(m.engine_failed, { error })`. */

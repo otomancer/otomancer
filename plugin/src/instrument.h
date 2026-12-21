@@ -92,9 +92,30 @@ class Instrument {
   // An engine parameter by its number in the Patch schema, as the window's editor moves it. Audio thread; ignored for an unknown number.
   void setEngineParam(int id, float value);
   void reset();  // the host's reset: no notes, pedal up, bend and wheel centred
-  // A three-byte MIDI message: note on/off, pitch bend, CC 1 (mod wheel), CC 16-19 (Macros 1-4), CC 20 (Morph position),
-  // CC 64 (sustain), CC 120/123 (all notes off). Returns the id of the host parameter a CC moved (ParamId), else -1.
+  // A three-byte MIDI message: note on/off, pitch bend, CC 1 (mod wheel), the CCs bound to the Macros 1-4 and to the Morph position
+  // (CC 16-20 until the settings say otherwise), CC 64 (sustain), CC 120/123 (all notes off). A bound CC drives its parameter with
+  // pickup (docs/input.md): it is ignored until the controller crosses the parameter's value, and again after the parameter moves
+  // by any other means; a Morph position CC is ignored while Morph is not engaged. Returns the id of the host parameter a CC
+  // moved (ParamId), else -1.
   int midi(uint8_t status, uint8_t data1, uint8_t data2);
+
+  // MIDI learn bindings (docs/plugin-midi.md): the CC of each target, in the order Macro 1-4, Morph position; -1 for none. Entries
+  // that are not a learnable CC (1, 64 and 120-127 are fixed, 0..127 only) or that repeat an earlier one are dropped. Any thread.
+  static constexpr int kMidiTargets = 5;
+  static constexpr int kDefaultMidiBindings[kMidiTargets] = {16, 17, 18, 19, 20};  // Macro 1-4, Morph position
+  // The bindings reach the audio thread one entry at a time: for a moment after a change two targets may share a CC.
+  void setMidiBindings(const int (&cc)[kMidiTargets]);
+  // Learn. `armLearn(target)` (main thread; -1 cancels) makes the next learnable CC, instead of driving anything, a LearnEvent for
+  // `target`; a reserved CC meanwhile (CC 1, 64, 120-127) keeps its fixed effect and is reported with `reserved`, and learn stays
+  // armed. The window reads it with `takeLearnEvent` (main thread; false when none arrived, only the last of several is kept) and
+  // the binding is made by the settings, which `setMidiBindings` then carries here.
+  struct LearnEvent {
+    int target;
+    int cc;
+    bool reserved;
+  };
+  void armLearn(int target);
+  bool takeLearnEvent(LearnEvent& out);
 
   // The host parameters (ParamId, in the units of plugin.cpp's table: Macros and Morph position 0..1, output volume in dB,
   // -60 and below is silence). Out-of-range values are clamped, NaN is ignored. Any thread may read; one writes.
@@ -151,6 +172,17 @@ class Instrument {
   bool sustain_ = false;
   bool pedalHeld_[128] = {};  // note-offs held back by the pedal
   std::atomic<double> params_[kParamCount];
+  int control(int cc, int value);  // a CC that is not a note message; the id of the parameter it moved, or -1
+  std::atomic<int> bindings_[kMidiTargets];
+  std::atomic<int> learning_{-1};
+  std::atomic<uint32_t> learnEvent_{0};  // 0 none, else 1 << 31 | reserved << 30 | target << 16 | cc
+  // Audio thread only. The pickup of each target: the CC it was last fed by, where that controller last was, and the value this
+  // pickup last applied (the target moving off it means someone else moved it).
+  struct Pickup {
+    int cc = -1;
+    bool hasController = false, hasApplied = false;
+    double controller = 0.0, applied = 0.0;
+  } pickup_[kMidiTargets];
   float gain_ = 1.0f;         // the output volume as a linear gain, moving to gainTarget_ at a fixed rate
   float gainTarget_ = 1.0f;
   float gainStep_ = 0.0f;     // per sample

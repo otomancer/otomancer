@@ -828,6 +828,158 @@ static void testClosingTheWindowStopsWatchingTheLibrary() {
   b.uiBridge()->fromUi("{\"t\":\"hello\"}");
   CHECK(ofType(b.uiBridge()->poll(), "libraryChanged").empty());
 }
+
+// The settings (docs/plugin-midi.md): one file in the per-user folder, shared by every instance, with the MIDI learn bindings
+// applied by the native side whether or not a window is open.
+namespace {
+const std::filesystem::path kSettings = kDataHome / "Otomancer" / "settings.json";
+std::string settingsLine(int id, const char* op, const std::string& rest = "") {
+  return "{\"t\":\"settings\",\"op\":\"" + std::string(op) + "\",\"id\":" + std::to_string(id) + rest + "}";
+}
+std::vector<choc::value::Value> settingsAnswers(Host& h, int id) {
+  std::vector<choc::value::Value> found;
+  for (auto& v : ofType(h.uiBridge()->poll(), "settingsResult"))
+    if (v["id"].getWithDefault<int>(-1) == id) found.push_back(std::move(v));
+  return found;
+}
+bool settingsSaved(Host& h, int id, const std::string& object) {
+  h.uiBridge()->fromUi(settingsLine(id, "put", ",\"value\":" + object));
+  const auto r = settingsAnswers(h, id);
+  return r.size() == 1 && r[0]["ok"].getWithDefault<bool>(false);
+}
+// Macro 1 as a CC moves it: the controller starts at 0, where Macro 1 is, so pickup takes it at once.
+double macro1After(Host& h, int cc, int value) {
+  h.render({{0, Event::Midi, 0xB0, cc, 0}, {1, Event::Midi, 0xB0, cc, value}}, 256, 256);
+  double v = -1.0;
+  h.params()->get_value(h.plugin(), 0, &v);
+  return v;
+}
+// Waits for what a poll of the file by the settings thread brings (another process wrote it).
+template <class F>
+bool eventually(F&& f) {
+  for (int i = 0; i < 300; ++i) {
+    if (f()) return true;
+    usleep(10000);
+  }
+  return false;
+}
+}  // namespace
+
+static void testTheSettingsAreOneFileSharedByEveryInstanceAndSurviveARestart() {
+  std::filesystem::remove_all(kDataHome);
+  {
+    Host a, b;
+    a.uiBridge()->fromUi("{\"t\":\"hello\"}");
+    b.uiBridge()->fromUi("{\"t\":\"hello\"}");
+    a.uiBridge()->fromUi(settingsLine(1, "get"));
+    auto r = settingsAnswers(a, 1);
+    CHECK(r.size() == 1 && r[0]["ok"].getWithDefault<bool>(false) && r[0]["value"].isVoid());  // none yet
+    CHECK(settingsSaved(a, 2, "{\"version\":1,\"language\":\"it\",\"midiBindings\":[30,null,18,19,20]}"));
+    CHECK(std::filesystem::exists(kSettings));
+    // b was told, and a was not told of its own write
+    const auto changed = ofType(b.uiBridge()->poll(), "settingsChanged");
+    CHECK(changed.size() == 1 && changed[0]["value"]["language"].getString() == std::string("it"));
+    CHECK(ofType(a.uiBridge()->poll(), "settingsChanged").empty());
+    b.uiBridge()->fromUi(settingsLine(3, "get"));
+    r = settingsAnswers(b, 3);
+    CHECK(r.size() == 1 && r[0]["value"]["midiBindings"].size() == 5);
+    // the binding applies to both instances at once, with no window needed
+    CHECK(macro1After(a, 16, 100) == 0.0);  // CC 16 no longer drives Macro 1
+    CHECK(macro1After(b, 30, 100) == 100.0 / 127.0);
+    CHECK(macro1After(a, 30, 90) == 90.0 / 127.0);
+  }
+  // restarting the DAW: a new instance reads the file
+  Host c;
+  CHECK(macro1After(c, 16, 100) == 0.0);
+  CHECK(macro1After(c, 30, 100) == 100.0 / 127.0);
+  c.uiBridge()->fromUi(settingsLine(4, "get"));
+  const auto r = settingsAnswers(c, 4);
+  CHECK(r.size() == 1 && r[0]["value"]["language"].getString() == std::string("it"));
+}
+
+static void testAChangeToTheFileByAnotherProcessReachesInstancesWithNoWindow() {
+  std::filesystem::remove_all(kDataHome);
+  Host a;
+  // Macro 2 answers CC 17 by default; once the file says otherwise it must not, though a's window was never opened.
+  auto macro2Moves = [&] {
+    a.clearSent();
+    a.render({{0, Event::Midi, 0xB0, 17, 0}}, 256, 256);
+    size_t n = 0;
+    for (const OutEvent& e : a.sent()) n += e.type == CLAP_EVENT_PARAM_VALUE && e.id == 1;
+    return n;
+  };
+  CHECK(macro2Moves() == 1);
+  Host b;
+  b.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  std::filesystem::create_directories(kSettings.parent_path());
+  std::ofstream(kSettings) << "{\"version\":1,\"midiBindings\":[null,null,null,null,null]}";  // by hand, or another Plugin host
+  CHECK(eventually([&] { return !ofType(b.uiBridge()->poll(), "settingsChanged").empty(); }));  // b's window is told
+  CHECK(eventually([&] { return macro2Moves() == 0; }));                                            // and a, with none, applies it
+}
+
+static void testADamagedOrForeignSettingsFileMeansTheDefaultsAndIsNeverFatal() {
+  std::filesystem::remove_all(kDataHome);
+  std::filesystem::create_directories(kSettings.parent_path());
+  for (const char* text : {"", "not json", "[1,2]", "{\"midiBindings\":\"nope\"}", "{\"midiBindings\":[999,\"x\",1,64,20.5]}"}) {
+    std::ofstream(kSettings) << text;
+    Host h;
+    h.uiBridge()->fromUi(settingsLine(1, "get"));
+    const auto r = settingsAnswers(h, 1);
+    CHECK(r.size() == 1 && r[0]["ok"].getWithDefault<bool>(false));
+    const bool objectText = std::string(text).find("midiBindings") != std::string::npos;
+    if (!objectText) CHECK(r[0]["value"].isVoid());
+    if (std::string(text).find("nope") != std::string::npos || !objectText) CHECK(macro1After(h, 16, 100) == 100.0 / 127.0);
+  }
+  Host h;
+  CHECK(!settingsSaved(h, 2, "5"));  // only an object is a settings file
+  CHECK(!settingsSaved(h, 3, "null"));
+  h.uiBridge()->fromUi(settingsLine(4, "put"));
+  CHECK(!settingsAnswers(h, 4)[0]["ok"].getWithDefault<bool>(true));
+  h.uiBridge()->fromUi(settingsLine(5, "teleport"));
+  CHECK(!settingsAnswers(h, 5)[0]["ok"].getWithDefault<bool>(true));
+}
+
+static void testLearnThroughTheWindowTellsWhichCCArrivedAndClosingTheWindowCancelsIt() {
+  std::filesystem::remove_all(kDataHome);
+  Host h;
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.uiBridge()->fromUi("{\"t\":\"learn\",\"target\":1}");
+  h.render({{0, Event::Midi, 0xB0, 64, 127}, {5, Event::Midi, 0xB0, 77, 10}}, 256, 256);
+  const auto learned = ofType(h.uiBridge()->poll(), "learned");
+  CHECK(learned.size() == 1 && learned[0]["cc"].getWithDefault<int>(-1) == 77 && learned[0]["target"].getWithDefault<int>(-1) == 1 &&
+        !learned[0]["reserved"].getWithDefault<bool>(true));
+  // a reserved CC while armed is reported as such, and learning stays armed
+  h.uiBridge()->fromUi("{\"t\":\"learn\",\"target\":0}");
+  h.render({{300, Event::Midi, 0xB0, 1, 5}}, 512, 256);
+  auto again = ofType(h.uiBridge()->poll(), "learned");
+  CHECK(again.size() == 1 && again[0]["reserved"].getWithDefault<bool>(false) && again[0]["cc"].getWithDefault<int>(-1) == 1);
+  h.uiBridge()->fromUi("{\"t\":\"learn\",\"target\":null}");
+  h.render({{600, Event::Midi, 0xB0, 78, 5}}, 768, 256);
+  CHECK(ofType(h.uiBridge()->poll(), "learned").empty());
+  // closing the window cancels a learn it left armed
+  h.uiBridge()->fromUi("{\"t\":\"learn\",\"target\":3}");
+  h.uiBridge()->closed();
+  h.uiBridge()->fromUi("{\"t\":\"hello\"}");
+  h.render({{900, Event::Midi, 0xB0, 79, 5}}, 1024, 256);
+  CHECK(ofType(h.uiBridge()->poll(), "learned").empty());
+  h.uiBridge()->fromUi("{\"t\":\"learn\",\"target\":9}");  // no such target: nothing is armed
+  h.render({{1100, Event::Midi, 0xB0, 80, 5}}, 1280, 256);
+  CHECK(ofType(h.uiBridge()->poll(), "learned").empty());
+}
+
+static void testALearnedCCMovesTheHostParameterWithTheWindowClosed() {
+  std::filesystem::remove_all(kDataHome);
+  Host h;
+  CHECK(settingsSaved(h, 1, "{\"version\":1,\"midiBindings\":[null,null,null,31,null]}"));
+  h.uiBridge()->closed();
+  h.render({{0, Event::Midi, 0xB0, 31, 0}, {1, Event::Midi, 0xB0, 31, 127}}, 256, 256);
+  double v = 0.0;
+  h.params()->get_value(h.plugin(), 3, &v);
+  CHECK(v == 1.0);
+  size_t moves = 0;
+  for (const OutEvent& e : h.sent()) moves += e.type == CLAP_EVENT_PARAM_VALUE && e.id == 3;
+  CHECK(moves == 2);  // the DAW hears it, so it records it
+}
 #endif
 
 int main() {
@@ -844,6 +996,11 @@ int main() {
   testFactoryFavouritesAreSharedToo();
   testAnExportFromTheWindowIsSavedAsAFileAndItsPathIsReturned();
   testClosingTheWindowStopsWatchingTheLibrary();
+  testTheSettingsAreOneFileSharedByEveryInstanceAndSurviveARestart();
+  testAChangeToTheFileByAnotherProcessReachesInstancesWithNoWindow();
+  testADamagedOrForeignSettingsFileMeansTheDefaultsAndIsNeverFatal();
+  testLearnThroughTheWindowTellsWhichCCArrivedAndClosingTheWindowCancelsIt();
+  testALearnedCCMovesTheHostParameterWithTheWindowClosed();
 #endif
   testHelloAnswersWithTheStateOfAFreshInstance();
   testHelloTellsTheMorphTheInstanceHolds();

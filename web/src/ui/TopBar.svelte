@@ -30,7 +30,7 @@
     /** Perform mode: ◀ ▶ and the Library drawer. */
     onstep?: (direction: -1 | 1) => void;
     onlibrary?: () => void;
-    /** In the Plugin: no mode switch (Perform only for now), no Settings (providers and keys have no use yet), no Share (its link would carry the webview's address). */
+    /** In the Plugin: no mode switch (Perform only for now), Settings with only MIDI and Language (providers and keys have no use yet), no Share (its link would carry the webview's address). */
     plugin?: boolean;
     store: PatchStore;
     state: PatchStore['state'];
@@ -106,9 +106,7 @@
   {#if !plugin}
   <button type="button" data-testid="share" title={t(m.topbar_share_title)} onclick={onshare}>{t(m.topbar_share)}</button>
   {/if}
-  {#if !plugin}
   <button type="button" data-testid="settings" onclick={onsettings}>{t(m.topbar_settings)}</button>
-  {/if}
 </header>
 
 <style>

@@ -90,9 +90,36 @@ Value object(const char* type) {
 
 UiBridge::UiBridge(Instrument& instrument, Hooks hooks) : instrument_(instrument), hooks_(std::move(hooks)) {
   for (int i = 0; i < 5; ++i) seenParam_[i] = uiParam_[i] = kNone;
+  settings_ = SettingsFile::shared();
+  settings_->attach(&instrument_);
+  seenSettings_ = settings_->revision();
 }
 
-UiBridge::~UiBridge() = default;
+UiBridge::~UiBridge() { settings_->detach(&instrument_); }
+
+// The settings file as the page reads and writes it (web/src/engine/pluginSettings.ts): `get`, answered by `settingsResult` with the
+// stored object (null where there is none), and `put` of a whole object, which every instance applies. Either is answered with the
+// request's `id`.
+void UiBridge::settingsRequest(const ValueView& v) {
+  int id;
+  if (!integer(v, "id", 0, std::numeric_limits<int>::max(), id) || !v.hasObjectMember("op") || !v["op"].isString()) return;  // nobody to answer
+  const std::string_view op = v["op"].getString();
+  bool ok = false;
+  std::string text;
+  if (op == "get") {
+    text = settings_->text();
+    seenSettings_ = settings_->revision();
+    ok = true;
+  } else if (op == "put" && v.hasObjectMember("value") && v["value"].isObject()) {
+    const uint32_t revision = settings_->put(choc::json::toString(v["value"]));
+    if (revision != 0) {
+      seenSettings_ = revision;  // the window made this change itself
+      text = settings_->text();
+      ok = true;
+    }
+  }
+  outbox_.push_back("{\"t\":\"settingsResult\",\"id\":" + std::to_string(id) + ",\"ok\":" + (ok ? "true" : "false") + ",\"value\":" + (text.empty() ? "null" : text) + "}");
+}
 
 void UiBridge::addMorph(Value& message) const {
   Value morph = choc::value::createObject("");
@@ -193,6 +220,7 @@ void UiBridge::release() {
 
 void UiBridge::closed() {
   release();
+  instrument_.armLearn(-1);
   helloSeen_ = false;
   outbox_.clear();
   libraryOut_.clear();
@@ -243,6 +271,9 @@ void UiBridge::fromUi(std::string_view text) {
         uiParam_[i] = kNone;
       }
       seenStatus_ = Status();
+      instrument_.armLearn(-1);  // a new page is not learning
+      for (Instrument::LearnEvent stale; instrument_.takeLearnEvent(stale);) {}
+      seenSettings_ = settings_->revision();
       Instrument::Frozen stale;
       while (instrument_.takeCapture(stale)) {}  // an answer the last window never took is not this one's
       Value state = object("state");
@@ -304,6 +335,12 @@ void UiBridge::fromUi(std::string_view text) {
       if (instrument_.setMorphEngaged(type == "morphEngage") && hooks_.markDirty) hooks_.markDirty();
     } else if (type == "library") {
       libraryRequest(v);
+    } else if (type == "settings") {
+      settingsRequest(v);
+    } else if (type == "learn") {
+      // Arms MIDI learn for a target (0-3 Macros, 4 the Morph position); null cancels. The CC that arrives is told in `learned`.
+      if (v.hasObjectMember("target") && v["target"].isVoid()) instrument_.armLearn(-1);
+      else if (integer(v, "target", 0, Instrument::kMidiTargets - 1, n)) instrument_.armLearn(n);
     } else if (type == "loadPatch") {
       int slot;
       if (!integer(v, "slot", 0, 1, slot) || !v.hasObjectMember("blob") || !v["blob"].isString()) return;
@@ -351,6 +388,19 @@ std::vector<std::string> UiBridge::poll() {
     m.addMember("macros", macros);
     m.addMember("morphPosition", instrument_.param(kParamMorphPosition));
     addMorph(m);
+    out.push_back(line(m));
+  }
+  if (settings_->revision() != seenSettings_) {  // another instance (or process) changed the settings
+    seenSettings_ = settings_->revision();
+    const std::string text = settings_->text();
+    out.push_back("{\"t\":\"settingsChanged\",\"value\":" + (text.empty() ? std::string("null") : text) + "}");
+  }
+  Instrument::LearnEvent learned;
+  if (instrument_.takeLearnEvent(learned)) {
+    Value m = object("learned");
+    m.addMember("target", learned.target);
+    m.addMember("cc", learned.cc);
+    m.addMember("reserved", learned.reserved);
     out.push_back(line(m));
   }
   Instrument::Frozen frozen;

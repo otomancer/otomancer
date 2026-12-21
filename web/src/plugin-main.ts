@@ -9,6 +9,8 @@ import { PluginEngineHost, fetchInstanceState, morphFromInstance, patchFromInsta
 import { bindVerticalDrag } from './engine/verticalDrag.ts';
 import { bindKeyboardCapture } from './engine/pluginKeyboard.ts';
 import { openPluginLibrary } from './library/plugin-storage.ts';
+import { openPluginSettings } from './engine/pluginSettings.ts';
+import { i18n } from './i18n/i18n.svelte.ts';
 
 async function open(): Promise<void> {
   const bridge = webviewBridge();
@@ -21,10 +23,13 @@ async function open(): Promise<void> {
   // Letting go of a control ends the Plugin host's gesture (a knob turned with the arrow keys is let go on keyup).
   for (const type of ['pointerup', 'pointercancel', 'keyup', 'blur']) window.addEventListener(type, () => host.endGesture());
   const state = await fetchInstanceState(bridge);
+  // The settings are one file for the machine, shared by every instance (docs/plugin-midi.md): read before the app starts, so it starts in the saved language.
+  const settings = await openPluginSettings(bridge);
+  i18n.followStorage(settings.storage);
   const initial = patchFromInstance(state, loadInit().patch);
   host.adopt(initial); // the instance has it, with its own JSON
   // The Library is on disk, shared by every instance (ADR 0004); the favourite Factory Patches are read before the app starts.
   const library = await openPluginLibrary(bridge);
-  mount(App, { target: document.getElementById('app')!, props: { host, plugin: { initial, library, undo: state.undo, morph: morphFromInstance(state) } } });
+  mount(App, { target: document.getElementById('app')!, props: { host, plugin: { initial, library, settings, undo: state.undo, morph: morphFromInstance(state) } } });
 }
 void open();

@@ -14,20 +14,24 @@
   import ProvidersSection from './ProvidersSection.svelte';
 
   // The Settings screen (docs/ui.md, docs/privacy.md): Providers, MIDI, Language, Privacy and storage info.
-  const SECTIONS: readonly Section[] = ['providers', 'midi', 'language', 'privacy', 'storage'];
+  const ALL_SECTIONS: readonly Section[] = ['providers', 'midi', 'language', 'privacy', 'storage'];
   const tabLabel = (s: Section) =>
     ({ providers: t(m.settings_tab_providers), midi: t(m.settings_tab_midi), language: t(m.settings_tab_language), privacy: t(m.settings_tab_privacy), storage: t(m.settings_tab_storage) })[s];
 
   let {
     section = $bindable('providers'),
+    sections = ALL_SECTIONS,
     status,
     providers,
     midi,
     onclose,
   }: {
     section?: Section;
+    /** The sections to offer: the Plugin has only MIDI and Language (docs/plugin-midi.md). */
+    sections?: readonly Section[];
     status: () => Promise<StorageStatus>;
-    providers: Omit<ComponentProps<typeof ProvidersSection>, 'ondetails'>;
+    /** Absent in the Plugin, which has no Generation. */
+    providers: Omit<ComponentProps<typeof ProvidersSection>, 'ondetails'> | null;
     /** Absent when the browser has no WebMIDI. */
     midi: ComponentProps<typeof MidiSettings> | null;
     onclose: () => void;
@@ -44,12 +48,12 @@
     <button type="button" data-testid="settings-close" onclick={onclose}>{t(m.settings_close)}</button>
   </div>
   <div class="tabs" role="tablist" aria-label={t(m.settings_section_nav)}>
-    {#each SECTIONS as s (s)}
+    {#each sections as s (s)}
       <button type="button" role="tab" aria-selected={section === s} data-testid="settings-tab-{s}" onclick={() => (section = s)}>{tabLabel(s)}</button>
     {/each}
   </div>
 
-  {#if section === 'providers'}
+  {#if section === 'providers' && providers}
     <ProvidersSection {...providers} ondetails={() => (section = 'privacy')} />
   {:else if section === 'midi'}
     {#if midi}<MidiSettings {...midi} />{:else}<p data-testid="midi-unavailable">{t(m.midi_unavailable)}</p>{/if}

@@ -15,7 +15,8 @@
     onclear,
     onreset,
   }: {
-    connection: MidiConnectionState;
+    /** Absent in the Plugin, whose controllers come through the Plugin host: there is nothing to enable or filter. */
+    connection: MidiConnectionState | null;
     input: MidiInputState;
     macroNames: readonly string[];
     onenable: () => void;
@@ -27,7 +28,9 @@
 
 <section class="midi" data-testid="midi-settings" aria-label={t(m.midi_settings_label)}>
   <h3>{t(m.midi_settings_title)}</h3>
-  {#if connection.status !== 'on'}
+  {#if connection === null}
+    <!-- the Plugin: bindings only -->
+  {:else if connection.status !== 'on'}
     <button type="button" data-testid="midi-settings-enable" onclick={onenable}>{t(m.midi_enable)}</button>
     {#if connection.status === 'denied'}<p class="warn" data-testid="midi-denied">{t(m.midi_denied)}</p>{/if}
   {:else}

@@ -16,13 +16,16 @@ std::mutex g_initMutex;
 }  // namespace
 
 namespace {
-constexpr int kCcMacro1 = 16, kCcMorphPosition = 20;  // CC 16-19 are Macros 1-4
+constexpr int kMorphTarget = 4;
+constexpr double kPickupEpsilon = 1e-6;
+bool reservedCc(int cc) { return cc == 1 || cc == 64 || (cc >= 120 && cc <= 127); }
 constexpr double kVolumeMinDb = -60.0, kVolumeMaxDb = 6.0;
 constexpr double kGainRampSeconds = 0.01;  // a full-scale gain change takes this long, so a change never steps
 }  // namespace
 
 Instrument::Instrument() {
   for (auto& p : params_) p.store(0.0, std::memory_order_relaxed);
+  for (int i = 0; i < kMidiTargets; ++i) bindings_[i].store(Instrument::kDefaultMidiBindings[i], std::memory_order_relaxed);
   static_assert(std::atomic<double>::is_always_lock_free, "parameters are read from the main thread while the audio thread writes them");
 }
 
@@ -354,6 +357,83 @@ void Instrument::releasePedal() {
   }
 }
 
+void Instrument::setMidiBindings(const int (&cc)[kMidiTargets]) {
+  bool taken[128] = {};
+  for (int i = 0; i < kMidiTargets; ++i) {
+    const bool usable = cc[i] >= 0 && cc[i] <= 127 && !reservedCc(cc[i]) && !taken[cc[i]];
+    if (usable) taken[cc[i]] = true;
+    bindings_[i].store(usable ? cc[i] : -1, std::memory_order_relaxed);
+  }
+}
+
+void Instrument::armLearn(int target) { learning_.store(target >= 0 && target < kMidiTargets ? target : -1, std::memory_order_relaxed); }
+
+bool Instrument::takeLearnEvent(LearnEvent& out) {
+  const uint32_t e = learnEvent_.exchange(0, std::memory_order_acquire);
+  if (e == 0) return false;
+  out = {static_cast<int>(e >> 16 & 0xFF), static_cast<int>(e & 0xFF), (e & (1u << 30)) != 0};
+  return true;
+}
+
+// A CC. Learn first (it explains a reserved CC and takes any other), then the fixed ones, then the bound ones through pickup.
+int Instrument::control(int cc, int value) {
+  const int armed = learning_.load(std::memory_order_relaxed);
+  if (armed >= 0) {
+    const bool reserved = reservedCc(cc);
+    learnEvent_.store(1u << 31 | (reserved ? 1u << 30 : 0u) | static_cast<uint32_t>(armed) << 16 | static_cast<uint32_t>(cc), std::memory_order_release);
+    if (!reserved) {
+      learning_.store(-1, std::memory_order_relaxed);
+      for (Pickup& p : pickup_)
+        if (p.cc == cc) p = Pickup();
+      // The controller's position is kept for the binding the settings will make, so that it is picked up from here, not from nowhere.
+      pickup_[armed] = Pickup{cc, true, false, static_cast<double>(value) / 127.0, 0.0};
+      return -1;
+    }
+  }
+  if (cc == 1) {
+    engine_.modWheel(static_cast<float>(value) / 127.0f);
+    return -1;
+  }
+  if (cc == 64) {
+    const bool down = value >= 64;
+    if (sustain_ && !down) releasePedal();
+    sustain_ = down;
+    return -1;
+  }
+  if (cc == 120 || cc == 123) {
+    allNotesOff();
+    return -1;
+  }
+  if (reservedCc(cc)) return -1;
+  int target = -1;
+  for (int i = 0; i < kMidiTargets && target < 0; ++i)
+    if (bindings_[i].load(std::memory_order_relaxed) == cc) target = i;
+  if (target < 0) return -1;
+  Pickup& p = pickup_[target];
+  if (p.cc != cc) p = Pickup{cc, false, false, 0.0, 0.0};  // a new binding starts from nowhere
+  const double controller = static_cast<double>(value) / 127.0;
+  const uint32_t id = target == kMorphTarget ? kParamMorphPosition : static_cast<uint32_t>(kParamMacro1 + target);
+  const bool hadController = p.hasController;
+  const double previous = p.controller;
+  p.controller = controller;
+  p.hasController = true;
+  if (target == kMorphTarget && !(activated_ && engine_.morphEngaged())) {
+    p.hasApplied = false;  // nothing moves and Morph is never engaged by a CC; the controller's position is noted
+    return -1;
+  }
+  const double current = param(id);
+  bool take = p.hasApplied && std::fabs(current - p.applied) < kPickupEpsilon;
+  if (!take) take = hadController ? (previous - current) * (controller - current) <= 0.0 : std::fabs(controller - current) < kPickupEpsilon;
+  if (!take) {
+    p.hasApplied = false;
+    return -1;
+  }
+  p.applied = controller;
+  p.hasApplied = true;
+  setParam(id, controller);
+  return static_cast<int>(id);
+}
+
 int Instrument::midi(uint8_t status, uint8_t data1, uint8_t data2) {
   const int d1 = data1 & 0x7F, d2 = data2 & 0x7F;
   switch (status & 0xF0) {
@@ -367,22 +447,7 @@ int Instrument::midi(uint8_t status, uint8_t data1, uint8_t data2) {
       engine_.pitchBend(v >= 8192 ? static_cast<float>(v - 8192) / 8191.0f : static_cast<float>(v - 8192) / 8192.0f);
       break;
     }
-    case 0xB0:
-      if (d1 >= kCcMacro1 && d1 <= kCcMorphPosition) {
-        const uint32_t id = d1 == kCcMorphPosition ? kParamMorphPosition : static_cast<uint32_t>(kParamMacro1 + (d1 - kCcMacro1));
-        setParam(id, static_cast<double>(d2) / 127.0);
-        return static_cast<int>(id);
-      }
-      if (d1 == 1) {
-        engine_.modWheel(static_cast<float>(d2) / 127.0f);
-      } else if (d1 == 64) {
-        const bool down = d2 >= 64;
-        if (sustain_ && !down) releasePedal();
-        sustain_ = down;
-      } else if (d1 == 120 || d1 == 123) {
-        allNotesOff();
-      }
-      break;
+    case 0xB0: return control(d1, d2);
     default: break;
   }
   return -1;

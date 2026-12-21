@@ -27,7 +27,12 @@ export type UiMessage =
   /** The window's undo stack as the opaque text it made: the instance keeps it for the next window and never saves it in the project. */
   | { readonly t: 'undo'; readonly data: string }
   /** A request to the Plugin's Library on disk ([Library, Storage](../../../docs/library.md#storage)); answered by `libraryResult` with the same `id`. */
-  | ({ readonly t: 'library'; readonly id: number } & LibraryRequest);
+  | ({ readonly t: 'library'; readonly id: number } & LibraryRequest)
+  /** The Plugin's settings file ([Plugin MIDI and settings](../../../docs/plugin-midi.md)): `get` it, or `put` the whole object; answered by `settingsResult` with the same `id`. */
+  | { readonly t: 'settings'; readonly id: number; readonly op: 'get' }
+  | { readonly t: 'settings'; readonly id: number; readonly op: 'put'; readonly value: Readonly<Record<string, unknown>> }
+  /** Arms MIDI learn for a target (0-3 the Macros, 4 the Morph position), or cancels it (null): the next CC arrives as `learned`. */
+  | { readonly t: 'learn'; readonly target: number | null };
 
 /** What the page asks of the Library folder: `LibraryStorage`'s operations, and the Factory Patches marked as favourites. */
 export type LibraryRequest =
@@ -65,6 +70,12 @@ export type InstanceMessage =
   | { readonly t: 'libraryResult'; readonly id: number; readonly ok: boolean; readonly done?: boolean; readonly items?: readonly unknown[]; readonly damaged?: readonly string[]; readonly value?: unknown }
   /** Another instance or process changed the Library folder. */
   | { readonly t: 'libraryChanged' }
+  /** The answer to a settings request: `value` is the settings object, or null where there is none (a `put` answers with what it stored). */
+  | { readonly t: 'settingsResult'; readonly id: number; readonly ok: boolean; readonly value: Readonly<Record<string, unknown>> | null }
+  /** Another instance or process changed the settings file. */
+  | { readonly t: 'settingsChanged'; readonly value: Readonly<Record<string, unknown>> | null }
+  /** The CC that arrived while learn was armed; `reserved` ones (1, 64, 120-127) have a fixed meaning and cannot be learned, and learn stays armed. */
+  | { readonly t: 'learned'; readonly target: number; readonly cc: number; readonly reserved: boolean }
   | { readonly t: 'status'; readonly activeVoices: number; readonly peak: number; readonly pattern: { readonly running: boolean; readonly playing: boolean; readonly step: number } };
 
 /** The only thing the UI knows of the native side. */

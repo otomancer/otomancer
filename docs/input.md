@@ -40,7 +40,7 @@ Everything else is ignored unless a learned binding claims it. That covers after
   | Morph position | 20 |
 
   These are the General Purpose controllers. They are also the fixed map for a future plugin or hardware build that has no learn UI.
-- **Bindings are global.** They are app settings, not part of any Patch.
+- **Bindings are global.** They are app settings, not part of any Patch. In the Plugin they are one file per machine, heard and applied by the instance with the window closed ([Plugin settings and MIDI learn](plugin-midi.md)).
 - **Bindings are keyed by CC number alone**, so a binding matches on any channel and any device.
 - **One to one.** A CC drives one target and a target has one CC. Learning a CC that is already bound moves it to the new target, and a toast says so ("CC 16 moved from Macro 1 to Morph").
 - **Reserved CCs.** CC 1, CC 64 and CC 120–127 cannot be learned. If the armed target receives one, a message explains why.

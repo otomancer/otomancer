@@ -18,6 +18,7 @@
 #include "choc/containers/choc_Value.h"
 #include "instrument.h"
 #include "library_folder.h"
+#include "settings_file.h"
 
 namespace otomancer {
 
@@ -57,6 +58,7 @@ class UiBridge {
   void release();
   void libraryRequest(const choc::value::ValueView& request);
   void libraryReply(int id, bool ok);
+  void settingsRequest(const choc::value::ValueView& request);
   void addMorph(choc::value::Value& message) const;  // the Morph the instance holds: {engaged, json}
 
   Instrument& instrument_;
@@ -71,6 +73,10 @@ class UiBridge {
   // wait here and go out a few at a time, so that a large Library never makes one huge line.
   std::unique_ptr<LibraryFolder> library_;
   std::deque<std::string> libraryOut_;
+  // The settings file, shared by every instance (docs/plugin-midi.md): this instance's instrument is attached to it from the start, so
+  // the MIDI learn bindings apply with no window; the window reads and writes the text, and is told when another instance changes it.
+  std::shared_ptr<SettingsFile> settings_;
+  uint32_t seenSettings_ = 0;
   // The window's undo stack, kept as the opaque text it handed over (ADR 0005): it outlives the window, is never read here and is
   // never part of the project's state. A new instance, which is what a reopened project is, starts with none.
   std::string undo_;

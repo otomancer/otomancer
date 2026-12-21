@@ -74,6 +74,9 @@
   import { reasonText } from './ui/reasons.ts';
   import { decodeShare, REASONS, SHARE_PREFIX } from './library/transfer.ts';
   import type { PluginLibrary } from './library/plugin-storage.ts';
+  import type { PluginSettings } from './engine/pluginSettings.ts';
+  import { createPluginMidi } from './state/pluginMidi.ts';
+  import type { PluginMidi } from './state/pluginMidi.ts';
   import { keepHistory } from './state/historyKeeping.ts';
   import type { ImportSummary } from './library/library.ts';
   import type { PatchJson } from '@otomancer/schema';
@@ -84,13 +87,15 @@
   // `plugin` is set only by the Plugin's window (docs/plugin-window.md): the app opens in Perform mode with the Patch the instance
   // holds, and Prompt, Generation and the Settings (providers, keys) stay hidden. Without it this is the web app, unchanged.
   // `library` is the Library the Plugin keeps on disk for every instance (ADR 0004), with `save`, which writes an export where the user can find it.
-  let { host, plugin }: { host: EngineHost; plugin?: { readonly initial: PatchJson; readonly library: PluginLibrary; readonly undo: string | null; readonly morph: { readonly b: PatchJson; readonly position: number } | null } } = $props();
+  let { host, plugin }: { host: EngineHost; plugin?: { readonly initial: PatchJson; readonly library: PluginLibrary; readonly settings: PluginSettings; readonly undo: string | null; readonly morph: { readonly b: PatchJson; readonly position: number } | null } } = $props();
   // svelte-ignore state_referenced_locally: the Plugin options never change for the life of the app
   const inPlugin = plugin !== undefined;
 
   let snapshot = $state<EngineSnapshot>({ status: 'idle', activeVoices: 0, peak: 0, effective: [], pattern: noPattern });
 
-  const settingsStorage = browserEnvironment().storage;
+  // In the Plugin the settings are one file per machine, shared by every instance (docs/plugin-midi.md); the web app's are in localStorage.
+  // svelte-ignore state_referenced_locally: the Plugin options never change for the life of the app
+  const settingsStorage = plugin ? plugin.settings.storage : browserEnvironment().storage;
 
   // The app owns the current Patch; Init (a factory Patch, through validation) is where it starts.
   // svelte-ignore state_referenced_locally: the host never changes for the life of the app
@@ -590,17 +595,27 @@
   const targetName = (i: number) => (i === MORPH_TARGET ? t(m.morph_position_label) : macroName(i));
   const noticeText = (n: MidiNotice) =>
     n.kind === 'moved' ? t(m.midi_moved, { cc: n.cc, from: targetName(n.from), to: targetName(n.to) }) : t(m.midi_reserved, { cc: n.cc });
-  const midi = createMidiInput({
-    hold,
-    engine: { pitchBend: (v) => host.pitchBend(v), modWheel: (v) => wheel.set(v) },
-    macros: { get: (i) => store.state.patch.macros[i]!.value, set: (i, v) => store.setMacroPosition(i, v) },
-    morph: { engaged: () => morph.state.engaged, get: () => morph.state.position, set: (v) => morph.setPosition(v) },
-    bindings: saved?.midiBindings ?? defaultBindings(),
-    onBindingsChange: (midiBindings) => settingsStorage !== null && updateSettings(settingsStorage, { midiBindings }),
-    notify: (n) => toasts.show(noticeText(n)),
-  });
+  // In the Plugin the controller is heard by the instance, which applies the bindings with pickup whether or not this window is open;
+  // the window only learns them (docs/plugin-midi.md).
+  // svelte-ignore state_referenced_locally: the Plugin options never change for the life of the app
+  const midi = plugin
+    ? createPluginMidi({
+        bindings: saved?.midiBindings ?? defaultBindings(),
+        arm: (target) => plugin.settings.learn.arm(target),
+        onBindingsChange: (midiBindings) => settingsStorage !== null && updateSettings(settingsStorage, { midiBindings }),
+        notify: (n) => toasts.show(noticeText(n)),
+      })
+    : createMidiInput({
+        hold,
+        engine: { pitchBend: (v) => host.pitchBend(v), modWheel: (v) => wheel.set(v) },
+        macros: { get: (i) => store.state.patch.macros[i]!.value, set: (i, v) => store.setMacroPosition(i, v) },
+        morph: { engaged: () => morph.state.engaged, get: () => morph.state.position, set: (v) => morph.setPosition(v) },
+        bindings: saved?.midiBindings ?? defaultBindings(),
+        onBindingsChange: (midiBindings) => settingsStorage !== null && updateSettings(settingsStorage, { midiBindings }),
+        notify: (n) => toasts.show(noticeText(n)),
+      });
   const connection = createMidiConnection({
-    env: browserMidiEnvironment(),
+    env: inPlugin ? {} : browserMidiEnvironment(), // the Plugin's controllers come through the Plugin host, not WebMIDI
     preferred: saved?.midiDevice ?? null,
     onMessage: (id, data) => midi.handle(id, data),
     onConnected: (d) => toasts.show(t(m.midi_connected, { name: d.name })),
@@ -612,7 +627,9 @@
   let midiState = $state(midi.state);
   let connState = $state(connection.state);
   const midiView = $derived(
-    connState.available
+    plugin
+      ? { bindings: midiState.bindings, learning: midiState.learning, enabled: true, ghosts: midiState.bindings.map(() => null) }
+      : connState.available
       ? {
           bindings: midiState.bindings,
           learning: midiState.learning,
@@ -682,6 +699,16 @@
       engineWasReady = s.status === 'ready';
     });
     const unsubscribeMidi = midi.subscribe((s) => (midiState = s));
+    // The Plugin's settings are shared by every instance: what another one saved (bindings, language) shows here without being written back.
+    const unsubscribePluginSettings = plugin
+      ? [
+          plugin.settings.learn.onLearned((target, cc, reserved) => (midi as PluginMidi).learned(target, cc, reserved)),
+          plugin.settings.onChanged(() => {
+            (midi as PluginMidi).adopt(loadSettings(plugin.settings.storage).midiBindings ?? defaultBindings());
+            i18n.followStorage(plugin.settings.storage);
+          }),
+        ]
+      : [];
     const unsubscribeConnection = connection.subscribe((s) => (connState = s));
     const unsubscribeToasts = toasts.subscribe((l) => (toastList = l));
     // Several tabs: another tab saving or forgetting a key reaches this one through the `storage` event.
@@ -762,6 +789,7 @@
       unsubscribeWheel();
       unsubscribeWheelResync();
       unsubscribeMidi();
+      for (const off of unsubscribePluginSettings) off();
       unsubscribeConnection();
       unsubscribeToasts();
       unsubscribeKeys();
@@ -803,7 +831,7 @@
     rowShare = null;
     shareOpen = !shareOpen;
   }}
-  onsettings={() => (settingsOpen ? (settingsOpen = false) : openSettings('providers'))}
+  onsettings={() => (settingsOpen ? (settingsOpen = false) : openSettings(inPlugin ? 'midi' : 'providers'))}
   morph={morphState.engaged ? { position: morphState.position } : null}
   {mode}
   onmode={setMode}
@@ -814,8 +842,9 @@
 {#if settingsOpen}
   <SettingsScreen
     bind:section={settingsSection}
+    sections={inPlugin ? ['midi', 'language'] : undefined}
     status={() => library.storageStatus()}
-    providers={{
+    providers={inPlugin ? null : {
       keys: keyState,
       provider: activeProvider,
       models: shownModels,
@@ -842,7 +871,17 @@
         oncancelconnect: cancelConnect,
       },
     }}
-    midi={connState.available
+    midi={inPlugin
+      ? {
+          connection: null,
+          input: midiState,
+          macroNames: midiState.bindings.map((_, i) => (i === MORPH_TARGET ? t(m.morph_position_label) : patchState.patch.macros[i]!.name || t(m.macro_default_name, { n: i + 1 }))),
+          onenable: () => {},
+          onprefer: () => {},
+          onclear: (i) => midi.clearBinding(i),
+          onreset: () => midi.resetBindings(),
+        }
+      : connState.available
       ? {
           connection: connState,
           input: midiState,

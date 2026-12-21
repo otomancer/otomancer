@@ -12,12 +12,14 @@ interface Stub {
   /** The Library files the stand-in "disk" holds, and the names of damaged ones it reports. */
   entries: Record<string, unknown>;
   damaged: string[];
+  /** The settings file the stand-in instance holds (null: none yet). */
+  settings: Record<string, unknown> | null;
 }
 
-async function open(page: Page, damaged: string[] = [], undo: string | null = null, patchJson: string | null = null, morph: { json: string; position: number } | null = null): Promise<void> {
-  await page.addInitScript(({ damagedFiles, undoText, held, morphHeld }) => {
+async function open(page: Page, damaged: string[] = [], undo: string | null = null, patchJson: string | null = null, morph: { json: string; position: number } | null = null, settings: Record<string, unknown> | null = null): Promise<void> {
+  await page.addInitScript(({ damagedFiles, undoText, held, morphHeld, settingsHeld }) => {
     const w = window as unknown as { stub: Stub; otomancerSend(line: string): void; otomancerKeyboard(typing: boolean): void; otomancerReceive(line: string): void };
-    w.stub = { sent: [], keyboard: [], entries: {}, damaged: damagedFiles };
+    w.stub = { sent: [], keyboard: [], entries: {}, damaged: damagedFiles, settings: settingsHeld };
     w.otomancerKeyboard = (typing) => void w.stub.keyboard.push(typing);
     w.otomancerSend = (line) => {
       const message = JSON.parse(line) as { t: string };
@@ -25,6 +27,12 @@ async function open(page: Page, damaged: string[] = [], undo: string | null = nu
       // Capture: the instance has no engine here, so it answers that nothing was captured.
       if (message.t === 'capture') setTimeout(() => w.otomancerReceive(JSON.stringify({ t: 'captured', ok: false })));
       if (message.t === 'hello') setTimeout(() => w.otomancerReceive(JSON.stringify({ t: 'state', json: held, macros: [0, 0, 0, 0], morphPosition: morphHeld?.position ?? 0, ...(morphHeld ? { morph: { engaged: true, json: morphHeld.json } } : {}), ...(undoText === null ? {} : { undo: undoText }) })));
+      // The settings file, as the instance answers for it (plugin/src/ui_bridge.cpp): `get` and the whole object by `put`.
+      if (message.t === 'settings') {
+        const request = message as unknown as { id: number; op: string; value?: Record<string, unknown> };
+        if (request.op === 'put') w.stub.settings = request.value!;
+        setTimeout(() => w.otomancerReceive(JSON.stringify({ t: 'settingsResult', id: request.id, ok: true, value: w.stub.settings })));
+      }
       // The Library on disk, as the instance answers for it (plugin/src/ui_bridge.cpp).
       if (message.t === 'library') {
         const request = message as unknown as { id: number; op: string; store?: string; value?: { id: string }; key?: string; name?: string };
@@ -36,7 +44,7 @@ async function open(page: Page, damaged: string[] = [], undo: string | null = nu
         else answer({});
       }
     };
-  }, { damagedFiles: damaged, undoText: undo, held: patchJson, morphHeld: morph });
+  }, { damagedFiles: damaged, undoText: undo, held: patchJson, morphHeld: morph, settingsHeld: settings });
   await page.goto('/plugin.html');
   await expect(page.getByTestId('perform-mode')).toBeVisible();
 }
@@ -147,7 +155,7 @@ test('Generate mode has the editor and the Library, and no Prompt or Generation 
   await page.getByTestId('view-generate').click();
   await expect(page.getByTestId('design-panel')).toBeVisible();
   await expect(page.getByTestId('rail-search')).toBeVisible();
-  for (const id of ['thread', 'composer', 'settings', 'share']) await expect(page.getByTestId(id)).toHaveCount(0);
+  for (const id of ['thread', 'composer', 'share']) await expect(page.getByTestId(id)).toHaveCount(0);
   await expect(page.locator('[data-param]')).toHaveCount(83);
   await page.getByTestId('tab-pattern').click();
   await expect(page.getByTestId('tab-edit')).toBeVisible();
@@ -255,4 +263,78 @@ test('the Morph block fits the minimum window width', async ({ page }) => {
     [...document.querySelectorAll('[data-testid="morph-block"] button, [data-testid="morph-block"] input')].filter((el) => el.getBoundingClientRect().right > innerWidth + 0.5).length,
   );
   expect(overflow).toBe(0);
+});
+
+// Settings and MIDI learn (docs/plugin-midi.md): the controller is heard by the instance; the window arms learn, takes the CC the
+// instance reports and saves the bindings in the settings file.
+const settingsOf = async (page: Page) => (await stub(page)).settings;
+const tell = (page: Page, message: object) => page.evaluate((m) => (window as unknown as { otomancerReceive(line: string): void }).otomancerReceive(JSON.stringify(m)), message);
+
+test('Settings in the Plugin have MIDI and Language only, and there is no tempo lock anywhere', async ({ page }) => {
+  await open(page);
+  await expect(page.getByTestId('pattern-tempo-lock')).toHaveCount(0);
+  await page.getByTestId('settings').click();
+  await expect(page.getByTestId('settings-panel')).toBeVisible();
+  await expect(page.locator('[data-testid^="settings-tab-"]')).toHaveCount(2);
+  for (const tab of ['providers', 'privacy', 'storage']) await expect(page.getByTestId(`settings-tab-${tab}`)).toHaveCount(0);
+  await expect(page.getByTestId('midi-settings')).toBeVisible(); // it opens on MIDI
+  for (const id of ['midi-settings-enable', 'midi-device']) await expect(page.getByTestId(id)).toHaveCount(0);
+  await expect(page.getByTestId('midi-binding-0')).toContainText('16');
+  await expect(page.getByTestId('midi-binding-4')).toContainText('20');
+  await page.getByTestId('settings-close').click();
+  await page.getByTestId('view-generate').click();
+  await expect(page.getByTestId('pattern-tempo-lock')).toHaveCount(0);
+});
+
+test('MIDI learn: Learn arms the instance, the CC it reports is bound and saved in the settings file', async ({ page }) => {
+  await open(page);
+  await page.getByTestId('macro-learn-1').click();
+  await expect.poll(async () => (await stub(page)).sent.filter((m) => m.t === 'learn')).toEqual([{ t: 'learn', target: 1 }]);
+  await tell(page, { t: 'learned', target: 1, cc: 64, reserved: true }); // reserved: explained, and still armed
+  await expect(page.getByTestId('toast').last()).toBeVisible();
+  await expect(page.getByTestId('macro-learn-1')).toHaveAttribute('aria-pressed', 'true');
+  await tell(page, { t: 'learned', target: 1, cc: 40, reserved: false });
+  await expect(page.getByTestId('macro-cc-1')).toContainText('40');
+  await expect.poll(() => settingsOf(page)).toMatchObject({ version: 1, midiBindings: [16, 40, 18, 19, 20] });
+  // The Morph position has its own Learn, and a CC that was bound elsewhere moves.
+  await page.getByTestId('morph-learn').click();
+  await tell(page, { t: 'learned', target: 4, cc: 16, reserved: false });
+  await expect.poll(() => settingsOf(page)).toMatchObject({ midiBindings: [null, 40, 18, 19, 16] });
+  // Cancelling tells the instance.
+  await page.getByTestId('macro-learn-2').click();
+  await page.getByTestId('macro-learn-2').click();
+  await expect.poll(async () => (await stub(page)).sent.filter((m) => m.t === 'learn').at(-1)).toEqual({ t: 'learn', target: null });
+});
+
+test('bindings saved by another instance are shown, and clearing or resetting is saved', async ({ page }) => {
+  await open(page, [], null, null, null, { version: 1, midiBindings: [30, null, null, null, null] });
+  await expect(page.getByTestId('macro-cc-0')).toContainText('30');
+  await expect(page.getByTestId('macro-cc-1')).toHaveCount(0);
+  await tell(page, { t: 'settingsChanged', value: { version: 1, midiBindings: [null, 31, null, null, null] } });
+  await expect(page.getByTestId('macro-cc-1')).toContainText('31');
+  await expect(page.getByTestId('macro-cc-0')).toHaveCount(0);
+  await page.getByTestId('settings').click();
+  await page.getByTestId('midi-clear-1').click();
+  await expect.poll(() => settingsOf(page)).toMatchObject({ midiBindings: [null, null, null, null, null] });
+  await page.getByTestId('midi-reset').click();
+  await expect.poll(() => settingsOf(page)).toMatchObject({ midiBindings: [16, 17, 18, 19, 20] });
+});
+
+test('the language is a setting of the machine: choosing one saves it, and one saved by another instance is followed', async ({ page }) => {
+  await open(page);
+  await page.getByTestId('settings').click();
+  await page.getByTestId('settings-tab-language').click();
+  await page.getByTestId('language-select').selectOption('it');
+  await expect.poll(() => settingsOf(page)).toMatchObject({ language: 'it' });
+  await tell(page, { t: 'settingsChanged', value: { version: 1, language: 'de' } });
+  await expect(page.getByTestId('language-select')).toHaveValue('de');
+  // Followed, not written back: the file still says what the other instance saved.
+  expect(await settingsOf(page)).toMatchObject({ language: 'it' });
+});
+
+test('the Settings fit the minimum window width', async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 480 });
+  await open(page);
+  await page.getByTestId('settings').click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(800);
 });
