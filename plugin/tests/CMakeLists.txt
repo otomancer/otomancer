@@ -39,10 +39,16 @@ if(UNIX AND NOT APPLE)
   pkg_check_modules(XTST REQUIRED xtst)
   target_include_directories(plugin_gui_test PRIVATE ${CORE_TESTS} ${X11_INCLUDE_DIRS} ${XTST_INCLUDE_DIRS})
   target_link_libraries(plugin_gui_test PRIVATE otomancer_plugin_impl ${X11_LIBRARIES} ${XTST_LIBRARIES})
-  add_dependencies(plugin_gui_test otomancer_ui_helper)
+  # A helper beside a webview module that has the layout-sampling hook (otomancer_ui_helper_gui_test, plugin/CMakeLists.txt): the
+  # shipped ones have none.
+  add_dependencies(plugin_gui_test otomancer_ui_helper_gui_test)
   add_test(NAME plugin_gui_test COMMAND plugin_gui_test)
   set_tests_properties(plugin_gui_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 240
-    ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper>;OTOMANCER_KEYCHAIN=off")
+    ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper_gui_test>;OTOMANCER_KEYCHAIN=off")
+  # What ships (the .clap's neighbours and the .vst3 bundle's) has no hook; the test build's module is the control of the search.
+  add_test(NAME plugin_no_gui_hook COMMAND ${CMAKE_COMMAND}
+    "-DSHIPPED=${CMAKE_BINARY_DIR}/assets/Otomancer.clap;$<TARGET_FILE:otomancer_ui_webview>;$<TARGET_FILE:otomancer_ui_helper>;$<TARGET_FILE:otomancer_vst3>;${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/${CMAKE_SYSTEM_PROCESSOR}-linux/otomancer-ui-webview.so;${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/${CMAKE_SYSTEM_PROCESSOR}-linux/otomancer-ui-helper"
+    "-DHOOKED=$<TARGET_FILE:otomancer_ui_webview_gui_test>" -P ${CMAKE_CURRENT_SOURCE_DIR}/no_gui_hook.cmake)
 endif()
 
 # Without libwebkit2gtk the Plugin must still load and its window still start: neither the Plugin nor the helper links it

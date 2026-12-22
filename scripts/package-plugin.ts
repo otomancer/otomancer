@@ -3,7 +3,7 @@
 // OS after `pnpm build:plugin` and a release attaches the results.
 // usage: node scripts/package-plugin.ts [--os linux|macos|windows] [--assets dir] [--out dir] [--version x.y.z]
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -59,6 +59,14 @@ for (const f of ['Otomancer.clap', 'Otomancer.vst3', ...(os === 'linux' ? linuxW
   if (!existsSync(join(assets, f))) {
     console.error(`package-plugin: ${join(assets, f)} is missing: run "pnpm build:plugin" first`);
     process.exit(2);
+  }
+}
+
+// What ships has no test hook: the gui test's layout sampling lives only in its own build of the webview module (docs/plugin-window.md, "What is verified, and how").
+for (const f of os === 'linux' ? linuxWindow : []) {
+  if (readFileSync(join(assets, f)).includes('OTOMANCER_GUI_TEST')) {
+    console.error(`package-plugin: ${join(assets, f)} carries the gui test's hook (OTOMANCER_GUI_TEST)`);
+    process.exit(1);
   }
 }
 

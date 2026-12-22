@@ -170,52 +170,54 @@ struct Point {
   int x = 0, y = 0;
 };
 
-// Where the webview is on the screen: the helper's own X window inside the host's (the one with the most area, if there are several).
-Point webviewOrigin(Display* d, Window host) {
-  Window root, parent, *children = nullptr;
-  unsigned count = 0;
-  Window best = host;
-  unsigned long bestArea = 0;
-  if (XQueryTree(d, host, &root, &parent, &children, &count)) {
-    for (unsigned i = 0; i < count; ++i) {
-      XWindowAttributes at;
-      if (XGetWindowAttributes(d, children[i], &at) && at.map_state == IsViewable && static_cast<unsigned long>(at.width) * static_cast<unsigned long>(at.height) > bestArea)
-        best = children[i], bestArea = static_cast<unsigned long>(at.width) * static_cast<unsigned long>(at.height);
-    }
-    if (children) XFree(children);
-  }
-  int x = 0, y = 0;
-  Window ignored;
-  XTranslateCoordinates(d, best, DefaultRootWindow(d), 0, 0, &x, &y, &ignored);
-  return {x, y};
-}
-
-// Where a control is, on the X screen: the point of the element the page marks `data-testid=<id>` that is at its horizontal centre and
-// `down` of its height from the top (0.5: the centre). The page is asked through the helper's test hook (OTOMANCER_GUI_TEST,
-// plugin/src/gui/webview.cpp), which writes the rectangles of those elements to a file about every 100 ms; a sample counts only if
-// it was asked for after this call, so a layout that has just changed is not read stale. Nullopt: no such element is on the page
-// (and visible) within 10 seconds.
-std::optional<Point> where(Host& h, Display* d, Window host, const std::string& layoutFile, const char* id, double down = 0.5) {
+// The page's own account of where it is (OTOMANCER_GUI_TEST, plugin/src/gui/webview.cpp, only in the test build of the webview module):
+// the helper writes the rectangles of the elements that carry a `data-testid`, the X window of its top window and the webview's place
+// in it, about every 100 ms. A sample counts only if it was asked for after this call, so a layout that has just changed (or the file
+// of a helper that has since gone) is not read stale. Nullopt: no such sample, with that element if one is named, in 10 seconds.
+std::optional<choc::value::Value> sample(Host& h, const std::string& layoutFile, const char* id = nullptr) {
   const double asked = static_cast<double>(std::chrono::duration_cast<std::chrono::microseconds>(Clock::now().time_since_epoch()).count());
-  std::optional<Point> found;
+  std::optional<choc::value::Value> found;
   pump(h, 10, [&] {
     std::ifstream in(layoutFile);
     const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     if (text.empty()) return false;
     try {
-      const auto v = choc::json::parse(text);
-      if (v["at"].getWithDefault<double>(0) < asked || !v["rects"].hasObjectMember(id)) return false;
-      const auto r = v["rects"][id];
-      const double scale = v["scale"].getWithDefault<double>(1);
-      const Point o = webviewOrigin(d, host);
-      found = Point{o.x + static_cast<int>(std::lround((r[0].getWithDefault<double>(0) + r[2].getWithDefault<double>(0) / 2) * scale)),
-                    o.y + static_cast<int>(std::lround((r[1].getWithDefault<double>(0) + r[3].getWithDefault<double>(0) * down) * scale))};
+      auto v = choc::json::parse(text);
+      if (v["at"].getWithDefault<double>(0) < asked || !v.hasObjectMember("window") || (id && !v["rects"].hasObjectMember(id))) return false;
+      found = std::move(v);
       return true;
     } catch (const std::exception&) {  // a file read while it is being replaced
       return false;
     }
   });
   return found;
+}
+
+// Where the webview is on the screen, in device pixels: its helper window's origin (the X window the page names) plus the webview's
+// place in it.
+Point originOf(Display* d, const choc::value::Value& s) {
+  int x = 0, y = 0;
+  Window ignored;
+  XTranslateCoordinates(d, static_cast<Window>(s["window"].getWithDefault<int64_t>(0)), DefaultRootWindow(d), 0, 0, &x, &y, &ignored);
+  return {x + static_cast<int>(s["offset"][0].getWithDefault<int64_t>(0)), y + static_cast<int>(s["offset"][1].getWithDefault<int64_t>(0))};
+}
+
+std::optional<Point> webviewOrigin(Host& h, Display* d, const std::string& layoutFile) {
+  const auto s = sample(h, layoutFile);
+  if (!s) return std::nullopt;
+  return originOf(d, *s);
+}
+
+// Where a control is, on the X screen: the point of the element the page marks `data-testid=<id>` that is at its horizontal centre and
+// `down` of its height from the top (0.5: the centre). Nullopt: no such element is on the page (and visible) within 10 seconds.
+std::optional<Point> where(Host& h, Display* d, const std::string& layoutFile, const char* id, double down = 0.5) {
+  const auto s = sample(h, layoutFile, id);
+  if (!s) return std::nullopt;
+  const auto r = (*s)["rects"][id];
+  const double scale = (*s)["scale"].getWithDefault<double>(1);
+  const Point o = originOf(d, *s);
+  return Point{o.x + static_cast<int>(std::lround((r[0].getWithDefault<double>(0) + r[2].getWithDefault<double>(0) / 2) * scale)),
+               o.y + static_cast<int>(std::lround((r[1].getWithDefault<double>(0) + r[3].getWithDefault<double>(0) * down) * scale))};
 }
 
 void click(Display* d, Point p) {
@@ -348,7 +350,7 @@ int main() {
   CHECK(colouredPixels(first) > 500);
 
   // A click on the on-screen keyboard (a real X pointer event, through XTest) sounds in the instance, and the note ends with the click.
-  const auto keyboard = where(h, d, win, layoutFile, "keyboard");
+  const auto keyboard = where(h, d, layoutFile, "keyboard");
   CHECK(keyboard.has_value());
   if (!keyboard) return 1;
   XTestFakeMotionEvent(d, 0, keyboard->x, keyboard->y, 0);
@@ -364,7 +366,7 @@ int main() {
   h.clearSent();
   const double before0 = h.instrument()->param(0);
   // The drag starts at the knob's centre, where the needle's foot is (it once caught the press, see MacroPanel.svelte's `.face`).
-  const auto knob = where(h, d, win, layoutFile, "macro-knob-0");
+  const auto knob = where(h, d, layoutFile, "macro-knob-0");
   CHECK(knob.has_value());
   if (!knob) return 1;
   XTestFakeMotionEvent(d, 0, knob->x, knob->y, 0);
@@ -435,7 +437,10 @@ int main() {
   // pointer is over the webview, which is where X would otherwise deliver the keys.
   XSelectInput(d, again, KeyPressMask | KeyReleaseMask);
   XSetInputFocus(d, again, RevertToParent, CurrentTime);
-  const Point origin = webviewOrigin(d, again);
+  const auto where0 = webviewOrigin(h, d, layoutFile);
+  CHECK(where0.has_value());
+  if (!where0) return 1;
+  const Point origin = *where0;
   XTestFakeMotionEvent(d, 0, origin.x + static_cast<int>(kWidth) / 2, origin.y + 200, 0);  // over the webview
   XFlush(d);
   listen(h, 0.5);
@@ -446,7 +451,7 @@ int main() {
   CHECK(listen(h, 1.0) < 1e-4);  // no note
   CHECK(keyPresses(d) == 3);
   // Nor after a click on a control that is not a text field (Latch), which would keep the space bar in a web page.
-  const auto latch = where(h, d, again, layoutFile, "pattern-latch");
+  const auto latch = where(h, d, layoutFile, "pattern-latch");
   CHECK(latch.has_value());
   if (!latch) return 1;
   click(d, *latch);
@@ -459,14 +464,14 @@ int main() {
   click(d, *latch);  // Latch off again
 
   // A text field takes the keyboard: the Library's search.
-  const auto library = where(h, d, again, layoutFile, "open-library");
+  const auto library = where(h, d, layoutFile, "open-library");
   CHECK(library.has_value());
   if (!library) return 1;
   click(d, *library);
   listen(h, 1.0);
   const auto drawer = screen(d);
   saveShot(drawer, "drawer");
-  const auto search = where(h, d, again, layoutFile, "rail-search");  // in the drawer that just opened
+  const auto search = where(h, d, layoutFile, "rail-search");  // in the drawer that just opened
   CHECK(search.has_value());
   if (!search) return 1;
   click(d, *search);

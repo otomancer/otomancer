@@ -12,6 +12,12 @@ assets=build/plugin/assets
 for f in "$assets/Otomancer.clap" "$assets/Otomancer.vst3"; do
   [ -e "$f" ] || { echo "check-plugin: $f is missing: run \"pnpm build:plugin\" first" >&2; exit 2; }
 done
+# What ships has no hook of the gui test (docs/plugin-window.md): its webview module is built apart (plugin_no_gui_hook checks it too).
+if [ "$(uname -s)" = Linux ]; then
+  if grep -rqa OTOMANCER_GUI_TEST "$assets"; then
+    echo "check-plugin: $assets carries the gui test's hook (OTOMANCER_GUI_TEST)" >&2; exit 1
+  fi
+fi
 command -v clap-validator >/dev/null || { echo "check-plugin: clap-validator is not installed (https://github.com/free-audio/clap-validator)" >&2; exit 2; }
 
 pluginval_version=v1.0.4
