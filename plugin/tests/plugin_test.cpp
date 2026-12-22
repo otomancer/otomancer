@@ -4,7 +4,12 @@
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
+#if defined(_WIN32)
+#include <process.h>
+#define getpid _getpid
+#else
 #include <unistd.h>
+#endif
 #include <cstring>
 #include <new>
 #include <string>
@@ -1007,7 +1012,13 @@ static void testLoadingAFactoryPresetWhileProcessingNeverAllocatesOnTheAudioThre
 }
 
 int main() {
-  setenv("XDG_DATA_HOME", (std::filesystem::temp_directory_path() / ("otomancer_plugin_test_" + std::to_string(getpid()))).c_str(), 1);  // never the developer's own settings
+  // never the developer's own settings
+  const std::string dataHome = (std::filesystem::temp_directory_path() / ("otomancer_plugin_test_" + std::to_string(getpid()))).string();
+#if defined(_WIN32)
+  _putenv_s("APPDATA", dataHome.c_str());
+#else
+  setenv("XDG_DATA_HOME", dataHome.c_str(), 1);
+#endif
   testIdentityIsTheOneOfADR0006();
   testThePluginTakesNotesAndReturnsStereoAudioOnly();
   testANoteFromTheHostSoundsFromItsFrameAndFallsSilentAfterItsRelease();

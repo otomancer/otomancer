@@ -106,7 +106,7 @@ jobs:
         include:
           - { name: Linux, runner: ubuntu-24.04 }
           - { name: Windows, runner: windows-2022 }
-          - { name: macOS, runner: macos-14 }
+          - { name: macOS, runner: macos-15 }
     defaults:
       run:
         shell: bash
