@@ -9,7 +9,7 @@
     "build:native": "cmake -S core -B build/core && cmake --build build/core && bash scripts/check-no-fast-math.sh build/core",
     "build:plugin": "cmake -S plugin -B build/plugin && cmake --build build/plugin --parallel && bash scripts/check-no-fast-math.sh build/plugin",
     "package:plugin": "node scripts/package-plugin.ts",
-    "test:plugin": "ctest --test-dir build/plugin -R '^plugin_' --output-on-failure && node scripts/check-plugin-parity.ts && bash scripts/check-plugin.sh",
+    "test:plugin": "ctest --test-dir build/plugin -R \"^plugin_\" --output-on-failure && node scripts/check-plugin-parity.ts && bash scripts/check-plugin.sh",
     "test:core": "pnpm build:native && ctest --test-dir build/core --output-on-failure",
     "bench:prepare": "node scripts/daisy-bench/prepare.ts",
     "bench:check": "node scripts/daisy-bench/check.ts",

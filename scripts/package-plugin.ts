@@ -26,7 +26,7 @@ uses X11 (or XWayland). Without the library the Plugin still plays, and its wind
 `,
   windows: `Otomancer Plugin (Windows)
 
-Copy Otomancer.clap to C:\\Program Files\\Common Files\\CLAP and the Otomancer.vst3 folder to
+Copy Otomancer.clap to C:\\Program Files\\Common Files\\CLAP and Otomancer.vst3 to
 C:\\Program Files\\Common Files\\VST3, then rescan plugins in your Plugin host.
 
 The Plugin is an instrument (notes in, stereo audio out). Nothing is signed, so Windows SmartScreen may warn about the

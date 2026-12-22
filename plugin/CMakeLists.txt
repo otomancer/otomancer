@@ -85,6 +85,11 @@ make_clapfirst_plugins(
   PLUGIN_FORMATS CLAP VST3
   COPY_AFTER_BUILD FALSE
   ASSET_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/assets)
+if(WIN32)
+  # clap-wrapper puts the two in assets/CLAP and assets/VST3 on Windows; the scripts (check-plugin, package-plugin) expect them
+  # side by side as on the other OSs.
+  set_target_properties(otomancer_clap otomancer_vst3 PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/assets)
+endif()
 
 # The window (docs/plugin-window.md): on Linux a helper process holds the webview, so that the Plugin links no GTK. It sits beside the
 # .clap and inside the .vst3 bundle, and embeds the page that web/ builds (plugin.html, `pnpm --filter @otomancer/web build:plugin-ui`).
