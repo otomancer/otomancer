@@ -52,7 +52,7 @@
             <span class="face" data-testid="macro-face-{i}" aria-hidden="true" style:--arc="{270 * macro.value}deg">
               <span class="needle" style:--turn="{270 * macro.value - 135}deg"></span>
               {#if midi?.ghosts[i] != null}
-                <span class="needle ghost-needle" data-testid="macro-ghost-{i}" title={t(m.midi_ghost_label)} style:--turn="{270 * midi.ghosts[i]! - 135}deg"></span>
+                <span class="needle ghost-needle" data-testid="macro-ghost-{i}" style:--turn="{270 * midi.ghosts[i]! - 135}deg"></span>
               {/if}
             </span>
           {/if}
@@ -63,6 +63,7 @@
             step="0.001"
             aria-label={t(m.macro_knob_label, { name: label(i) })}
             data-testid="macro-knob-{i}"
+            title={perform && midi?.ghosts[i] != null ? t(m.midi_ghost_label) : undefined}
             value={macro.value}
             oninput={(e) => store.setMacroPosition(i, e.currentTarget.valueAsNumber)}
           />
@@ -263,6 +264,8 @@
   .face {
     position: absolute;
     inset: 0;
+    /* The invisible range input under it takes every press; the needle (z-index 1) would otherwise catch the ones on the centre line. */
+    pointer-events: none;
     border-radius: 50%;
     background: conic-gradient(from -135deg, var(--colour) var(--arc), #2b2f3b var(--arc) 270deg, transparent 270deg);
   }

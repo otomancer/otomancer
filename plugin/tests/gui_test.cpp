@@ -363,9 +363,8 @@ int main() {
   // Turning a Macro knob with the pointer moves the host parameter, and the host hears it as one gesture (begin, values, end).
   h.clearSent();
   const double before0 = h.instrument()->param(0);
-  // The drag starts in the knob's lower part. (A press at the very middle of this knob, y = 366 on the layout of issue 18 and no
-  // other, produced no events at all, and later presses in the same run too: not understood, and not what this test is about.)
-  const auto knob = where(h, d, win, layoutFile, "macro-knob-0", 0.75);
+  // The drag starts at the knob's centre, where the needle's foot is (it once caught the press, see MacroPanel.svelte's `.face`).
+  const auto knob = where(h, d, win, layoutFile, "macro-knob-0");
   CHECK(knob.has_value());
   if (!knob) return 1;
   XTestFakeMotionEvent(d, 0, knob->x, knob->y, 0);

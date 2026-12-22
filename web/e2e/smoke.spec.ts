@@ -1449,6 +1449,20 @@ test('Perform mode: the four Macros are large knobs, turned by dragging up and d
   expect(Number(await knob.inputValue())).toBeGreaterThan(value);
 });
 
+test('Perform mode: a Macro knob turns when the drag starts anywhere on its face, the needle included', async ({ page }) => {
+  await page.goto('/');
+  await engineReady(page);
+  await page.getByTestId('view-perform').click();
+  const knob = page.getByTestId('macro-knob-0');
+  const size = (await page.getByTestId('macro-face-0').boundingBox())!;
+  // The needle stands on the knob's centre line from its middle up: the press there must reach the control under it.
+  await page.mouse.move(size.x + size.width / 2, size.y + size.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(size.x + size.width / 2, size.y + size.height * 0.1, { steps: 4 });
+  await page.mouse.up();
+  expect(Number(await knob.inputValue())).toBeGreaterThan(0.7);
+});
+
 // One Variation is refused and the others are held back, so every state of a pad can be seen.
 async function stubSlowVariations(page: Page, release: Promise<void>) {
   const answer = readFileSync(fileURLToPath(new URL('../test/fixtures/glass-rain.arrays.json', import.meta.url)), 'utf8');
