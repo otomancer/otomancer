@@ -118,12 +118,6 @@ ${t.features.map((f) => `    <li><strong>${esc(f.title)}</strong> ${esc(f.body)}
 <section id="plugin">
   <h2>04 — ${esc(t.pluginTitle)}</h2>
   <p>${esc(t.pluginIntro)}</p>
-  <ul class="features">
-${t.pluginFeatures.map((f) => `    <li><strong>${esc(f.title)}</strong> ${esc(f.body)}</li>`).join('\n')}
-  </ul>
-  <p>${esc(t.pluginStatus)}</p>
-  <p>${esc(t.pluginInstall)}</p>
-  <p>${esc(t.pluginPrivacy)}</p>
   <p><a href="${REPO_URL}#plugin">${esc(t.pluginMore)}</a>.</p>
 </section>
 <section id="open">
