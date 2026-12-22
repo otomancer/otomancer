@@ -24,6 +24,12 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release)
 endif()
+message(STATUS "Otomancer: build type '${CMAKE_BUILD_TYPE}', generator ${CMAKE_GENERATOR}")
+# Windows: one MSVC runtime for everything that links into the Plugin, the static one clap-wrapper chooses for itself. It sets that in its
+# own directory scope only, so our targets would default to the DLL runtime and the link fails (LNK2038).
+if(MSVC AND NOT DEFINED CMAKE_MSVC_RUNTIME_LIBRARY)
+  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
 enable_testing()
 
 # clap-wrapper v0.18.0, pinned by commit; it downloads the CLAP headers and the VST3 SDK it needs by itself.
