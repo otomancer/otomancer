@@ -5,6 +5,10 @@ cmake_minimum_required(VERSION 3.21)
 # macOS: arm64 starts at 11.0 and std::filesystem needs more than clap-wrapper's own default (10.13). Set before project().
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 # The Plugin shares one version number with the web app (ADR 0006); the CLAP descriptor and the bundle carry it.
+# Release unless asked otherwise. Before project(): with MSVC and Ninja, project() itself makes the build type Debug.
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_GENERATOR MATCHES "Visual Studio|Xcode|Multi-Config")
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type")
+endif()
 project(otomancer_plugin VERSION 1.1.0 LANGUAGES C CXX)
 
 # clap-wrapper's macOS code is Objective-C++: enable the languages here, at the top level (enabled from inside its own directory, CMake
@@ -21,9 +25,6 @@ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 # No -ffast-math anywhere, as in the core: scripts/check-no-fast-math.sh inspects the compile commands.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
-  set(CMAKE_BUILD_TYPE Release)
-endif()
 message(STATUS "Otomancer: build type '${CMAKE_BUILD_TYPE}', generator ${CMAKE_GENERATOR}")
 # Windows: one MSVC runtime for everything that links into the Plugin, the static one clap-wrapper chooses for itself. It sets that in its
 # own directory scope only, so our targets would default to the DLL runtime and the link fails (LNK2038).
