@@ -1,6 +1,6 @@
 # Contributing to Otomancer
 
-The project is at v1 (the web app; the Plugin in `plugin/` is not released yet), so the most useful contributions are small and concrete.
+The project is at v1.1 (the web app and the Plugin in `plugin/`), so the most useful contributions are small and concrete.
 
 ## Translation corrections
 

@@ -3,7 +3,7 @@
 # (`pnpm build:plugin`, `pnpm test:plugin`). The first configure downloads clap-wrapper, the CLAP headers and the VST3 SDK.
 cmake_minimum_required(VERSION 3.21)
 # The Plugin shares one version number with the web app (ADR 0006); the CLAP descriptor and the bundle carry it.
-project(otomancer_plugin VERSION 1.0.0 LANGUAGES C CXX)
+project(otomancer_plugin VERSION 1.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
