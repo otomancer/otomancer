@@ -2,8 +2,16 @@
 #   cmake -S plugin -B build/plugin && cmake --build build/plugin && ctest --test-dir build/plugin
 # (`pnpm build:plugin`, `pnpm test:plugin`). The first configure downloads clap-wrapper, the CLAP headers and the VST3 SDK.
 cmake_minimum_required(VERSION 3.21)
+# macOS: arm64 starts at 11.0 and std::filesystem needs more than clap-wrapper's own default (10.13). Set before project().
+set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 # The Plugin shares one version number with the web app (ADR 0006); the CLAP descriptor and the bundle carry it.
 project(otomancer_plugin VERSION 1.1.0 LANGUAGES C CXX)
+
+# clap-wrapper's macOS code is Objective-C++: enable the languages here, at the top level (enabled from inside its own directory, CMake
+# generates no rule to compile them: "CMAKE_OBJCXX_COMPILE_OBJECT" missing).
+if(APPLE)
+  enable_language(OBJC OBJCXX)
+endif()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

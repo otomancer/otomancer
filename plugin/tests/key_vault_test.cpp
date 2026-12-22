@@ -2,26 +2,6 @@
 // Linux only, as the window is. Nothing here touches a real keychain: the keychain is a fake, and the one real-keychain test only
 // checks that a library that is not there is reported as no keychain.
 #if !defined(__linux__)
-// The real libsecret path, against a session bus that does not exist (so no real keyring can be reached): it is found and called, and
-// reports no keychain. Where libsecret is not installed the keychain is simply absent, which is the same answer.
-static void testTheRealKeychainWithNoServiceIsUnavailableAndTouchesNothing() {
-  const fs::path dir = freshFolder("nobus");
-  fs::create_directories(dir);
-  ::setenv("DBUS_SESSION_BUS_ADDRESS", ("unix:path=" + (dir / "no-bus").string()).c_str(), 1);
-  ::setenv("XDG_RUNTIME_DIR", dir.c_str(), 1);
-  ::unsetenv("OTOMANCER_KEYCHAIN");
-  auto chain = otomancer::openOsKeychain();
-  std::puts(chain ? "libsecret found: its calls were made against a bus that does not exist" : "libsecret not found: no keychain, as on a machine without it");
-  if (chain) {
-    std::string secret;
-    CHECK(chain->lookup(secret) == Keychain::Status::Unavailable);
-    CHECK(!chain->store("{\"keys\":{}}"));
-    KeyVault vault(std::move(chain), dir / "keys.json");  // the vault then falls back to the file
-    CHECK(vault.write("{\"keys\":{\"openai\":\"sk-9\"}}").where == KeyVault::Where::File);
-    CHECK(vault.read().where == KeyVault::Where::File);
-  }
-  ::setenv("OTOMANCER_KEYCHAIN", "off", 1);
-}
 
 int main() { return 0; }
 #else
