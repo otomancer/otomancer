@@ -77,7 +77,7 @@ function page(lang: Lang): string {
   <p class="lead">${esc(t.lead)}</p>
   <p><a class="line" href="${APP_URL}">${esc(t.openApp)} →</a></p>
   <p class="small">${esc(t.heroNote)}</p>
-  <ol class="index"><li><a href="#song">00 ${esc(t.navListen)}</a></li><li><a href="#presets">01 ${esc(t.navPatches)}</a></li><li><a href="#how">02 ${esc(t.navHow)}</a></li><li><a href="#needs">03 ${esc(t.navNeeds)}</a></li><li><a href="#open">04 ${esc(t.navOpen)}</a></li>${rest.length ? `<li><a href="#screens">05 ${esc(t.navScreens)}</a></li>` : ''}</ol>
+  <ol class="index"><li><a href="#song">00 ${esc(t.navListen)}</a></li><li><a href="#presets">01 ${esc(t.navPatches)}</a></li><li><a href="#how">02 ${esc(t.navHow)}</a></li><li><a href="#needs">03 ${esc(t.navNeeds)}</a></li><li><a href="#plugin">04 ${esc(t.navPlugin)}</a></li><li><a href="#open">05 ${esc(t.navOpen)}</a></li>${rest.length ? `<li><a href="#screens">06 ${esc(t.navScreens)}</a></li>` : ''}</ol>
   <p class="small"><button id="reseed" type="button" hidden>${esc(t.newPattern)} ↻</button> <span id="seedv"></span></p>
 </aside>
 <main>
@@ -115,14 +115,25 @@ ${t.features.map((f) => `    <li><strong>${esc(f.title)}</strong> ${esc(f.body)}
   <h2 id="privacy">${esc(t.privacyTitle)}</h2>
   <p>${esc(t.privacyBody)}</p>
 </section>
+<section id="plugin">
+  <h2>04 — ${esc(t.pluginTitle)}</h2>
+  <p>${esc(t.pluginIntro)}</p>
+  <ul class="features">
+${t.pluginFeatures.map((f) => `    <li><strong>${esc(f.title)}</strong> ${esc(f.body)}</li>`).join('\n')}
+  </ul>
+  <p>${esc(t.pluginStatus)}</p>
+  <p>${esc(t.pluginInstall)}</p>
+  <p>${esc(t.pluginPrivacy)}</p>
+  <p><a href="${REPO_URL}#plugin">${esc(t.pluginMore)}</a>.</p>
+</section>
 <section id="open">
-  <h2>04 — ${esc(t.openTitle)}</h2>
+  <h2>05 — ${esc(t.openTitle)}</h2>
   <p>${esc(t.openBody)} <a href="${REPO_URL}">${esc(t.repo)}</a>.</p>
 </section>
 </main>
 </div>
 ${rest.length ? `<section id="screens" class="screens">
-  <h2>05 — ${esc(t.navScreens)}</h2>
+  <h2>06 — ${esc(t.navScreens)}</h2>
 ${rest.map((s) => `  <figure>${img(s)}<figcaption>${esc(s.caption)}</figcaption></figure>`).join('\n')}
 </section>` : ''}
 <footer><p><a class="line" href="${APP_URL}">${esc(t.openApp)} →</a></p><p class="small">${esc(t.footer)}</p></footer>
