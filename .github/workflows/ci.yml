@@ -139,8 +139,11 @@ jobs:
       # Not 152b982: its preset-discovery tests deadlock on a provider with load keys (a lock held across a nested call; fixed upstream).
       # Windows runs this step in PowerShell: bash puts Git for Windows' GNU link.exe (usr/bin) ahead of MSVC's, and cargo links with a bare `link`.
       - name: Install clap-validator
-        if: steps.clap-validator.outputs.cache-hit != 'true'
-        shell: ${{ matrix.name == 'Windows' && 'pwsh' || 'bash' }}
+        if: steps.clap-validator.outputs.cache-hit != 'true' && matrix.name != 'Windows'
+        run: cargo install --locked --git https://github.com/free-audio/clap-validator --rev 1ca4c22f3214089d8c422a8df096d977adfe7ce7
+      - name: Install clap-validator (Windows, PowerShell)
+        if: steps.clap-validator.outputs.cache-hit != 'true' && matrix.name == 'Windows'
+        shell: pwsh
         run: cargo install --locked --git https://github.com/free-audio/clap-validator --rev 1ca4c22f3214089d8c422a8df096d977adfe7ce7
       - name: Put cargo's bin on the PATH
         run: echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
