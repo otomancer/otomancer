@@ -2,7 +2,7 @@
 # Runs the third-party validators on the built Plugin (Linux, macOS, Windows in Git Bash): clap-validator on the .clap and pluginval on the .vst3.
 # On Linux pluginval's editor tests open the Plugin's window (the helper process, docs/plugin-window.md) on a virtual X display: Xvfb,
 # or a nested Xephyr where there is a display; with neither they are skipped and the script says so.
-# clap-validator must be installed (cargo install --locked --git https://github.com/free-audio/clap-validator --rev 152b982, the commit CI uses); pluginval (a
+# clap-validator must be installed (cargo install --locked --git https://github.com/free-audio/clap-validator --rev 1ca4c22, the commit CI uses); pluginval (a
 # pinned release, checked against its SHA-256) is downloaded to build/tools the first time. pluginval does not check CLAP.
 # usage: scripts/check-plugin.sh   (after `pnpm build:plugin`)
 set -euo pipefail
@@ -38,7 +38,10 @@ if [ ! -x "$tools/$pluginval_bin" ]; then
   curl -fsSL -o "$tools/pluginval.zip" "https://github.com/Tracktion/pluginval/releases/download/$pluginval_version/$pluginval_zip"
   [ "$(sha256 "$tools/pluginval.zip")" = "$pluginval_sha256" ] || { rm -f "$tools/pluginval.zip"; echo "check-plugin: pluginval download does not match its SHA-256" >&2; exit 1; }
   # unzip where there is one; otherwise bsdtar (Windows, macOS) reads zips
-  if command -v unzip >/dev/null; then unzip -oq "$tools/pluginval.zip" -d "$tools"; else tar -xf "$tools/pluginval.zip" -C "$tools"; fi
+  # (Git Bash's own tar is GNU tar, which cannot: Windows' tar.exe is bsdtar)
+  if command -v unzip >/dev/null; then unzip -oq "$tools/pluginval.zip" -d "$tools"
+  elif [ -x /c/Windows/System32/tar.exe ]; then /c/Windows/System32/tar.exe -xf "$tools/pluginval.zip" -C "$tools"
+  else tar -xf "$tools/pluginval.zip" -C "$tools"; fi
   chmod +x "$tools/$pluginval_bin"
 fi
 
@@ -50,9 +53,15 @@ export OTOMANCER_KEYCHAIN=off
 trap 'rm -rf "$data_home"' EXIT
 
 echo "clap-validator: $assets/Otomancer.clap"
-summary=$(clap-validator validate --hide-output "$assets/Otomancer.clap" 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tail -n 1)
+# Its output is kept and printed when it fails: a nonzero exit (a crashed or timed-out test) must never end the script silently.
+cv_status=0
+cv_output=$(clap-validator validate --hide-output "$assets/Otomancer.clap" 2>&1 | sed 's/\x1b\[[0-9;]*m//g'; exit "${PIPESTATUS[0]}") || cv_status=$?
+summary=$(printf '%s\n' "$cv_output" | tail -n 1)
 echo "$summary"
-case "$summary" in *" 0 failed"*) ;; *) echo "check-plugin: clap-validator reported failures" >&2; exit 1 ;; esac
+case "$summary" in
+  *" 0 failed"*) [ "$cv_status" -eq 0 ] || { printf '%s\n' "$cv_output" >&2; echo "check-plugin: clap-validator exited with status $cv_status" >&2; exit 1; } ;;
+  *) printf '%s\n' "$cv_output" >&2; echo "check-plugin: clap-validator reported failures" >&2; exit 1 ;;
+esac
 # Every test must pass or be skipped: a failure exits non-zero.
 gui_args=(--skip-gui-tests)
 xserver_pid=""
@@ -76,4 +85,7 @@ if [ "$(uname -s)" = Linux ]; then
   [ ${#gui_args[@]} -eq 0 ] || echo "check-plugin: no virtual display (Xvfb, or Xephyr with a display): pluginval's GUI tests are skipped"
 fi
 echo "pluginval $pluginval_version, strictness 10: $assets/Otomancer.vst3"
-"$tools/$pluginval_bin" --validate-in-process "${gui_args[@]}" --strictness-level 10 "$assets/Otomancer.vst3" 2>&1 | tail -n 1
+pv_status=0
+pv_output=$("$tools/$pluginval_bin" --validate-in-process "${gui_args[@]}" --strictness-level 10 "$assets/Otomancer.vst3" 2>&1) || pv_status=$?
+if [ "$pv_status" -ne 0 ]; then printf '%s\n' "$pv_output" >&2; echo "check-plugin: pluginval exited with status $pv_status" >&2; exit 1; fi
+printf '%s\n' "$pv_output" | tail -n 1

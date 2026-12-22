@@ -12,7 +12,7 @@ Generation needs an API key. Everything else works without one: 25 Factory Patch
 
 ## Run and build
 
-Requirements: Node 26, pnpm 10, CMake and a C++20 compiler (native tests), network access at the first Plugin build (clap-wrapper, the CLAP headers and the VST3 SDK are downloaded by CMake) and at the first Plugin check (pluginval is fetched by the script), [clap-validator](https://github.com/free-audio/clap-validator) on the `PATH` (`cargo install --locked --git https://github.com/free-audio/clap-validator --rev 152b982`, the commit CI uses), and Emscripten (`emcc`, pinned to 7.0.5 in CI) for the WebAssembly core. `scripts/build-wasm.sh` sources `~/emsdk` if `emcc` is not on `PATH`.
+Requirements: Node 26, pnpm 10, CMake and a C++20 compiler (native tests), network access at the first Plugin build (clap-wrapper, the CLAP headers and the VST3 SDK are downloaded by CMake) and at the first Plugin check (pluginval is fetched by the script), [clap-validator](https://github.com/free-audio/clap-validator) on the `PATH` (`cargo install --locked --git https://github.com/free-audio/clap-validator --rev 1ca4c22`, the commit CI uses), and Emscripten (`emcc`, pinned to 7.0.5 in CI) for the WebAssembly core. `scripts/build-wasm.sh` sources `~/emsdk` if `emcc` is not on `PATH`.
 
 ```sh
 pnpm install
