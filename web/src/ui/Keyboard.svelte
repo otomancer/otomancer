@@ -190,7 +190,7 @@
     {t(m.kbd_mod_wheel)}
   </label>
 {/if}
-<div class="keyboard" role="group" aria-label={t(m.keyboard_label)}>
+<div class="keyboard" data-testid="keyboard" role="group" aria-label={t(m.keyboard_label)}>
   {#each cells as cell (cell.white)}
     <div class="cell">
       <button

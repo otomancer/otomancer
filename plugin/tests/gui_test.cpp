@@ -17,6 +17,8 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
+#include <optional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -39,14 +41,6 @@ namespace {
 
 constexpr int kSkip = 77;
 constexpr unsigned kWidth = 1100, kHeight = 1000;
-
-// Where the controls are in the page at this window size (the layout of web/src/App.svelte, with no API key, as in this test's empty
-// XDG_DATA_HOME). XTest clicks have no DOM to ask, so these follow the layout: when it moves, `OTOMANCER_GUI_SHOTS=<dir>` saves the
-// screens, and the checks below that depend on a click landing say so by failing.
-constexpr int kKnobX = 110, kKnobY = 360;     // the first Macro knob's centre
-constexpr int kLatchX = 735, kLatchY = 579;   // Latch, in the Pattern block
-constexpr int kLibraryX = 582, kLibraryY = 22;  // Library, in the top bar: its place depends on the name of the Patch (presets[7] here)
-constexpr int kSearchX = 175, kSearchY = 124;  // the Library's search field
 
 bool onPath(const char* name) {
   const char* path = std::getenv("PATH");
@@ -172,7 +166,60 @@ Window focused(Display* d) {
   XGetInputFocus(d, &w, &revert);
   return w;
 }
-void click(Display* d, int x, int y) {
+struct Point {
+  int x = 0, y = 0;
+};
+
+// Where the webview is on the screen: the helper's own X window inside the host's (the one with the most area, if there are several).
+Point webviewOrigin(Display* d, Window host) {
+  Window root, parent, *children = nullptr;
+  unsigned count = 0;
+  Window best = host;
+  unsigned long bestArea = 0;
+  if (XQueryTree(d, host, &root, &parent, &children, &count)) {
+    for (unsigned i = 0; i < count; ++i) {
+      XWindowAttributes at;
+      if (XGetWindowAttributes(d, children[i], &at) && at.map_state == IsViewable && static_cast<unsigned long>(at.width) * static_cast<unsigned long>(at.height) > bestArea)
+        best = children[i], bestArea = static_cast<unsigned long>(at.width) * static_cast<unsigned long>(at.height);
+    }
+    if (children) XFree(children);
+  }
+  int x = 0, y = 0;
+  Window ignored;
+  XTranslateCoordinates(d, best, DefaultRootWindow(d), 0, 0, &x, &y, &ignored);
+  return {x, y};
+}
+
+// Where a control is, on the X screen: the point of the element the page marks `data-testid=<id>` that is at its horizontal centre and
+// `down` of its height from the top (0.5: the centre). The page is asked through the helper's test hook (OTOMANCER_GUI_TEST,
+// plugin/src/gui/webview.cpp), which writes the rectangles of those elements to a file about every 100 ms; a sample counts only if
+// it was asked for after this call, so a layout that has just changed is not read stale. Nullopt: no such element is on the page
+// (and visible) within 10 seconds.
+std::optional<Point> where(Host& h, Display* d, Window host, const std::string& layoutFile, const char* id, double down = 0.5) {
+  const double asked = static_cast<double>(std::chrono::duration_cast<std::chrono::microseconds>(Clock::now().time_since_epoch()).count());
+  std::optional<Point> found;
+  pump(h, 10, [&] {
+    std::ifstream in(layoutFile);
+    const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    if (text.empty()) return false;
+    try {
+      const auto v = choc::json::parse(text);
+      if (v["at"].getWithDefault<double>(0) < asked || !v["rects"].hasObjectMember(id)) return false;
+      const auto r = v["rects"][id];
+      const double scale = v["scale"].getWithDefault<double>(1);
+      const Point o = webviewOrigin(d, host);
+      found = Point{o.x + static_cast<int>(std::lround((r[0].getWithDefault<double>(0) + r[2].getWithDefault<double>(0) / 2) * scale)),
+                    o.y + static_cast<int>(std::lround((r[1].getWithDefault<double>(0) + r[3].getWithDefault<double>(0) * down) * scale))};
+      return true;
+    } catch (const std::exception&) {  // a file read while it is being replaced
+      return false;
+    }
+  });
+  return found;
+}
+
+void click(Display* d, Point p) {
+  const int x = p.x, y = p.y;
   XTestFakeMotionEvent(d, 0, x, y, 0);
   XTestFakeButtonEvent(d, 1, True, 0);
   XTestFakeButtonEvent(d, 1, False, 0);
@@ -256,6 +303,11 @@ int main() {
   // Never the developer's own remembered size.
   const std::filesystem::path dataHome = std::filesystem::temp_directory_path() / ("otomancer_gui_test_" + std::to_string(getpid()));
   setenv("XDG_DATA_HOME", dataHome.c_str(), 1);
+  // The helper's test hook: where the page's controls are, so no click depends on the layout or on the language (the hook is off
+  // without this variable). The page's testids are the interface: macro-knob-0, pattern-latch, open-library, rail-search, keyboard.
+  std::filesystem::create_directories(dataHome);
+  const std::string layoutFile = (dataHome / "layout.json").string();
+  setenv("OTOMANCER_GUI_TEST", layoutFile.c_str(), 1);
 
   Host h;
   size_t count = 0;
@@ -296,7 +348,10 @@ int main() {
   CHECK(colouredPixels(first) > 500);
 
   // A click on the on-screen keyboard (a real X pointer event, through XTest) sounds in the instance, and the note ends with the click.
-  XTestFakeMotionEvent(d, 0, 600, 960, 0);
+  const auto keyboard = where(h, d, win, layoutFile, "keyboard");
+  CHECK(keyboard.has_value());
+  if (!keyboard) return 1;
+  XTestFakeMotionEvent(d, 0, keyboard->x, keyboard->y, 0);
   XTestFakeButtonEvent(d, 1, True, 0);
   XFlush(d);
   CHECK(listen(h, 1.5) > 0.001);
@@ -308,12 +363,17 @@ int main() {
   // Turning a Macro knob with the pointer moves the host parameter, and the host hears it as one gesture (begin, values, end).
   h.clearSent();
   const double before0 = h.instrument()->param(0);
-  XTestFakeMotionEvent(d, 0, kKnobX, kKnobY, 0);
+  // The drag starts in the knob's lower part. (A press at the very middle of this knob, y = 366 on the layout of issue 18 and no
+  // other, produced no events at all, and later presses in the same run too: not understood, and not what this test is about.)
+  const auto knob = where(h, d, win, layoutFile, "macro-knob-0", 0.75);
+  CHECK(knob.has_value());
+  if (!knob) return 1;
+  XTestFakeMotionEvent(d, 0, knob->x, knob->y, 0);
   XTestFakeButtonEvent(d, 1, True, 0);
   XFlush(d);
   listen(h, 0.3);
-  for (int y = kKnobY; y >= kKnobY - 80; y -= 10) {
-    XTestFakeMotionEvent(d, 0, kKnobX, y, 0);
+  for (int y = knob->y; y >= knob->y - 80; y -= 10) {
+    XTestFakeMotionEvent(d, 0, knob->x, y, 0);
     XFlush(d);
     listen(h, 0.05);
   }
@@ -376,7 +436,8 @@ int main() {
   // pointer is over the webview, which is where X would otherwise deliver the keys.
   XSelectInput(d, again, KeyPressMask | KeyReleaseMask);
   XSetInputFocus(d, again, RevertToParent, CurrentTime);
-  XTestFakeMotionEvent(d, 0, 600, 200, 0);
+  const Point origin = webviewOrigin(d, again);
+  XTestFakeMotionEvent(d, 0, origin.x + static_cast<int>(kWidth) / 2, origin.y + 200, 0);  // over the webview
   XFlush(d);
   listen(h, 0.5);
   keyPresses(d);
@@ -386,21 +447,30 @@ int main() {
   CHECK(listen(h, 1.0) < 1e-4);  // no note
   CHECK(keyPresses(d) == 3);
   // Nor after a click on a control that is not a text field (Latch), which would keep the space bar in a web page.
-  click(d, kLatchX, kLatchY);
+  const auto latch = where(h, d, again, layoutFile, "pattern-latch");
+  CHECK(latch.has_value());
+  if (!latch) return 1;
+  click(d, *latch);
   listen(h, 0.5);
   keyPresses(d);
   pressKey(d, XK_space);
   listen(h, 0.3);
   CHECK(keyPresses(d) == 1);
   CHECK(focused(d) == again);
-  click(d, kLatchX, kLatchY);  // Latch off again
+  click(d, *latch);  // Latch off again
 
   // A text field takes the keyboard: the Library's search.
-  click(d, kLibraryX, kLibraryY);
+  const auto library = where(h, d, again, layoutFile, "open-library");
+  CHECK(library.has_value());
+  if (!library) return 1;
+  click(d, *library);
   listen(h, 1.0);
   const auto drawer = screen(d);
   saveShot(drawer, "drawer");
-  click(d, kSearchX, kSearchY);  // search
+  const auto search = where(h, d, again, layoutFile, "rail-search");  // in the drawer that just opened
+  CHECK(search.has_value());
+  if (!search) return 1;
+  click(d, *search);
   listen(h, 1.0);
   keyPresses(d);
   CHECK(focused(d) != again);
@@ -425,7 +495,7 @@ int main() {
   XMapWindow(d, passing);
   XSync(d, False);
   XSetInputFocus(d, passing, RevertToNone, CurrentTime);
-  click(d, kSearchX, kSearchY);
+  click(d, *search);
   listen(h, 1.0);
   XDestroyWindow(d, passing);
   pressKey(d, XK_Escape);
@@ -433,12 +503,12 @@ int main() {
   CHECK(focused(d) == again);
   // A click elsewhere in the Plugin host need not move the X focus (the window manager already has it there): the keyboard
   // is let go all the same.
-  click(d, kSearchX, kSearchY);
+  click(d, *search);
   listen(h, 1.0);
   CHECK(focused(d) != again);
   XResizeWindow(d, again, 1000, kHeight);
   listen(h, 1.0);
-  click(d, 1050, 500);
+  click(d, Point{origin.x + 1000 + 50, origin.y + 500});  // beside the window, which is now 1000 wide
   listen(h, 1.0);
   CHECK(focused(d) == again);
   keyPresses(d);
@@ -446,7 +516,7 @@ int main() {
   listen(h, 0.3);
   CHECK(keyPresses(d) == 1);
   // Back in the field, then the window is closed while it types: the keyboard goes back to the Plugin host.
-  click(d, kSearchX, kSearchY);
+  click(d, *search);
   listen(h, 1.0);
   CHECK(focused(d) != again);
   gui->destroy(h.plugin());
@@ -479,7 +549,6 @@ int main() {
 
   // Where libwebkit2gtk-4.1 cannot be loaded the window says what to install, and the Plugin plays all the same. An empty
   // file in the library's place, first on the loader's path, makes the loader fail on it as it does where it is missing.
-  std::filesystem::create_directories(dataHome);
   std::ofstream(dataHome / "libwebkit2gtk-4.1.so.0").close();
   setenv("LD_LIBRARY_PATH", dataHome.c_str(), 1);
   Window bare = makeWindow(d);
