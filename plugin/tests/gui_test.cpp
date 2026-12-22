@@ -40,6 +40,14 @@ namespace {
 constexpr int kSkip = 77;
 constexpr unsigned kWidth = 1100, kHeight = 1000;
 
+// Where the controls are in the page at this window size (the layout of web/src/App.svelte, with no API key, as in this test's empty
+// XDG_DATA_HOME). XTest clicks have no DOM to ask, so these follow the layout: when it moves, `OTOMANCER_GUI_SHOTS=<dir>` saves the
+// screens, and the checks below that depend on a click landing say so by failing.
+constexpr int kKnobX = 110, kKnobY = 360;     // the first Macro knob's centre
+constexpr int kLatchX = 735, kLatchY = 579;   // Latch, in the Pattern block
+constexpr int kLibraryX = 582, kLibraryY = 22;  // Library, in the top bar: its place depends on the name of the Patch (presets[7] here)
+constexpr int kSearchX = 175, kSearchY = 124;  // the Library's search field
+
 bool onPath(const char* name) {
   const char* path = std::getenv("PATH");
   std::string dirs = path ? path : "";
@@ -300,12 +308,12 @@ int main() {
   // Turning a Macro knob with the pointer moves the host parameter, and the host hears it as one gesture (begin, values, end).
   h.clearSent();
   const double before0 = h.instrument()->param(0);
-  XTestFakeMotionEvent(d, 0, 110, 330, 0);
+  XTestFakeMotionEvent(d, 0, kKnobX, kKnobY, 0);
   XTestFakeButtonEvent(d, 1, True, 0);
   XFlush(d);
   listen(h, 0.3);
-  for (int y = 330; y >= 250; y -= 10) {
-    XTestFakeMotionEvent(d, 0, 110, y, 0);
+  for (int y = kKnobY; y >= kKnobY - 80; y -= 10) {
+    XTestFakeMotionEvent(d, 0, kKnobX, y, 0);
     XFlush(d);
     listen(h, 0.05);
   }
@@ -378,21 +386,21 @@ int main() {
   CHECK(listen(h, 1.0) < 1e-4);  // no note
   CHECK(keyPresses(d) == 3);
   // Nor after a click on a control that is not a text field (Latch), which would keep the space bar in a web page.
-  click(d, 463, 474);
+  click(d, kLatchX, kLatchY);
   listen(h, 0.5);
   keyPresses(d);
   pressKey(d, XK_space);
   listen(h, 0.3);
   CHECK(keyPresses(d) == 1);
   CHECK(focused(d) == again);
-  click(d, 463, 474);  // Latch off again
+  click(d, kLatchX, kLatchY);  // Latch off again
 
   // A text field takes the keyboard: the Library's search.
-  click(d, 440, 22);  // Library (its place depends on the name of the Patch: presets[7] here)
+  click(d, kLibraryX, kLibraryY);
   listen(h, 1.0);
   const auto drawer = screen(d);
   saveShot(drawer, "drawer");
-  click(d, 175, 124);  // search
+  click(d, kSearchX, kSearchY);  // search
   listen(h, 1.0);
   keyPresses(d);
   CHECK(focused(d) != again);
@@ -417,7 +425,7 @@ int main() {
   XMapWindow(d, passing);
   XSync(d, False);
   XSetInputFocus(d, passing, RevertToNone, CurrentTime);
-  click(d, 175, 124);
+  click(d, kSearchX, kSearchY);
   listen(h, 1.0);
   XDestroyWindow(d, passing);
   pressKey(d, XK_Escape);
@@ -425,7 +433,7 @@ int main() {
   CHECK(focused(d) == again);
   // A click elsewhere in the Plugin host need not move the X focus (the window manager already has it there): the keyboard
   // is let go all the same.
-  click(d, 175, 124);
+  click(d, kSearchX, kSearchY);
   listen(h, 1.0);
   CHECK(focused(d) != again);
   XResizeWindow(d, again, 1000, kHeight);
@@ -438,7 +446,7 @@ int main() {
   listen(h, 0.3);
   CHECK(keyPresses(d) == 1);
   // Back in the field, then the window is closed while it types: the keyboard goes back to the Plugin host.
-  click(d, 175, 124);
+  click(d, kSearchX, kSearchY);
   listen(h, 1.0);
   CHECK(focused(d) != again);
   gui->destroy(h.plugin());
