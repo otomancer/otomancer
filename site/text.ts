@@ -44,7 +44,7 @@ export const text = {
       { title: 'Plugin host parameters.', body: 'Macro 1 to 4, Morph position and Output volume, for automation.' },
       { title: 'Factory Patches.', body: 'All 25 appear in the Plugin host’s preset browser.' },
     ],
-    pluginStatus: 'Status: Linux first. macOS is experimental: CI builds it, nobody has tried it by hand. On Windows the Plugin builds, but its window does not exist yet. The Plugin has not been tried in a real Plugin host yet: the automated validators and tests pass, nothing more is claimed.',
+    pluginStatus: 'Status: Linux first. macOS is experimental: CI builds it, nobody has tried it by hand. On Windows the Plugin builds, but its window does not exist yet. On Linux the owner has tried the Plugin by hand in a Plugin host and found it working; the automated validators and tests pass too.',
     pluginInstall: 'Nothing is signed: macOS quarantines the download until you clear it, and Windows SmartScreen warns about it. The Linux window needs libwebkit2gtk-4.1 (on Debian and Ubuntu, the package libwebkit2gtk-4.1-0); without it the Plugin still plays. Downloads will be on the GitHub Releases page once the first Plugin release is tagged.',
     pluginPrivacy: 'Same promise as the web app: no server of ours, no account, no analytics. Generation calls go from the Plugin’s window straight to the provider you chose.',
     pluginMore: 'Install steps and details',
