@@ -2,7 +2,7 @@
 
 ## Unreleased — Reference image
 
-Not released: the release bar (the blind matching test, `docs/reference-image.md#release-bar`) has not been run, and the spike against the live providers has not been done.
+Not released: the release bar (the blind matching test, `docs/reference-image.md#release-bar`) failed (9 of 24, needs 12), and the spike has been run against OpenAI only.
 
 - **Reference image** (`docs/reference-image.md`): one image, with or without a Prompt, inspires a new sound in the web app and in the Plugin window (Linux). Attach it with the file picker, paste, or drag and drop (the Plugin window has the picker only). The page makes a reduced JPEG copy (long side 768 px, no metadata, GPS position included); the original file never leaves the device.
 - **Generation:** every Variation of an image request gets the image and returns an **Image reading** (on the card, in Provenance, in Library search, and in the text chain of a Refinement, which sends no image). Text-only requests and `contractVersion` are unchanged; image requests add `imageContractVersion`. Anthropic, OpenAI, Gemini and OpenAI-compatible adapters place the image. A model that refuses it gives the new `image_rejected` failure: no retry, no schema fallback, and a card that offers another model or the text alone.

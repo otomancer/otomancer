@@ -8,7 +8,10 @@
     "successVerdict": "pass",
     "retries": 0,
     "failures": {},
-    "score": null,
-    "verdict": "pending"
+    "score": {
+      "correct": 9,
+      "total": 24
+    },
+    "verdict": "fail"
   }
 }

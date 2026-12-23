@@ -10,5 +10,5 @@ Failures: none.
 
 ## Matching
 
-Matching score: pending (needs the listener: `pnpm eval:match prepare`, the listening page, `pnpm eval:match scores`).
-Verdict: pending
+Matching score: 9 of 24 (38 %), needs 12 of 24 (chance gives 25 %).
+Verdict: fail
