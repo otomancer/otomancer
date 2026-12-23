@@ -4,7 +4,7 @@
 // only. Wire format checked against the Messages API docs on 2026-12-19; not yet run with a real key.
 import { LlmError } from './adapter.ts';
 import type { Adapter, AdapterConfig, LlmEvent, LlmRequest, StopReason, StreamFetch, StreamResponse } from './adapter.ts';
-import { asNumber, asString, endpoint, isObject, parseBody, postEvents, retryAfter } from './http.ts';
+import { asNumber, asString, endpoint, isObject, parseBody, postEvents, refusesImage, retryAfter } from './http.ts';
 
 export const ANTHROPIC_BASE_URL = 'https://api.anthropic.com/v1';
 const ANTHROPIC_VERSION = '2026-10-21';
@@ -49,7 +49,11 @@ function bodyOf(request: LlmRequest): string {
         { role: 'user', content: e.user },
         { role: 'assistant', content: i === last ? marked(e.assistant) : e.assistant },
       ]),
-      { role: 'user', content: request.user },
+      {
+        role: 'user',
+        // The documented order: the image before the text.
+        content: request.image ? [{ type: 'image', source: { type: 'base64', media_type: request.image.mediaType, data: request.image.data } }, { type: 'text', text: request.user }] : request.user,
+      },
     ],
     output_config: {
       ...(request.unconstrained ? {} : { format: { type: 'json_schema', schema: translate(request.schema) } }),
@@ -75,13 +79,15 @@ function errorFromType(type: string, message: string, retryAfterMs?: number): Ll
   return new LlmError('network', message);
 }
 
-function errorFromStatus(status: number, text: string, headers: StreamResponse['headers']): LlmError {
+function errorFromStatus(status: number, text: string, headers: StreamResponse['headers'], hasImage: boolean): LlmError {
   const { type, message } = errorOf(parseBody(text));
   const said = `Anthropic answered HTTP ${status}${message ? `: ${message}` : ''}`;
   // An organization setting that blocks browser calls answers 401, but the key is not at fault.
   if (message.startsWith('CORS requests are not allowed')) return new LlmError('network', said);
   if (status === 401 || status === 403) return errorFromType('authentication_error', said);
   if (status === 429) return errorFromType('rate_limit_error', said, retryAfter(headers.get('retry-after')));
+  // An image refusal is tried first: it often looks like a rejected schema, and that would mark the model for good.
+  if (status === 400 && hasImage && refusesImage(message)) return new LlmError('image_rejected', said);
   // Narrow on purpose: this switches the model to unconstrained mode for good, and 400 covers much else.
   if (status === 400 && /schema|output_config\.format/i.test(message)) return new LlmError('schema_rejected', message);
   return errorFromType(type, said);
@@ -92,7 +98,7 @@ export function createAnthropicAdapter(config: AdapterConfig, fetchFn: StreamFet
   return {
     shape: 'fixed',
     // Constrained output: the docs list JSON outputs as available on every model.
-    capabilities: { rangesEnforced: false, images: false, caching: 'markers', effortField: 'output_config.effort', constrainedOutput: () => true },
+    capabilities: { rangesEnforced: false, images: true, caching: 'markers', effortField: 'output_config.effort', constrainedOutput: () => true },
     async *generate(request, signal): AsyncGenerator<LlmEvent> {
       const headers: Record<string, string> = {
         'content-type': 'application/json',
@@ -104,7 +110,7 @@ export function createAnthropicAdapter(config: AdapterConfig, fetchFn: StreamFet
       // The three token counts arrive with `message_start`; `message_delta` has the cumulative output count.
       let usage: Record<string, unknown> = {};
       let stop: unknown;
-      for await (const event of postEvents({ provider: 'Anthropic', fetchFn, url, headers, body: bodyOf(request), signal, errorFromStatus })) {
+      for await (const event of postEvents({ provider: 'Anthropic', fetchFn, url, headers, body: bodyOf(request), signal, errorFromStatus: (status, text, h) => errorFromStatus(status, text, h, request.image !== undefined) })) {
         switch (event.type) {
           case 'message_start':
             if (isObject(event.message) && isObject(event.message.usage)) usage = event.message.usage;

@@ -23,14 +23,14 @@ const textStream = streamOf(JSON.stringify(glassRain));
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
 
 /** Stands in for OpenAI: records the bodies, answers with `statuses[i]` (200 when none are left). */
-async function provider(page: Page, statuses: number[] = []) {
+async function provider(page: Page, statuses: number[] = [], errorBody = '{"error":{"message":"no"}}') {
   const bodies: string[] = [];
   await page.addInitScript((key) => localStorage.setItem('otomancer.keys', JSON.stringify({ version: 1, keys: { openai: key } })), KEY);
   await page.route('https://api.openai.com/**', async (route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     bodies.push(route.request().postData() ?? '');
     const status = statuses[bodies.length - 1] ?? 200;
-    if (status !== 200) return route.fulfill({ status, headers: { ...cors, 'content-type': 'application/json' }, body: '{"error":{"message":"no"}}' });
+    if (status !== 200) return route.fulfill({ status, headers: { ...cors, 'content-type': 'application/json' }, body: errorBody });
     return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream' }, body: bodies.at(-1)!.includes('"input_image"') ? imageStream : textStream });
   });
   return bodies;
@@ -269,12 +269,48 @@ test('Settings names the attached image in the key disclosure and in what each r
   await expect(page.getByTestId('privacy-section')).toContainText('a reduced copy of it, without metadata');
 });
 
-test('a provider whose adapter takes no image does not offer one yet', async ({ page }) => {
+test('every provider offers an image', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('otomancer.keys', JSON.stringify({ version: 1, keys: { anthropic: 'sk-ant-e2e-1' } }));
     localStorage.setItem('otomancer.settings', JSON.stringify({ version: 1, provider: 'anthropic' }));
   });
   await page.goto('/');
-  await expect(page.getByTestId('image-unsupported')).toBeVisible();
-  await expect(page.getByTestId('image-attach')).toBeDisabled();
+  await expect(page.getByTestId('image-unsupported')).toHaveCount(0);
+  await expect(page.getByTestId('image-attach')).toBeEnabled();
+});
+
+// The wording is from forum reports (docs/reference-image.md, findings), not measured.
+const REFUSED = '{"error":{"message":"Invalid content type. image_url is only supported by certain models.","type":"invalid_request_error"}}';
+
+test('a model that takes no image: one request, no retry, no fallback, a way out; the text alone generates when there is a Prompt', async ({ page }) => {
+  const bodies = await provider(page, [400], REFUSED);
+  await page.goto('/');
+  await attach(page, { name: 'a.jpg', mimeType: 'image/jpeg', buffer: await makeJpeg(page, 320, 240) });
+  await page.getByTestId('prompt-composer').fill('glassy rain');
+  await page.getByTestId('generate').click();
+  const failed = page.getByTestId('variation-failed');
+  await expect(failed).toBeVisible({ timeout: 15_000 });
+  await expect(failed).toHaveAttribute('data-failure', 'image_rejected');
+  await expect(failed).toContainText('This model does not accept images.');
+  await expect(page.getByTestId('image-change-model')).toBeVisible();
+  // No automatic retry and no unconstrained fallback.
+  await page.waitForTimeout(1500);
+  expect(bodies).toHaveLength(1);
+  expect(await page.evaluate(() => localStorage.getItem('otomancer.settings') ?? '')).not.toContain('unconstrainedModels');
+  await page.getByTestId('image-text-only').click();
+  await expect(page.getByTestId('card-name')).toHaveText('Glass Rain', { timeout: 15_000 });
+  expect(bodies).toHaveLength(2);
+  const sent = JSON.parse(bodies[1]!);
+  expect(sent.input.at(-1).content).toContain('glassy rain');
+  expect(JSON.stringify(sent)).not.toContain('input_image');
+});
+
+test('a refused image with no Prompt offers a change of model but no text-only generation', async ({ page }) => {
+  await provider(page, [400], REFUSED);
+  await page.goto('/');
+  await attach(page, { name: 'a.jpg', mimeType: 'image/jpeg', buffer: await makeJpeg(page, 320, 240) });
+  await page.getByTestId('generate').click();
+  await expect(page.getByTestId('variation-failed')).toHaveAttribute('data-failure', 'image_rejected', { timeout: 15_000 });
+  await expect(page.getByTestId('image-change-model')).toBeVisible();
+  await expect(page.getByTestId('image-text-only')).toHaveCount(0);
 });

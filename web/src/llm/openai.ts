@@ -4,7 +4,7 @@
 // the structured-output spike measured. The key goes in a header only.
 import { LlmError, NO_USAGE } from './adapter.ts';
 import type { Adapter, AdapterConfig, LlmEvent, LlmRequest, StopReason, StreamFetch, Usage } from './adapter.ts';
-import { asNumber, asString, endpoint, isObject, parseBody, postEvents, retryAfter } from './http.ts';
+import { asNumber, asString, endpoint, isObject, parseBody, postEvents, refusesImage, retryAfter } from './http.ts';
 
 export const OPENAI_BASE_URL = 'https://api.openai.com/v1';
 
@@ -43,13 +43,14 @@ function bodyOf(request: LlmRequest): string {
   });
 }
 
-function errorFromStatus(status: number, text: string, headers: { get(n: string): string | null }): LlmError {
+function errorFromStatus(status: number, text: string, headers: { get(n: string): string | null }, hasImage: boolean): LlmError {
   if (status === 401 || status === 403) return new LlmError('auth', `OpenAI rejected the key (HTTP ${status})`);
   if (status === 429) return new LlmError('rate_limit', 'OpenAI rate limit', retryAfter(headers.get('retry-after')));
   const body = parseBody(text);
   const error = isObject(body) && isObject(body.error) ? body.error : {};
   const message = asString(error.message);
   const param = asString(error.param);
+  if (status === 400 && hasImage && refusesImage(message)) return new LlmError('image_rejected', message || 'OpenAI does not accept the image');
   if (status === 400 && (/schema/i.test(message) || param.includes('schema') || param.includes('text.format'))) {
     return new LlmError('schema_rejected', message || 'OpenAI rejected the schema');
   }
@@ -74,7 +75,7 @@ export function createOpenAiAdapter(config: AdapterConfig, fetchFn: StreamFetch)
       const headers: Record<string, string> = { 'content-type': 'application/json' };
       if (config.apiKey) headers.authorization = `Bearer ${config.apiKey}`;
       let refused = false;
-      const post = { provider: 'OpenAI', fetchFn, url, headers, body: bodyOf(request), signal, errorFromStatus };
+      const post = { provider: 'OpenAI', fetchFn, url, headers, body: bodyOf(request), signal, errorFromStatus: (status: number, text: string, h: { get(n: string): string | null }) => errorFromStatus(status, text, h, request.image !== undefined) };
       for await (const event of postEvents(post)) {
         switch (event.type) {
           case 'response.output_item.added':

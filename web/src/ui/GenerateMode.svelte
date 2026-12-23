@@ -144,7 +144,7 @@
       <p class="placeholder">{t(m.thread_placeholder)}</p>
     {/if}
     {#each thread.turns as turn (turn.id)}
-      <ThreadTurn {turn} {onsettings} onselect={(i) => onselectvariation(turn.id, i)} onretry={(i) => onretryvariation(turn.id, i)} />
+      <ThreadTurn {turn} {onsettings} onselect={(i) => onselectvariation(turn.id, i)} onretry={(i) => onretryvariation(turn.id, i)} ontextonly={() => ongenerate(turn.text, turn.variations.length)} />
     {/each}
     <Composer bind:draft bind:image {imageTarget} running={thread.running} off={generationOff} {refineName} morph={morph.engaged} {ongenerate} {onrefine} oncancel={oncancelgeneration} onaddkey={onsettings} />
   </section>

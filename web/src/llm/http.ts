@@ -74,3 +74,11 @@ export async function* postEvents(post: StreamedPost): AsyncGenerator<Record<str
     throw new LlmError('network', `The stream from ${provider} broke off`);
   }
 }
+
+/**
+ * Whether a provider's error text is about the image of the request. Wordings are from the documentation findings
+ * (docs/reference-image.md), not measured: the match is on the image words, and an adapter tries it before any schema
+ * match, only for a request that carried an image. A false match costs one failure card that offers a way out; a miss
+ * would be taken for a rejected schema and mark the model as unconstrained for good.
+ */
+export const refusesImage = (message: string): boolean => /image|vision|multimodal|mmproj/i.test(message);

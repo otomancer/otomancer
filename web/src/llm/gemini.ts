@@ -5,17 +5,19 @@
 // Wire format checked against the Interactions API docs on 2026-12-19; not yet run with a real key.
 import { LlmError, NO_USAGE } from './adapter.ts';
 import type { Adapter, AdapterConfig, LlmEvent, LlmRequest, StreamFetch, StreamResponse, Usage } from './adapter.ts';
-import { asNumber, asString, endpoint, isObject, parseBody, postEvents, retryAfter } from './http.ts';
+import { asNumber, asString, endpoint, isObject, parseBody, postEvents, refusesImage, retryAfter } from './http.ts';
 
 export const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 
 const step = (type: 'user_input' | 'model_output', text: string) => ({ type, content: [{ type: 'text', text }] });
+// The block is documented; its place in the `content` of a `user_input` step is inferred, to be confirmed by the spike.
+const imageStep = (text: string, image: NonNullable<LlmRequest['image']>) => ({ type: 'user_input', content: [{ type: 'image', data: image.data, mime_type: image.mediaType }, { type: 'text', text }] });
 
 function bodyOf(request: LlmRequest): string {
   return JSON.stringify({
     model: request.model,
     system_instruction: request.system,
-    input: [...request.examples.flatMap((e) => [step('user_input', e.user), step('model_output', e.assistant)]), step('user_input', request.user)],
+    input: [...request.examples.flatMap((e) => [step('user_input', e.user), step('model_output', e.assistant)]), request.image ? imageStep(request.user, request.image) : step('user_input', request.user)],
     response_format: { type: 'text', mime_type: 'application/json', ...(request.unconstrained ? {} : { schema: request.schema }) },
     generation_config: { max_output_tokens: request.maxOutputTokens, thinking_level: request.effort },
     store: false,
@@ -68,7 +70,7 @@ function retryDelay(details: GeminiError['details']): number | undefined {
   return seconds ? Number(seconds[1]) * 1000 : undefined;
 }
 
-function errorFromStatus(status: number, text: string, headers: StreamResponse['headers']): LlmError {
+function errorFromStatus(status: number, text: string, headers: StreamResponse['headers'], hasImage: boolean): LlmError {
   const error = errorOf(parseBody(text));
   const said = `Gemini answered HTTP ${status}${error.message ? `: ${error.message}` : ''}`;
   // An invalid key answers 400, not 401.
@@ -77,6 +79,8 @@ function errorFromStatus(status: number, text: string, headers: StreamResponse['
   if (status === 504) return new LlmError('timeout', said);
   // A schema the model cannot serve is a 400 INVALID_ARGUMENT. Narrow on purpose (not the generic "invalid argument"):
   // this switches the model to unconstrained mode for good.
+  // An image refusal is tried first, before the schema match, which would mark the model for good.
+  if (status === 400 && hasImage && refusesImage(error.message)) return new LlmError('image_rejected', error.message);
   const invalid = error.status === 'INVALID_ARGUMENT' || error.code === 'invalid_request';
   if (status === 400 && invalid && /schema|too complex|too many states/i.test(error.message)) {
     return new LlmError('schema_rejected', error.message);
@@ -89,7 +93,7 @@ export function createGeminiAdapter(config: AdapterConfig, fetchFn: StreamFetch)
   return {
     shape: 'arrays',
     // No per-model list to go by for constrained output: a rejection switches the model (the fallback).
-    capabilities: { rangesEnforced: true, images: false, caching: 'automatic', effortField: 'generation_config.thinking_level', constrainedOutput: () => true },
+    capabilities: { rangesEnforced: true, images: true, caching: 'automatic', effortField: 'generation_config.thinking_level', constrainedOutput: () => true },
     async *generate(request, signal): AsyncGenerator<LlmEvent> {
       const headers: Record<string, string> = { 'content-type': 'application/json' };
       if (config.apiKey) headers['x-goog-api-key'] = config.apiKey;
@@ -98,7 +102,7 @@ export function createGeminiAdapter(config: AdapterConfig, fetchFn: StreamFetch)
       let blocked = false;
       const statusError = (status: number, text: string, responseHeaders: StreamResponse['headers']): LlmError => {
         blocked = status === 400 && BLOCKED.has(errorOf(parseBody(text)).code);
-        return errorFromStatus(status, text, responseHeaders);
+        return errorFromStatus(status, text, responseHeaders, request.image !== undefined);
       };
       const events = postEvents({ provider: 'Gemini', fetchFn, url, headers, body: bodyOf(request), signal, errorFromStatus: statusError });
       try {

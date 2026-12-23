@@ -146,3 +146,27 @@ test('an image goes in the final user message as input_text and input_image with
   assert.equal(input.slice(0, -1).every((m: { content: unknown }) => typeof m.content === 'string'), true);
   assert.equal(adapter.capabilities.images, true);
 });
+
+const withImage: LlmRequest = { ...request, image: { mediaType: 'image/jpeg', data: 'QUJD' } };
+
+test('image: the final user message carries the text and the image, also in unconstrained mode', async () => {
+  for (const unconstrained of [false, true]) {
+    const { fetchFn, calls } = respond(200, sse(completed()));
+    await collect(createOpenAiAdapter({ baseUrl: 'u', apiKey: KEY }, fetchFn), { ...withImage, unconstrained });
+    const body = JSON.parse(calls[0]!.body);
+    assert.deepEqual(body.input.at(-1), { role: 'user', content: [{ type: 'input_text', text: 'Prompt: a pad' }, { type: 'input_image', image_url: 'data:image/jpeg;base64,QUJD' }] });
+    assert.equal(body.text.format.type, unconstrained ? 'json_object' : 'json_schema');
+  }
+});
+
+// The wording is from forum reports, not measured (docs/reference-image.md, findings); the spike is unrun.
+test('image: a 400 about image input is image_rejected, not a rejected schema, and only when the request has an image', async () => {
+  const body = '{"error":{"message":"Invalid content type. image_url is only supported by certain models.","type":"invalid_request_error"}}';
+  const refused = await failure(createOpenAiAdapter({ baseUrl: 'u', apiKey: KEY }, respond(400, body).fetchFn), withImage);
+  assert.equal(refused.kind, 'image_rejected');
+  // An image refusal that mentions the schema parameter is still an image refusal: tried first.
+  const both = '{"error":{"message":"This model does not support image inputs with text.format schema","param":"text.format"}}';
+  assert.equal((await failure(createOpenAiAdapter({ baseUrl: 'u', apiKey: KEY }, respond(400, both).fetchFn), withImage)).kind, 'image_rejected');
+  assert.equal((await failure(createOpenAiAdapter({ baseUrl: 'u', apiKey: KEY }, respond(400, body).fetchFn), request)).kind, 'network');
+  assert.equal((await failure(createOpenAiAdapter({ baseUrl: 'u', apiKey: KEY }, respond(400, '{"error":{"message":"Invalid schema for response_format","param":"text.format.schema"}}').fetchFn), withImage)).kind, 'schema_rejected');
+});

@@ -186,3 +186,45 @@ test('only the provider\'s own words are kept apart to be shown; the app\'s are 
   const down = createCompatibleAdapter({ baseUrl: OLLAMA }, 'ollama', async () => Promise.reject(new TypeError('Failed to fetch')));
   assert.equal((await failure(down, request)).providerText, undefined);
 });
+
+const withImage: LlmRequest = { ...request, image: { mediaType: 'image/jpeg', data: 'QUJD' } };
+
+test('image: the final user message carries the text and an image_url data URL, also in unconstrained mode', async () => {
+  for (const [preset, baseUrl] of [['openrouter', OPENROUTER], ['ollama', OLLAMA]] as const) {
+    for (const unconstrained of [false, true]) {
+      const { fetchFn, calls } = respond(200, sse(stopped));
+      await run(preset, baseUrl, fetchFn, { ...withImage, unconstrained });
+      const body = JSON.parse(calls[0]!.body);
+      assert.deepEqual(body.messages.at(-1), { role: 'user', content: [{ type: 'text', text: 'Prompt: a pad' }, { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,QUJD' } }] });
+      assert.equal(body.response_format?.type === 'json_schema', !unconstrained);
+    }
+  }
+});
+
+// Wordings from the documentation findings (secondary sources for OpenRouter), not measured.
+test('image: a refusal is image_rejected and never schema_rejected, also for OpenRouter\'s 404 and 503 "no endpoints"', async () => {
+  const cases = [
+    ['openrouter', OPENROUTER, 404, { error: { message: 'No endpoints found that support image input' } }],
+    ['openrouter', OPENROUTER, 503, { error: { message: 'No endpoints found that support image input' } }],
+    ['openrouter', OPENROUTER, 400, { error: { code: 400, message: 'unsupported_image_format', metadata: {} } }],
+    ['ollama', OLLAMA, 500, { error: 'this model is missing data required for image input' }],
+    ['custom', OLLAMA, 400, { error: { message: 'image input is not supported - hint: provide the mmproj file' } }],
+  ] as const;
+  for (const [preset, baseUrl, status, body] of cases) {
+    for (const unconstrained of [false, true]) {
+      const { fetchFn, calls } = respond(status, JSON.stringify(body));
+      const error = await failure(createCompatibleAdapter({ baseUrl, apiKey: KEY }, preset, fetchFn), { ...withImage, unconstrained });
+      assert.equal(error.kind, 'image_rejected', `${status} ${JSON.stringify(body)}`);
+      // Not the "ask again without reasoning" path: the second request would be the same image refusal.
+      assert.equal(calls.length, 1);
+    }
+  }
+  // The same words without an image in the request are what they were before.
+  const { fetchFn } = respond(404, JSON.stringify({ error: { message: 'No endpoints found that support image input' } }));
+  assert.equal((await failure(createCompatibleAdapter({ baseUrl: OPENROUTER }, 'openrouter', fetchFn), request)).kind, 'schema_rejected');
+});
+
+test('image: the routing 404 that does not name the image stays a rejected schema', async () => {
+  const { fetchFn } = respond(404, JSON.stringify({ error: { message: 'No endpoints found that can handle the requested parameters.' } }));
+  assert.equal((await failure(createCompatibleAdapter({ baseUrl: OPENROUTER }, 'openrouter', fetchFn), withImage)).kind, 'schema_rejected');
+});

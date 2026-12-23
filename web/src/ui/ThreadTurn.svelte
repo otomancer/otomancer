@@ -15,12 +15,15 @@
     onsettings,
     onselect,
     onretry,
+    ontextonly,
     pads = false,
   }: {
     turn: Turn;
     onsettings: () => void;
     onselect: (index: number) => void;
     onretry: (index?: number) => void;
+    /** Generates again from the Prompt alone, as a new turn: offered when a model refuses the image. */
+    ontextonly?: () => void;
     /** Perform mode: the Variations as compact pads A-D. */
     pads?: boolean;
   } = $props();
@@ -40,6 +43,7 @@
     rate_limit: m.failure_rate_limit,
     network: m.failure_network,
     schema_rejected: m.failure_schema_rejected,
+    image_rejected: m.failure_image_rejected,
     timeout: m.failure_timeout,
   };
   const MODES: Record<string, () => string> = { off: m.pattern_mode_off, arp: m.pattern_mode_arp, sequence: m.pattern_mode_sequence, drone: m.pattern_mode_drone };
@@ -113,6 +117,10 @@
           {#if v.failure === 'network' && turn.local}
             <p data-testid="local-failure">{t(m.failure_local_help)}</p>
             <button type="button" onclick={onsettings}>{t(m.failure_open_settings)}</button>
+          {/if}
+          {#if v.failure === 'image_rejected'}
+            <button type="button" data-testid="image-change-model" onclick={onsettings}>{t(m.failure_change_model)}</button>
+            {#if turn.text !== '' && ontextonly}<button type="button" data-testid="image-text-only" disabled={turn.status === 'running'} onclick={ontextonly}>{t(m.failure_text_only)}</button>{/if}
           {/if}
           {#if v.failure === 'auth'}
             <button type="button" onclick={onsettings}>{t(m.failure_open_settings)}</button>

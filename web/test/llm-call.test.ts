@@ -119,3 +119,14 @@ test('onAttempt sees every attempt, the retried one included', async () => {
   await result;
   assert.deepEqual(seen, ['network', true]);
 });
+
+test('a refused image is final: no retry, no schema fallback, nothing to remember about the model', async () => {
+  let fellBack = 0;
+  const { adapter, result } = run([[{ error: 'image_rejected' }], ok], { onFallback: () => void fellBack++ });
+  const r = await result;
+  assert.equal((r as { failure: string }).failure, 'image_rejected');
+  assert.equal(r.retries, 0);
+  assert.equal(fellBack, 0);
+  assert.equal(r.unconstrained, false);
+  assert.equal(adapter.requests.length, 1);
+});

@@ -146,3 +146,24 @@ test('errors inside the stream are typed; a stream that ends early and a thrown 
   assert.equal(e.kind, 'network');
   assert.equal(e.message.includes(KEY), false);
 });
+
+const withImage: LlmRequest = { ...request, image: { mediaType: 'image/jpeg', data: 'QUJD' } };
+
+test('image: the last user_input step carries the image block and the text, also in unconstrained mode', async () => {
+  for (const unconstrained of [false, true]) {
+    const { fetchFn, calls } = respond(200, sse(completed()));
+    await collect(adapter(fetchFn), { ...withImage, unconstrained });
+    const body = JSON.parse(calls[0]!.body);
+    // The place of the block inside `content` is inferred from the documentation, to be confirmed by the spike.
+    assert.deepEqual(body.input.at(-1), { type: 'user_input', content: [{ type: 'image', data: 'QUJD', mime_type: 'image/jpeg' }, { type: 'text', text: 'Prompt: a pad' }] });
+    assert.equal('schema' in body.response_format, !unconstrained);
+  }
+});
+
+test('image: a 400 about the image is image_rejected, tried before the schema match, and only when the request has an image', async () => {
+  const refuse = (r: LlmRequest, message: string) => failure(adapter(respond(400, JSON.stringify(rpc(400, 'INVALID_ARGUMENT', message))).fetchFn), r);
+  assert.equal((await refuse(withImage, 'Image input modality is not enabled for models/x')).kind, 'image_rejected');
+  assert.equal((await refuse(withImage, 'The schema cannot be used with image input')).kind, 'image_rejected');
+  assert.equal((await refuse(request, 'Image input modality is not enabled for models/x')).kind, 'network');
+  assert.equal((await refuse(withImage, 'The specified schema produces a constraint that has too many states for serving.')).kind, 'schema_rejected');
+});

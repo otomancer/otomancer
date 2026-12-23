@@ -215,3 +215,24 @@ test('a thrown fetch is a network error without the key; an abort stays an Abort
   controller.abort();
   assert.equal((await pending).name, 'AbortError');
 });
+
+const withImage: LlmRequest = { ...request, image: { mediaType: 'image/jpeg', data: 'QUJD' } };
+
+test('image: the final user message carries the image block, then the text, also in unconstrained mode', async () => {
+  for (const unconstrained of [false, true]) {
+    const { fetchFn, calls } = respond(200, sse(start, ...end()));
+    await collect(adapter(fetchFn), { ...withImage, unconstrained });
+    const body = JSON.parse(calls[0]!.body);
+    assert.deepEqual(body.messages.at(-1), { role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'QUJD' } }, { type: 'text', text: 'Prompt: a pad' }] });
+    assert.equal(body.output_config.format === undefined, unconstrained);
+  }
+});
+
+// No documented text for a refusal: the match is on the image words, not measured (docs/reference-image.md, findings).
+test('image: a 400 about the image is image_rejected, tried before the schema match, and only when the request has an image', async () => {
+  const refuse = (r: LlmRequest, message: string) => failure(adapter(respond(400, errorBody('invalid_request_error', message)).fetchFn), r);
+  assert.equal((await refuse(withImage, 'This model does not support image input.')).kind, 'image_rejected');
+  assert.equal((await refuse(withImage, 'messages.0.content.0.image: schema of the image block is wrong')).kind, 'image_rejected');
+  assert.equal((await refuse(request, 'This model does not support image input.')).kind, 'network');
+  assert.equal((await refuse(withImage, 'Schema is too complex for compilation.')).kind, 'schema_rejected');
+});

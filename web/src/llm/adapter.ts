@@ -52,8 +52,12 @@ export type LlmEvent =
   | { readonly type: 'activity' }
   | { readonly type: 'done'; readonly stopReason: StopReason; readonly usage: Usage };
 
-/** `network` includes CORS and every other failure that is not one of the classes above it. */
-export type LlmErrorKind = 'auth' | 'rate_limit' | 'network' | 'schema_rejected' | 'timeout';
+/**
+ * `image_rejected`: the model does not take the Reference image. It is never a rejected schema (no fallback, nothing
+ * remembered about the model) and is not retried. `network` includes CORS and every other failure that is not one of
+ * the classes above it.
+ */
+export type LlmErrorKind = 'auth' | 'rate_limit' | 'network' | 'schema_rejected' | 'image_rejected' | 'timeout';
 
 export class LlmError extends Error {
   readonly kind: LlmErrorKind;

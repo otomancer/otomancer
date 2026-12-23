@@ -8,7 +8,7 @@
 //   format at all, which for OpenRouter also lets a model without structured output be routed.
 import { LlmError, NO_USAGE } from './adapter.ts';
 import type { Adapter, AdapterConfig, LlmEvent, LlmRequest, StopReason, StreamFetch, Usage } from './adapter.ts';
-import { asNumber, asString, endpoint, isObject, parseBody, postEvents, retryAfter } from './http.ts';
+import { asNumber, asString, endpoint, isObject, parseBody, postEvents, refusesImage, retryAfter } from './http.ts';
 import { PRESETS, loopbackInit } from '../providers/endpoints.ts';
 import type { PresetId } from '../providers/endpoints.ts';
 
@@ -30,7 +30,15 @@ function bodyOf(preset: PresetId, request: LlmRequest, reasoning: boolean): stri
         { role: 'user', content: e.user },
         { role: 'assistant', content: e.assistant },
       ]),
-      { role: 'user', content: request.user },
+      {
+        role: 'user',
+        content: request.image
+          ? [
+              { type: 'text', text: request.user },
+              { type: 'image_url', image_url: { url: `data:${request.image.mediaType};base64,${request.image.data}` } },
+            ]
+          : request.user,
+      },
     ],
     max_tokens: request.maxOutputTokens,
     stream: true,
@@ -64,10 +72,13 @@ export function createCompatibleAdapter(config: AdapterConfig, preset: PresetId,
 
   /** `unroutable` marks OpenRouter's "no endpoints", which a request with fewer parameters may avoid. */
   const unroutable = new WeakSet<LlmError>();
-  function errorFromStatus(status: number, text: string, headers: { get(n: string): string | null }): LlmError {
+  function errorFromStatus(status: number, text: string, headers: { get(n: string): string | null }, hasImage: boolean): LlmError {
     const { message, moderated } = errorBody(text);
     if (status === 401 || (status === 403 && !moderated)) return new LlmError('auth', `${provider} rejected the key (HTTP ${status})`);
     if (status === 429) return new LlmError('rate_limit', `${provider} rate limit`, retryAfter(headers.get('retry-after')));
+    // An image refusal is tried first: OpenRouter's 404/503 "no endpoints found that support image input" would be
+    // taken for a rejected schema, and a local server's refusal may be any 4xx or 500.
+    if (hasImage && [400, 404, 415, 422, 500, 503].includes(status) && refusesImage(message)) return new LlmError('image_rejected', message, undefined, message);
     if (routes && (status === 404 || status === 503) && UNROUTABLE.test(message)) {
       // A 503 may as well be an outage of the model's providers.
       const error = new LlmError('schema_rejected', message, undefined, undefined, status === 503);
@@ -90,7 +101,7 @@ export function createCompatibleAdapter(config: AdapterConfig, preset: PresetId,
   async function* attempt(request: LlmRequest, reasoning: boolean, signal: AbortSignal): AsyncGenerator<LlmEvent> {
     const headers: Record<string, string> = { 'content-type': 'application/json' };
     if (config.apiKey) headers.authorization = `Bearer ${config.apiKey}`;
-    const post = { provider, fetchFn, url, headers, body: bodyOf(preset, request, reasoning), signal, errorFromStatus, ...loopbackInit(url) };
+    const post = { provider, fetchFn, url, headers, body: bodyOf(preset, request, reasoning), signal, errorFromStatus: (status: number, text: string, h: { get(n: string): string | null }) => errorFromStatus(status, text, h, request.image !== undefined), ...loopbackInit(url) };
     let finish = '';
     let refused = false;
     let usage = NO_USAGE;
@@ -114,7 +125,7 @@ export function createCompatibleAdapter(config: AdapterConfig, preset: PresetId,
 
   return {
     shape: 'fixed',
-    capabilities: { rangesEnforced: false, images: false, caching: 'automatic', effortField: routes ? 'reasoning.effort' : 'none', constrainedOutput: () => true },
+    capabilities: { rangesEnforced: false, images: true, caching: 'automatic', effortField: routes ? 'reasoning.effort' : 'none', constrainedOutput: () => true },
     async *generate(request, signal) {
       try {
         yield* attempt(request, true, signal);
