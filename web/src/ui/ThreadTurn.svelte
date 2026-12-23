@@ -55,6 +55,27 @@
     space: m.direction_space,
     register: m.direction_register,
   };
+  /** Draws the Generation's thumbnail on a canvas: an `<img>` would need `img-src data:` in the CSP. */
+  function drawThumbnail(node: HTMLCanvasElement, base64: string) {
+    let current = 0;
+    const draw = async (data: string) => {
+      const mine = ++current;
+      try {
+        const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+        const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }));
+        if (mine === current) {
+          node.width = bitmap.width;
+          node.height = bitmap.height;
+          node.getContext('2d')?.drawImage(bitmap, 0, 0);
+        }
+        bitmap.close();
+      } catch {
+        // a thumbnail that cannot be decoded is simply not shown
+      }
+    };
+    void draw(base64);
+    return { update: (data: string) => void draw(data) };
+  }
   const directionLabel = (id: string): string => (DIRECTION_LABELS[id] ? t(DIRECTION_LABELS[id]!) : id);
   /** The card whose Explanation and report are shown: the current one, else the first finished one. */
   const shown = $derived<VariationView | undefined>(turn.variations[turn.selected ?? -1] ?? turn.variations.find((v) => v.status === 'ok'));
@@ -82,6 +103,7 @@
       {#if turn.kind === 'refinement'}{t(turn.target === 'b' ? m.turn_refine_b : m.turn_refine, { name: turn.sourceName ?? '' })}{:else}{turn.target === 'b' ? t(m.turn_generate_b) : t(m.turn_new_sound)}{/if}
     </span>
     <span data-testid="turn-text">{turn.text !== '' ? turn.text : turn.image ? t(m.thread_image_only) : ''}</span>
+    {#if turn.thumbnail}<span class="reference" role="img" aria-label={t(m.image_alt)} data-testid="turn-thumbnail"><canvas use:drawThumbnail={turn.thumbnail}></canvas></span>{/if}
   </p>
   {#snippet letter(i: number)}
     {#if pads}<span class="letter" data-testid="pad-letter">{'ABCD'[i]}</span>{/if}
@@ -268,6 +290,13 @@
     margin: 0.2rem 0 0;
     font-size: 0.85rem;
     color: #9aa1b2;
+  }
+  .reference canvas {
+    display: block;
+    max-width: 96px;
+    max-height: 96px;
+    margin-top: 0.3rem;
+    border-radius: 4px;
   }
   .reading {
     margin: 0.2rem 0;

@@ -74,6 +74,7 @@ const parentOf = (s: MorphSource): ParentProvenance => ({
   ...(s.provenance.prompt ? { prompt: s.provenance.prompt } : {}),
   ...(s.provenance.refinements && s.provenance.refinements.length > 0 ? { refinements: s.provenance.refinements } : {}),
   ...(s.provenance.explanation ? { explanation: s.provenance.explanation } : {}),
+  ...(s.provenance.imageReading ? { imageReading: s.provenance.imageReading } : {}),
 });
 
 /** A side of a Morph known only by its Patch (a restored Morph): labelled by the Patch's name, with no Library id or Provenance. */

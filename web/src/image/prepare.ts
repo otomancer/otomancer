@@ -6,6 +6,8 @@
 
 export const MAX_LONG_SIDE = 768;
 export const JPEG_QUALITY = 0.85;
+/** The thumbnail kept in the Generation record. */
+export const THUMBNAIL_LONG_SIDE = 256;
 
 /** Why a file cannot be used, before any request. The page words each in the UI language. */
 export type ImageProblem = 'svg' | 'undecodable';
@@ -26,6 +28,8 @@ export interface PreparedImage {
   readonly width: number;
   readonly height: number;
   readonly canvas: HTMLCanvasElement;
+  /** Base64 JPEG, long side at most 256 px: the one copy a Generation record keeps. */
+  readonly thumbnail: string;
 }
 
 /** The size with the long side at most `max`, same ratio, never enlarged. */
@@ -45,6 +49,21 @@ function toBase64(bytes: Uint8Array): string {
   let binary = '';
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(binary);
+}
+
+/** A JPEG of the prepared copy with the long side at most 256 px, as base64. The prepared copy is already flat and metadata-free. */
+async function thumbnailOf(source: HTMLCanvasElement): Promise<string> {
+  const { width, height } = fitWithin(source.width, source.height, THUMBNAIL_LONG_SIDE);
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d', { colorSpace: 'srgb' });
+  if (context === null) throw new ImageError('undecodable');
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(source, 0, 0, width, height);
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY));
+  if (blob === null || blob.type !== 'image/jpeg') throw new ImageError('undecodable');
+  return toBase64(new Uint8Array(await blob.arrayBuffer()));
 }
 
 /** Decodes, orients, scales, flattens and encodes `file`. Throws an `ImageError` before anything is sent. */
@@ -70,7 +89,7 @@ export async function prepareImage(file: File): Promise<PreparedImage> {
     context.drawImage(bitmap, 0, 0, width, height);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY));
     if (blob === null || blob.type !== 'image/jpeg') throw new ImageError('undecodable');
-    return { mediaType: 'image/jpeg', data: toBase64(new Uint8Array(await blob.arrayBuffer())), width, height, canvas };
+    return { mediaType: 'image/jpeg', data: toBase64(new Uint8Array(await blob.arrayBuffer())), width, height, canvas, thumbnail: await thumbnailOf(canvas) };
   } finally {
     bitmap.close();
   }

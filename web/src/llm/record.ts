@@ -42,6 +42,8 @@ export interface GenerationRecord {
   readonly contractVersion: string;
   /** Present only when the Generation had a Reference image. The record holds no image here. */
   readonly imageContractVersion?: string;
+  /** Present only for a Generation made from an image: one JPEG (base64, long side 256 px), kept once for all Variations. `text` may be empty. */
+  readonly thumbnail?: string;
   readonly variations: readonly VariationRecord[];
 }
 
@@ -72,11 +74,12 @@ export interface GenerationInput {
   readonly effort: string;
   /** Set for a Generation made from an image. */
   readonly imageContractVersion?: string;
+  readonly thumbnail?: string;
   /** In direction order; a Variation that never settled (cancelled) is `undefined`. */
   readonly variations: readonly (VariationRecord | undefined)[];
 }
 
-export function generationRecord({ id, createdAt, text, source, provider, model, effort, imageContractVersion, variations }: GenerationInput): GenerationRecord {
+export function generationRecord({ id, createdAt, text, source, provider, model, effort, imageContractVersion, thumbnail, variations }: GenerationInput): GenerationRecord {
   const entryId = source?.entryId;
   const generationId = source?.provenance.links?.generation;
   return {
@@ -91,6 +94,7 @@ export function generationRecord({ id, createdAt, text, source, provider, model,
     schemaVersion: definition.schemaVersion,
     contractVersion: CONTRACT_VERSION,
     ...(imageContractVersion !== undefined ? { imageContractVersion } : {}),
+    ...(thumbnail !== undefined ? { thumbnail } : {}),
     variations: variations.filter((r): r is VariationRecord => r !== undefined),
   };
 }

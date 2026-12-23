@@ -164,3 +164,54 @@ test('a backup entry at the current version is stored clamped, like every import
   assert.equal(r.imported, 1);
   assert.equal((lib.state.items.find((i) => i.id === 'wild')!.patch as { tempo: number }).tempo, definition.tempo.max);
 });
+
+// The Reference image in the Library ([Reference image, What is kept](../../docs/reference-image.md#what-is-kept)).
+const READING = 'Rain on a window at night, slow and blue.';
+const THUMB = '/9j/AAAA-thumbnail-bytes';
+
+test('the Image reading is in a single-sound export and a share link only with provenance, and no image ever is', async () => {
+  const lib = await opened();
+  const item = await lib.addEntry({ origin: 'variation', patch: patchNamed('Rain', 70), provenance: { imageReading: READING, explanation: 'blue' } });
+  const read = lib.read(item.id);
+  assert.ok(read.ok);
+  assert.equal(exportPatch(read.patch).includes('Rain on a window'), false);
+  const bare = await decodeShare(await encodeShare(read.patch));
+  assert.ok(bare.ok);
+  assert.equal(bare.provenance, undefined);
+  const withProvenance = JSON.parse(exportPatch(read.patch, item.provenance));
+  assert.equal(withProvenance.provenance.imageReading, READING);
+  const shared = await decodeShare(await encodeShare(read.patch, item.provenance));
+  assert.ok(shared.ok);
+  assert.equal(shared.provenance?.imageReading, READING);
+  assert.equal(JSON.stringify(withProvenance).includes('thumbnail'), false);
+});
+
+test('a backup carries the Image reading, the capture parents and the one thumbnail of a record, and restores them; an image-only record is valid', async () => {
+  const lib = await opened(new IDBFactory(), 'a');
+  const item = await lib.addEntry({
+    origin: 'capture',
+    patch: patchNamed('Cap', 71),
+    provenance: { imageReading: READING, capture: { position: 0.5, parents: [{ name: 'P', imageReading: READING }, { name: 'Q' }] } },
+  });
+  const record = { id: 'g-img', text: '', thumbnail: THUMB, variations: [] };
+  await lib.addGeneration(record);
+  const backup = await lib.backup();
+  assert.ok(backup.includes(THUMB));
+  const other = await opened(new IDBFactory(), 'b');
+  const summary = await other.importText(backup);
+  assert.equal(summary.imported, 1);
+  const restored = other.state.items.find((i) => i.id === item.id)!;
+  assert.equal(restored.provenance.imageReading, READING);
+  assert.equal(restored.provenance.capture?.parents[0]?.imageReading, READING);
+  const again = await other.backup();
+  const records = JSON.parse(again).generations as { id: string; text: string; thumbnail?: string }[];
+  assert.deepEqual(records.map((g) => [g.id, g.text, g.thumbnail]), [['g-img', '', THUMB]]);
+});
+
+test('a backup made before the Image reading existed still loads', async () => {
+  const lib = await opened();
+  const entry = { id: 'old', createdAt: 5, origin: 'variation', patch: patchNamed('Old'), provenance: { prompt: 'p' }, label: { name: 'Old', favourite: false } };
+  const r = await lib.importText(JSON.stringify({ format: 'otomancer-library', version: 1, entries: [entry], generations: [{ id: 'g', kind: 'new', text: 'p', variations: [] }], favourites: [] }));
+  assert.equal(r.imported, 1);
+  assert.equal(lib.state.items.find((i) => i.id === 'old')!.provenance.imageReading, undefined);
+});

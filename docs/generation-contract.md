@@ -128,6 +128,7 @@ What the app records for each Generation. Storage and retention: [Library](libra
 | `provider`, `model`, `effort` | as used |
 | `schemaVersion`, `contractVersion` | as used |
 | `variations[]` | per Variation: `direction`; `outcome` (`ok` with the id of the Library entry holding the Patch, or `failed` with its failure class); `explanation`; `validationReport`; `changesMacros`/`changesPattern` (Refinement); `usage` (input, cached input and output tokens); `latencyMs`; `retries`; `costEstimate` |
+| `imageContractVersion`, `thumbnail` | image Generations only: the fingerprint, and one JPEG (base64, long side 256 px) for the whole record, not per Variation. `text` is empty for an image alone |
 
 Not recorded: the raw model output, the system prompt text (`contractVersion` identifies it), and the API key.
 

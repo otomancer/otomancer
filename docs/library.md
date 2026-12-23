@@ -35,6 +35,7 @@ A Library entry is one Patch in the Library. It has two parts.
 |---|---|
 | `variation` (Generation `new`) | the Prompt, the Variation's Explanation, provider/model, and links to its Generation record and Variation index |
 | `variation` (Generation `refinement`) | the original Prompt, the **chain** of Refinement instructions up to this one, the Explanation, provider/model, and links to its Generation and the refined entry |
+| `variation` from an image | adds the **Image reading** (text) to the Prompt, if any; it travels in a share link or single-sound export when provenance is included, and the toggle's label names it. The image and its thumbnail never do |
 | `saved` | the source entry's provenance copied as is, plus "edited from \<source name\>" and a link to the source |
 | `capture` | both sides' provenance (each with its Prompt if it has one), their names, the Morph position, and links to both parents |
 | `imported` | what the file or link carried (Prompt, chain, Explanation), or nothing |
@@ -80,7 +81,7 @@ There are three file shapes, and import recognises all of them.
 | **Patch with provenance** | `{ "patch": {…}, "provenance": {…} }` | single-sound export, provenance toggle on |
 | **Library backup** | `{ "format": "otomancer-library", "version": 1, "exportedAt", "entries": [...], "generations": [...], "favourites": [...] }` | Export of the whole Library |
 
-- A backup always includes provenance and Generation records, with Prompts, usage and costs. It keeps local ids, because they are valid there. It never includes settings or API keys.
+- A backup always includes provenance and Generation records, with Prompts, thumbnails of Reference images, usage and costs. The export button's tooltip says so. It keeps local ids, because they are valid there. It never includes settings or API keys.
 - Outside a backup, provenance travels only as text, never as local ids.
 - **Import rules:**
   - every Patch passes through `validation` with the import rules: clamp and report out-of-range values; **reject** unknown keys, duplicates and over-long arrays, never repair them ([Generation contract, Validation and repair](generation-contract.md#validation-and-repair));

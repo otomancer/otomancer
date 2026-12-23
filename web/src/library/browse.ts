@@ -28,7 +28,7 @@ const matchesQuery = (item: RailItem, query: string): boolean => {
   const needle = query.trim().toLowerCase();
   if (needle === '') return true;
   const p = item.provenance;
-  return [item.name, p.prompt ?? '', ...(p.refinements ?? []), p.explanation ?? '', ...item.macroNames].some((text) => text.toLowerCase().includes(needle));
+  return [item.name, p.prompt ?? '', ...(p.refinements ?? []), p.explanation ?? '', p.imageReading ?? '', ...(p.capture?.parents.map((q) => q.imageReading ?? '') ?? []), ...item.macroNames].some((text) => text.toLowerCase().includes(needle));
 };
 
 /** The rail's rows: filtered, searched, newest first (ties keep their incoming order, so factory Patches keep the asset's). */

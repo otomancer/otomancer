@@ -193,3 +193,19 @@ test('an export is saved by the Plugin, which says where', async () => {
   d.setFailing(true);
   await assert.rejects(save('x.json', '{}'));
 });
+
+test('the Image reading and a record with a thumbnail go through the Plugin\'s files, shared, backed up and cleared', async () => {
+  const d = disk();
+  const a = await instance(d);
+  const b = await instance(d);
+  const thumbnail = '/9j/'.padEnd(20_000, 'A'); // about the size of a real one
+  const saved = await a.library.addEntry({ origin: 'variation', patch: patchNamed('Rain'), provenance: { imageReading: 'Rain on glass.' } });
+  const record = { id: 'g1', text: '', thumbnail, variations: [] };
+  await a.library.addGeneration(record);
+  await settle();
+  assert.equal(b.library.state.items.find((i) => i.id === saved.id)?.provenance.imageReading, 'Rain on glass.');
+  assert.equal((d.files.generations.get('g1') as { thumbnail: string }).thumbnail, thumbnail);
+  assert.ok((await b.library.backup()).includes(thumbnail));
+  await b.library.clearHistory();
+  assert.equal(d.files.generations.size, 0);
+});

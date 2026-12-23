@@ -99,7 +99,7 @@ Which of the two a saved endpoint shows follows its URL, not its preset: a loopb
 - **What each request contains**: the system prompt and worked examples, the Prompt or instruction, the Variation direction, and, for a Refinement, the current Patch and the text chain of earlier Prompts. Nothing else ([Generation contract](generation-contract.md)).
 - **No server of ours**: the app has no backend, no analytics and no telemetry.
 - **Sharing**: a share link carries the Patch in the URL fragment, which the host never sees. Provenance is off by default ([Library v1](library.md)).
-- **Backups**: a Library backup includes Prompts, usage and costs, but never settings or keys.
+- **Backups**: a Library backup includes Prompts, thumbnails of Reference images, usage and costs, but never settings or keys.
 - **Provider policies**: each provider's own data policy applies, with a link per provider.
 - **Advice**: create a dedicated key with a spending limit, with links to each provider's key page (Anthropic workspace spend limits, OpenAI project limits, OpenRouter credit limits).
 

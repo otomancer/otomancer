@@ -11,6 +11,7 @@ export interface ParentProvenance {
   readonly prompt?: string;
   readonly refinements?: readonly string[];
   readonly explanation?: string;
+  readonly imageReading?: string;
 }
 
 export interface Provenance {
@@ -18,6 +19,8 @@ export interface Provenance {
   /** The Refinement instructions up to this entry, oldest first. */
   readonly refinements?: readonly string[];
   readonly explanation?: string;
+  /** What the Variation took from its Reference image: text only, the image itself is never part of an entry. */
+  readonly imageReading?: string;
   readonly provider?: string;
   readonly model?: string;
   /** "edited from <name>": the label name of the source of a `saved` entry. */

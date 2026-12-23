@@ -38,6 +38,7 @@ function textCapture(raw: unknown, str: (v: unknown) => string | undefined): Pro
       ...(str(p.prompt) ? { prompt: str(p.prompt) } : {}),
       ...(refinements.length > 0 ? { refinements } : {}),
       ...(str(p.explanation) ? { explanation: str(p.explanation) } : {}),
+      ...(str(p.imageReading) ? { imageReading: str(p.imageReading) } : {}),
     };
   });
   return { position: Math.min(1, Math.max(0, raw.position)), parents: parents as NonNullable<Provenance['capture']>['parents'] };
@@ -51,12 +52,14 @@ export function textProvenance(p: unknown): Provenance {
   const out: Record<string, unknown> = {};
   const prompt = str(p.prompt);
   const explanation = str(p.explanation);
+  const imageReading = str(p.imageReading);
   const provider = str(p.provider);
   const model = str(p.model);
   const editedFrom = str(p.editedFrom);
   if (prompt) out.prompt = prompt;
   if (refinements.length > 0) out.refinements = refinements;
   if (explanation) out.explanation = explanation;
+  if (imageReading) out.imageReading = imageReading;
   if (provider) out.provider = provider;
   if (model) out.model = model;
   if (editedFrom) out.editedFrom = editedFrom;

@@ -77,6 +77,8 @@ export interface Turn {
   readonly text: string;
   /** The Generation has a Reference image (the turn's `text` may then be empty). */
   readonly image: boolean;
+  /** The Generation's one thumbnail (base64 JPEG), for the thread; null without an image. */
+  readonly thumbnail: string | null;
   /** A Refinement: the label name of the Patch refined. */
   readonly sourceName: string | null;
   /** Where the result goes: the current Patch (A), or B while Morph is engaged. */
@@ -176,7 +178,7 @@ export interface Generator {
   readonly state: GeneratorState;
   subscribe(listener: (state: GeneratorState) => void): () => void;
   /** Starts a Generation of `count` (1-4) Variations, from a Prompt, a Reference image (prepared JPEG), or both. */
-  generate(prompt: string, count?: number, image?: GenerationImage): Promise<void>;
+  generate(prompt: string, count?: number, image?: GenerationImage, thumbnail?: string): Promise<void>;
   /** Starts a Refinement of `source` with `count` (1-4) Variations. */
   refine(source: RefineSource, instruction: string, count?: number): Promise<void>;
   /** Makes a finished Variation the current Patch (auditions it): no undo step is added. While Morph is engaged it makes it B. */
@@ -198,6 +200,8 @@ interface TurnData {
   text: string;
   /** The Reference image, kept for Retry within the session. */
   image: GenerationImage | null;
+  /** The thumbnail of that image, written once into the Generation record. */
+  thumbnail: string | null;
   provider: string;
   model: string;
   effort: 'low' | 'medium' | 'high';
@@ -251,10 +255,10 @@ export function createGenerator(deps: GeneratorDeps): Generator {
   const patchCard = (id: string, index: number, change: (v: VariationView) => VariationView) =>
     patchTurn(id, (t) => ({ ...t, variations: t.variations.map((v, i) => (i === index ? change(v) : v)) }));
 
-  const generate = (prompt: string, count = 1, image?: GenerationImage) => start(null, prompt, count, image ?? null);
-  const refine = (source: RefineSource, instruction: string, count = 1) => start(source, instruction, count, null);
+  const generate = (prompt: string, count = 1, image?: GenerationImage, thumbnail?: string) => start(null, prompt, count, image ?? null, thumbnail ?? null);
+  const refine = (source: RefineSource, instruction: string, count = 1) => start(source, instruction, count, null, null);
 
-  async function start(source: RefineSource | null, input: string, count: number, image: GenerationImage | null): Promise<void> {
+  async function start(source: RefineSource | null, input: string, count: number, image: GenerationImage | null, thumbnail: string | null): Promise<void> {
     const text = input.trim();
     if (running || (text === '' && image === null)) return;
     const resolved = deps.resolve();
@@ -269,6 +273,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       targetB,
       text,
       image,
+      thumbnail: image !== null ? thumbnail : null,
       provider: resolved.provider,
       model: resolved.model,
       effort: 'low',
@@ -282,7 +287,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     });
     turns = [
       ...turns,
-      { id, kind: source ? 'refinement' : 'new', text, image: image !== null, sourceName: source?.name ?? null, target: targetB ? 'b' : 'a', status: 'running', provider: resolved.provider, model: resolved.model, local: resolved.local === true, variations: DIRECTIONS.slice(0, n).map((d) => emptyCard(d.id)), selected: null },
+      { id, kind: source ? 'refinement' : 'new', text, image: image !== null, thumbnail: image !== null ? thumbnail : null, sourceName: source?.name ?? null, target: targetB ? 'b' : 'a', status: 'running', provider: resolved.provider, model: resolved.model, local: resolved.local === true, variations: DIRECTIONS.slice(0, n).map((d) => emptyCard(d.id)), selected: null },
     ];
     await runBatch(id, resolved, Array.from({ length: n }, (_, i) => i));
   }
@@ -358,6 +363,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       provenance: {
         ...(chain ? { ...(chain.prompt !== undefined ? { prompt: chain.prompt } : {}), refinements: chain.refinements } : d.text !== '' ? { prompt: d.text } : {}),
         explanation: result.explanation,
+        ...(result.imageReading ? { imageReading: result.imageReading } : chain && d.source?.provenance.imageReading ? { imageReading: d.source.provenance.imageReading } : {}),
         provider: d.provider,
         model: d.model,
         links: { generation: id, variation: index, ...(d.source?.entryId ? { source: d.source.entryId } : {}) },
@@ -407,7 +413,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
 
   async function archive(id: string): Promise<void> {
     const d = data.get(id)!;
-    const record = generationRecord({ id, createdAt: d.createdAt, text: d.text, source: d.source, provider: d.provider, model: d.model, effort: d.effort, ...(d.image ? { imageContractVersion: IMAGE_CONTRACT_VERSION } : {}), variations: d.records });
+    const record = generationRecord({ id, createdAt: d.createdAt, text: d.text, source: d.source, provider: d.provider, model: d.model, effort: d.effort, ...(d.image ? { imageContractVersion: IMAGE_CONTRACT_VERSION } : {}), ...(d.thumbnail !== null ? { thumbnail: d.thumbnail } : {}), variations: d.records });
     await deps.library.addGeneration(record);
     d.archived = true;
   }
@@ -432,7 +438,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       if (turns.some((t) => t.id === note.id)) return;
       turns = [
         ...turns,
-        { id: note.id, kind: note.kind, text: note.text, image: false, sourceName: note.sourceName, target: note.target, status: 'cancelled', provider: note.provider, model: note.model, local: note.local, variations: DIRECTIONS.slice(0, note.count).map((d) => ({ ...emptyCard(d.id), status: 'cancelled' as const })), selected: null, interrupted: true },
+        { id: note.id, kind: note.kind, text: note.text, image: false, thumbnail: null, sourceName: note.sourceName, target: note.target, status: 'cancelled', provider: note.provider, model: note.model, local: note.local, variations: DIRECTIONS.slice(0, note.count).map((d) => ({ ...emptyCard(d.id), status: 'cancelled' as const })), selected: null, interrupted: true },
       ];
       publish();
     },

@@ -69,3 +69,8 @@ test('stepping is refused while Morph is engaged', () => {
   const list = visibleItems(items, 'all', '');
   assert.deepEqual(stepTarget(list, list[0]!.id, 1, true), { kind: 'refused', reason: 'morph' });
 });
+
+test('search finds the Image reading', () => {
+  const list = [item({ origin: 'variation', name: 'Rain', provenance: { imageReading: 'A harbour at dawn, cold light.' } }), item({ origin: 'variation', name: 'Other' })];
+  assert.deepEqual(visibleItems(list, 'all', 'harbour').map((i) => i.name), ['Rain']);
+});

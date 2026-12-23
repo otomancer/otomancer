@@ -666,3 +666,24 @@ test('a provider that takes no image does not start the Generation', async () =>
   assert.equal(mock.requests.length, 0);
   assert.equal(generator.state.turns.length, 0);
 });
+
+test('an image Generation keeps the Image reading in every entry\'s Provenance and one thumbnail in the record', async () => {
+  const { library, generator, records } = await setup([streamScript(IMAGE_ANSWER)]);
+  await generator.generate('', 2, PICTURE, 'VEhVTUI=');
+  const entries = library.state.items.filter((i) => i.origin === 'variation');
+  assert.equal(entries.length, 2);
+  assert.ok(entries.every((e) => e.provenance.imageReading === 'Rain on a window at night.'));
+  const [record] = await records();
+  assert.equal(record!.thumbnail, 'VEhVTUI=');
+  assert.equal(JSON.stringify(record).split('VEhVTUI=').length - 1, 1, 'once, not per Variation');
+  assert.equal(generator.state.turns[0]!.thumbnail, 'VEhVTUI=');
+  assert.equal(JSON.stringify(record).includes(PICTURE.data), false);
+});
+
+test('a text-only Generation has no thumbnail', async () => {
+  const { generator, records } = await setup([streamScript(GLASS_RAIN)]);
+  await generator.generate('glassy rain');
+  const [record] = await records();
+  assert.equal(Object.hasOwn(record!, 'thumbnail'), false);
+  assert.equal(generator.state.turns[0]!.thumbnail, null);
+});

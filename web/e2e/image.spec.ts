@@ -314,3 +314,32 @@ test('a refused image with no Prompt offers a change of model but no text-only g
   await expect(page.getByTestId('image-change-model')).toBeVisible();
   await expect(page.getByTestId('image-text-only')).toHaveCount(0);
 });
+
+test('the thread shows the thumbnail, and the Generation record keeps one of at most 256 px, not the 768 px copy', async ({ page }) => {
+  await provider(page);
+  await page.goto('/');
+  await attach(page, { name: 'wide.jpg', mimeType: 'image/jpeg', buffer: await makeJpeg(page, 1600, 800) });
+  await page.getByTestId('generate').click();
+  await expect(page.getByTestId('card-name')).toHaveText('Glass Rain', { timeout: 15_000 });
+  const thumb = page.getByTestId('turn-thumbnail');
+  await expect(thumb).toBeVisible();
+  // Drawn on a canvas (no img-src in the CSP): 256 x 128 for a 2:1 picture, and not blank.
+  const drawn = await thumb.locator('canvas').evaluate((c: HTMLCanvasElement) => ({ w: c.width, h: c.height, any: c.getContext('2d')!.getImageData(0, 0, 1, 1).data[3] }));
+  expect(drawn).toEqual({ w: 256, h: 128, any: 255 });
+  const record = await page.evaluate(
+    () =>
+      new Promise<{ text: string; thumbnail: string; count: number }>((resolve, reject) => {
+        const open = indexedDB.open('otomancer-library');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const all = open.result.transaction('generations').objectStore('generations').getAll();
+          all.onsuccess = () => resolve({ text: all.result[0].text, thumbnail: all.result[0].thumbnail, count: all.result.length });
+        };
+      }),
+  );
+  expect(record.count).toBe(1);
+  expect(record.text).toBe('');
+  const decoded = await decode(page, Buffer.from(record.thumbnail, 'base64'), [[0.5, 0.5]]);
+  expect({ width: decoded.width, height: decoded.height }).toEqual({ width: 256, height: 128 });
+  await noCspViolations(page);
+});

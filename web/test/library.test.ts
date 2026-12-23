@@ -287,3 +287,26 @@ test('another tab starring a factory Patch shows up after a refresh', async () =
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(b.state.items.find((i) => i.id === 'factory:init')!.favourite, true);
 });
+
+test('an edit saved from a sound made from an image keeps its Image reading', async () => {
+  const lib = createLibrary(envOn(new IDBFactory()), factory());
+  await lib.open();
+  const source = await lib.addEntry({ origin: 'variation', patch: patchNamed('Rain'), provenance: { imageReading: 'Rain on glass.' } });
+  const saved = await lib.saveEdit(patchNamed('Rain 2'), source.id);
+  assert.equal(saved.provenance.imageReading, 'Rain on glass.');
+});
+
+test('Clear history removes the thumbnails of Generation records and keeps the sounds, favourites included', async () => {
+  const idb = new IDBFactory();
+  const lib = createLibrary(envOn(idb), factory());
+  await lib.open();
+  const fav = await lib.addEntry({ origin: 'variation', patch: patchNamed('fav'), provenance: { imageReading: 'Kept.' } });
+  await lib.setFavourite(fav.id, true);
+  const record = { id: 'g1', text: '', thumbnail: 'AAAA' };
+  await lib.addGeneration(record);
+  await lib.clearHistory();
+  const db = await openDb(idb);
+  assert.deepEqual(await db.getAll('generations'), []);
+  assert.equal(lib.state.items.find((i) => i.id === fav.id)!.provenance.imageReading, 'Kept.');
+  assert.equal((await lib.backup()).includes('AAAA'), false);
+});

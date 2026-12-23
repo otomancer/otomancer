@@ -598,7 +598,7 @@
   }
 
   const refineName = $derived(morphState.engaged ? (morphState.b?.name ?? null) : (currentItem?.name ?? patchState.patch.name));
-  const ongenerate = (prompt: string, count: number, image?: PreparedImage) => void generator.generate(prompt, count, image);
+  const ongenerate = (prompt: string, count: number, image?: PreparedImage) => void generator.generate(prompt, count, image ? { mediaType: image.mediaType, data: image.data } : undefined, image?.thumbnail);
   const onrefine = (instruction: string, count: number) => {
     const source = refineSource();
     if (source) void generator.refine(source, instruction, count);

@@ -214,3 +214,12 @@ test('a restored Morph captures with both parents named', async () => {
   assert.equal(added[0]!.provenance.capture?.position, 0.4);
   assert.deepEqual(added[0]!.provenance.capture?.parents.map((p) => p.name), ['A side', 'B side']);
 });
+
+test('Capture keeps the Image reading of each parent', async () => {
+  const { morph, store, added } = setup(() => blended());
+  morph.engage({ ...source('a-id', store.state.patch, 'a warm pad'), provenance: { imageReading: 'Warm dusk.' } });
+  morph.setB(source('b-id', named('Bell'), 'a bell'));
+  morph.setPosition(0.5);
+  await morph.capture();
+  assert.deepEqual(added[0]!.provenance.capture?.parents.map((p) => p.imageReading), ['Warm dusk.', undefined]);
+});
