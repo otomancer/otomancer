@@ -10,6 +10,9 @@ import { migratePatch } from './migrate.ts';
 import { contentHash } from './hash.ts';
 import { REASONS, checkPatch, parseTransfer, textProvenance } from './transfer.ts';
 
+/** A 256 px JPEG thumbnail is 10-20 KB; this is its base64 length with generous headroom. */
+const MAX_THUMBNAIL_CHARS = 100_000;
+
 export const FACTORY_FAVOURITES_KEY = 'otomancer.factory-favourites';
 export const NONEMPTY_MARKER_KEY = 'otomancer.library-nonempty';
 
@@ -271,6 +274,13 @@ export function createLibrary(env: LibraryEnvironment, initialFactory: readonly 
     return h;
   };
 
+  /** A restored record keeps its thumbnail only if it is plausible base64 of a thumbnail's size; anything else is dropped, the record stays. */
+  function withSafeThumbnail(g: unknown): unknown {
+    if (typeof g !== 'object' || g === null || !('thumbnail' in g)) return g;
+    const { thumbnail, ...rest } = g as Record<string, unknown>;
+    return typeof thumbnail === 'string' && thumbnail.length <= MAX_THUMBNAIL_CHARS && /^[A-Za-z0-9+/]*={0,2}$/.test(thumbnail) ? g : rest;
+  }
+
   /** Backup merge: an entry or record whose id exists is skipped; every Patch is checked with the import rules. */
   async function importBackup(rawEntries: readonly unknown[], generations: readonly unknown[], favourites: readonly string[]): Promise<ImportSummary> {
     let imported = 0;
@@ -309,7 +319,7 @@ export function createLibrary(env: LibraryEnvironment, initialFactory: readonly 
       for (const g of generations) {
         const id = (g as { id?: unknown } | null)?.id;
         if (typeof id !== 'string' || have.has(id)) continue;
-        await write((d) => d.put('generations', g));
+        await write((d) => d.put('generations', withSafeThumbnail(g)));
       }
     }
     const known = new Set(factory.map((f) => f.id));

@@ -215,3 +215,23 @@ test('a backup made before the Image reading existed still loads', async () => {
   assert.equal(r.imported, 1);
   assert.equal(lib.state.items.find((i) => i.id === 'old')!.provenance.imageReading, undefined);
 });
+
+test('a backup record with a malformed thumbnail is restored without it, and a good one is kept', async () => {
+  const lib = await opened();
+  const bad = [
+    { id: 'g-num', text: 'a', thumbnail: 42, variations: [] },
+    { id: 'g-obj', text: 'b', thumbnail: { x: 1 }, variations: [] },
+    { id: 'g-html', text: 'c', thumbnail: '<script>alert(1)</script>', variations: [] },
+    { id: 'g-huge', text: 'd', thumbnail: 'A'.repeat(200_000), variations: [] },
+    { id: 'g-ok', text: 'e', thumbnail: '/9j/4AAQSkZJRgABAQ==', variations: [] },
+  ];
+  const r = await lib.importText(JSON.stringify({ format: 'otomancer-library', version: 1, entries: [], generations: bad, favourites: [] }));
+  assert.ok(r);
+  const records = JSON.parse(await lib.backup()).generations as { id: string; text: string; thumbnail?: unknown }[];
+  const byId = new Map(records.map((g) => [g.id, g]));
+  for (const id of ['g-num', 'g-obj', 'g-html', 'g-huge']) {
+    assert.ok(byId.has(id), id);
+    assert.equal('thumbnail' in byId.get(id)!, false, id);
+  }
+  assert.equal(byId.get('g-ok')!.thumbnail, '/9j/4AAQSkZJRgABAQ==');
+});
