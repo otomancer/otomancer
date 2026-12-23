@@ -87,8 +87,10 @@ const NOT_A_CAPABILITY =
 /**
  * Whether a provider's error text says the model does not take the image of the request. Wordings are from the
  * documentation findings (docs/reference-image.md), not measured: the match is on the image words, minus the errors
- * about this image, the model's name or the service. An adapter tries it before any schema match, only for a request
+ * about this image, the model's name or the service. The schema's `imageReading` field is dropped first, so a rejected schema that
+ * names it is not an image word. An adapter tries it before any schema match, only for a request
  * that carried an image. A false match gives one failure card that blames the model; a miss falls to the generic
  * network failure (or, where the message names the schema, to a rejected schema).
  */
-export const refusesImage = (message: string): boolean => IMAGE_WORDS.test(message) && !NOT_A_CAPABILITY.test(message);
+export const refusesImage = (message: string): boolean =>
+  IMAGE_WORDS.test(message.replace(/imageReading/g, '')) && !NOT_A_CAPABILITY.test(message);

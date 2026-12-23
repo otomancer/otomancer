@@ -36,3 +36,14 @@ test('refusesImage: an image or a model that is faulty in some other way is not 
     assert.equal(refusesImage(message), false, message);
   }
 });
+
+test('refusesImage: a rejected schema that names the image field is a schema problem', () => {
+  for (const message of [
+    "Invalid schema for response_format 'patch': In context=('properties', 'imageReading'), 'minLength' is not permitted.",
+    'output_config.format.schema: property imageReading is not supported',
+    'Invalid JSON schema: imageReading',
+    'Unknown name "response_schema": imageReading',
+  ]) {
+    assert.equal(refusesImage(message), false, message);
+  }
+});
