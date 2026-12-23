@@ -1019,6 +1019,7 @@
       {generationOff}
       {refineName}
       {imageTarget}
+      pasteAndDrop={!plugin}
       {ongenerate}
       {onrefine}
       onselectvariation={(turnId, index) => generator.select(turnId, index)}
@@ -1055,6 +1056,7 @@
       {generationOff}
       {refineName}
       {imageTarget}
+      pasteAndDrop={!plugin}
       {ongenerate}
       {onrefine}
       onselectvariation={(turnId, index) => generator.select(turnId, index)}

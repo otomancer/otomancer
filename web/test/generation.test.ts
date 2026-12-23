@@ -601,6 +601,40 @@ test('the Generation in flight is noted as text, and a new window restores it as
   void library; void store; void records;
 });
 
+// A Reference image stays in the page: the note the instance keeps (capped at 64 KB) says only that the turn had one.
+test('the note of a Generation from an image says it had an image and never carries it; the interrupted turn keeps that fact', async () => {
+  const BIG = { mediaType: 'image/jpeg' as const, data: 'QUJD'.repeat(40_000) };
+  const { generator } = await setup([[{ wait: 50 }, ...streamScript(IMAGE_ANSWER)]]);
+  const notes: string[] = [];
+  generator.subscribe((s) => {
+    if (s.running) notes.push(runningNote(s.turns.at(-1)!));
+  });
+  await generator.generate('glassy rain', 1, BIG, 'VEhVTUI=');
+  const note = notes[0]!;
+  assert.ok(note.length < 2000);
+  assert.equal(note.includes(BIG.data.slice(0, 40)), false);
+  assert.equal(note.includes('VEhVTUI='), false);
+  const parsed = parseRunningNote(note)!;
+  assert.equal(parsed.image, true);
+  const second = await setup([]);
+  second.generator.restoreInterrupted(parsed);
+  const turn = second.generator.state.turns[0]!;
+  assert.equal(turn.image, true);
+  assert.equal(turn.thumbnail, null);
+  assert.equal(turn.interrupted, true);
+  const plain = await setup([[{ wait: 50 }, ...streamScript(GLASS_RAIN)]]);
+  const plainNotes: string[] = [];
+  plain.generator.subscribe((s) => {
+    if (s.running) plainNotes.push(runningNote(s.turns.at(-1)!));
+  });
+  await plain.generator.generate('glassy rain');
+  assert.equal(parseRunningNote(plainNotes[0]!)!.image, false);
+  // a note from before this field existed is a turn without an image
+  const old = JSON.parse(plainNotes[0]!);
+  delete old.image;
+  assert.equal(parseRunningNote(JSON.stringify(old))!.image, false);
+});
+
 test('a note that is not a Generation in flight is not restored', async () => {
   assert.equal(parseRunningNote('not json'), null);
   assert.equal(parseRunningNote('{"id":5}'), null);

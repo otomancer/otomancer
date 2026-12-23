@@ -18,6 +18,8 @@ using namespace gui;
 
 namespace {
 
+#define STAGE(name) std::fprintf(stderr, "[%4ld s] %s\n", static_cast<long>(std::chrono::duration_cast<std::chrono::seconds>(Clock::now() - gStart).count()), name)
+const Clock::time_point gStart = Clock::now();
 const char* const kKey = "sk-stand-in-KEY-7788";
 
 struct Request {
@@ -28,7 +30,8 @@ struct Request {
 // and then waits for the client to hang up, which is what a closed window does.
 class StandIn {
  public:
-  StandIn(std::string answer, std::string refinement) : answer_(std::move(answer)), refinement_(std::move(refinement)) {
+  StandIn(std::string answer, std::string refinement, std::string imageAnswer)
+      : answer_(std::move(answer)), refinement_(std::move(refinement)), imageAnswer_(std::move(imageAnswer)) {
     listener_ = socket(AF_INET, SOCK_STREAM, 0);
     int on = 1;
     setsockopt(listener_, SOL_SOCKET, SO_REUSEADDR, &on, sizeof on);
@@ -141,7 +144,8 @@ class StandIn {
         }
       } else {
         // A Refinement's request asks for the two declarations in its schema: it is answered with the Refinement's schema (the two declarations first).
-        const std::string& answer = r.body.find("\"changesMacros\"") != std::string::npos ? refinement_ : answer_;
+        // The schema of an image request has the Image reading first; a text-only request's has none.
+        const std::string& answer = r.body.find("\"changesMacros\"") != std::string::npos ? refinement_ : r.body.find("imageReading") != std::string::npos ? imageAnswer_ : answer_;
         for (size_t i = 0; i < answer.size(); i += 400) sendAll(c, chunk(answer.substr(i, 400), nullptr));
         sendAll(c, chunk("", "stop"));
         sendAll(c, "data: [DONE]\n\n");
@@ -152,7 +156,7 @@ class StandIn {
     close(c);
   }
 
-  std::string answer_, refinement_;
+  std::string answer_, refinement_, imageAnswer_;
   int listener_ = -1, port_ = 0;
   std::atomic<bool> stop_{false}, hold_{false};
   std::atomic<int> hungUp_{0};
@@ -201,6 +205,77 @@ size_t recordsWith(const std::filesystem::path& folder, const char* field, const
   return n;
 }
 
+// The bytes of base64 text.
+std::string decode64(const std::string& text) {
+  static const std::string table = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  std::string out;
+  uint32_t acc = 0;
+  int bits = 0;
+  for (char c : text) {
+    const size_t v = table.find(c);
+    if (v == std::string::npos) continue;
+    acc = acc << 6 | static_cast<uint32_t>(v);
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out.push_back(static_cast<char>(acc >> bits & 255));
+    }
+  }
+  return out;
+}
+
+// What a JPEG says about itself: its size (from the frame header) and the metadata segments it carries (APP1 is Exif and XMP, APP13 is
+// Photoshop's, COM is a comment).
+struct JpegFacts {
+  bool jpeg = false;
+  int width = 0, height = 0;
+  bool metadata = false;
+};
+JpegFacts jpegFacts(const std::string& b) {
+  JpegFacts f;
+  if (b.size() < 4 || static_cast<uint8_t>(b[0]) != 0xFF || static_cast<uint8_t>(b[1]) != 0xD8) return f;
+  f.jpeg = true;
+  size_t at = 2;
+  while (at + 4 <= b.size()) {
+    if (static_cast<uint8_t>(b[at]) != 0xFF) break;
+    const uint8_t marker = static_cast<uint8_t>(b[at + 1]);
+    const size_t len = static_cast<uint8_t>(b[at + 2]) << 8 | static_cast<uint8_t>(b[at + 3]);
+    if (marker == 0xE1 || marker == 0xED || marker == 0xFE) f.metadata = true;
+    if ((marker >= 0xC0 && marker <= 0xC3) && at + 9 <= b.size()) {
+      f.height = static_cast<uint8_t>(b[at + 5]) << 8 | static_cast<uint8_t>(b[at + 6]);
+      f.width = static_cast<uint8_t>(b[at + 7]) << 8 | static_cast<uint8_t>(b[at + 8]);
+      break;
+    }
+    at += 2 + len;
+  }
+  return f;
+}
+
+// The JPEG of the first `data:image/jpeg;base64,` URL in a request body.
+std::string imageOfRequest(const std::string& body) {
+  const std::string mark = "data:image/jpeg;base64,";
+  const size_t at = body.find(mark);
+  if (at == std::string::npos) return "";
+  const size_t from = at + mark.size();
+  return decode64(body.substr(from, body.find('"', from) - from));
+}
+
+// The Generation records with a `thumbnail` and an empty `text`: the thumbnails, decoded.
+std::vector<std::string> thumbnailsOfImageOnlyRecords(const std::filesystem::path& folder) {
+  std::vector<std::string> out;
+  std::error_code ignored;
+  for (const auto& f : std::filesystem::directory_iterator(folder, ignored)) {
+    if (f.path().filename().string()[0] == '.') continue;
+    try {
+      const auto v = choc::json::parse(slurp(f.path()));
+      if (v.hasObjectMember("thumbnail") && v["thumbnail"].isString() && v.hasObjectMember("text") && v["text"].getString().empty())
+        out.push_back(decode64(std::string(v["thumbnail"].getString())));
+    } catch (const std::exception&) {
+    }
+  }
+  return out;
+}
+
 // Typing as a player does: key events for plain lowercase letters and spaces, which go to the page's text field.
 void typeText(Host& h, Display* d, const char* text) {
   for (const char* c = text; *c; ++c) {
@@ -230,6 +305,7 @@ int main() {
   unsetenv("WAYLAND_DISPLAY");
   Display* d = XOpenDisplay(server.display.c_str());
   if (!d) return 2;
+  XSetErrorHandler(ignoreXErrors);
 
   // Everything the Plugin and its webview write or reach goes to a folder of this test (home, XDG folders, a session bus with nothing
   // on it, no keychain), never to the developer's own data or keyring.
@@ -244,7 +320,9 @@ int main() {
   const std::filesystem::path fixtures = std::filesystem::path(__FILE__).parent_path().parent_path().parent_path() / "web/test/fixtures";
   const std::string fresh = slurp(fixtures / "glass-rain.fixed.json"), refined = slurp(fixtures / "darker-rain.fixed.refinement.json");
   CHECK(!fresh.empty() && !refined.empty());
-  StandIn endpoint(fresh, refined);
+  // The same Variation with the Image reading first, as the schema of an image request asks.
+  const std::string imaged = "{\"imageReading\":\"Red on the top half, blue below.\"," + fresh.substr(fresh.find('{') + 1);
+  StandIn endpoint(fresh, refined, imaged);
   const std::string origin = "http://127.0.0.1:" + std::to_string(endpoint.port());
   // The settings and the key as a user who had set up an OpenAI-compatible endpoint would have them.
   const std::string id = "endpoint:stand-in";
@@ -253,6 +331,14 @@ int main() {
   const std::filesystem::path keysFile = folder / "keys.json";
   std::ofstream(keysFile) << "{\"version\":1,\"keys\":{\"" << id << "@" << origin << "\":\"" << kKey << "\"}}";
   chmod(keysFile.c_str(), 0600);
+
+  // The photo the player picks: 1600 x 800, Exif orientation 6 (to be turned upright) and a GPS position; red on its left half, blue on its right.
+  const std::filesystem::path photo = root / "home" / "gps-rotated.jpg";
+  std::filesystem::copy_file(std::filesystem::path(__FILE__).parent_path() / "fixtures" / "gps-rotated.jpg", photo);
+  const std::filesystem::path pastePng = root / "home" / "red-over-blue.png";
+  std::filesystem::copy_file(std::filesystem::path(__FILE__).parent_path() / "fixtures" / "red-over-blue.png", pastePng);
+  const std::string original = slurp(photo);
+  CHECK(original.find("Exif") != std::string::npos && jpegFacts(original).width == 1600 && jpegFacts(original).metadata);
 
   Host h;
   size_t count = 0;
@@ -287,10 +373,45 @@ int main() {
     return true;
   };
 
+  // The file picker, as a player uses it: the attach button opens GTK's own file dialog in the helper process (a window of its own, no
+  // window manager here, so the test gives it the keyboard), Ctrl+L, the path, Enter. Returns whether the dialog appeared and went away.
+  auto pickImage = [&](const std::filesystem::path& file) {
+    const std::vector<Window> before = topLevels(d);
+    if (!clickOn("image-attach")) return false;
+    pump(h, 3, [] { return false; });
+    const auto dialog = newDialog(h, d, before, 15);
+    CHECK(dialog.has_value());
+    if (!dialog) return false;
+    STAGE("dialog open");
+    saveShot(screen(d), "file-dialog");
+    XSetInputFocus(d, *dialog, RevertToPointerRoot, CurrentTime);
+    XFlush(d);
+    pump(h, 1, [] { return false; });
+    pressWith(d, XK_Control_L, XK_l);
+    pump(h, 1, [] { return false; });
+    typeKeys(h, d, file.string());
+    saveShot(screen(d), "file-dialog-typed");
+    pressKey(d, XK_Return);
+    STAGE("enter");
+    const bool gone = pump(h, 15, [&] {
+      XWindowAttributes a;
+      return !XGetWindowAttributes(d, *dialog, &a) || a.map_state != IsViewable;
+    });
+    CHECK(gone);
+    return gone;
+  };
+
+  // The Prompt sheet of Perform mode, open.
+  auto openSheet = [&] {
+    CHECK(clickOn("view-perform"));
+    if (!visible(h, layoutFile, "prompt-composer")) CHECK(clickOn("prompt-bar"));
+  };
+
   openWindow();
   pump(h, 8, [] { return false; });
   const std::filesystem::path entries = folder / "Library" / "entries", generations = folder / "Library" / "generations";
 
+  STAGE("text gen");
   // A Prompt typed in the window gives a Variation: the call carries the key found in the folder, the Variation is a Library entry on
   // disk with a Generation record, and it is the instance's Patch.
   CHECK(typePrompt("glassy rain"));
@@ -316,6 +437,7 @@ int main() {
   // No key in a file the page or the Library wrote, nor in the webview's storage and cache (everything under the test's folder but the key file).
   CHECK(filesWith(entries, kKey) == 0 && filesWith(generations, kKey) == 0 && !anywhereExceptKeys(root, kKey));
 
+  STAGE("refine");
   // A Refinement completes: the call carries the Patch it starts from and the new instruction, and its Generation is recorded.
   CHECK(clickOn("mode-refine"));
   CHECK(typePrompt("make it darker"));
@@ -330,12 +452,145 @@ int main() {
   }
   saveShot(screen(d), "refined");
 
+
+  STAGE("image");
+  // An image chosen with the file picker: the page prepares it in WebKitGTK (upright, at most 768 px, flattened, JPEG, no metadata), the
+  // composer shows it with its disclosure, and an image alone gives Variations. The original never goes anywhere.
+  openSheet();
+  CHECK(clickOn("mode-new"));
+  CHECK(pickImage(photo));
+  CHECK(where(h, d, layoutFile, "image-thumbnail").has_value());
+  CHECK(where(h, d, layoutFile, "image-disclosure").has_value());
+  CHECK(!where(h, d, layoutFile, "image-error").has_value());
+  {
+    // The preview is the prepared copy drawn on a canvas: upright, so the red half of the photo is on top and the blue below.
+    const auto top = where(h, d, layoutFile, "image-thumbnail", 0.2), bottom = where(h, d, layoutFile, "image-thumbnail", 0.8);
+    const auto shot = screen(d);
+    saveShot(shot, "image-attached");
+    CHECK(top && bottom && !shot.empty());
+    if (top && bottom && !shot.empty()) {
+      const uint32_t a = shot[static_cast<size_t>(top->y) * kWidth + static_cast<size_t>(top->x)], b = shot[static_cast<size_t>(bottom->y) * kWidth + static_cast<size_t>(bottom->x)];
+      CHECK((a >> 16 & 255) > 150 && (a & 255) < 90);   // red
+      CHECK((b & 255) > 150 && (b >> 16 & 255) < 90);   // blue
+    }
+  }
+  STAGE("generate image");
+  CHECK(clickOn("generate"));
+  CHECK(pump(h, 60, [&] { return endpoint.posts().size() == 3 && !thumbnailsOfImageOnlyRecords(generations).empty(); }));
+  CHECK(pump(h, 10, [&] { return recordsWith(entries, "origin", "variation") == 3; }));
+  const auto imagePosts = endpoint.posts();
+  CHECK(imagePosts.size() == 3);
+  if (imagePosts.size() == 3) {
+    const JpegFacts sent = jpegFacts(imageOfRequest(imagePosts[2].body));
+    CHECK(sent.jpeg);
+    CHECK(sent.width == 384 && sent.height == 768);  // turned upright, long side 768, not cropped or enlarged
+    CHECK(!sent.metadata);                           // no Exif, XMP or comment segment: the GPS block did not survive
+    CHECK(imagePosts[2].body.find("Exif") == std::string::npos && imagePosts[2].body.find("imageReading") != std::string::npos);
+  }
+  // The live turn in the thread, in Generate mode: scrolled into view, its thumbnail (the 256 px copy, upright) shows red above blue.
+  STAGE("thread");
+  CHECK(clickOn("view-generate"));
+  {
+    std::optional<Point> at;
+    for (int i = 0; i < 20; ++i) {
+      at = where(h, d, layoutFile, "turn-thumbnail", 0.2);
+      if (at && at->y > 0 && at->y < static_cast<int>(kHeight) - 300) break;
+      wheel(d, {400, 500}, 5);
+      pump(h, 1, [] { return false; });
+    }
+    pump(h, 2, [] { return false; });  // the scroll has settled
+    const auto layout = sample(h, layoutFile, "turn-thumbnail");
+    CHECK(layout.has_value());
+    if (layout) {
+      // The thumbnail is the first thing in its box (which may be wider than it): a few pixels in from the left, high and low.
+      const auto r = (*layout)["rects"]["turn-thumbnail"];
+      const double scale = (*layout)["scale"].getWithDefault<double>(1);
+      const Point o = originOf(d, *layout);
+      // Down the column, the first red pixel comes before the first blue one (the box may hold more than the canvas).
+      const auto shot = screen(d);
+      saveShot(shot, "image-in-thread");
+      const int x = o.x + static_cast<int>((r[0].getWithDefault<double>(0) + 8) * scale);
+      const int y0 = o.y + static_cast<int>(r[1].getWithDefault<double>(0) * scale), y1 = y0 + static_cast<int>(r[3].getWithDefault<double>(0) * scale);
+      int firstRed = -1, firstBlue = -1;
+      for (int y = std::max(0, y0); y < std::min(y1, static_cast<int>(kHeight)) && x >= 0 && x < static_cast<int>(kWidth); ++y) {
+        const uint32_t v = shot[static_cast<size_t>(y) * kWidth + static_cast<size_t>(x)];
+        if (firstRed < 0 && (v >> 16 & 255) > 150 && (v & 255) < 90) firstRed = y;
+        if (firstBlue < 0 && (v & 255) > 150 && (v >> 16 & 255) < 90) firstBlue = y;
+      }
+      CHECK(firstRed >= 0 && firstBlue > firstRed);
+    }
+    wheel(d, {400, 500}, -60);  // back to the top: the mode switch is there
+    pump(h, 2, [] { return false; });
+  }
+  CHECK(clickOn("view-perform"));
+  const auto thumbs = thumbnailsOfImageOnlyRecords(generations);
+  CHECK(thumbs.size() == 1);
+  if (thumbs.size() == 1) {
+    const JpegFacts t = jpegFacts(thumbs[0]);
+    CHECK(t.jpeg && !t.metadata && t.height == 256 && t.width == 128);
+    // The thumbnail is in the record and nowhere else: not in the Variation's entry, and the prepared copy is in no file of the Library.
+    CHECK(filesWith(entries, "/9j/") == 0);
+    CHECK(filesWith(generations, "/9j/") == 1);
+    // Another instance of the Plugin reads the same folder and gets the record with its thumbnail.
+    Host other;
+    other.uiBridge()->fromUi("{\"t\":\"hello\"}");
+    other.uiBridge()->fromUi("{\"t\":\"library\",\"op\":\"getAll\",\"id\":1,\"store\":\"generations\"}");
+    size_t seen = 0;
+    for (const std::string& line : other.uiBridge()->poll()) {
+      if (line.find("\"libraryResult\"") == std::string::npos) continue;
+      const auto v = choc::json::parse(line);
+      for (uint32_t i = 0; i < v["items"].size(); ++i)
+        if (v["items"][i].hasObjectMember("thumbnail") && decode64(std::string(v["items"][i]["thumbnail"].getString())) == thumbs[0]) ++seen;
+    }
+    CHECK(seen == 1);
+  }
+  // Library files hold no key, no original and no prepared copy of the image.
+  CHECK(!anywhereExceptKeys(root, kKey));
+
+  // Paste and drag and drop, with real selections and XDND messages from the test (FileOffer, gui_support.h). Neither works in this
+  // webview, so the Plugin does not offer them (docs/plugin-window.md, Images):
+  // - an image on the clipboard (as image/png, and as image/jpeg) is never read: the webview asks only for text targets;
+  // - a file dragged over the window is accepted and read by the webview as a link, which would navigate the webview to the file and
+  //   replace the app (seen with the page's own drop handling off); the Plugin's page cancels drops, and nothing is attached, typed
+  //   into the Prompt or navigated to.
+  STAGE("paste");
+  openSheet();
+  CHECK(clickOn("mode-new"));
+  for (const auto& [file, type] : {std::pair<std::filesystem::path, const char*>{pastePng, "image/png"}, {photo, "image/jpeg"}}) {
+    FileOffer offer(d, file, type);
+    offer.copyToClipboard();
+    CHECK(clickOn("prompt-composer"));
+    pressWith(d, XK_Control_L, XK_v);
+    pump(h, 6, [&] { offer.service(); return false; });
+    std::string asked;
+    for (const std::string& a : offer.asked) asked += a + " ";
+    std::fprintf(stderr, "paste %s: the webview asked for: %s\n", type, asked.c_str());
+    CHECK(!offer.served);                                      // the image itself was never requested
+    CHECK(!visible(h, layoutFile, "image-thumbnail"));         // so nothing is attached
+  }
+  STAGE("drop");
+  for (const char* where_ : {"image-attach", "prompt-composer"}) {
+    const auto over = where(h, d, layoutFile, where_);
+    CHECK(over.has_value());
+    if (!over) continue;
+    FileOffer dragged(d, photo);
+    const bool dropped = dragged.dragTo(h, *over);
+    std::fprintf(stderr, "drop on %s: accepted=%d finished=%d read as a link=%d\n", where_, dragged.accepted, dropped, dragged.served);
+    pump(h, 3, [&] { dragged.service(); return false; });
+    saveShot(screen(d), "dropped");
+    CHECK(!visible(h, layoutFile, "image-thumbnail"));         // nothing is attached
+    CHECK(visible(h, layoutFile, "image-attach"));             // and the app is still the page: the webview did not navigate to the file
+  }
+
+  STAGE("interrupt");
   // The window closed in the middle of a Generation: the call ends with it, and the next window shows the turn as interrupted.
   endpoint.hold(true);
+  openSheet();
   CHECK(clickOn("mode-new"));
   CHECK(typePrompt("stormy night"));
+  saveShot(screen(d), "storm-typed");
   CHECK(clickOn("generate"));
-  CHECK(pump(h, 30, [&] { return endpoint.posts().size() == 3; }));
+  CHECK(pump(h, 30, [&] { return endpoint.posts().size() == 4; }));
   pump(h, 2, [] { return false; });  // the page tells the instance a Generation runs, and the timer carries it
   const size_t recorded = filesWith(generations, "");
   gui->destroy(h.plugin());
@@ -351,7 +606,36 @@ int main() {
   CHECK(where(h, d, layoutFile, "turn-cancelled").has_value());
   saveShot(screen(d), "interrupted");
   CHECK(filesWith(generations, "") == recorded);  // an interrupted turn writes no Generation record
-  CHECK(endpoint.posts().size() == 3);                   // and the reopened window runs nothing again
+  CHECK(endpoint.posts().size() == 4);                   // and the reopened window runs nothing again
+
+  STAGE("interrupt image");
+  // The same with an image: the turn is cancelled in the middle, and the instance's note (capped at 64 KB) must have arrived without
+  // the image, or it would have been refused and nothing would show. The next window says that the turn had an image.
+  endpoint.hold(true);
+  openSheet();
+  CHECK(clickOn("mode-new"));
+  CHECK(pickImage(photo));
+  CHECK(typePrompt("calm morning"));
+  CHECK(clickOn("generate"));
+  CHECK(pump(h, 30, [&] { return endpoint.posts().size() == 5; }));
+  pump(h, 2, [] { return false; });
+  gui->destroy(h.plugin());
+  for (Window w : windows) XDestroyWindow(d, w);
+  windows.clear();
+  const auto hangUp2 = Clock::now() + std::chrono::seconds(15);
+  while (endpoint.hungUp() < 2 && Clock::now() < hangUp2) std::this_thread::sleep_for(std::chrono::milliseconds(50));
+  CHECK(endpoint.hungUp() == 2);
+  endpoint.hold(false);
+  openWindow();
+  pump(h, 8, [] { return false; });
+  CHECK(clickOn("view-generate"));
+  CHECK(where(h, d, layoutFile, "turn-cancelled").has_value());
+  CHECK(where(h, d, layoutFile, "turn-interrupted-image").has_value());
+  CHECK(!where(h, d, layoutFile, "turn-thumbnail").has_value());  // the thumbnail is not kept for a turn that never finished
+  saveShot(screen(d), "interrupted-image");
+  CHECK(filesWith(generations, "") == recorded);
+  CHECK(endpoint.posts().size() == 5);
+  for (const Request& r : endpoint.posts()) CHECK(r.body.find("file://") == std::string::npos);  // no dropped link was typed into a Prompt
 
   gui->destroy(h.plugin());
   for (Window w : windows) XDestroyWindow(d, w);

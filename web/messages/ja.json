@@ -470,5 +470,6 @@
   "image_replaced": "画像を置き換えました: {name}",
   "image_removed": "画像を削除しました",
   "card_image_reading": "画像の読み取り",
+  "turn_interrupted_image": "参照画像がありました。画像は保存されないため、このターンは再実行できません。",
   "thread_image_only": "画像から"
 }

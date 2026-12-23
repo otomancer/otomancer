@@ -28,6 +28,8 @@
 // Last: Xlib defines macros (None, Status, Bool) that the Patch schema uses as names.
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#include <X11/XKBlib.h>
+#include <X11/Xatom.h>
 #include <X11/keysym.h>
 #include <X11/extensions/XTest.h>
 
@@ -255,6 +257,15 @@ inline void click(Display* d, Point p) {
   XTestFakeButtonEvent(d, 1, False, 0);
   XFlush(d);
 }
+// The mouse wheel, `notches` steps down (positive) or up, with the pointer at `p`.
+inline void wheel(Display* d, Point p, int notches) {
+  XTestFakeMotionEvent(d, 0, p.x, p.y, 0);
+  for (int i = 0; i < std::abs(notches); ++i) {
+    XTestFakeButtonEvent(d, notches > 0 ? 5 : 4, True, 0);
+    XTestFakeButtonEvent(d, notches > 0 ? 5 : 4, False, 0);
+  }
+  XFlush(d);
+}
 inline void pressKey(Display* d, KeySym key) {
   const KeyCode code = XKeysymToKeycode(d, key);
   XTestFakeKeyEvent(d, code, True, 0);
@@ -269,6 +280,178 @@ inline int keyPresses(Display* d) {
   while (XCheckMaskEvent(d, KeyPressMask | KeyReleaseMask, &e)) n += e.type == KeyPress;
   return n;
 }
+
+// A window the test asks about may have gone (a dialog that closed): the answer is then an error to ignore, not the end of the process.
+inline int ignoreXErrors(Display*, XErrorEvent*) { return 0; }
+
+// The top-level windows of the X screen (the children of the root), and the one that appeared after `before` was taken and is
+// mapped and at least 200 x 150: a dialog the webview's helper opened (the file chooser). Nullopt: none within `seconds`.
+inline std::vector<Window> topLevels(Display* d) {
+  Window root, parent, *kids = nullptr;
+  unsigned n = 0;
+  std::vector<Window> out;
+  if (XQueryTree(d, DefaultRootWindow(d), &root, &parent, &kids, &n) && kids) out.assign(kids, kids + n);
+  if (kids) XFree(kids);
+  return out;
+}
+inline std::optional<Window> newDialog(Host& h, Display* d, const std::vector<Window>& before, int seconds) {
+  std::optional<Window> found;
+  pump(h, seconds, [&] {
+    for (Window w : topLevels(d)) {
+      if (std::find(before.begin(), before.end(), w) != before.end()) continue;
+      XWindowAttributes a;
+      if (XGetWindowAttributes(d, w, &a) && a.map_state == IsViewable && a.width >= 200 && a.height >= 150) {
+        found = w;
+        return true;
+      }
+    }
+    return false;
+  });
+  return found;
+}
+// Key events for printable ASCII (Shift where the key needs it), one at a time with the timer running between them.
+inline void typeKeys(Host& h, Display* d, const std::string& text) {
+  for (char c : text) {
+    KeySym sym = static_cast<KeySym>(static_cast<unsigned char>(c));  // Latin-1 keysyms are the characters
+    const KeyCode code = XKeysymToKeycode(d, sym);
+    if (!code) continue;
+    const bool shift = XkbKeycodeToKeysym(d, code, 0, 0) != sym;
+    const KeyCode shiftCode = XKeysymToKeycode(d, XK_Shift_L);
+    if (shift) XTestFakeKeyEvent(d, shiftCode, True, 0);
+    XTestFakeKeyEvent(d, code, True, 0);
+    XTestFakeKeyEvent(d, code, False, 0);
+    if (shift) XTestFakeKeyEvent(d, shiftCode, False, 0);
+    XFlush(d);
+    for (int i = 0; i < 3; ++i) {  // ~50 ms, the timer running
+      h.fireTimer();
+      std::this_thread::sleep_for(std::chrono::milliseconds(16));
+    }
+  }
+}
+inline void pressWith(Display* d, KeySym modifier, KeySym key) {
+  XTestFakeKeyEvent(d, XKeysymToKeycode(d, modifier), True, 0);
+  pressKey(d, key);
+  XTestFakeKeyEvent(d, XKeysymToKeycode(d, modifier), False, 0);
+  XFlush(d);
+}
+
+// A file offered the way another program offers it: on the clipboard as an image (what a copy in an image viewer leaves) and as the thing
+// being dragged (the XDND protocol, `text/uri-list`). The test is the source, with real X selections and client messages, so the webview
+// sees what a desktop would send it. `service` answers the requests that come back; call it in every wait loop while an offer is open.
+struct FileOffer {
+  Display* d;
+  Window w;
+  std::string bytes, uri;
+  Atom clipboard, xdndSelection, targets, jpeg, uriList, enter, position, status, drop, finished, copy, aware;
+  bool accepted = false, done = false, served = false;
+  std::vector<std::string> asked;  // the targets requested of the selection owner, by name
+
+  FileOffer(Display* display, const std::filesystem::path& file, const char* imageType = "image/jpeg") : d(display) {
+    std::ifstream in(file, std::ios::binary);
+    bytes.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+    uri = "file://" + file.string() + "\r\n";
+    w = XCreateSimpleWindow(d, DefaultRootWindow(d), 0, 0, 10, 10, 0, 0, 0);
+    auto atom = [&](const char* n) { return XInternAtom(d, n, False); };
+    clipboard = atom("CLIPBOARD");
+    xdndSelection = atom("XdndSelection");
+    targets = atom("TARGETS");
+    jpeg = atom(imageType);
+    uriList = atom("text/uri-list");
+    enter = atom("XdndEnter");
+    position = atom("XdndPosition");
+    status = atom("XdndStatus");
+    drop = atom("XdndDrop");
+    finished = atom("XdndFinished");
+    copy = atom("XdndActionCopy");
+    aware = atom("XdndAware");
+  }
+  ~FileOffer() { XDestroyWindow(d, w); }
+  void copyToClipboard() {
+    XSetSelectionOwner(d, clipboard, w, CurrentTime);
+    XFlush(d);
+  }
+  // Answers selection requests (the webview asking for what is on offer) and notes the drag's replies.
+  void service() {
+    XEvent e;
+    while (XCheckTypedWindowEvent(d, w, SelectionRequest, &e)) {
+      const XSelectionRequestEvent& r = e.xselectionrequest;
+      XEvent reply = {};
+      reply.xselection = {SelectionNotify, 0, True, d, r.requestor, r.selection, r.target, None, r.time};
+      {
+        char* name = XGetAtomName(d, r.target);
+        asked.push_back(name ? name : "?");
+        if (name) XFree(name);
+      }
+      const Atom property = r.property ? r.property : r.target;
+      if (r.target == targets) {
+        const Atom list[] = {targets, r.selection == clipboard ? jpeg : uriList};
+        XChangeProperty(d, r.requestor, property, XA_ATOM, 32, PropModeReplace, reinterpret_cast<const unsigned char*>(list), 2);
+        reply.xselection.property = property;
+      } else if (r.target == jpeg && r.selection == clipboard) {
+        XChangeProperty(d, r.requestor, property, jpeg, 8, PropModeReplace, reinterpret_cast<const unsigned char*>(bytes.data()), static_cast<int>(bytes.size()));
+        reply.xselection.property = property;
+        served = true;
+      } else if (r.target == uriList && r.selection == xdndSelection) {
+        XChangeProperty(d, r.requestor, property, uriList, 8, PropModeReplace, reinterpret_cast<const unsigned char*>(uri.data()), static_cast<int>(uri.size()));
+        reply.xselection.property = property;
+        served = true;
+      }
+      XSendEvent(d, r.requestor, False, 0, &reply);
+      XFlush(d);
+    }
+    while (XCheckTypedWindowEvent(d, w, ClientMessage, &e)) {
+      if (e.xclient.message_type == status) accepted = e.xclient.data.l[1] & 1;
+      if (e.xclient.message_type == finished) done = true;
+    }
+  }
+  // The deepest window at `p` that says it takes drops (XdndAware), and its protocol version.
+  std::optional<std::pair<Window, int>> targetAt(Point p) {
+    std::optional<std::pair<Window, int>> found;
+    Window cur = DefaultRootWindow(d);
+    for (int depth = 0; depth < 16 && cur; ++depth) {
+      Atom type;
+      int format;
+      unsigned long n, after;
+      unsigned char* data = nullptr;
+      if (XGetWindowProperty(d, cur, aware, 0, 1, False, XA_ATOM, &type, &format, &n, &after, &data) == Success && data) {
+        if (n == 1) found = {cur, static_cast<int>(std::min<unsigned long>(5, *reinterpret_cast<unsigned long*>(data)))};
+        XFree(data);
+      }
+      int lx, ly;
+      Window child = 0;
+      XTranslateCoordinates(d, DefaultRootWindow(d), cur, p.x, p.y, &lx, &ly, &child);
+      cur = child;
+    }
+    return found;
+  }
+  void send(Window target, Atom type, long a, long b, long c, long dd, long e) {
+    XEvent m = {};
+    m.xclient = {ClientMessage, 0, True, d, target, type, 32, {}};
+    m.xclient.data.l[0] = static_cast<long>(w);
+    m.xclient.data.l[1] = a;
+    m.xclient.data.l[2] = b;
+    m.xclient.data.l[3] = c;
+    m.xclient.data.l[4] = dd;
+    (void)e;
+    XSendEvent(d, target, False, NoEventMask, &m);
+    XFlush(d);
+  }
+  // Drags the file over `p` and lets go, as a file manager does. Returns whether the target accepted and finished the drop.
+  bool dragTo(Host& h, Point p) {
+    accepted = done = false;
+    XSetSelectionOwner(d, xdndSelection, w, CurrentTime);
+    const auto target = targetAt(p);
+    if (!target) return false;
+    send(target->first, enter, static_cast<long>(target->second) << 24, static_cast<long>(uriList), 0, 0, 0);
+    for (int i = 0; i < 3; ++i) {
+      send(target->first, position, 0, (static_cast<long>(p.x) << 16) | (p.y & 0xFFFF), CurrentTime, static_cast<long>(copy), 0);
+      pump(h, 1, [&] { service(); return accepted; });
+    }
+    if (!accepted) return false;
+    send(target->first, drop, 0, CurrentTime, 0, 0, 0);
+    return pump(h, 10, [&] { service(); return done; });
+  }
+};
 
 // Runs the timer and the audio together for `seconds`, as a host does, and returns the loudest block's RMS.
 inline double listen(Host& h, double seconds) {

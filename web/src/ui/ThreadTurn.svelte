@@ -105,6 +105,7 @@
     <span data-testid="turn-text">{turn.text !== '' ? turn.text : turn.image ? t(m.thread_image_only) : ''}</span>
     {#if turn.thumbnail}<span class="reference" role="img" aria-label={t(m.image_alt)} data-testid="turn-thumbnail"><canvas use:drawThumbnail={turn.thumbnail}></canvas></span>{/if}
   </p>
+  {#if turn.interrupted && turn.image}<p class="muted" data-testid="turn-interrupted-image">{t(m.turn_interrupted_image)}</p>{/if}
   {#snippet letter(i: number)}
     {#if pads}<span class="letter" data-testid="pad-letter">{'ABCD'[i]}</span>{/if}
   {/snippet}

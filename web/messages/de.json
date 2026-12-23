@@ -470,5 +470,6 @@
   "image_replaced": "Bild ersetzt: {name}",
   "image_removed": "Bild entfernt",
   "card_image_reading": "Bildlesung",
+  "turn_interrupted_image": "Es hatte ein Referenzbild. Das Bild wird nicht aufbewahrt, deshalb lässt sich dieser Durchgang nicht erneut ausführen.",
   "thread_image_only": "Aus einem Bild"
 }

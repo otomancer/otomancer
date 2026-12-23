@@ -470,5 +470,6 @@
   "image_replaced": "Image remplacée : {name}",
   "image_removed": "Image retirée",
   "card_image_reading": "Lecture de l’image",
+  "turn_interrupted_image": "Elle avait une image de référence. L’image n’est pas conservée : ce tour ne peut pas être relancé.",
   "thread_image_only": "À partir d’une image"
 }

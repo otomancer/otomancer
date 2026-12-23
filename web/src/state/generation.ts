@@ -108,11 +108,13 @@ export interface RunningNote {
   readonly model: string;
   readonly local: boolean;
   readonly count: number;
+  /** The Generation had a Reference image. Only the fact: the image stays in the page, and the note is capped at 64 KB. */
+  readonly image: boolean;
 }
 
 /** The turn as the text the instance keeps; never the key, and no Patch. */
 export function runningNote(turn: Turn): string {
-  const note: RunningNote = { id: turn.id, kind: turn.kind, text: turn.text, sourceName: turn.sourceName, target: turn.target, provider: turn.provider, model: turn.model, local: turn.local, count: turn.variations.length };
+  const note: RunningNote = { id: turn.id, kind: turn.kind, text: turn.text, sourceName: turn.sourceName, target: turn.target, provider: turn.provider, model: turn.model, local: turn.local, count: turn.variations.length, image: turn.image };
   return JSON.stringify(note);
 }
 
@@ -123,8 +125,9 @@ export function parseRunningNote(text: string): RunningNote | null {
     if (n === null || typeof n !== 'object') return null;
     const ok =
       typeof n.id === 'string' && (n.kind === 'new' || n.kind === 'refinement') && typeof n.text === 'string' && (n.sourceName === null || typeof n.sourceName === 'string') && (n.target === 'a' || n.target === 'b') &&
-      typeof n.provider === 'string' && typeof n.model === 'string' && typeof n.local === 'boolean' && typeof n.count === 'number' && Number.isInteger(n.count) && n.count >= 1 && n.count <= MAX_VARIATIONS;
-    return ok ? (n as unknown as RunningNote) : null;
+      typeof n.provider === 'string' && typeof n.model === 'string' && typeof n.local === 'boolean' && typeof n.count === 'number' && Number.isInteger(n.count) && n.count >= 1 && n.count <= MAX_VARIATIONS && (n.image === undefined || typeof n.image === 'boolean');
+    // a note from before the field existed is a turn without an image
+    return ok ? ({ ...(n as unknown as RunningNote), image: n.image === true }) : null;
   } catch {
     return null;
   }
@@ -438,7 +441,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       if (turns.some((t) => t.id === note.id)) return;
       turns = [
         ...turns,
-        { id: note.id, kind: note.kind, text: note.text, image: false, thumbnail: null, sourceName: note.sourceName, target: note.target, status: 'cancelled', provider: note.provider, model: note.model, local: note.local, variations: DIRECTIONS.slice(0, note.count).map((d) => ({ ...emptyCard(d.id), status: 'cancelled' as const })), selected: null, interrupted: true },
+        { id: note.id, kind: note.kind, text: note.text, image: note.image, thumbnail: null, sourceName: note.sourceName, target: note.target, status: 'cancelled', provider: note.provider, model: note.model, local: note.local, variations: DIRECTIONS.slice(0, note.count).map((d) => ({ ...emptyCard(d.id), status: 'cancelled' as const })), selected: null, interrupted: true },
       ];
       publish();
     },

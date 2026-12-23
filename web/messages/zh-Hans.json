@@ -470,5 +470,6 @@
   "image_replaced": "图片已替换：{name}",
   "image_removed": "已移除图片",
   "card_image_reading": "图片解读",
+  "turn_interrupted_image": "此次使用了参考图片。图片不会被保留，因此无法重新运行此回合。",
   "thread_image_only": "来自图片"
 }

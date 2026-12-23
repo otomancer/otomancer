@@ -117,9 +117,9 @@ Only Anthropic documents images and structured output in one request. The [spike
 ## Plugin
 
 - **Linux only for now**: the Plugin has no window on Windows and macOS, so no Generation either.
-- The **file picker** is required. Paste and drag and drop are enabled only if they work in the real webview.
-- The image stays in the page. It never goes in the `running` note, which the instance caps at 64 KB; an interrupted turn says that it had an image, without showing it.
-- Thumbnails reach disk inside the Generation record's JSON file.
+- The **file picker** is required. Paste and drag and drop are enabled only if they work in the real webview. **Result** (run in the real helper and webview under Xvfb, [Plugin window, Images](plugin-window.md#images)): the file picker works; **paste and drag and drop do not**, so the Plugin does not offer them, and its page cancels every drop, because an uncancelled one navigates the webview to the dropped file.
+- The image stays in the page. It never goes in the `running` note, which the instance caps at 64 KB; an interrupted turn says that it had an image (`image` in the note), without showing it.
+- Thumbnails reach disk inside the Generation record's JSON file, where every instance reads them. The thread shows a thumbnail only for the turn the window itself ran, as in the web app.
 - **Prerequisite**: one successful Generation with a real provider from the real Plugin window, which has never been done. If that is late, the web app ships without waiting.
 
 ## Release bar

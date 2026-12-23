@@ -470,5 +470,6 @@
   "image_replaced": "Immagine sostituita: {name}",
   "image_removed": "Immagine rimossa",
   "card_image_reading": "Lettura dell’immagine",
+  "turn_interrupted_image": "Aveva un’immagine di riferimento. L’immagine non viene conservata, quindi questo turno non può essere rieseguito.",
   "thread_image_only": "Da un’immagine"
 }

@@ -51,7 +51,7 @@ if(UNIX AND NOT APPLE)
   target_link_libraries(plugin_gui_generation_test PRIVATE otomancer_plugin_impl ${X11_LIBRARIES} ${XTST_LIBRARIES})
   add_dependencies(plugin_gui_generation_test otomancer_ui_helper_gui_test)
   add_test(NAME plugin_gui_generation_test COMMAND plugin_gui_generation_test)
-  set_tests_properties(plugin_gui_generation_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 240
+  set_tests_properties(plugin_gui_generation_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600
     ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper_gui_test>;OTOMANCER_KEYCHAIN=off")
   # What ships (the .clap's neighbours and the .vst3 bundle's) has no hook; the test build's module is the control of the search.
   add_test(NAME plugin_no_gui_hook COMMAND ${CMAKE_COMMAND}

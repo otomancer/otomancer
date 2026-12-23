@@ -7,6 +7,7 @@ import { loadInit } from './factory/factory.ts';
 import { webviewBridge } from './engine/pluginBridge.ts';
 import { PluginEngineHost, fetchInstanceState, morphFromInstance, patchFromInstance } from './engine/pluginEngineHost.ts';
 import { bindVerticalDrag } from './engine/verticalDrag.ts';
+import { blockDrops } from './engine/noDrops.ts';
 import { bindKeyboardCapture } from './engine/pluginKeyboard.ts';
 import { openPluginLibrary } from './library/plugin-storage.ts';
 import { openPluginSettings } from './engine/pluginSettings.ts';
@@ -17,6 +18,8 @@ async function open(): Promise<void> {
   const bridge = webviewBridge();
   const host = new PluginEngineHost(bridge, loadInit().patch);
   bindVerticalDrag(window, '.dial input');
+  // A file dropped on the window must not take the webview away from the app, and drops are not offered (docs/plugin-window.md, Images).
+  blockDrops(window);
   // The computer keyboard stays with the Plugin host unless a text field has focus; the helper process binds the request.
   const helper = window as unknown as { otomancerKeyboard?: (typing: boolean) => unknown };
   const checkKeyboard = bindKeyboardCapture(window, () => document.activeElement as HTMLElement | null, (typing) => void helper.otomancerKeyboard?.(typing));

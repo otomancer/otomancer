@@ -470,5 +470,6 @@
   "image_replaced": "Image replaced: {name}",
   "image_removed": "Image removed",
   "card_image_reading": "Image reading",
+  "turn_interrupted_image": "It had a Reference image. The image is not kept, so this turn cannot be run again.",
   "thread_image_only": "From an image"
 }

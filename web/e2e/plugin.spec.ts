@@ -501,3 +501,54 @@ test('a Generation, its cards and the Prompt sheet fit the minimum window width'
   await expect(page.getByTestId('providers-section')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(800);
 });
+
+// A Reference image in the Plugin's window (docs/plugin-window.md, Images): the file picker is the way in. In the real webview
+// (WebKitGTK on a virtual X display, plugin/tests/gui_generation_test.cpp) a pasted image never reaches the page and a dragged file
+// arrives as a link that navigates the webview away, so paste and drag and drop are not offered and a drop is cancelled.
+test('the file picker attaches an image in the Plugin page; a pasted or dropped file is not taken, and a drop is cancelled', async ({ page }) => {
+  await open(page, [], null, null, null, null, { keys: heldKeys });
+  await page.getByTestId('prompt-bar').click();
+  await expect(page.getByTestId('image-attach')).toBeVisible();
+  const jpeg = Buffer.from(
+    await page.evaluate(async () => {
+      const c = document.createElement('canvas');
+      c.width = 40;
+      c.height = 20;
+      c.getContext('2d')!.fillRect(0, 0, 40, 20);
+      const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/jpeg', 0.9));
+      let s = '';
+      for (const b of new Uint8Array(await blob.arrayBuffer())) s += String.fromCharCode(b);
+      return btoa(s);
+    }),
+    'base64',
+  );
+  const send = (kind: 'paste' | 'drop') =>
+    page.evaluate(
+      ([k, b64]) => {
+        const dt = new DataTransfer();
+        dt.items.add(new File([Uint8Array.from(atob(b64!), (c) => c.charCodeAt(0))], 'x.jpg', { type: 'image/jpeg' }));
+        const target = document.querySelector('[data-testid="prompt-composer"]')!;
+        const init = { bubbles: true, cancelable: true };
+        const event = k === 'paste' ? new ClipboardEvent('paste', { ...init, clipboardData: dt }) : new DragEvent('drop', { ...init, dataTransfer: dt });
+        target.dispatchEvent(event);
+        return event.defaultPrevented;
+      },
+      [kind, jpeg.toString('base64')] as const,
+    );
+  expect(await send('paste')).toBe(false);
+  expect(await send('drop')).toBe(true); // cancelled: the webview does not navigate to it
+  await expect(page.getByTestId('image-thumbnail')).toHaveCount(0);
+  await expect(page.getByTestId('image-status')).toHaveText('');
+  await page.getByTestId('image-input').setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: jpeg });
+  await expect(page.getByTestId('image-thumbnail')).toBeVisible();
+  await expect(page.getByTestId('image-disclosure')).toBeVisible();
+});
+
+test('a Generation from an image that a closed window cancelled says so, without the image', async ({ page }) => {
+  const note = JSON.stringify({ id: 'gen-2', kind: 'new', text: 'lunar landscape', sourceName: null, target: 'a', provider: 'openai', model: 'gpt-6.2-sol', local: false, count: 2, image: true });
+  await open(page, [], null, null, null, null, { keys: heldKeys, interrupted: note });
+  await page.getByTestId('view-generate').click();
+  await expect(page.getByTestId('turn-cancelled')).toHaveCount(2);
+  await expect(page.getByTestId('turn-interrupted-image')).toBeVisible();
+  await expect(page.getByTestId('turn-thumbnail')).toHaveCount(0);
+});
