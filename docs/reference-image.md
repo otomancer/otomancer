@@ -89,7 +89,7 @@ Only Anthropic documents images and structured output in one request. The [spike
 ## Refinement of a sound made from an image
 
 - The text chain starts from the Prompt, the Image reading, or both. The image is not sent again, so a Refinement works at any time and on models without vision.
-- Today a chain exists only when the Provenance has a Prompt (`refinementInput` and `chainAfter` in `web/src/llm/refine.ts`). A reading must count too, or a sound made from an image alone loses its origin and its earlier instructions.
+- A chain exists when the Provenance has a Prompt or an Image reading (`refinementInput` and `chainAfter` in `web/src/llm/refine.ts`); the message carries `Original Prompt:` and `Image reading:` lines for whichever exist. Without a reading the request is unchanged. The Variation keeps the reading in its own Provenance.
 
 ## What is kept
 

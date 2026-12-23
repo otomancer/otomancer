@@ -24,7 +24,7 @@ export interface RefineSource {
 
 /**
  * What is sent: the Patch under the label name and the Macro names shown; the text chain only when the Provenance has a
- * Prompt. A Capture has no Prompt of its own (it has two parents), so its parents' Prompts are never sent.
+ * Prompt or an Image reading (the image itself is never sent again). A Capture has no Prompt of its own (it has two parents), so its parents' Prompts are never sent.
  */
 export function refinementInput(source: RefineSource): RefinementInput {
   const names = source.macroNames;
@@ -33,14 +33,22 @@ export function refinementInput(source: RefineSource): RefinementInput {
     name: source.name,
     macros: source.patch.macros.map((m, i) => ({ ...m, name: names?.[i] !== undefined && names[i] !== '' ? names[i]! : m.name })),
   };
-  const { prompt, refinements } = source.provenance;
-  return { patch, name: source.name, ...(prompt !== undefined && prompt !== '' ? { chain: { prompt, refinements: refinements ?? [] } } : {}) };
+  const { prompt, imageReading, refinements } = source.provenance;
+  const hasPrompt = prompt !== undefined && prompt !== '';
+  const hasReading = imageReading !== undefined && imageReading !== '';
+  if (!hasPrompt && !hasReading) return { patch, name: source.name };
+  return { patch, name: source.name, chain: { ...(hasPrompt ? { prompt } : {}), ...(hasReading ? { imageReading } : {}), refinements: refinements ?? [] } };
 }
 
-/** The Provenance chain of a Variation of this Refinement: the Prompt (when there is one) and the instructions so far. */
+/**
+ * The Provenance chain of a Variation of this Refinement: the Prompt (when there is one) and the instructions so far. The
+ * Image reading is carried over by the caller. A Provenance with neither a Prompt nor a reading has no chain to continue.
+ */
 export function chainAfter(source: RefineSource, instruction: string): { prompt?: string; refinements: string[] } {
-  const { prompt, refinements } = source.provenance;
-  return { ...(prompt !== undefined && prompt !== '' ? { prompt } : {}), refinements: [...(prompt !== undefined && prompt !== '' ? (refinements ?? []) : []), instruction] };
+  const { prompt, imageReading, refinements } = source.provenance;
+  const hasPrompt = prompt !== undefined && prompt !== '';
+  const continues = hasPrompt || (imageReading !== undefined && imageReading !== '');
+  return { ...(hasPrompt ? { prompt } : {}), refinements: [...(continues ? (refinements ?? []) : []), instruction] };
 }
 
 /** Two Patterns are the same when equal, or when both are `off` (their hidden fields do not sound). */

@@ -117,3 +117,24 @@ test('the changes are the parameters that differ, before and after, plus whether
   assert.equal(c.pattern, false);
   assert.deepEqual(diffPatches(definition, live, { ...live, macros: live.macros.map((m) => ({ ...m, value: 0.9 })) }), { params: [], macros: false, pattern: false });
 });
+
+test('an image-only sound sends its Image reading and the earlier instructions; with a Prompt too, both', () => {
+  const only = refinementInput({ entryId: 'e', name: 'N', patch: live, provenance: { imageReading: 'a rainy window', refinements: ['slower'] } });
+  assert.deepEqual(only.chain, { imageReading: 'a rainy window', refinements: ['slower'] });
+  const both = refinementInput({ entryId: 'e', name: 'N', patch: live, provenance: { prompt: 'glassy', imageReading: 'a rainy window', refinements: [] } });
+  assert.deepEqual(both.chain, { prompt: 'glassy', imageReading: 'a rainy window', refinements: [] });
+  assert.equal(refinementInput({ entryId: 'e', name: 'N', patch: live, provenance: { imageReading: '' } }).chain, undefined);
+});
+
+test('the chain of a Refinement of an image-only sound keeps its instructions', () => {
+  assert.deepEqual(chainAfter({ entryId: 'e', name: 'N', patch: live, provenance: { imageReading: 'r', refinements: ['a'] } }, 'b'), { refinements: ['a', 'b'] });
+});
+
+test('the Refinement message carries the Image reading and no image', async () => {
+  const { refinementMessage } = await import('../src/llm/compose.ts');
+  const msg = refinementMessage('darker', DIRECTIONS[0]!, { patch: live, name: 'N', chain: { imageReading: 'a rainy window', refinements: ['slower'] } }, 'arrays');
+  assert.match(msg, /Image reading: a rainy window\nEarlier instructions, oldest first:\n1\. slower\nCurrent Patch:/);
+  assert.doesNotMatch(msg, /Original Prompt/);
+  const both = refinementMessage('darker', DIRECTIONS[0]!, { patch: live, name: 'N', chain: { prompt: 'p', imageReading: 'r', refinements: [] } }, 'arrays');
+  assert.match(both, /Original Prompt: p\nImage reading: r\nCurrent Patch:/);
+});

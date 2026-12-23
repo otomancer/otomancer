@@ -87,8 +87,11 @@ export interface RefinementInput {
   readonly patch: PatchJson;
   /** The Library entry's label name. */
   readonly name: string;
-  /** The text chain, only when the entry's Provenance has a Prompt: the original Prompt and the earlier instructions. */
-  readonly chain?: { readonly prompt: string; readonly refinements: readonly string[] };
+  /**
+   * The text chain, only when the entry's Provenance has a Prompt or an Image reading (never the image): where the sound
+   * started, from either or both, and the earlier instructions.
+   */
+  readonly chain?: { readonly prompt?: string; readonly imageReading?: string; readonly refinements: readonly string[] };
 }
 
 /** The current Patch as the LLM sees it: the LLM-facing shape under the label name, with no explanation and no Macro values. */
@@ -101,7 +104,8 @@ function currentPatchJson(refinement: RefinementInput, shape: LlmShape): string 
 export function refinementMessage(instruction: string, direction: Direction, refinement: RefinementInput, shape: LlmShape): string {
   const lines = ['Refine the current Patch.', `Instruction: ${instruction}`, `Direction: ${direction.text}`, `Name: ${refinement.name}`];
   if (refinement.chain) {
-    lines.push(`Original Prompt: ${refinement.chain.prompt}`);
+    if (refinement.chain.prompt !== undefined) lines.push(`Original Prompt: ${refinement.chain.prompt}`);
+    if (refinement.chain.imageReading !== undefined) lines.push(`Image reading: ${refinement.chain.imageReading}`);
     if (refinement.chain.refinements.length > 0) lines.push('Earlier instructions, oldest first:', ...refinement.chain.refinements.map((r, i) => `${i + 1}. ${r}`));
   }
   lines.push('Current Patch:', currentPatchJson(refinement, shape));
