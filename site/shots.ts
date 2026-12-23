@@ -18,7 +18,7 @@ interface Route { request(): { method(): string; postData(): string | null }; fu
 interface Locator { click(): Promise<void>; fill(v: string): Promise<void>; selectOption(v: string): Promise<unknown>; waitFor(o?: { timeout?: number }): Promise<void> }
 interface Page {
   goto(u: string): Promise<unknown>; mouse: { click(x: number, y: number): Promise<void> }; waitForTimeout(ms: number): Promise<void>;
-  getByTestId(id: string): Locator; locator(s: string): Locator & { getByTestId(id: string): Locator };
+  getByTestId(id: string): Locator & { setInputFiles(f: string): Promise<void> }; locator(s: string): Locator & { getByTestId(id: string): Locator };
   addInitScript(f: () => void): Promise<void>; route(u: string, h: (r: Route) => Promise<void>): Promise<void>;
   screenshot(o: { path: string }): Promise<unknown>; context(): { close(): Promise<void> };
 }
@@ -41,13 +41,28 @@ async function waitForServer() {
 }
 
 const answer = readFileSync(join(web, 'test/fixtures/glass-rain.arrays.json'), 'utf8');
-const sseFor = (name: string) => {
-  const text = answer.replace('"Glass Rain"', JSON.stringify(name));
+const sseFor = (text: string) => {
   const events = [
     ...(text.match(/[\s\S]{1,300}/g) ?? []).map((delta) => ({ type: 'response.output_text.delta', delta })),
     { type: 'response.completed', response: { status: 'completed', usage: { input_tokens: 10, output_tokens: 10, input_tokens_details: { cached_tokens: 0 } } } },
   ];
   return events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
+};
+
+// The picture shot answers with what a real Generation from that picture said (the matching test run), over the
+// fixture's parameters.
+const picture = join(root, 'eval/images/aurora.jpg');
+const run = join(root, 'eval/runs/2026-12-23_gpt-6.2-sol_matching/patches');
+const fromPicture = (variation: string) => {
+  const { patch, provenance } = JSON.parse(readFileSync(join(run, `aurora_${variation}.json`), 'utf8'));
+  const fixture = JSON.parse(answer);
+  return JSON.stringify({
+    imageReading: provenance.imageReading,
+    ...fixture,
+    name: patch.name,
+    explanation: provenance.explanation,
+    macros: fixture.macros.map((m: object, i: number) => ({ ...m, name: patch.macros[i].name })),
+  });
 };
 
 await waitForServer();
@@ -63,7 +78,8 @@ try {
         if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
         const body = route.request().postData() ?? '';
         const name = body.includes('along one axis: movement') ? 'Glass Rain, Moving' : body.includes('the sound source') ? 'Glass Rain, Other Source' : 'Glass Rain';
-        return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream' }, body: sseFor(name) });
+        const text = body.includes('input_image') ? fromPicture(body.includes('along one axis: movement') || body.includes('the sound source') ? 'v3' : 'v1') : answer.replace('"Glass Rain"', JSON.stringify(name));
+        return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream' }, body: sseFor(text) });
       });
     }
     await page.goto(base);
@@ -90,6 +106,15 @@ try {
   await page.getByTestId('generate').click();
   await page.locator('[data-testid="turn"][data-status="done"]').waitFor({ timeout: 30_000 });
   await shot(page, 'variations.png');
+  await page.context().close();
+
+  page = await open(1440, 1100);
+  await page.getByTestId('variations-count').selectOption('2');
+  await page.getByTestId('image-input').setInputFiles(picture);
+  await page.getByTestId('image-thumbnail').waitFor();
+  await page.getByTestId('generate').click();
+  await page.locator('[data-testid="turn"][data-status="done"]').waitFor({ timeout: 30_000 });
+  await shot(page, 'image.png');
   await page.context().close();
 
   page = await open(1440, 1100);
