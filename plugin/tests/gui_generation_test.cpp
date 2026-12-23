@@ -390,15 +390,38 @@ int main() {
     pressWith(d, XK_Control_L, XK_l);
     pump(h, 1, [] { return false; });
     typeKeys(h, d, file.string());
+    // GTK's chooser checks a typed location asynchronously (is it a file, may it be opened) and ignores Enter until that has answered:
+    // the Open button is still insensitive and the list empty. On a slow machine (a CI runner) the answer comes after the last key,
+    // so one Enter sent at once is lost and the dialog stays. A player would look and press Enter again; so does the test, every
+    // few seconds, as long as the dialog is there. (The Gtk-CRITICAL WIDGET_REALIZED_FOR_EVENT the helper prints while
+    // typing, with no window manager, also appears in passing runs: it is noise, not the cause.)
+    pump(h, 2, [] { return false; });
     saveShot(screen(d), "file-dialog-typed");
-    pressKey(d, XK_Return);
+    bool gone = false;
+    int enters = 0;
+    for (; enters < 5 && !gone; ++enters) {
+      pressKey(d, XK_Return);
+      gone = pump(h, 5, [&] {
+        XWindowAttributes a;
+        return !XGetWindowAttributes(d, *dialog, &a) || a.map_state != IsViewable;
+      });
+      if (!gone) saveShot(screen(d), "file-dialog-after-enter");
+    }
+    if (enters > 1) std::fprintf(stderr, "file dialog: Enter needed %d times (the first ones came before the chooser accepted the path)\n", enters);
     STAGE("enter");
-    const bool gone = pump(h, 15, [&] {
-      XWindowAttributes a;
-      return !XGetWindowAttributes(d, *dialog, &a) || a.map_state != IsViewable;
-    });
     CHECK(gone);
     return gone;
+  };
+
+  // A failed check ends the run here, at the next stage or at the step everything after depends on: the steps that follow would only
+  // wait out their own timeouts on a window that is not where they expect it, and the run would end at ctest's limit, not here.
+  auto bail = [&] {
+    std::fprintf(stderr, "stopping at the first failure; the checks that follow depend on it\n");
+    gui->destroy(h.plugin());
+    for (Window w : windows) XDestroyWindow(d, w);
+    XCloseDisplay(d);
+    std::filesystem::remove_all(root);
+    return finish();
   };
 
   // The Prompt sheet of Perform mode, open.
@@ -437,6 +460,7 @@ int main() {
   // No key in a file the page or the Library wrote, nor in the webview's storage and cache (everything under the test's folder but the key file).
   CHECK(filesWith(entries, kKey) == 0 && filesWith(generations, kKey) == 0 && !anywhereExceptKeys(root, kKey));
 
+  if (g_failures) return bail();
   STAGE("refine");
   // A Refinement completes: the call carries the Patch it starts from and the new instruction, and its Generation is recorded.
   CHECK(clickOn("mode-refine"));
@@ -453,12 +477,13 @@ int main() {
   saveShot(screen(d), "refined");
 
 
+  if (g_failures) return bail();
   STAGE("image");
   // An image chosen with the file picker: the page prepares it in WebKitGTK (upright, at most 768 px, flattened, JPEG, no metadata), the
   // composer shows it with its disclosure, and an image alone gives Variations. The original never goes anywhere.
   openSheet();
   CHECK(clickOn("mode-new"));
-  CHECK(pickImage(photo));
+  if (!pickImage(photo)) return bail();
   CHECK(where(h, d, layoutFile, "image-thumbnail").has_value());
   CHECK(where(h, d, layoutFile, "image-disclosure").has_value());
   CHECK(!where(h, d, layoutFile, "image-error").has_value());
@@ -474,6 +499,7 @@ int main() {
       CHECK((b & 255) > 150 && (b >> 16 & 255) < 90);   // blue
     }
   }
+  if (g_failures) return bail();
   STAGE("generate image");
   CHECK(clickOn("generate"));
   CHECK(pump(h, 60, [&] { return endpoint.posts().size() == 3 && !thumbnailsOfImageOnlyRecords(generations).empty(); }));
@@ -488,6 +514,7 @@ int main() {
     CHECK(imagePosts[2].body.find("Exif") == std::string::npos && imagePosts[2].body.find("imageReading") != std::string::npos);
   }
   // The live turn in the thread, in Generate mode: scrolled into view, its thumbnail (the 256 px copy, upright) shows red above blue.
+  if (g_failures) return bail();
   STAGE("thread");
   CHECK(clickOn("view-generate"));
   {
@@ -553,6 +580,7 @@ int main() {
   // - a file dragged over the window is accepted and read by the webview as a link, which would navigate the webview to the file and
   //   replace the app (seen with the page's own drop handling off); the Plugin's page cancels drops, and nothing is attached, typed
   //   into the Prompt or navigated to.
+  if (g_failures) return bail();
   STAGE("paste");
   openSheet();
   CHECK(clickOn("mode-new"));
@@ -568,6 +596,7 @@ int main() {
     CHECK(!offer.served);                                      // the image itself was never requested
     CHECK(!visible(h, layoutFile, "image-thumbnail"));         // so nothing is attached
   }
+  if (g_failures) return bail();
   STAGE("drop");
   for (const char* where_ : {"image-attach", "prompt-composer"}) {
     const auto over = where(h, d, layoutFile, where_);
@@ -582,6 +611,7 @@ int main() {
     CHECK(visible(h, layoutFile, "image-attach"));             // and the app is still the page: the webview did not navigate to the file
   }
 
+  if (g_failures) return bail();
   STAGE("interrupt");
   // The window closed in the middle of a Generation: the call ends with it, and the next window shows the turn as interrupted.
   endpoint.hold(true);
@@ -608,13 +638,14 @@ int main() {
   CHECK(filesWith(generations, "") == recorded);  // an interrupted turn writes no Generation record
   CHECK(endpoint.posts().size() == 4);                   // and the reopened window runs nothing again
 
+  if (g_failures) return bail();
   STAGE("interrupt image");
   // The same with an image: the turn is cancelled in the middle, and the instance's note (capped at 64 KB) must have arrived without
   // the image, or it would have been refused and nothing would show. The next window says that the turn had an image.
   endpoint.hold(true);
   openSheet();
   CHECK(clickOn("mode-new"));
-  CHECK(pickImage(photo));
+  if (!pickImage(photo)) return bail();
   CHECK(typePrompt("calm morning"));
   CHECK(clickOn("generate"));
   CHECK(pump(h, 30, [&] { return endpoint.posts().size() == 5; }));
