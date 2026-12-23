@@ -57,7 +57,7 @@ Each Prompt costs one call more than its 4 Variations: the repeat of Variation 1
 | `listen/` | what the page reads in the first round: `listen.json` and one copy of each sound under a random name | no (gitignored) |
 | `renders/<entryId>.wav` | the standard loudness test signal at 48 kHz, seed 0; `pnpm render patches/<entryId>.json --out x.wav` makes it again | no (gitignored) |
 
-The last five rows are added by [blind listening](#blind-listening). Baseline renders are `renders/<prompt id>_baseline.wav`, and a Refinement's starting sound is `renders/<prompt id>_start.wav` (gitignored like the others).
+The last five rows are added by [blind listening](#blind-listening). A [matching run](#blind-matching-test-reference-image) has its own files in a directory ending `_matching`. Baseline renders are `renders/<prompt id>_baseline.wav`, and a Refinement's starting sound is `renders/<prompt id>_start.wav` (gitignored like the others).
 
 ### Automatic metrics
 
@@ -123,6 +123,31 @@ Usable and mean fit stay `pending` until every item is scored; distinctness is j
   - The baseline is made from whatever factory Patches have a curated Prompt. With **fewer than 24** (the [factory set](factory-patches.md#the-set)) there is **no verdict** on mean fit, and the report says how many there were; with none there is no baseline sound and no embedding call.
 - **Keyword**, for Refinements: a small rule table (`eval/src/baseline.ts`, e.g. darker → half the `filter.cutoff` and a lower tilt) applied to the starting Patch. An instruction no rule knows ("more squirrels") gives the starting Patch unchanged. Also mixed into the blind listening.
 - **CLAP is not used in v1.** It would add a Python dependency and a model, and as a smoke test it tells little that the render checks do not.
+
+### Blind matching test (Reference image)
+
+Decides whether a sound made from an image really depends on it ([Reference image, Release bar](reference-image.md#release-bar)). It is the release bar of the Reference image; images do not ship without it. It costs money and needs the owner's key and ears, so it is run by hand, like the rest of the evaluation.
+
+- **Images**: 12 in `eval/images/`, varied in subject (sea, aurora, waterfall, fog, ice, dune, rust, fire, flower, snow forest, lava, neon), none with an identifiable person. `images.json` gives each one's source page, author and licence. All are CC0 1.0, checked on each file's own Wikimedia Commons page. The files are the 1280 px versions Commons serves.
+- **Run**: for each image, alone and with no Prompt, 2 Variations on the default model: the faithful one (Direction 1) and one other, spread over Directions 2, 3 and 4 (4 images each). That is 24 sounds and 24 calls, with the usual automatic retry and fallback. The image is prepared as the app does, by running the production `web/src/image/prepare.ts` in Chromium (Playwright), so the harness never has its own copy of the preparation: it makes the same 768 px JPEG.
+- **Listening**: for each sound the page offers its image and three others, shuffled, as four pictures. It never shows the name, Macro names, Image reading or Explanation, and the audio and image files have random names. Sounds and choices are shuffled. It is the same page as [Blind listening](#blind-listening): a folder made by `prepare` opens in matching mode.
+- **Bars**: success after retry at least 90 % of the 24 Variations (reported by the run), and a matching score of at least **12 of 24** (chance gives 25 %: 6 of 24). Below it images do not ship; the first thing to try is 1024 px, which is `MAX_LONG_SIDE` in `web/src/image/prepare.ts` (the harness follows the production module). A score is judged only when all 24 sounds were made and heard.
+
+#### Running it
+
+1. `pnpm build:native`, `pnpm build:wasm`.
+2. `OPENAI_API_KEY=… pnpm eval:match run --provider openai` (or `--provider anthropic`, `gemini`; `--only sea-wave,aurora` for a partial check; `--price in,cached,out` for the cost). It writes `eval/runs/<date>_<model>_matching/` with `run.json`, `records.json`, `results.json`, `patches/`, `metrics.json`, `report.md` and the gitignored `renders/`.
+3. `pnpm eval:match prepare eval/runs/<date>_<model>_matching`, open `eval/listen/index.html` in a browser and choose that run's `listen` folder. For each of the 24 sounds, pick the image. **Export scores** is enabled when all are picked.
+4. `pnpm eval:match scores eval/runs/<date>_<model>_matching <downloaded listening.json>` puts the score and the verdict in the run's `report.md`. `matching-key.json` and `listening.json` are committed with the run.
+
+#### Result
+
+Not run yet. It needs the owner's API key and ears.
+
+- Run: pending.
+- Success after retry (needs at least 90 %): pending.
+- Matching score (needs at least 12 of 24): pending.
+- Verdict: **pending**.
 
 ### Language rule
 

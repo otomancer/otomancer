@@ -10,6 +10,9 @@
       section { border-top: 1px solid var(--line); padding: 1rem 0; }
       h2 { font-size: 1.1rem; margin: 0 0 0.75rem; }
       .item, .sound { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.5rem 0; }
+      .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; }
+      .choice { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+      .choice img { width: 100%; max-height: 9rem; object-fit: contain; }
       .name { min-width: 6.5rem; font-weight: 600; }
       audio { height: 2rem; max-width: 100%; }
       fieldset { border: 0; margin: 0; padding: 0; display: flex; gap: 0.6rem; }
@@ -25,6 +28,9 @@
       Choose the <code>listen</code> folder of a run, made by <code>pnpm eval:listen prepare</code>. Listen at one volume.
       First round: for each sound, how well it fits the text (1–5) and whether you would keep it as a starting point.
       Second round, after the ratings are locked, with the run’s <code>listen-round2.json</code>: whether the sounds of each group are clearly distinct.
+    </p>
+    <p>
+      A folder made by <code>pnpm eval:match prepare</code> is the blind matching test instead: for each sound, pick the image it was made from, out of four.
     </p>
     <label>Listening folder <input id="folder" type="file" webkitdirectory /></label>
     <label id="round2" hidden>Round 2 file <input id="round2-file" type="file" accept=".json" /></label>

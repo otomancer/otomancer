@@ -79,7 +79,7 @@ export interface RunDeps {
   readonly sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
 }
 
-function connect(options: RunOptions, deps: RunDeps): Adapter {
+export function connect(options: Pick<RunOptions, 'provider' | 'baseUrl'>, deps: Pick<RunDeps, 'env' | 'fetchFn'>): Adapter {
   const { provider, baseUrl } = options;
   if (!isProvider(provider) && !isPreset(provider)) throw new Error(`unknown provider "${provider}"`);
   const variable = KEY_VARIABLES[provider];
@@ -108,11 +108,11 @@ function newRunDir(runsDir: string, date: Date, model: string, unconstrained: bo
   return dir;
 }
 
-const costOf = (usage: Usage, price: Price | undefined): number | null =>
+export const costOf = (usage: Usage, price: Price | undefined): number | null =>
   price === undefined ? null : ((usage.inputTokens - usage.cachedInputTokens) * price.input + usage.cachedInputTokens * price.cachedInput + usage.outputTokens * price.output) / 1e6;
 
 /** A call's result with every text the provider or the model wrote cleared of keys, whatever their length. */
-function scrubbed(result: CallResult, redact: (text: string) => string): CallResult {
+export function scrubbed(result: CallResult, redact: (text: string) => string): CallResult {
   if (!result.ok) return { ...result, ...(result.message !== undefined ? { message: redact(result.message) } : {}), ...(result.providerText !== undefined ? { providerText: redact(result.providerText) } : {}) };
   const clean = (value: unknown) => (typeof value === 'string' ? redact(value) : value);
   return {

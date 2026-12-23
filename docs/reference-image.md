@@ -134,6 +134,8 @@ Chance is 25 %. **At least 50 % (12 of 24)** is needed to ship. Below that, the 
 
 Automatic checks: success after retry at least 90 %, as for a [selectable model](testing.md#model-bar), and no change in text-only requests (`contractVersion` is the same before and after).
 
+The procedure, the harness and the place for the result are in [Test and evaluation strategy, Blind matching test](testing.md#blind-matching-test-reference-image). Result and verdict: pending (the owner runs it).
+
 ## Findings from documentation, not measured
 
 Read on 2026-12-23 from the providers' public documentation, for [ticket 20](https://github.com/otomancer/otomancer/issues/20). **Nothing here was run against a live API.** The spike below replaces each line with a measurement or a failure. Where a page was silent, this says so.

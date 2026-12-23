@@ -35,6 +35,7 @@
     "factory:check": "node eval/src/factoryCli.ts check",
     "factory:sync": "node eval/src/factoryCli.ts sync",
     "eval:listen": "node eval/src/listenCli.ts",
+    "eval:match": "node eval/src/matchingCli.ts",
     "test:eval": "node --test eval/test/*.test.ts",
     "test:listen": "node --test eval/test/browser/*.test.ts"
   },

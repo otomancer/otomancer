@@ -1,0 +1,173 @@
+{
+  "note": "Every image is dedicated to the public domain (CC0 1.0 Universal) on its own Wikimedia Commons file page, checked on 2026-12-23. The files here are the 1280 px versions Commons serves (long side at most 1280 px); the harness prepares the 768 px copy at run time. No identifiable people.",
+  "images": [
+    {
+      "id": "sea-wave",
+      "file": "sea-wave.jpg",
+      "subject": "a breaking ocean wave with spray",
+      "title": "File:Sea spray and waves (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sea_spray_and_waves_(Unsplash).jpg",
+      "author": "Jeremy Bishop tidesinourveins",
+      "license": "CC0 1.0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "originalSize": [
+        5184,
+        3456
+      ]
+    },
+    {
+      "id": "aurora",
+      "file": "aurora.jpg",
+      "subject": "an aurora over a dark ridge at dusk",
+      "title": "File:Aurora near E10 at Katterjåkk 2022-09-03 03.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Aurora_near_E10_at_Katterj%C3%A5kk_2022-09-03_03.jpg",
+      "author": "Leonhard Lenz",
+      "license": "CC0 1.0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "originalSize": [
+        8384,
+        5612
+      ]
+    },
+    {
+      "id": "waterfall",
+      "file": "waterfall.jpg",
+      "subject": "a waterfall in a green forest",
+      "title": "File:Peaceful waterfall (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Peaceful_waterfall_(Unsplash).jpg",
+      "author": "Jeffrey Workman jeffreyp",
+      "license": "CC0 1.0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "originalSize": [
+        3600,
+        2400
+      ]
+    },
+    {
+      "id": "misty-mountain",
+      "file": "misty-mountain.jpg",
+      "subject": "fog and a snowy peak behind dark conifers",
+      "title": "File:Misty morning mountain (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Misty_morning_mountain_(Unsplash).jpg",
+      "author": "jesse orrico jessedo81",
+      "license": "CC0 1.0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "originalSize": [
+        4928,
+        3264
+      ]
+    },
+    {
+      "id": "ice-crystals",
+      "file": "ice-crystals.jpg",
+      "subject": "ice crystals on a frozen puddle, close up",
+      "title": "File:Large ice crystals in a frozen puddle 1.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Large_ice_crystals_in_a_frozen_puddle_1.jpg",
+      "author": "W.carter",
+      "license": "CC0 1.0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "originalSize": [
+        4736,
+        2663
+      ]
+    },
+    {
+      "id": "sand-dune",
+      "file": "sand-dune.jpg",
+      "subject": "a sand dune, old black-and-white photograph",
+      "title": "File:Sand Dune in the Desert(GN04684).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sand_Dune_in_the_Desert(GN04684).jpg",
+      "author": "State Government Photographer",
+      "license": "CC0 1.0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "originalSize": [
+        3264,
+        2448
+      ]
+    },
+    {
+      "id": "rusty-chain",
+      "file": "rusty-chain.jpg",
+      "subject": "a heap of rusty anchor chain in rain",
+      "title": "File:Very rusty chain in rain 4.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Very_rusty_chain_in_rain_4.jpg",
+      "author": "W.carter",
+      "license": "CC0 1.0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "originalSize": [
+        5472,
+        3651
+      ]
+    },
+    {
+      "id": "fireplace",
+      "file": "fireplace.jpg",
+      "subject": "a fire in a brick fireplace at night",
+      "title": "File:Fire in a brick fireplace.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Fire_in_a_brick_fireplace.jpg",
+      "author": "Kurt Kaiser",
+      "license": "CC0 1.0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "originalSize": [
+        4608,
+        3456
+      ]
+    },
+    {
+      "id": "yellow-flower",
+      "file": "yellow-flower.jpg",
+      "subject": "a yellow flower, shallow focus",
+      "title": "File:Yellow flower in macro (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Yellow_flower_in_macro_(Unsplash).jpg",
+      "author": "Rodion Kutsaev frostroomhead",
+      "license": "CC0 1.0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "originalSize": [
+        6000,
+        4000
+      ]
+    },
+    {
+      "id": "snow-forest",
+      "file": "snow-forest.jpg",
+      "subject": "a bare birch forest in snow",
+      "title": "File:Dense, snow-covered forest in Northern Ontario during late winter.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Dense,_snow-covered_forest_in_Northern_Ontario_during_late_winter.jpg",
+      "author": "Wiki.cullin",
+      "license": "CC0 1.0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "originalSize": [
+        5184,
+        3456
+      ]
+    },
+    {
+      "id": "lava-field",
+      "file": "lava-field.jpg",
+      "subject": "a volcano across a black lava field",
+      "title": "File:Cumbre Vieja volcano across lava field, La Palma.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Cumbre_Vieja_volcano_across_lava_field,_La_Palma.jpg",
+      "author": "Gerda Arendt",
+      "license": "CC0 1.0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "originalSize": [
+        4000,
+        3000
+      ]
+    },
+    {
+      "id": "neon-lamp",
+      "file": "neon-lamp.jpg",
+      "subject": "an orange neon glow lamp on black",
+      "title": "File:AC powered NE-2 type neon lamp close-up.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:AC_powered_NE-2_type_neon_lamp_close-up.jpg",
+      "author": "Junkyardsparkle",
+      "license": "CC0 1.0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "originalSize": [
+        1920,
+        2880
+      ]
+    }
+  ]
+}

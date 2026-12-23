@@ -5,6 +5,7 @@
   /** @typedef {import('../src/listening.ts').ListenManifest} Manifest */
   /** @typedef {Manifest['generations'][number]} Generation */
   /** @typedef {import('../src/listening.ts').Round2} Round2 */
+  /** @typedef {import('../src/matchingListen.ts').MatchingManifest} MatchingManifest */
   /** @typedef {{ratings: Record<string, {fit?: number, usable?: boolean}>, distinct: Record<string, boolean>, locked: boolean, round2?: Round2}} State */
 
   const byId = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
@@ -12,10 +13,13 @@
 
   /** @type {Manifest} */ let manifest;
   /** @type {Map<string, string>} file name -> object URL, so that no name reaches the page */ let audio;
+  /** @type {Map<string, string>} the same for the images of a matching session */ let pictures = new Map();
+  /** @type {MatchingManifest | undefined} set instead of `manifest` when the folder is a matching session */ let matching;
+  /** @type {Record<string, string>} matching: trial key -> the picked image's file name */ let picks = {};
   /** @type {State} */ let state;
 
-  const storageKey = () => `otomancer-listen:${manifest.session}`;
-  const save = () => localStorage.setItem(storageKey(), JSON.stringify(state));
+  const storageKey = () => `otomancer-listen:${matching ? matching.session : manifest.session}`;
+  const save = () => localStorage.setItem(storageKey(), JSON.stringify(matching ? picks : state));
 
   /**
    * @param {string} tag
@@ -92,9 +96,41 @@
     return section;
   }
 
+  /**
+   * Matching mode: one sound, four images, no name. The images are shown as files of the folder under opaque names.
+   * @param {MatchingManifest['trials'][number]} trial
+   * @param {number} n
+   */
+  function trialSection(trial, n) {
+    const section = el('section', { class: 'trial' }, el('h2', {}, `Sound ${n + 1}`), el('div', { class: 'sound' }, player(trial.audio)));
+    const choices = el('div', { class: 'choices' });
+    trial.choices.forEach((choice, i) => {
+      const src = pictures.get(choice.image);
+      if (!src) throw new Error('the folder does not have every image listen.json names');
+      const input = /** @type {HTMLInputElement} */ (el('input', { type: 'radio', name: `pick-${trial.key}`, 'aria-label': `Image ${'ABCD'[i]}` }));
+      input.checked = picks[trial.key] === choice.image;
+      input.addEventListener('change', () => {
+        picks[trial.key] = choice.image;
+        save();
+        progress();
+      });
+      choices.append(el('label', { class: 'choice' }, el('span', {}, `Image ${'ABCD'[i]}`), el('img', { src, alt: `Image ${'ABCD'[i]}` }), input));
+    });
+    section.append(choices);
+    return section;
+  }
+
   const rated = () => manifest.generations.flatMap((g) => g.items).filter((i) => state.ratings[i.key]?.fit !== undefined && state.ratings[i.key]?.usable !== undefined).length;
 
   function progress() {
+    if (matching) {
+      const done = matching.trials.filter((t) => picks[t.key] !== undefined).length;
+      byId('progress').textContent = `Picked ${done} of ${matching.trials.length} sounds`;
+      lock.hidden = true;
+      /** @type {HTMLButtonElement} */ (byId('export')).disabled = done < matching.trials.length;
+      return;
+    }
+    /** @type {HTMLButtonElement} */ (byId('export')).disabled = false;
     const items = manifest.generations.reduce((n, g) => n + g.items.length, 0);
     const second = state.round2 ? `Round 2: ${Object.keys(state.distinct).length} of ${asked().length} groups` : 'Round 2: choose its file';
     byId('progress').textContent = state.locked ? second : `Round 1: ${rated()} of ${items} sounds`;
@@ -117,8 +153,20 @@
     try {
       const listing = files.find((f) => f.name === 'listen.json');
       if (!listing) throw new Error('there is no listen.json in this folder');
-      manifest = JSON.parse(await listing.text());
+      const loaded = JSON.parse(await listing.text());
       audio = new Map(files.filter((f) => f.name.endsWith('.wav')).map((f) => [f.name, URL.createObjectURL(f)]));
+      pictures = new Map(files.filter((f) => f.name.endsWith('.jpg')).map((f) => [f.name, URL.createObjectURL(f)]));
+      if (loaded.kind === 'matching') {
+        matching = loaded;
+        picks = JSON.parse(localStorage.getItem(storageKey()) ?? 'null') ?? {};
+        byId('round2').hidden = true;
+        byId('session').replaceChildren(...loaded.trials.map(trialSection));
+        byId('bar').hidden = false;
+        progress();
+        return;
+      }
+      matching = undefined;
+      manifest = loaded;
       state = JSON.parse(localStorage.getItem(storageKey()) ?? 'null') ?? { ratings: {}, distinct: {}, locked: false };
       show();
     } catch (e) {
@@ -161,6 +209,14 @@
   });
 
   byId('export').addEventListener('click', () => {
+    if (matching) {
+      const scores = { scoresFormat: 1, kind: 'matching', session: matching.session, answers: picks };
+      const link = /** @type {HTMLAnchorElement} */ (el('a', { download: 'listening.json' }));
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(scores, null, 2)], { type: 'application/json' }));
+      link.click();
+      URL.revokeObjectURL(link.href);
+      return;
+    }
     // Only finished ratings: a sound with one of the two answers is not scored yet.
     const ratings = Object.fromEntries(Object.entries(state.ratings).filter(([, r]) => r.fit !== undefined && r.usable !== undefined));
     const scores = { scoresFormat: 1, session: manifest.session, ratings, distinct: state.distinct };

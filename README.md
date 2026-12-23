@@ -34,7 +34,7 @@ The scripts in the root `package.json`:
 | `pnpm typecheck` | TypeScript and Svelte checks |
 | `pnpm check:schema`, `pnpm check:i18n`, `pnpm check:renders`, `pnpm check:parity` | consistency checks |
 | `pnpm render` | offline render of a Patch with the native core |
-| `pnpm eval`, `pnpm eval:listen` | evaluation of Generation quality (needs a provider key in the environment) |
+| `pnpm eval`, `pnpm eval:listen`, `pnpm eval:match` | evaluation of Generation quality (needs a provider key in the environment) |
 | `pnpm factory:add`, `factory:check`, `factory:sync` | maintain the Factory Patches |
 | `pnpm bench:prepare`, `bench:check`, `bench:firmware` | Daisy Seed3 benchmark tooling |
 

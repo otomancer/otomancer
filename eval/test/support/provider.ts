@@ -6,6 +6,7 @@ import type { StreamFetch } from '../../../web/src/llm/adapter.ts';
 import { DIRECTIONS } from '../../../web/src/llm/compose.ts';
 import { withParam } from '../../../web/src/state/params.ts';
 
+export const IMAGE_READING = 'Cold light on dark water, a slow swell with a sharp white edge.';
 export const EXPLANATION = 'Two soft tables are layered and detuned a little, then rounded off with a low filter so that the chords swell in slowly.';
 
 export interface Asked {
@@ -16,6 +17,8 @@ export interface Asked {
   /** 0-3: the direction asked for. */
   readonly direction: number;
   readonly refinement: boolean;
+  /** The Reference image of the request, as sent: its data URL. */
+  readonly image?: string;
 }
 
 /** A valid Patch that differs by direction, so that Variations are some distance apart. */
@@ -25,9 +28,10 @@ export function patchFor(direction: number): PatchJson {
   return { ...patch, name: 'Soft Glow', macros: patch.macros.map((m, i) => ({ ...m, name: ['Glow', 'Halo', 'Sway', 'Swell'][i]! })) };
 }
 
-export function answer(patch: PatchJson, shape: LlmShape = 'arrays', options: { explanation?: string; refinement?: boolean } = {}): string {
+export function answer(patch: PatchJson, shape: LlmShape = 'arrays', options: { explanation?: string; refinement?: boolean; imageReading?: string } = {}): string {
   const view = patchToLlm(definition, patch, shape, options.explanation ?? EXPLANATION);
-  return JSON.stringify(options.refinement ? { changesMacros: false, changesPattern: false, ...view } : view);
+  const first = options.imageReading !== undefined ? { imageReading: options.imageReading } : {};
+  return JSON.stringify(options.refinement ? { changesMacros: false, changesPattern: false, ...view } : { ...first, ...view });
 }
 
 export type Reply = { readonly text: string } | { readonly status: number; readonly body: string };
@@ -40,12 +44,14 @@ const stream = (text: string): ReadableStream<Uint8Array> =>
     },
   });
 
-export function scriptedProvider(script: (asked: Asked, n: number) => Reply = (a) => ({ text: answer(patchFor(a.direction), 'arrays', { refinement: a.refinement }) })) {
+export function scriptedProvider(script: (asked: Asked, n: number) => Reply = (a) => ({ text: answer(patchFor(a.direction), 'arrays', { refinement: a.refinement, ...(a.image !== undefined ? { imageReading: IMAGE_READING } : {}) }) })) {
   const calls: Asked[] = [];
   const fetchFn: StreamFetch = async (url, init) => {
-    const sent = JSON.parse(init.body) as { input: { content: string }[] };
-    const user = sent.input.at(-1)!.content;
-    const asked: Asked = { url, headers: init.headers, body: init.body, user, direction: DIRECTIONS.findIndex((d) => user.includes(d.text)), refinement: user.startsWith('Refine the current Patch') };
+    const sent = JSON.parse(init.body) as { input: { content: string | { type: string; text?: string; image_url?: string }[] }[] };
+    const content = sent.input.at(-1)!.content;
+    const user = typeof content === 'string' ? content : content.find((p) => p.type === 'input_text')!.text!;
+    const image = typeof content === 'string' ? undefined : content.find((p) => p.type === 'input_image')!.image_url;
+    const asked: Asked = { url, headers: init.headers, body: init.body, user, ...(image !== undefined ? { image } : {}), direction: DIRECTIONS.findIndex((d) => user.includes(d.text)), refinement: user.startsWith('Refine the current Patch') };
     calls.push(asked);
     const reply = script(asked, calls.length - 1);
     if ('status' in reply) return { status: reply.status, headers: { get: () => null }, body: null, text: async () => reply.body };
