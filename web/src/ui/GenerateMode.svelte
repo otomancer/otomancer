@@ -15,6 +15,7 @@
   import MorphTab from './MorphTab.svelte';
   import MorphBanner from './MorphBanner.svelte';
   import type { Draft } from './draft.ts';
+  import type { PreparedImage } from '../image/prepare.ts';
   import Composer from './Composer.svelte';
   import ThreadTurn from './ThreadTurn.svelte';
   import type { GeneratorState } from '../state/generation.ts';
@@ -48,6 +49,7 @@
     thread,
     generationOff,
     refineName,
+    imageTarget,
     ongenerate,
     onrefine,
     onselectvariation,
@@ -57,6 +59,7 @@
     plugin = false,
     keysTo = null,
     draft = $bindable(),
+    image = $bindable(null),
   }: {
     draft: Draft;
     host: EngineHost;
@@ -87,7 +90,9 @@
     generationOff: 'nokey' | 'nomodel' | null;
     /** The Patch Refine would start from (B while Morph is engaged), by label name; null when there is none. */
     refineName: string | null;
-    ongenerate: (prompt: string, count: number) => void;
+    ongenerate: (prompt: string, count: number, image?: PreparedImage) => void;
+    /** Where a Reference image would go (Generate mode's composer). */
+    imageTarget: { readonly name: string; readonly local: boolean; readonly images: boolean };
     onrefine: (instruction: string, count: number) => void;
     onselectvariation: (turnId: string, index: number) => void;
     onretryvariation: (turnId: string, index?: number) => void;
@@ -98,6 +103,8 @@
     plugin?: boolean;
     /** Where the computer keyboard goes; the Plugin's window ignores it. */
     keysTo?: 'notes' | 'typing' | null;
+    /** The attached Reference image (the prepared copy). */
+    image?: PreparedImage | null;
   } = $props();
 
   // Arming a Macro (🎯): until Done or Esc, moving a float parameter sets that Macro's offset (docs/ui.md).
@@ -139,7 +146,7 @@
     {#each thread.turns as turn (turn.id)}
       <ThreadTurn {turn} {onsettings} onselect={(i) => onselectvariation(turn.id, i)} onretry={(i) => onretryvariation(turn.id, i)} />
     {/each}
-    <Composer bind:draft running={thread.running} off={generationOff} {refineName} morph={morph.engaged} {ongenerate} {onrefine} oncancel={oncancelgeneration} onaddkey={onsettings} />
+    <Composer bind:draft bind:image {imageTarget} running={thread.running} off={generationOff} {refineName} morph={morph.engaged} {ongenerate} {onrefine} oncancel={oncancelgeneration} onaddkey={onsettings} />
   </section>
   <section class="design" data-testid="design-panel">
     <h2>{t(m.design_title)}</h2>

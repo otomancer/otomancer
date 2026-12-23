@@ -63,3 +63,15 @@ test('a key is not a value, and strings with escapes and structural characters c
 test('the progress before any text is the engine stage with no values', () => {
   assert.deepEqual(createProgressParser().progress, { stage: 'engine', engineValues: 0 });
 });
+
+test('an image answer starts with imageReading: progress still counts from engine and ends at 83', () => {
+  const text = JSON.stringify({ imageReading: 'A "foggy" harbour, {mist} [low].', ...JSON.parse(sample('arrays', false)) });
+  for (const size of [1, 5, text.length]) {
+    const parser = createProgressParser();
+    const first = parser.push(text.slice(0, 40));
+    assert.deepEqual(first, { stage: 'engine', engineValues: 0 });
+    for (let i = 40; i < text.length; i += size) parser.push(text.slice(i, i + size));
+    assert.equal(parser.progress.engineValues, 83);
+    assert.equal(parser.progress.stage, 'explanation');
+  }
+});

@@ -8,7 +8,7 @@ export { encodePatchBlob } from './blob.ts';
 export type { BlobValue } from './blob.ts';
 export { decodePatchBlob, encodePatchJson, initPatch } from './patchJson.ts';
 export type { BlobTexts, PatchJson } from './patchJson.ts';
-export { LLM_SHAPES, llmJsonSchema, llmToPatch, patchToLlm } from './llmShape.ts';
+export { IMAGE_READING_DESCRIPTION, LLM_SHAPES, llmJsonSchema, llmToPatch, patchToLlm } from './llmShape.ts';
 export type { LlmOptions, LlmShape, LlmShapeError, LlmToPatch } from './llmShape.ts';
 export { groupKey, paramKey } from './emit/messages.ts';
 export { blobSizes, checkLayoutHistory, recordLayout } from './layoutHistory.ts';

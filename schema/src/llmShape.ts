@@ -162,7 +162,12 @@ function patternSchema(def: Definition): Json {
 export interface LlmOptions {
   /** A Refinement answer: it starts with the booleans `changesMacros` and `changesPattern`. */
   readonly refinement?: boolean;
+  /** An answer to a request that carries a Reference image: it starts with `imageReading`, before any other field. */
+  readonly image?: boolean;
 }
+
+/** The field's description is part of `imageContractVersion`. */
+export const IMAGE_READING_DESCRIPTION = 'One or two sentences on what the reference image shows and the mood, matter, light and movement you take from it. Write it before choosing any value. Describe no people.';
 
 const CHANGES_MACROS_DESCRIPTION = 'true only if the request is about the Macros (their names or targets); otherwise keep every Macro name and target exactly as in the current Patch.';
 const CHANGES_PATTERN_DESCRIPTION = 'true only if the request is about the Pattern (its presence, mode, notes or steps); otherwise keep `pattern` exactly as in the current Patch.';
@@ -170,6 +175,7 @@ const CHANGES_PATTERN_DESCRIPTION = 'true only if the request is about the Patte
 /** The JSON Schema the adapter hands to the provider's structured-output field. */
 export function llmJsonSchema(def: Definition, shape: LlmShape, options: LlmOptions = {}): Json {
   return objectOf({
+    ...(options.image ? { imageReading: { type: 'string', description: IMAGE_READING_DESCRIPTION } } : {}),
     ...(options.refinement
       ? { changesMacros: { type: 'boolean', description: CHANGES_MACROS_DESCRIPTION }, changesPattern: { type: 'boolean', description: CHANGES_PATTERN_DESCRIPTION } }
       : {}),
@@ -188,7 +194,7 @@ export interface LlmShapeError {
 }
 
 export type LlmToPatch =
-  | { readonly ok: true; readonly patch: PatchJson; readonly explanation: string; readonly changesMacros?: boolean; readonly changesPattern?: boolean }
+  | { readonly ok: true; readonly patch: PatchJson; readonly explanation: string; readonly imageReading?: string; readonly changesMacros?: boolean; readonly changesPattern?: boolean }
   | { readonly ok: false; readonly errors: readonly LlmShapeError[] };
 
 /** Checks the exact key set of an object, reporting unknown and missing keys. */
@@ -214,7 +220,7 @@ const macroKeys = (def: Definition) => Array.from({ length: def.macros.count }, 
 export function llmToPatch(def: Definition, llm: unknown, shape: LlmShape, options: LlmOptions = {}): LlmToPatch {
   const errors: LlmShapeError[] = [];
   const refinement = options.refinement === true;
-  const root = keysOf(llm, '', [...(refinement ? ['changesMacros', 'changesPattern'] : []), 'engine', 'tempo', 'macros', 'pattern', 'name', 'explanation'], errors);
+  const root = keysOf(llm, '', [...(options.image ? ['imageReading'] : []), ...(refinement ? ['changesMacros', 'changesPattern'] : []), 'engine', 'tempo', 'macros', 'pattern', 'name', 'explanation'], errors);
   if (!root) return { ok: false, errors };
 
   let engine: unknown = root.engine;
@@ -242,13 +248,14 @@ export function llmToPatch(def: Definition, llm: unknown, shape: LlmShape, optio
 
   if (errors.length > 0) return { ok: false, errors };
   if (typeof root.explanation !== 'string') errors.push({ path: 'explanation', reason: 'must be a string' });
+  if (options.image && typeof root.imageReading !== 'string') errors.push({ path: 'imageReading', reason: 'must be a string' });
   if (refinement) {
     for (const k of ['changesMacros', 'changesPattern']) if (typeof root[k] !== 'boolean') errors.push({ path: k, reason: 'must be a boolean' });
   }
   if (errors.length > 0) return { ok: false, errors };
   const explanation = root.explanation as string;
   const changes = refinement ? { changesMacros: root.changesMacros as boolean, changesPattern: root.changesPattern as boolean } : {};
-  return { ok: true, ...changes, patch: { schemaVersion: def.schemaVersion, name: root.name as string, tempo: root.tempo as number, engine, macros, pattern } as PatchJson, explanation };
+  return { ok: true, ...(options.image ? { imageReading: root.imageReading as string } : {}), ...changes, patch: { schemaVersion: def.schemaVersion, name: root.name as string, tempo: root.tempo as number, engine, macros, pattern } as PatchJson, explanation };
 }
 
 /** `engine` with `mod0..mod5` folded into a `mod` array, in the position of the first slot. */

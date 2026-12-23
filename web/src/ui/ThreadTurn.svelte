@@ -77,7 +77,7 @@
     <span class="tag" data-testid="turn-tag">
       {#if turn.kind === 'refinement'}{t(turn.target === 'b' ? m.turn_refine_b : m.turn_refine, { name: turn.sourceName ?? '' })}{:else}{turn.target === 'b' ? t(m.turn_generate_b) : t(m.turn_new_sound)}{/if}
     </span>
-    <span data-testid="turn-text">{turn.text}</span>
+    <span data-testid="turn-text">{turn.text !== '' ? turn.text : turn.image ? t(m.thread_image_only) : ''}</span>
   </p>
   {#snippet letter(i: number)}
     {#if pads}<span class="letter" data-testid="pad-letter">{'ABCD'[i]}</span>{/if}
@@ -125,6 +125,7 @@
           <span class="direction">{directionLabel(v.direction)}{#if v.loaded} · {turn.target === 'b' ? t(m.card_target_b) : t(m.card_current)}{/if}</span>
           <span class="cover"><Cover cover={v.card.cover} /></span>
           <h3 data-testid="card-name" title={pads ? v.card.name : undefined}>{v.card.name}</h3>
+          {#if v.imageReading && !pads}<p class="reading" data-testid="card-image-reading"><span class="reading-label">{t(m.card_image_reading)}</span> {v.imageReading}</p>{/if}
           {#if !pads}<dl>
             <dt>{t(m.card_macros)}</dt>
             <dd data-testid="card-macros">{v.card.macroNames.join(' · ')}</dd>
@@ -258,6 +259,16 @@
   .muted {
     margin: 0.2rem 0 0;
     font-size: 0.85rem;
+    color: #9aa1b2;
+  }
+  .reading {
+    margin: 0.2rem 0;
+    font-size: 0.85rem;
+    font-style: italic;
+    text-align: start;
+  }
+  .reading-label {
+    font-style: normal;
     color: #9aa1b2;
   }
   .explanation {

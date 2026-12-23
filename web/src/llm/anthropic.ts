@@ -92,7 +92,7 @@ export function createAnthropicAdapter(config: AdapterConfig, fetchFn: StreamFet
   return {
     shape: 'fixed',
     // Constrained output: the docs list JSON outputs as available on every model.
-    capabilities: { rangesEnforced: false, caching: 'markers', effortField: 'output_config.effort', constrainedOutput: () => true },
+    capabilities: { rangesEnforced: false, images: false, caching: 'markers', effortField: 'output_config.effort', constrainedOutput: () => true },
     async *generate(request, signal): AsyncGenerator<LlmEvent> {
       const headers: Record<string, string> = {
         'content-type': 'application/json',

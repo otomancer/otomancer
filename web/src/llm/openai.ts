@@ -24,7 +24,15 @@ function bodyOf(request: LlmRequest): string {
         { role: 'user', content: e.user },
         { role: 'assistant', content: e.assistant },
       ]),
-      { role: 'user', content: request.user },
+      {
+        role: 'user',
+        content: request.image
+          ? [
+              { type: 'input_text', text: request.user },
+              { type: 'input_image', image_url: `data:${request.image.mediaType};base64,${request.image.data}` },
+            ]
+          : request.user,
+      },
     ],
     text: { format: request.unconstrained ? { type: 'json_object' } : { type: 'json_schema', name: request.schemaName, strict: true, schema: request.schema } },
     reasoning: { effort: request.effort },
@@ -61,7 +69,7 @@ export function createOpenAiAdapter(config: AdapterConfig, fetchFn: StreamFetch)
   return {
     shape: 'arrays',
     // No per-model list to go by for constrained output: a rejection switches the model (the fallback).
-    capabilities: { rangesEnforced: true, caching: 'automatic', effortField: 'reasoning.effort', constrainedOutput: () => true },
+    capabilities: { rangesEnforced: true, images: true, caching: 'automatic', effortField: 'reasoning.effort', constrainedOutput: () => true },
     async *generate(request, signal): AsyncGenerator<LlmEvent> {
       const headers: Record<string, string> = { 'content-type': 'application/json' };
       if (config.apiKey) headers.authorization = `Bearer ${config.apiKey}`;

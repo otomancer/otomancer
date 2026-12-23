@@ -13,9 +13,9 @@
 // changed. While Morph is engaged the composer targets B ([Generation during Morph](../../../docs/generation-contract.md#generation-during-morph)):
 // the first Variation replaces B, clicking a card makes it B, a Refinement refines B, and none of it is an undo step.
 import { definition } from '@otomancer/schema';
-import type { Adapter } from '../llm/adapter.ts';
+import type { Adapter, LlmRequest } from '../llm/adapter.ts';
 import type { PatchJson } from '@otomancer/schema';
-import { DIRECTIONS, MAX_VARIATIONS } from '../llm/compose.ts';
+import { DIRECTIONS, IMAGE_CONTRACT_VERSION, MAX_VARIATIONS } from '../llm/compose.ts';
 import { fanOut } from '../llm/fanOut.ts';
 import type { Progress } from '../llm/parser.ts';
 import { generationRecord, variationRecord } from '../llm/record.ts';
@@ -52,6 +52,8 @@ export interface VariationView {
   readonly progress: Progress;
   readonly card: Card | null;
   readonly explanation: string;
+  /** The model's reading of the Reference image, for an image Generation; null otherwise. */
+  readonly imageReading: string | null;
   readonly report: readonly Correction[];
   readonly failure: FailureClass | null;
   /** The provider's own words about a failure, untranslated; the app's English error text is never shown. */
@@ -73,6 +75,8 @@ export interface Turn {
   readonly kind: 'new' | 'refinement';
   /** The Prompt, or the Refinement instruction. */
   readonly text: string;
+  /** The Generation has a Reference image (the turn's `text` may then be empty). */
+  readonly image: boolean;
   /** A Refinement: the label name of the Patch refined. */
   readonly sourceName: string | null;
   /** Where the result goes: the current Patch (A), or B while Morph is engaged. */
@@ -142,6 +146,9 @@ export interface Resolved {
   readonly local?: boolean;
 }
 
+/** The prepared copy of a Reference image, as the request carries it. It stays in memory for Retry. */
+export type GenerationImage = NonNullable<LlmRequest['image']>;
+
 export interface GeneratorDeps {
   readonly library: Pick<Library, 'addEntry' | 'addGeneration'>;
   readonly store: Pick<PatchStore, 'loadPatch' | 'state'>;
@@ -159,6 +166,8 @@ export interface GeneratorDeps {
   readonly sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
   /** Test seam for the call limits. */
   readonly limits?: Limits;
+  /** The UI language's name in English, for an image Generation with no Prompt; English when absent. */
+  readonly uiLanguage?: () => string;
   /** The level correction on the LLM path ([Loudness window](../../../docs/testing.md#loudness-window-where-it-is-enforced)); none: Variations are shown as they came. */
   readonly levelling?: (patch: PatchJson) => Promise<LevelResult>;
 }
@@ -166,8 +175,8 @@ export interface GeneratorDeps {
 export interface Generator {
   readonly state: GeneratorState;
   subscribe(listener: (state: GeneratorState) => void): () => void;
-  /** Starts a Generation of `count` (1-4) Variations. */
-  generate(prompt: string, count?: number): Promise<void>;
+  /** Starts a Generation of `count` (1-4) Variations, from a Prompt, a Reference image (prepared JPEG), or both. */
+  generate(prompt: string, count?: number, image?: GenerationImage): Promise<void>;
   /** Starts a Refinement of `source` with `count` (1-4) Variations. */
   refine(source: RefineSource, instruction: string, count?: number): Promise<void>;
   /** Makes a finished Variation the current Patch (auditions it): no undo step is added. While Morph is engaged it makes it B. */
@@ -187,6 +196,8 @@ interface TurnData {
   /** Morph was engaged when the Generation started: the result is for B. */
   targetB: boolean;
   text: string;
+  /** The Reference image, kept for Retry within the session. */
+  image: GenerationImage | null;
   provider: string;
   model: string;
   effort: 'low' | 'medium' | 'high';
@@ -208,6 +219,7 @@ const emptyCard = (direction: string): VariationView => ({
   progress: { stage: 'engine', engineValues: 0 },
   card: null,
   explanation: '',
+  imageReading: null,
   report: [],
   failure: null,
   providerText: null,
@@ -239,14 +251,16 @@ export function createGenerator(deps: GeneratorDeps): Generator {
   const patchCard = (id: string, index: number, change: (v: VariationView) => VariationView) =>
     patchTurn(id, (t) => ({ ...t, variations: t.variations.map((v, i) => (i === index ? change(v) : v)) }));
 
-  const generate = (prompt: string, count = 1) => start(null, prompt, count);
-  const refine = (source: RefineSource, instruction: string, count = 1) => start(source, instruction, count);
+  const generate = (prompt: string, count = 1, image?: GenerationImage) => start(null, prompt, count, image ?? null);
+  const refine = (source: RefineSource, instruction: string, count = 1) => start(source, instruction, count, null);
 
-  async function start(source: RefineSource | null, input: string, count: number): Promise<void> {
+  async function start(source: RefineSource | null, input: string, count: number, image: GenerationImage | null): Promise<void> {
     const text = input.trim();
-    if (running || text === '') return;
+    if (running || (text === '' && image === null)) return;
     const resolved = deps.resolve();
     if (resolved === null) return;
+    // An image is never dropped silently: a provider that places none does not start the Generation (the UI does not offer it).
+    if (image !== null && !resolved.adapter.capabilities.images) return;
     const n = Math.min(MAX_VARIATIONS, Math.max(1, Math.floor(count)));
     const id = uuid();
     const targetB = deps.morph?.engaged() === true;
@@ -254,6 +268,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       source,
       targetB,
       text,
+      image,
       provider: resolved.provider,
       model: resolved.model,
       effort: 'low',
@@ -267,7 +282,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
     });
     turns = [
       ...turns,
-      { id, kind: source ? 'refinement' : 'new', text, sourceName: source?.name ?? null, target: targetB ? 'b' : 'a', status: 'running', provider: resolved.provider, model: resolved.model, local: resolved.local === true, variations: DIRECTIONS.slice(0, n).map((d) => emptyCard(d.id)), selected: null },
+      { id, kind: source ? 'refinement' : 'new', text, image: image !== null, sourceName: source?.name ?? null, target: targetB ? 'b' : 'a', status: 'running', provider: resolved.provider, model: resolved.model, local: resolved.local === true, variations: DIRECTIONS.slice(0, n).map((d) => emptyCard(d.id)), selected: null },
     ];
     await runBatch(id, resolved, Array.from({ length: n }, (_, i) => i));
   }
@@ -304,6 +319,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
         model: resolved.model,
         text: d.text,
         effort: d.effort,
+        ...(d.image ? { image: d.image, uiLanguage: deps.uiLanguage?.() ?? 'English' } : {}),
         ...(refinement ? { refinement } : {}),
         unconstrained: resolved.unconstrained === true,
         signal,
@@ -340,7 +356,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       origin: 'variation',
       patch: result.patch,
       provenance: {
-        ...(chain ? { ...(chain.prompt !== undefined ? { prompt: chain.prompt } : {}), refinements: chain.refinements } : { prompt: d.text }),
+        ...(chain ? { ...(chain.prompt !== undefined ? { prompt: chain.prompt } : {}), refinements: chain.refinements } : d.text !== '' ? { prompt: d.text } : {}),
         explanation: result.explanation,
         provider: d.provider,
         model: d.model,
@@ -357,6 +373,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       providerText: null,
       card: { name: result.patch.name, macroNames: result.patch.macros.map((m) => m.name), oscATable: result.patch.engine.oscA.table, patternMode: result.patch.pattern.mode, tempo: result.patch.tempo, cover: coverOf(result.patch) },
       explanation: result.explanation,
+      imageReading: result.imageReading ?? null,
       report: result.report,
       entryId: entry.id,
       retries: result.retries,
@@ -390,7 +407,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
 
   async function archive(id: string): Promise<void> {
     const d = data.get(id)!;
-    const record = generationRecord({ id, createdAt: d.createdAt, text: d.text, source: d.source, provider: d.provider, model: d.model, effort: d.effort, variations: d.records });
+    const record = generationRecord({ id, createdAt: d.createdAt, text: d.text, source: d.source, provider: d.provider, model: d.model, effort: d.effort, ...(d.image ? { imageContractVersion: IMAGE_CONTRACT_VERSION } : {}), variations: d.records });
     await deps.library.addGeneration(record);
     d.archived = true;
   }
@@ -415,7 +432,7 @@ export function createGenerator(deps: GeneratorDeps): Generator {
       if (turns.some((t) => t.id === note.id)) return;
       turns = [
         ...turns,
-        { id: note.id, kind: note.kind, text: note.text, sourceName: note.sourceName, target: note.target, status: 'cancelled', provider: note.provider, model: note.model, local: note.local, variations: DIRECTIONS.slice(0, note.count).map((d) => ({ ...emptyCard(d.id), status: 'cancelled' as const })), selected: null, interrupted: true },
+        { id: note.id, kind: note.kind, text: note.text, image: false, sourceName: note.sourceName, target: note.target, status: 'cancelled', provider: note.provider, model: note.model, local: note.local, variations: DIRECTIONS.slice(0, note.count).map((d) => ({ ...emptyCard(d.id), status: 'cancelled' as const })), selected: null, interrupted: true },
       ];
       publish();
     },

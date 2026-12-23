@@ -2,6 +2,8 @@
   import type { Draft } from './draft.ts';
   import * as m from '../paraglide/messages.js';
   import { t } from '../i18n/i18n.svelte.ts';
+  import { ImageError, prepareImage } from '../image/prepare.ts';
+  import type { PreparedImage } from '../image/prepare.ts';
 
   // The Prompt composer (docs/ui.md, Generate mode). A toggle chooses New sound or Refine "<current Patch>"; while Morph is
   // engaged the same two are "Generate B" and "Refine B", and the result goes to B. Enter sends and Esc leaves the box (the
@@ -11,6 +13,8 @@
     off,
     ongenerate,
     onrefine,
+    imageTarget = null,
+    image = $bindable(null),
     oncancel,
     onaddkey,
     refineName,
@@ -22,7 +26,11 @@
     running: boolean;
     /** Why Generation is unavailable, or null. */
     off: 'nokey' | 'nomodel' | null;
-    ongenerate: (prompt: string, count: number) => void;
+    ongenerate: (prompt: string, count: number, image?: PreparedImage) => void;
+    /** Where an image would go: the provider's name, whether it is a server on this computer, and whether it takes images. Without it (the Prompt sheet) no image is offered. */
+    imageTarget?: { readonly name: string; readonly local: boolean; readonly images: boolean } | null;
+    /** The Reference image attached for the next new sound: the prepared copy, never the original file. */
+    image?: PreparedImage | null;
     onrefine: (instruction: string, count: number) => void;
     /** The label name of the Patch Refine would start from (B while Morph is engaged); null when there is none yet. */
     refineName: string | null;
@@ -33,13 +41,57 @@
   } = $props();
 
   const refining = $derived(draft.mode === 'refine');
-  const canSend = $derived(off === null && !running && draft.text.trim() !== '' && (!refining || refineName !== null));
+  // With a Prompt, an image, or both; Refine needs its instruction, and an attached image waits for the next new sound.
+  let preparing = $state(false);
+  let problem = $state<'svg' | 'undecodable' | null>(null);
+  let status = $state('');
+  let picker = $state<HTMLInputElement | null>(null);
+  const hasText = $derived(draft.text.trim() !== '');
+  const canSend = $derived(
+    off === null && !running && !preparing && (refining ? hasText && refineName !== null : (hasText || image !== null) && (image === null || imageTarget?.images === true)),
+  );
 
   function send() {
     if (!canSend) return;
     if (refining) onrefine(draft.text, draft.count);
-    else ongenerate(draft.text, draft.count);
+    else {
+      ongenerate(draft.text, draft.count, image ?? undefined);
+      image = null;
+    }
     draft.text = '';
+  }
+  async function attach(file: File | undefined) {
+    if (!file) return;
+    problem = null;
+    preparing = true;
+    status = t(m.image_preparing);
+    try {
+      image = await prepareImage(file);
+      status = t(m.image_attached, { name: file.name });
+    } catch (e) {
+      // A file that fails leaves any earlier image as it was; nothing has been sent.
+      problem = e instanceof ImageError ? e.problem : 'undecodable';
+      status = '';
+    } finally {
+      preparing = false;
+      if (picker) picker.value = '';
+    }
+  }
+  function remove() {
+    image = null;
+    problem = null;
+    status = t(m.image_removed);
+  }
+  /** Draws the prepared copy, scaled down; a canvas needs no `img-src` in the CSP. */
+  function thumbnail(node: HTMLCanvasElement, source: PreparedImage) {
+    const draw = (s: PreparedImage) => {
+      const scale = Math.min(1, 96 / Math.max(s.width, s.height));
+      node.width = Math.max(1, Math.round(s.width * scale));
+      node.height = Math.max(1, Math.round(s.height * scale));
+      node.getContext('2d')?.drawImage(s.canvas, 0, 0, node.width, node.height);
+    };
+    draw(source);
+    return { update: draw };
   }
   function onkeydown(e: KeyboardEvent) {
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
@@ -65,6 +117,20 @@
     bind:value={draft.text}
     {onkeydown}
   ></textarea>
+  {#if !refining && imageTarget}
+    <div class="image" data-testid="image-row">
+      <input bind:this={picker} type="file" accept="image/*" hidden data-testid="image-input" onchange={(e) => void attach(e.currentTarget.files?.[0])} />
+      {#if image}
+        <span role="img" aria-label={t(m.image_alt)} data-testid="image-thumbnail"><canvas class="thumb" use:thumbnail={image}></canvas></span>
+        <p class="note-image" data-testid="image-disclosure">{imageTarget.local ? t(m.image_disclosure_local) : t(m.image_disclosure_cloud, { provider: imageTarget.name })}</p>
+        <button type="button" data-testid="image-remove" onclick={remove}>{t(m.image_remove)}</button>
+      {/if}
+      <button type="button" data-testid="image-attach" disabled={!imageTarget.images || running} onclick={() => picker?.click()}>{t(m.image_attach)}</button>
+      {#if !imageTarget.images}<p class="note" data-testid="image-unsupported">{t(m.image_unsupported)}</p>{/if}
+      {#if problem}<p class="note" role="alert" data-testid="image-error">{problem === 'svg' ? t(m.image_error_svg) : t(m.image_error_undecodable)}</p>{/if}
+      <p class="visually-hidden" role="status" data-testid="image-status">{status}</p>
+    </div>
+  {/if}
   {#if off !== null}
     <p class="note" data-testid="composer-nokey">
       {off === 'nokey' ? t(m.composer_nokey) : t(m.composer_nomodel)}
@@ -131,6 +197,31 @@
     border: 1px solid #2b2f3b;
     border-radius: 4px;
     padding: 0.2rem 0.3rem;
+  }
+  .image {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .thumb {
+    border: 1px solid #2b2f3b;
+    border-radius: 4px;
+    background: #fff;
+  }
+  .note-image {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #9aa1b2;
+    flex: 1 1 10rem;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .actions {
     display: flex;

@@ -151,3 +151,21 @@ test('an answer wrapped in a Markdown code fence is read (no response format cou
     assert.equal(result.patch.name, 'Glass Rain');
   }
 });
+
+test('an image request: the answer must start with imageReading, which comes back with the Patch', async () => {
+  const image = { mediaType: 'image/jpeg' as const, data: 'AAAA' };
+  const imageRequest = composeRequest({ shape: 'arrays', model: DEFAULT_MODEL.openai, prompt: '', direction: DIRECTIONS[0]!, image, uiLanguage: 'English' });
+  const answer = JSON.stringify({ imageReading: 'Rain on a window at night.', ...JSON.parse(GLASS_RAIN) });
+  const progress: Progress[] = [];
+  const result = await runVariation({ adapter: createMockAdapter([streamScript(answer, { size: 4 })]), request: imageRequest, signal: signal(), onProgress: (p) => progress.push(p) });
+  assert.ok(result.ok);
+  assert.equal(result.imageReading, 'Rain on a window at night.');
+  assert.equal(progress.at(-1)!.engineValues, 83);
+  // an answer without it is invalid for an image request
+  const bad = await runVariation({ adapter: createMockAdapter([streamScript(GLASS_RAIN)]), request: imageRequest, signal: signal() });
+  assert.equal(bad.ok, false);
+  // and a text-only request has no reading
+  const plain = await runVariation({ adapter: createMockAdapter([streamScript(GLASS_RAIN)]), request, signal: signal() });
+  assert.ok(plain.ok);
+  assert.equal(plain.imageReading, undefined);
+});

@@ -20,6 +20,10 @@ export interface FanOutInput {
   /** The Patch being refined, as sent. */
   readonly refinement?: RefinementInput;
   readonly effort?: LlmRequest['effort'];
+  /** A Reference image for a new sound; `text` may then be empty. */
+  readonly image?: NonNullable<LlmRequest['image']>;
+  /** The UI language's name in English, for an image with no Prompt. */
+  readonly uiLanguage?: string;
   /** Start in unconstrained JSON mode (a remembered model, or the debug flag). */
   readonly unconstrained?: boolean;
   readonly signal: AbortSignal;
@@ -43,6 +47,9 @@ export interface FanOutInput {
  */
 export async function fanOut(input: FanOutInput, indices: readonly number[], settle: (index: number, result: CallResult | null) => Promise<void> | void): Promise<void> {
   const { adapter, model, text, refinement, effort, signal } = input;
+  const { image } = input;
+  // Never dropped silently: an adapter that places no image would send a text-only request.
+  if (image !== undefined && !adapter.capabilities.images) throw new Error('This adapter does not take images');
   const unconstrained = input.unconstrained === true || !adapter.capabilities.constrainedOutput(model);
   await Promise.all(
     indices.map(async (index) => {
@@ -50,7 +57,7 @@ export async function fanOut(input: FanOutInput, indices: readonly number[], set
       try {
         result = await runCall({
           adapter,
-          makeRequest: (free) => composeRequest({ shape: adapter.shape, model, prompt: text, direction: DIRECTIONS[index]!, unconstrained: free, ...(effort ? { effort } : {}), ...(refinement ? { refinement } : {}) }),
+          makeRequest: (free) => composeRequest({ shape: adapter.shape, model, prompt: text, direction: DIRECTIONS[index]!, unconstrained: free, ...(image ? { image, ...(input.uiLanguage ? { uiLanguage: input.uiLanguage } : {}) } : {}), ...(effort ? { effort } : {}), ...(refinement ? { refinement } : {}) }),
           ...(refinement ? { refinement: { base: refinement.patch } } : {}),
           signal,
           unconstrained,

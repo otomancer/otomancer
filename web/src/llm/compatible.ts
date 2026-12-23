@@ -114,7 +114,7 @@ export function createCompatibleAdapter(config: AdapterConfig, preset: PresetId,
 
   return {
     shape: 'fixed',
-    capabilities: { rangesEnforced: false, caching: 'automatic', effortField: routes ? 'reasoning.effort' : 'none', constrainedOutput: () => true },
+    capabilities: { rangesEnforced: false, images: false, caching: 'automatic', effortField: routes ? 'reasoning.effort' : 'none', constrainedOutput: () => true },
     async *generate(request, signal) {
       try {
         yield* attempt(request, true, signal);

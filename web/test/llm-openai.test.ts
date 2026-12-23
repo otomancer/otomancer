@@ -136,3 +136,13 @@ test('an abort is not an LlmError: it propagates as the AbortError', async () =>
   assert.equal(e instanceof LlmError, false);
   assert.equal((e as Error).name, 'AbortError');
 });
+
+test('an image goes in the final user message as input_text and input_image with a data URL; text-only content stays a string', async () => {
+  const { fetchFn, calls } = respond(200, sse(completed()));
+  const adapter = createOpenAiAdapter({ baseUrl: 'https://api.openai.com/v1', apiKey: KEY }, fetchFn);
+  await collect(adapter, { ...request, image: { mediaType: 'image/jpeg', data: 'QUJD' } });
+  const input = JSON.parse(calls[0]!.body).input;
+  assert.deepEqual(input.at(-1), { role: 'user', content: [{ type: 'input_text', text: 'Prompt: a pad' }, { type: 'input_image', image_url: 'data:image/jpeg;base64,QUJD' }] });
+  assert.equal(input.slice(0, -1).every((m: { content: unknown }) => typeof m.content === 'string'), true);
+  assert.equal(adapter.capabilities.images, true);
+});

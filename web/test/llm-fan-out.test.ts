@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { definition } from '@otomancer/schema';
-import { CONTRACT_VERSION, DIRECTIONS } from '../src/llm/compose.ts';
+import { CONTRACT_VERSION, DIRECTIONS, IMAGE_CONTRACT_VERSION } from '../src/llm/compose.ts';
 import { fanOut } from '../src/llm/fanOut.ts';
 import type { FanOutInput } from '../src/llm/fanOut.ts';
 import { createMockAdapter, streamScript } from '../src/llm/mock.ts';
@@ -97,4 +97,30 @@ test('a failed Variation is not levelled, and a correction of null changes nothi
   await fanOut({ adapter: failing, model: 'm', text: 'x', signal: new AbortController().signal, levelling: same }, [0], async (i, r) => void failed.push([i, r]));
   assert.equal(calls, 0);
   assert.equal(failed[0]![1]!.ok, false);
+});
+
+const IMAGE = { mediaType: 'image/jpeg' as const, data: 'QUJD' };
+
+test('an image reaches every request, with the UI language, and every result carries its reading', async () => {
+  const adapter = createMockAdapter([streamScript(JSON.stringify({ imageReading: 'Rain.', ...JSON.parse(GLASS_RAIN) }), { usage })]);
+  const results: [number, CallResult | null][] = [];
+  await fanOut({ adapter, model: 'm', text: '', image: IMAGE, uiLanguage: 'Italian', signal: new AbortController().signal }, [0, 1], async (i, r) => void results.push([i, r]));
+  assert.ok(adapter.requests.every((r) => r.image === IMAGE && /in Italian/.test(r.user) && r.cacheKey.endsWith('-image')));
+  assert.deepEqual(results.map(([, r]) => r?.ok && r.imageReading), ['Rain.', 'Rain.']);
+});
+
+test('an image is never dropped silently: an adapter that takes none refuses before any request', async () => {
+  const mock = createMockAdapter([streamScript(GLASS_RAIN)]);
+  const adapter = { ...mock, capabilities: { ...mock.capabilities, images: false } };
+  await assert.rejects(() => fanOut({ adapter, model: 'm', text: 'p', image: IMAGE, signal: new AbortController().signal }, [0], () => {}), /does not take images/);
+  assert.equal(mock.requests.length, 0);
+});
+
+test('the record has imageContractVersion only for an image Generation, and an empty text is valid', () => {
+  const base = { id: 'g', createdAt: 1, source: null, provider: 'openai', model: 'm', effort: 'low', variations: [] };
+  assert.equal(generationRecord({ ...base, text: 'p' }).imageContractVersion, undefined);
+  assert.equal(Object.hasOwn(generationRecord({ ...base, text: 'p' }), 'imageContractVersion'), false);
+  const r = generationRecord({ ...base, text: '', imageContractVersion: IMAGE_CONTRACT_VERSION });
+  assert.equal(r.imageContractVersion, IMAGE_CONTRACT_VERSION);
+  assert.equal(r.text, '');
 });

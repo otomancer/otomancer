@@ -14,7 +14,7 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { browserName: 'chromium', trace: 'retain-on-failure' },
   projects: [
-    { name: 'production', testMatch: ['smoke.spec.ts', 'translations.spec.ts'], use: { baseURL: url } },
+    { name: 'production', testMatch: ['smoke.spec.ts', 'translations.spec.ts', 'image.spec.ts'], use: { baseURL: url } },
     { name: 'development-build', testMatch: 'smoke.spec.ts', use: { baseURL: devBuildUrl } },
     // The page of the Plugin's window, built here: it is not part of the web app's build.
     { name: 'plugin-page', testMatch: 'plugin.spec.ts', use: { baseURL: pluginUrl } },

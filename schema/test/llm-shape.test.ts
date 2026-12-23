@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { definition, initPatch } from '../src/index.ts';
-import { llmJsonSchema, llmToPatch, patchToLlm } from '../src/index.ts';
+import { IMAGE_READING_DESCRIPTION, llmJsonSchema, llmToPatch, patchToLlm } from '../src/index.ts';
 import type { LlmShape } from '../src/index.ts';
 
 const SHAPES: LlmShape[] = ['arrays', 'fixed'];
@@ -155,5 +155,39 @@ for (const shape of SHAPES) {
     assert.equal(llmToPatch(definition, llm, shape, { refinement: true }).ok, false, 'booleans missing');
     assert.equal(llmToPatch(definition, { ...answer, changesPattern: 'yes' }, shape, { refinement: true }).ok, false);
     assert.equal(llmToPatch(definition, answer, shape).ok, false, 'a plain answer must not carry them');
+  });
+}
+
+for (const shape of SHAPES) {
+  test(`${shape}: an image request's schema starts with imageReading, and the default schema is unchanged`, () => {
+    const plain = llmJsonSchema(definition, shape) as Node;
+    const s = llmJsonSchema(definition, shape, { image: true }) as Node;
+    assert.deepEqual(Object.keys(s.properties), ['imageReading', ...Object.keys(plain.properties)]);
+    assert.deepEqual(s.required, Object.keys(s.properties));
+    assert.equal(s.properties.imageReading.type, 'string');
+    assert.equal(s.properties.imageReading.description, IMAGE_READING_DESCRIPTION);
+    assert.equal(Object.hasOwn(plain.properties, 'imageReading'), false);
+  });
+
+  test(`${shape}: with a Refinement and an image the booleans still come first of the Refinement's`, () => {
+    const s = llmJsonSchema(definition, shape, { image: true, refinement: true }) as Node;
+    assert.deepEqual(Object.keys(s.properties).slice(0, 3), ['imageReading', 'changesMacros', 'changesPattern']);
+  });
+
+  test(`${shape}: llmToPatch returns the imageReading of an image answer, and demands it`, () => {
+    const patch = initPatch(definition);
+    const answer = patchToLlm(definition, patch, shape, 'x');
+    const withReading = { imageReading: 'A foggy harbour at dawn.', ...answer };
+    const ok = llmToPatch(definition, withReading, shape, { image: true });
+    assert.equal(ok.ok, true);
+    if (ok.ok) assert.equal(ok.imageReading, 'A foggy harbour at dawn.');
+    const missing = llmToPatch(definition, answer, shape, { image: true });
+    assert.equal(missing.ok, false);
+    const unexpected = llmToPatch(definition, withReading, shape);
+    assert.equal(unexpected.ok, false);
+    const plain = llmToPatch(definition, answer, shape);
+    assert.equal(plain.ok && plain.imageReading === undefined, true);
+    const notString = llmToPatch(definition, { ...withReading, imageReading: 3 }, shape, { image: true });
+    assert.equal(notString.ok, false);
   });
 }

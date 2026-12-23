@@ -9,7 +9,7 @@ import { createLibrary } from '../src/library/library.ts';
 import { createPatchStore } from '../src/state/patchStore.ts';
 import { loadFactory, loadInit } from '../src/factory/factory.ts';
 import { createMockAdapter, streamScript } from '../src/llm/mock.ts';
-import { CONTRACT_VERSION } from '../src/llm/compose.ts';
+import { CONTRACT_VERSION, IMAGE_CONTRACT_VERSION } from '../src/llm/compose.ts';
 import { DEFAULT_MODEL } from '../src/providers/models.ts';
 import { GLASS_RAIN } from './support/glassRain.ts';
 import type { GenerationRecord } from '../src/llm/record.ts';
@@ -605,4 +605,64 @@ test('a note that is not a Generation in flight is not restored', async () => {
   assert.equal(parseRunningNote('not json'), null);
   assert.equal(parseRunningNote('{"id":5}'), null);
   assert.equal(parseRunningNote(JSON.stringify({ id: 'g', kind: 'new', text: 'x', sourceName: null, target: 'a', provider: 'openai', model: 'm', local: false, count: 9 })), null);
+});
+
+const PICTURE = { mediaType: 'image/jpeg' as const, data: 'QUJDREVG' };
+const IMAGE_ANSWER = JSON.stringify({ imageReading: 'Rain on a window at night.', ...JSON.parse(GLASS_RAIN) });
+
+test('an image alone makes Variations: the card holds the Image reading, the record the imageContractVersion and an empty text', async () => {
+  const { library, generator, records, adapter } = await setup([streamScript(IMAGE_ANSWER)], { uiLanguage: () => 'Italian' });
+  await generator.generate('', 2, PICTURE);
+  assert.equal(adapter.requests.length, 2);
+  assert.ok(adapter.requests.every((r) => r.image === PICTURE && /in Italian/.test(r.user)));
+  const turn = generator.state.turns[0]!;
+  assert.equal(turn.status, 'done');
+  assert.equal(turn.text, '');
+  assert.equal(turn.image, true);
+  assert.deepEqual(turn.variations.map((v) => v.imageReading), ['Rain on a window at night.', 'Rain on a window at night.']);
+  const [record] = await records();
+  assert.equal(record!.text, '');
+  assert.equal(record!.imageContractVersion, IMAGE_CONTRACT_VERSION);
+  const entry = library.state.items.find((i) => i.origin === 'variation')!;
+  assert.equal(entry.provenance.prompt, undefined);
+  assert.equal(JSON.stringify(record).includes(PICTURE.data), false);
+});
+
+test('a Prompt with an image sends both; a text-only Generation has no image and no imageContractVersion', async () => {
+  const both = await setup([streamScript(IMAGE_ANSWER)]);
+  await both.generator.generate('glassy rain', 1, PICTURE);
+  assert.ok(both.adapter.requests[0]!.user.startsWith('Prompt: glassy rain'));
+  assert.equal(both.library.state.items.find((i) => i.origin === 'variation')!.provenance.prompt, 'glassy rain');
+  const plain = await setup([streamScript(GLASS_RAIN)]);
+  await plain.generator.generate('glassy rain');
+  assert.equal(plain.adapter.requests[0]!.image, undefined);
+  assert.equal(plain.generator.state.turns[0]!.image, false);
+  assert.equal(plain.generator.state.turns[0]!.variations[0]!.imageReading, null);
+  const [record] = await plain.records();
+  assert.equal(Object.hasOwn(record!, 'imageContractVersion'), false);
+});
+
+test('nothing starts without a Prompt and without an image', async () => {
+  const { generator, adapter } = await setup([streamScript(GLASS_RAIN)]);
+  await generator.generate('  ', 1);
+  assert.equal(adapter.requests.length, 0);
+});
+
+test('Retry sends the same image again', async () => {
+  const { generator, adapter } = await setup([[{ error: 'auth' }], streamScript(IMAGE_ANSWER)]);
+  await generator.generate('', 1, PICTURE);
+  assert.equal(generator.state.turns[0]!.variations[0]!.status, 'failed');
+  await generator.retry(generator.state.turns[0]!.id, 0);
+  assert.equal(generator.state.turns[0]!.variations[0]!.status, 'ok');
+  assert.equal(adapter.requests.length, 2);
+  assert.deepEqual(adapter.requests.map((r) => r.image?.data), [PICTURE.data, PICTURE.data]);
+});
+
+test('a provider that takes no image does not start the Generation', async () => {
+  const mock = createMockAdapter([streamScript(GLASS_RAIN)]);
+  const adapter = { ...mock, capabilities: { ...mock.capabilities, images: false } };
+  const { generator } = await setup([], { resolve: () => ({ adapter, provider: 'anthropic', model: 'm' }) });
+  await generator.generate('p', 1, PICTURE);
+  assert.equal(mock.requests.length, 0);
+  assert.equal(generator.state.turns.length, 0);
 });

@@ -18,6 +18,12 @@ export interface LlmRequest {
   /** Few-shot pairs, oldest first. Part of the cached prefix. */
   readonly examples: readonly { readonly user: string; readonly assistant: string }[];
   readonly user: string;
+  /**
+   * A Reference image for the final user message ([Reference image, Adapters](../../../docs/reference-image.md#adapters)):
+   * the prepared JPEG as raw base64, with no `data:` prefix, so each adapter builds its own block. Only an adapter whose
+   * `capabilities.images` is true may be given one.
+   */
+  readonly image?: { readonly mediaType: 'image/jpeg'; readonly data: string };
   /** The LLM-facing JSON Schema for the adapter's shape. */
   readonly schema: Readonly<Record<string, unknown>>;
   readonly schemaName: string;
@@ -73,6 +79,8 @@ export interface Capabilities {
   readonly rangesEnforced: boolean;
   /** The prefix is cached with markers in the request, or by the provider on its own. */
   readonly caching: 'markers' | 'automatic';
+  /** The adapter places a `LlmRequest.image` in the request. */
+  readonly images: boolean;
   /** The request field that controls effort. */
   readonly effortField: string;
   /**

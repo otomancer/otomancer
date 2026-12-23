@@ -37,13 +37,15 @@
   import { createGenerator, parseRunningNote, runningNote } from './state/generation.ts';
   import type { GeneratorState } from './state/generation.ts';
   import { createAdapter } from './llm/adapters.ts';
+  import { languageName } from './llm/compose.ts';
+  import type { PreparedImage } from './image/prepare.ts';
   import type { StreamFetch } from './llm/adapter.ts';
   import { createKeyStore } from './keys/keyStore.ts';
   import type { KeyStorage } from './keys/keyStore.ts';
   import { DEFAULT_MODEL, DEFAULT_PROVIDER, isProvider } from './providers/models.ts';
   import type { Provider } from './providers/models.ts';
   import { createCompatibleAdapter } from './llm/compatible.ts';
-  import { PRESETS, endpointName, isLoopback, keyIdOf, pointsToOpenRouter } from './providers/endpoints.ts';
+  import { PRESETS, endpointName, isLoopback, keyIdOf, pointsToOpenRouter, recipientOf } from './providers/endpoints.ts';
   import type { Endpoint } from './providers/endpoints.ts';
   import { createEndpointStore } from './state/endpoints.ts';
   import type { EndpointState } from './state/endpoints.ts';
@@ -133,6 +135,8 @@
   let sheetOpen = $state(false);
   let drawerOpen = $state(false);
   let draft = $state<Draft>({ text: '', mode: 'new', count: 1, describeB: '' });
+  /** The Reference image attached in Generate mode: the prepared copy, in memory only. */
+  let attachedImage = $state.raw<PreparedImage | null>(null);
   const keysTo = $derived(sheetOpen ? 'typing' : focusKeysTo);
   // svelte-ignore state_referenced_locally: the host never changes for the life of the app
   const wheel = createModWheel(host);
@@ -270,6 +274,13 @@
     const target = endpoints.find((e) => e.id === id);
     return target ? endpointName(target, t(m.endpoints_preset_custom)) : id;
   };
+  /** Where a Reference image would go: whom to name beside it, whether it stays on this computer, and whether the adapter takes images. */
+  const imageTarget = $derived.by(() => {
+    const target = endpoints.find((e) => e.id === activeProvider);
+    if (target) return { name: recipientOf(target), local: isLoopback(target.baseUrl), images: createCompatibleAdapter({ baseUrl: target.baseUrl }, target.preset, streamFetch).capabilities.images };
+    if (!isProvider(activeProvider)) return { name: activeProvider, local: false, images: false };
+    return { name: PROVIDER_NAMES[activeProvider], local: false, images: createAdapter(activeProvider, {}, streamFetch).capabilities.images };
+  });
   /** Why Generation is off for the active provider, or null. */
   const generationOff = $derived.by((): 'nokey' | 'nomodel' | null => {
     const target = endpoints.find((e) => e.id === activeProvider);
@@ -328,6 +339,7 @@
     library,
     store,
     morph: { engaged: () => morph.state.engaged, setB: (b) => morph.setB(b) },
+    uiLanguage: () => languageName(i18n.language),
     resolve: () => {
       const target = endpointStore.find(activeProvider);
       const key = keyStore.get(target ? keyIdOf(target) : activeProvider);
@@ -586,7 +598,7 @@
   }
 
   const refineName = $derived(morphState.engaged ? (morphState.b?.name ?? null) : (currentItem?.name ?? patchState.patch.name));
-  const ongenerate = (prompt: string, count: number) => void generator.generate(prompt, count);
+  const ongenerate = (prompt: string, count: number, image?: PreparedImage) => void generator.generate(prompt, count, image);
   const onrefine = (instruction: string, count: number) => {
     const source = refineSource();
     if (source) void generator.refine(source, instruction, count);
@@ -1000,6 +1012,7 @@
       thread={generatorState}
       {generationOff}
       {refineName}
+      {imageTarget}
       {ongenerate}
       {onrefine}
       onselectvariation={(turnId, index) => generator.select(turnId, index)}
@@ -1008,6 +1021,7 @@
       onsettings={() => openSettings('providers')}
       {rail}
       bind:draft
+      bind:image={attachedImage}
     />
   {:else}
     <PerformMode

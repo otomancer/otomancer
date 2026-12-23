@@ -89,7 +89,7 @@ export function createGeminiAdapter(config: AdapterConfig, fetchFn: StreamFetch)
   return {
     shape: 'arrays',
     // No per-model list to go by for constrained output: a rejection switches the model (the fallback).
-    capabilities: { rangesEnforced: true, caching: 'automatic', effortField: 'generation_config.thinking_level', constrainedOutput: () => true },
+    capabilities: { rangesEnforced: true, images: false, caching: 'automatic', effortField: 'generation_config.thinking_level', constrainedOutput: () => true },
     async *generate(request, signal): AsyncGenerator<LlmEvent> {
       const headers: Record<string, string> = { 'content-type': 'application/json' };
       if (config.apiKey) headers['x-goog-api-key'] = config.apiKey;
