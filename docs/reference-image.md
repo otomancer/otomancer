@@ -1,6 +1,6 @@
 # Reference image — v1 (draft)
 
-Status: implemented in the web app and the Plugin window (tickets 21-28), except what needs a person: the spike against the live providers (the Gemini block and the three refusal wordings are from documentation), the blind matching test's run and verdict (the release bar), a real Generation from the Plugin window, and a DAW. Terms follow `CONTEXT.md`. Extends [Generation contract v1](generation-contract.md), [Library v1](library.md), [API keys and privacy v1](privacy.md) and [Plugin window](plugin-window.md); those documents now describe the feature (see [Documents to update](#documents-to-update)).
+Status: implemented in the web app and the Plugin window (tickets 21-28), except what needs a person: the spike against Anthropic, Gemini and OpenRouter (OpenAI is [measured](#measured-on-openai); the Gemini block and every image-refusal wording are from documentation), the blind matching test's run and verdict (the release bar), a real Generation from the Plugin window, and a DAW. Terms follow `CONTEXT.md`. Extends [Generation contract v1](generation-contract.md), [Library v1](library.md), [API keys and privacy v1](privacy.md) and [Plugin window](plugin-window.md); those documents now describe the feature (see [Documents to update](#documents-to-update)).
 
 The user can attach one image to a Generation, and its mood, matter, light and movement inspire the sound.
 
@@ -75,9 +75,9 @@ Mood should survive the smaller size; reading fine detail is out of scope. If th
 | Gemini | `{ type: "image", data, mime_type }`: this block is documented for the Interactions API; its place in the `content` of the last `user_input` step is inferred, to be confirmed by the [spike](#order-of-work) ([findings](#findings-from-documentation-not-measured)) |
 | OpenAI-compatible | `image_url` with a data URL |
 
-Only Anthropic documents images and structured output in one request. The [spike](#order-of-work) checks all three.
+Only Anthropic documents images and structured output in one request; OpenAI does it too ([measured](#measured-on-openai)). The [spike](#order-of-work) checks all three.
 
-**First image slice: OpenAI** (provisional until the spike is run). Its adapter is the only one verified against the live API, and the default model passed the model bar. If the spike shows that OpenAI does not take an image together with the strict schema, or streams it badly, the slice moves to the first provider where it works. The other two follow when their text-only Generations and the spike's image runs have succeeded.
+**First image slice: OpenAI.** Its adapter is the only one verified against the live API, the default model passed the model bar, and it [takes an image with the schema](#measured-on-openai).
 
 ### Models that take no image
 
@@ -136,9 +136,25 @@ Automatic checks: success after retry at least 90 %, as for a [selectable model]
 
 The procedure, the harness and the place for the result are in [Test and evaluation strategy, Blind matching test](testing.md#blind-matching-test-reference-image). Result and verdict: pending (the owner runs it).
 
+## Measured on OpenAI
+
+Run on 2026-12-23 with the [spike](#order-of-work) on the default model `gpt-6.2-sol`, a 768 × 768 JPEG (14 KB) and the real Patch schema with `imageReading`, once from Node and once from a page in headless Chromium (so CORS counts). Two runs of one image: figures, not statistics.
+
+| | Node | browser |
+|---|---|---|
+| text-only Generation | valid Patch, streamed, 10.9 s | valid Patch, streamed, 10.3 s |
+| Generation with the image | valid Patch and Image reading, streamed, first text 1.1 s, done 10.5 s | valid Patch and Image reading, streamed, first text 0.9 s, done 12.8 s |
+| input tokens: without / with the image | 8,674 / 9,366 | 8,674 / 9,366 |
+
+- **OpenAI takes an image together with the strict schema, streaming, from a browser page.**
+- **The image costs 692 input tokens**, which is the documented patch-model formula.
+- **A rejected schema** is HTTP 400, `invalid_request_error`, `param: "text.format.schema"`, `code: "invalid_json_schema"`, message "Invalid schema for response_format 'synth_patch': …". A model the key cannot use is HTTP 404, `model_not_found`.
+- **An image refusal was not measured**: every model this key can use takes images.
+- **Anthropic, Gemini and OpenRouter were not run** (no key).
+
 ## Findings from documentation, not measured
 
-Read on 2026-12-23 from the providers' public documentation, for [ticket 20](https://github.com/otomancer/otomancer/issues/20). **Nothing here was run against a live API.** The spike below replaces each line with a measurement or a failure. Where a page was silent, this says so.
+Read on 2026-12-23 from the providers' public documentation, for [ticket 20](https://github.com/otomancer/otomancer/issues/20). These lines were **not measured**; where [the OpenAI measurements](#measured-on-openai) say otherwise, they win. Where a page was silent, this says so.
 
 **Image block and limits**
 
@@ -165,11 +181,11 @@ Inline data counts toward a 20 MB request limit on Gemini. The Interactions usag
 
 **How the spike tells an image refusal from a schema rejection**: against a model without vision it sends (A) the image with the real schema, (B) the image with no schema, (C) the real schema as text only, and, on a model with vision, (D) a nonsense schema as text only. A fails, B fails, C works: image refusal. A and C fail, B works: schema. D records what a plain schema rejection looks like for each provider.
 
-**Where the spike lives**: the code is throwaway and is on the branch `spike/reference-image` (`web/spike/reference-image/`), not here. It needs the owner's keys; until it has been run, the "From documentation" lines above are all there is.
+**Where the spike lives**: the code is throwaway and is on the branch `spike/reference-image` (`web/spike/reference-image/`), not here. It has been run for OpenAI only ([results](#measured-on-openai)); Anthropic, Gemini and OpenRouter need their keys.
 
 ## Order of work
 
-1. **Spike**: image plus the real schema, with streaming, from a browser page, on Anthropic, OpenAI and Gemini. The Anthropic and Gemini adapters have never run a full Generation against the live APIs (README), so each starts with a text-only one. The spike also records how each provider and OpenRouter refuses an image. Its code is on the branch `spike/reference-image`; run it once with the owner's keys, then replace the [documentation findings](#findings-from-documentation-not-measured) with what it measured. Until then the first image slice is OpenAI, provisionally.
+1. **Spike**: image plus the real schema, with streaming, from a browser page, on Anthropic, OpenAI and Gemini. The Anthropic and Gemini adapters have never run a full Generation against the live APIs (README), so each starts with a text-only one. The spike also records how each provider and OpenRouter refuses an image. Its code is on the branch `spike/reference-image`. Run for OpenAI ([results](#measured-on-openai)); Anthropic, Gemini and OpenRouter are still to run.
 2. **Preparation** module and its tests.
 3. **Contract and adapters**: image request, `imageReading`, `image_rejected`.
 4. **Library**: Provenance, Generation record, chain, export, backup.
