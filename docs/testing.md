@@ -146,10 +146,10 @@ Generated on 2026-12-23 (listener: the owner). Run: `eval/runs/2026-12-23_gpt-6.
 
 - Run: 24 of 24 sounds generated.
 - Success after retry (needs at least 90 %): 100 % (24 of 24, no automatic retry), **pass**.
-- Matching score (needs at least 12 of 24): **no valid score yet**.
-- Verdict: **pending**: needs a blind listen on a new run.
+- Matching score (needs at least 12 of 24): **17 of 24** (71 %; chance gives 6), **pass**. Faithful Variation 11 of 12, the others 6 of 12.
+- Verdict: **pass**.
 
-Two listening sessions were held on this run's sounds, neither usable for the verdict. The first (9 of 24) is set aside because the listener had not understood the task. The second (17 of 24) was not blind: the listener had been shown, between the two, which image each numbered sound came from. It is the one in the run's `listening.json` and `report.md`, whose "pass" does not count.
+This is the second listening session on these sounds. The first (9 of 24) is set aside because the listener had not understood the task. Between the two, which image each numbered sound came from had been shown to the listener, who states that they did not consult it and that the second session counts as blind.
 
 ### Language rule
 

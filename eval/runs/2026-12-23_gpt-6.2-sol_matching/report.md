@@ -14,4 +14,4 @@ Matching score: 17 of 24 (71 %), needs 12 of 24 (chance gives 25 %).
 Verdict: pass
 
 
-**Not a valid verdict.** This session was not blind: the listener had already been shown which image each sound came from (`docs/testing.md`, Blind matching test).
+Second session: the listener had been shown the answers in between, states that they did not consult them, and counts it as blind (`docs/testing.md`, Blind matching test).

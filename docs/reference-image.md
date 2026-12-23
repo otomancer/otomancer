@@ -1,6 +1,6 @@
 # Reference image — v1 (draft)
 
-Status: implemented in the web app and the Plugin window (tickets 21-28), except what needs a person: the spike against Anthropic, Gemini and OpenRouter (OpenAI is [measured](#measured-on-openai); the Gemini block and every image-refusal wording are from documentation), passing the release bar (the [blind matching test](testing.md#blind-matching-test-reference-image) has no valid verdict yet, so images do not ship yet), a real Generation from the Plugin window, and a DAW. Terms follow `CONTEXT.md`. Extends [Generation contract v1](generation-contract.md), [Library v1](library.md), [API keys and privacy v1](privacy.md) and [Plugin window](plugin-window.md); those documents now describe the feature (see [Documents to update](#documents-to-update)).
+Status: implemented in the web app and the Plugin window (tickets 21-28), except what needs a person: the spike against Anthropic, Gemini and OpenRouter (OpenAI is [measured](#measured-on-openai); the Gemini block and every image-refusal wording are from documentation), a real Generation from the Plugin window, and a DAW. Terms follow `CONTEXT.md`. Extends [Generation contract v1](generation-contract.md), [Library v1](library.md), [API keys and privacy v1](privacy.md) and [Plugin window](plugin-window.md); those documents now describe the feature (see [Documents to update](#documents-to-update)).
 
 The user can attach one image to a Generation, and its mood, matter, light and movement inspire the sound.
 
