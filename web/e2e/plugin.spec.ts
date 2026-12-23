@@ -356,8 +356,11 @@ test('the Settings fit the minimum window width', async ({ page }) => {
 // Generation in the Plugin (docs/plugin-window.md, Generation; docs/privacy.md, Plugin). The provider is a stand-in at the network seam, as
 // in smoke.spec.ts: the page's own `fetch` and adapters run, under the Plugin page's Content-Security-Policy. No real provider is called.
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
-function glassRainStream(): string {
-  const answer = readFileSync(fileURLToPath(new URL('../test/fixtures/glass-rain.arrays.json', import.meta.url)), 'utf8');
+// A Refinement's answer starts with the two declarations of its schema; without them it is invalid and the call is retried once, so a stand-in
+// that answers a Refinement with a new sound's answer sees two calls for it, a moment apart.
+function glassRainStream(refinement = false): string {
+  const fresh = readFileSync(fileURLToPath(new URL('../test/fixtures/glass-rain.arrays.json', import.meta.url)), 'utf8');
+  const answer = refinement ? JSON.stringify({ changesMacros: false, changesPattern: false, ...JSON.parse(fresh), name: 'Darker Rain' }) : fresh;
   const events = [
     { type: 'response.created' },
     ...(answer.match(/[\s\S]{1,200}/g) ?? []).map((delta) => ({ type: 'response.output_text.delta', delta })),
@@ -383,8 +386,9 @@ test('a Prompt makes a Variation that is a Library entry on disk, with the key f
   await page.addInitScript(() => document.addEventListener('securitypolicyviolation', (e) => ((window as unknown as { __csp: string[] }).__csp ??= []).push(`${e.violatedDirective} ${e.blockedURI}`)));
   await page.route('https://api.openai.com/**', async (route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
-    calls.push({ authorization: route.request().headers().authorization, body: route.request().postData() ?? '' });
-    return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'text/event-stream' }, body: glassRainStream() });
+    const body = route.request().postData() ?? '';
+    calls.push({ authorization: route.request().headers().authorization, body });
+    return route.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'text/event-stream' }, body: glassRainStream(body.includes('Instruction: ')) });
   });
   await open(page, [], null, null, null, null, { keys: heldKeys });
   await expect(page.getByTestId('no-key-banner')).toHaveCount(0); // the instance has the key, so Generation is on
@@ -417,6 +421,8 @@ test('a Prompt makes a Variation that is a Library entry on disk, with the key f
   await page.getByTestId('prompt-composer').fill('make it darker');
   await page.getByTestId('generate').click();
   await expect.poll(() => calls.length, { timeout: 15_000 }).toBe(2);
+  await expect.poll(async () => (await libraryPuts(page, 'generations')).length).toBe(2);
+  expect(calls).toHaveLength(2); // a valid answer is not retried
   expect(calls[1]!.body).toContain('make it darker');
   expect(calls[1]!.body).toContain('Glass Rain');
   await expect.poll(async () => (await libraryPuts(page, 'generations')).length).toBe(2);
