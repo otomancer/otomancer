@@ -39,11 +39,12 @@ Each call has a stable, cacheable prefix and a small variable part.
 3. **User message** (variable):
    - the Prompt or the Refinement instruction;
    - the Variation's **direction**;
-   - for a Refinement, the current Patch in the LLM-facing shape and the text chain (see [Refinement](#refinement)).
+   - for a Refinement, the current Patch in the LLM-facing shape and the text chain (see [Refinement](#refinement));
+   - for a Generation with a **Reference image**, the image instructions, and the image itself as a block of the final user message ([Reference image](reference-image.md#generation)). The Prompt line is left out when there is none. An image request has its own schema (`imageReading` first) and cache key suffix; a request without an image is byte-identical to one made before images existed, and a Refinement never sends one.
 
 The schema itself goes into the provider's structured-output field, which the adapter translates.
 
-`contractVersion` identifies one combination of system prompt, few-shot set and direction list. It changes whenever any of them changes. It is derived: `c1-` and an 8-digit fingerprint of those three (`web/src/llm/compose.ts`), so it cannot be forgotten.
+`contractVersion` identifies one combination of system prompt, few-shot set and direction list. It changes whenever any of them changes. It is derived: `c1-` and an 8-digit fingerprint of those three (`web/src/llm/compose.ts`), so it cannot be forgotten. `imageContractVersion` (`i1-` and a fingerprint of the image instructions and the description of `imageReading`) does the same for an image request, and is recorded only for image Generations.
 
 ## Variations
 
@@ -72,6 +73,7 @@ The schema itself goes into the provider's structured-output field, which the ad
 
 - The Patch `name`, the Macro names and the Explanation follow the language of the Prompt. For a Refinement they follow the language of the instruction.
 - With no Prompt (e.g. refining a factory Patch with an instruction), the language of the instruction applies.
+- With a Reference image and no Prompt, the `name`, the Macro names, the Explanation and the Image reading are written in the **UI language**, which the image instructions name.
 - Keys and enum values are always the schema's.
 
 ## Validation and repair
@@ -103,7 +105,7 @@ Each Variation call has these limits:
 Failure classes:
 
 - **Retried once automatically**: invalid JSON, runaway, `max_tokens` reached, refusal (`stop_reason: refusal` or the provider's equivalent), timeout, network error, rate limit (after the provider's retry-after).
-- **Not retried**: an auth error, which says "key rejected" and links to Settings; a rejected schema, which triggers the [fallback](#schema-rejection-fallback).
+- **Not retried**: an auth error, which says "key rejected" and links to Settings; a rejected schema, which triggers the [fallback](#schema-rejection-fallback); `image_rejected`, a model that does not take the Reference image. It is matched before the schema, so it never triggers the fallback or marks the model as unconstrained. The card says so and offers to change the model or, when there is a Prompt, to generate from the text alone. The image is never dropped silently ([Reference image](reference-image.md#models-that-take-no-image)).
 
 The rate-limit wait is the provider's retry-after, 1 s when it gives none, capped at 30 s. A failed card is run again alone with **Retry**, which is not counted as an automatic retry. `retries` in the record is the automatic retries used (0 or 1).
 
@@ -142,13 +144,13 @@ Adapters live in the `llm` module and are thin:
   - the provider's streaming protocol;
   - placing prompt-cache markers;
   - mapping stop reasons and errors.
-- **Capabilities.** Each adapter declares its shape (`fixed` or `arrays`), whether ranges are enforced, whether caching is available, how effort is controlled, and whether constrained output is available for the chosen model (every adapter says yes for every model today; where it is not, the call starts in unconstrained mode).
+- **Capabilities.** Each adapter declares its shape (`fixed` or `arrays`), whether ranges are enforced, whether it takes a Reference image (`images`; all four do), whether caching is available, how effort is controlled, and whether constrained output is available for the chosen model (every adapter says yes for every model today; where it is not, the call starts in unconstrained mode).
 - **Interface (sketch).** `generate(request, signal)` returns an async stream of events:
   - `text` events carry JSON deltas;
   - `activity` events say that the model has started on something that is not the answer (thinking);
   - one final `done` event carries `stopReason` (`end` | `max_tokens` | `refusal`) and `usage`.
 
-  Errors are typed: `auth`, `rate_limit`, `network` (including CORS), `schema_rejected`, `timeout`.
+  Errors are typed: `auth`, `rate_limit`, `network` (including CORS), `schema_rejected`, `image_rejected`, `timeout`.
 - **Shared code above adapters.** Request composition, Variation fan-out (`llm/fanOut.ts`, also used by the evaluation harness), incremental parsing and progress, runaway detection, timeouts and retries, mapping to the Patch shape, validation, and the Generation record.
 - **OpenAI specifics.** The OpenAI adapter uses the Responses API (`POST {baseUrl}/responses`) with `text.format` `json_schema` and `strict: true`, `reasoning.effort`, `max_output_tokens`, `store: false` and a `prompt_cache_key`. The stable prefix (system prompt, then the few-shot pairs as user/assistant turns) comes first and the variable user message last. It takes the `arrays` shape.
 - **Anthropic specifics.** The Anthropic adapter uses the Messages API (`POST {baseUrl}/messages`, `anthropic-version: 2026-10-21`, `anthropic-dangerous-direct-browser-access`) with `output_config.format`, not a forced tool call, which recent models reject. It sends no sampling parameters and no `thinking` field; effort is `output_config.effort`. It takes the `fixed` shape and translates the dialect: `minimum`, `maximum`, `maxLength`, `maxItems` and the other unsupported constraints are dropped and appended to the field's `description`, and `minItems` above 1 is lowered to 1. Cache markers close the system prompt and the few-shot pairs. `model_context_window_exceeded` counts as `max_tokens`. A 401 (or 403) saying that the organization does not allow CORS requests is a `network` error, not a rejected key.

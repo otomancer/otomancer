@@ -1,6 +1,6 @@
 # Reference image — v1 (draft)
 
-Status: decided, not implemented. Terms follow `CONTEXT.md`. Extends [Generation contract v1](generation-contract.md), [Library v1](library.md), [API keys and privacy v1](privacy.md) and [Plugin window](plugin-window.md); those documents describe the app as it is and are updated when this ships (see [Documents to update](#documents-to-update)).
+Status: implemented in the web app and the Plugin window (tickets 21-28), except what needs a person: the spike against the live providers (the Gemini block and the three refusal wordings are from documentation), the blind matching test's run and verdict (the release bar), a real Generation from the Plugin window, and a DAW. Terms follow `CONTEXT.md`. Extends [Generation contract v1](generation-contract.md), [Library v1](library.md), [API keys and privacy v1](privacy.md) and [Plugin window](plugin-window.md); those documents now describe the feature (see [Documents to update](#documents-to-update)).
 
 The user can attach one image to a Generation, and its mood, matter, light and movement inspire the sound.
 
@@ -181,4 +181,4 @@ Step 7 can start in parallel. Web app and Plugin ship together if it is ready.
 
 ## Documents to update
 
-When this ships: [Generation contract](generation-contract.md), [Library](library.md), [Privacy](privacy.md), [UI](ui.md), [Testing](testing.md), [Plugin window](plugin-window.md), [Localization](localization.md) and the changelog.
+Updated with the implementation: [Generation contract](generation-contract.md), [Library](library.md), [Privacy](privacy.md), [UI](ui.md), [Testing](testing.md), [Plugin window](plugin-window.md), [Localization](localization.md) and the changelog.

@@ -40,7 +40,8 @@ The screen has three columns.
      - for a Refinement, the list of changed parameters (before → after);
      - buttons for Favourite and "Morph with current".
    - **Choosing a Variation**: the first Variation to complete is loaded, unless the user has already picked another card ([Generation contract](generation-contract.md#variations)). Clicking another card auditions it by making it current. Applying the Generation is one undo step, and switching between its Variations adds no further steps. Every Variation is kept in the Library as history.
-   - **Composer**: a New sound / Refine "<current Patch>" toggle, a Prompt box, a Variations count (1–4) and Generate/Refine. Enter sends and Esc leaves the box.
+   - **Composer**: a New sound / Refine "<current Patch>" toggle, a Prompt box, an **Add an image** button, a Variations count (1–4) and Generate/Refine. Enter sends and Esc leaves the box.
+   - **Reference image** ([Reference image](reference-image.md#attaching-an-image)): a file picker, paste and drag and drop (the Plugin window has the picker only) attach one image, shown as a thumbnail with Remove and a one-line disclosure naming the provider. Generate needs a Prompt, an image or both. A second image replaces the first; while the composer is set to Refine, attaching is not offered and an attached image is kept, not sent. Attaching, replacing and removing are announced. A file dropped elsewhere on the page never navigates away. An image turn shows its thumbnail in the thread and the **Image reading** on each card; a model that refuses the image gives a card with "Change model" and, with a Prompt, "Generate from the text alone".
 3. **Design panel.** From top to bottom:
    - the 4 Macro knobs, each with *edit* and *assign* (🎯), next to a mini scope and a level meter;
    - the Macro editor when open: rename, list of targets with bipolar amount sliders and remove buttons, a target count out of 8;
@@ -61,7 +62,7 @@ While Morph is engaged, the editor is read-only and shows blended values, and un
 
 The layout has no editor. In order:
 
-- **Prompt bar** (Enter opens it as a sheet): the same New/Refine toggle, Variations count and Generate. The Variations of the last turn appear as pads A–D, with its Explanation. The result also lands in the Generate-mode thread, which keeps the history in one place. Esc closes the sheet.
+- **Prompt bar** (Enter opens it as a sheet): the same New/Refine toggle, Variations count and Generate. The Prompt sheet has the same image attachment as the composer. The Variations of the last turn appear as pads A–D, with its Explanation. The result also lands in the Generate-mode thread, which keeps the history in one place. Esc closes the sheet.
 - **Macros**: four large knobs with their names, each with a "MIDI learn" button. Targets are edited only in Generate mode.
 - **Visualizations**: a large oscilloscope, a spectrum and a level meter.
 - **Morph**: an ON/OFF control, pad A (current Patch), a crossfader for the position, and pad B. Tapping B opens a picker (Library or "describe B…"). Capture and Leave are next to the crossfader.

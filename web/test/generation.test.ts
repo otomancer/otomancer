@@ -446,6 +446,25 @@ test('refining a Refinement extends the chain', async () => {
   assert.equal(grandchild.provenance.prompt, 'glassy rain');
 });
 
+test('a second Refinement of an image-only sound keeps the Image reading and sends it again', async () => {
+  const { library, generator, adapter, store } = await setup([streamScript(IMAGE_ANSWER), streamScript(refined()), streamScript(refined())]);
+  await generator.generate('', 1, PICTURE);
+  const first = library.state.items.find((i) => i.origin === 'variation')!;
+  await generator.refine({ entryId: first.id, name: first.name, patch: store.state.patch, provenance: first.provenance }, 'darker');
+  const child = library.state.items.find((i) => i.origin === 'variation' && i.provenance.refinements?.length === 1)!;
+  assert.equal(child.provenance.imageReading, 'Rain on a window at night.');
+  assert.equal(child.provenance.prompt, undefined);
+  await generator.refine({ entryId: child.id, name: child.name, patch: store.state.patch, provenance: child.provenance }, 'slower');
+  const grandchild = library.state.items.find((i) => i.origin === 'variation' && i.provenance.refinements?.length === 2)!;
+  assert.equal(grandchild.provenance.imageReading, 'Rain on a window at night.');
+  assert.deepEqual(grandchild.provenance.refinements, ['darker', 'slower']);
+  assert.equal(grandchild.provenance.prompt, undefined);
+  const last = adapter.requests[2]!;
+  assert.match(last.user, /Image reading: Rain on a window at night\./);
+  assert.match(last.user, /1\. darker/);
+  assert.equal(last.image, undefined, 'no image is sent in a Refinement');
+});
+
 test('a Patch with no Prompt sends only the Patch and the name, and its result has only the instruction as chain', async () => {
   const { library, generator, adapter, source } = await withGlassRain([streamScript(refined())]);
   await generator.refine(source({ entryId: null, name: 'My edit', provenance: {} }), 'brighter');

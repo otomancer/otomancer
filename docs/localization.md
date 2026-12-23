@@ -137,5 +137,6 @@ Status: decided by *Localization in seven languages*. Terms follow `CONTEXT.md`.
 - The system prompt, the JSON Schema `description`s and the few-shot set ([Factory Patches, Few-shot set](factory-patches.md#few-shot-set)).
 - The export format and the share URL.
 - Raw provider error text: shown verbatim inside a translated message.
+- The image instructions of an image request (like the system prompt). With no Prompt, they name the UI language for the name, Macro names, Explanation and Image reading; the disclosure, the refusal card and the image announcements are UI messages in all seven languages.
 - The app's name.
 - The documentation and the spec.

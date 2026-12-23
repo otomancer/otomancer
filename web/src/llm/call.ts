@@ -2,7 +2,7 @@
 // the automatic retry and the schema-rejection fallback wrapped around `runVariation`.
 //
 // - Retried once: invalid JSON, runaway, `max_tokens`, refusal, timeout, network error, rate limit (after retry-after).
-// - Not retried: `auth` and `schema_rejected`.
+// - Not retried: `auth`, `schema_rejected` and `image_rejected` (the model takes no image; no fallback either).
 // - A rejected schema is not a failure yet: the call is made again in unconstrained JSON mode (free, not the retry) and
 //   the caller is told so it can remember the model. A rejection in that mode too is final.
 import { NO_USAGE } from './adapter.ts';
