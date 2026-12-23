@@ -4,7 +4,7 @@ Otomancer is a browser synthesizer you program with words. Describe a sound ("fa
 
 The output is an instrument, not a recording. There is no account, no subscription and no server of ours in the middle.
 
-Status: **v1.1.0**. The web app is at https://otomancer.app, and the **Plugin** (CLAP and VST3 instrument, [install steps](#plugin)) is released: with a window on Linux, and sound only on Windows and macOS. Only the Linux Plugin has been tried by hand; the Windows and macOS builds have never been run by hand and are untested ([CHANGELOG.md](CHANGELOG.md), "Not tested"; [ADR 0006](docs/adr/0006-plugin-scope-and-identity.md)). The showcase page (demo clips, a song made with the engine, screenshots) is at https://www.otomancer.app. The specification and the docs are in `docs/`; terms are defined in `CONTEXT.md`.
+Status: **v1.1.0**. The web app is at https://otomancer.app (since 2026-12-23 it also takes a picture, with or without a Prompt, to inspire a sound; tried live with OpenAI only), and the **Plugin** (CLAP and VST3 instrument, [install steps](#plugin)) is released: with a window on Linux, and sound only on Windows and macOS. Only the Linux Plugin has been tried by hand; the Windows and macOS builds have never been run by hand and are untested ([CHANGELOG.md](CHANGELOG.md), "Not tested"; [ADR 0006](docs/adr/0006-plugin-scope-and-identity.md)). The showcase page (demo clips, a song made with the engine, screenshots) is at https://www.otomancer.app. The specification and the docs are in `docs/`; terms are defined in `CONTEXT.md`.
 
 ## What you can do without a key
 
@@ -47,7 +47,7 @@ Browsers: Chromium is the first tier, Firefox the second (documented limits), Sa
 You bring your own key. Requests go straight from your browser to the provider you chose; the app has no backend, no analytics and no telemetry, and loads no third-party scripts, fonts or CDN resources.
 
 - Keys are kept in `localStorage` ("Remember on this device", on by default) or in `sessionStorage` (gone when the tab closes). They never appear in an export, a Library backup, a share link or a Generation record.
-- Each Generation sends the provider your Prompt or instruction, the system prompt with worked examples and, for a Refinement, the current Patch and your earlier Prompts. Nothing else. The provider's own data policy applies.
+- Each Generation sends the provider your Prompt or instruction (and, if you attached an image, a reduced copy of it without metadata), the system prompt with worked examples and, for a Refinement, the current Patch and your earlier Prompts. Nothing else. The provider's own data policy applies.
 - A share link carries the Patch in the URL fragment, which the host never sees.
 - With a local runtime (Ollama, llama.cpp, LM Studio) nothing leaves your machine through the app.
 - Advice: create a dedicated key with a spending limit.
