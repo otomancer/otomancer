@@ -28,6 +28,7 @@
     onsettings,
     onselect,
     onretry,
+    ontextonly,
     draft = $bindable(),
     pickerOpen = $bindable(),
     midi = null,
@@ -52,6 +53,8 @@
     onsettings: () => void;
     onselect: (turnId: string, index: number) => void;
     onretry: (turnId: string, index?: number) => void;
+    /** Generates B again from the Prompt alone: offered when a model refuses the image. */
+    ontextonly?: (turn: Turn) => void;
     draft: Draft;
     pickerOpen: boolean;
     midi?: { readonly cc: number | null; readonly learning: boolean; readonly ghost: number | null } | null;
@@ -142,7 +145,7 @@
   </div>
   {#if morph.engaged && bTurn && bTurn.status !== 'done'}
     <div class="turn-b">
-      <ThreadTurn pads turn={bTurn} {onsettings} onselect={(i) => onselect(bTurn.id, i)} onretry={(i) => onretry(bTurn.id, i)} />
+      <ThreadTurn pads turn={bTurn} {onsettings} onselect={(i) => onselect(bTurn.id, i)} onretry={(i) => onretry(bTurn.id, i)} ontextonly={ontextonly && (() => ontextonly(bTurn))} />
     </div>
   {/if}
   {#if morph.error}<p class="error" role="alert">{t(m.morph_error, { reason: morph.error })}</p>{/if}

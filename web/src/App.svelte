@@ -861,6 +861,12 @@
   );
 </script>
 
+<!-- A file dropped anywhere the composer does not take it must not make the browser open it and leave the app. -->
+<svelte:window
+  ondragover={(e) => Array.from(e.dataTransfer?.types ?? []).includes('Files') && e.preventDefault()}
+  ondrop={(e) => Array.from(e.dataTransfer?.types ?? []).includes('Files') && e.preventDefault()}
+/>
+
 <TopBar
   {store}
   state={patchState}
@@ -1048,6 +1054,7 @@
       thread={generatorState}
       {generationOff}
       {refineName}
+      {imageTarget}
       {ongenerate}
       {onrefine}
       onselectvariation={(turnId, index) => generator.select(turnId, index)}
@@ -1055,6 +1062,7 @@
       oncancelgeneration={() => generator.cancel()}
       onsettings={() => openSettings('providers')}
       bind:draft
+      bind:image={attachedImage}
       {sheetOpen}
       onopensheet={() => void openSheet()}
       onclosesheet={() => void closeSheet()}

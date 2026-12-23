@@ -467,6 +467,7 @@
   "image_preparing": "Bild wird vorbereitet…",
   "image_unsupported": "Dieser Anbieter nimmt keine Bilder an.",
   "image_attached": "Bild angehängt: {name}",
+  "image_replaced": "Bild ersetzt: {name}",
   "image_removed": "Bild entfernt",
   "card_image_reading": "Bildlesung",
   "thread_image_only": "Aus einem Bild"

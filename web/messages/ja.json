@@ -467,6 +467,7 @@
   "image_preparing": "画像を準備しています…",
   "image_unsupported": "このプロバイダーは画像に対応していません。",
   "image_attached": "画像を添付しました: {name}",
+  "image_replaced": "画像を置き換えました: {name}",
   "image_removed": "画像を削除しました",
   "card_image_reading": "画像の読み取り",
   "thread_image_only": "画像から"

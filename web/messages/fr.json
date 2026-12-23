@@ -467,6 +467,7 @@
   "image_preparing": "Préparation de l’image…",
   "image_unsupported": "Ce fournisseur n’accepte pas les images.",
   "image_attached": "Image jointe : {name}",
+  "image_replaced": "Image remplacée : {name}",
   "image_removed": "Image retirée",
   "card_image_reading": "Lecture de l’image",
   "thread_image_only": "À partir d’une image"

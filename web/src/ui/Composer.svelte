@@ -46,6 +46,10 @@
   let problem = $state<'svg' | 'undecodable' | null>(null);
   let status = $state('');
   let picker = $state<HTMLInputElement | null>(null);
+  let attachButton = $state<HTMLButtonElement | null>(null);
+  let dragging = $state(false);
+  /** An image can be attached now: the Generate side, a provider that takes images, and nothing being prepared or generated. */
+  const offered = $derived(!refining && imageTarget != null && imageTarget.images && !running && !preparing);
   const hasText = $derived(draft.text.trim() !== '');
   const canSend = $derived(
     off === null && !running && !preparing && (refining ? hasText && refineName !== null : (hasText || image !== null) && (image === null || imageTarget?.images === true)),
@@ -66,8 +70,9 @@
     preparing = true;
     status = t(m.image_preparing);
     try {
+      const replacing = image !== null;
       image = await prepareImage(file);
-      status = t(m.image_attached, { name: file.name });
+      status = t(replacing ? m.image_replaced : m.image_attached, { name: file.name });
     } catch (e) {
       // A file that fails leaves any earlier image as it was; nothing has been sent.
       problem = e instanceof ImageError ? e.problem : 'undecodable';
@@ -81,6 +86,29 @@
     image = null;
     problem = null;
     status = t(m.image_removed);
+    // The Remove button goes away with the image: keep the keyboard where it was working.
+    queueMicrotask(() => attachButton?.focus());
+  }
+  const carriesFiles = (dt: DataTransfer | null) => dt != null && Array.from(dt.types).includes('Files');
+  /** A pasted file is an image to attach, unless the clipboard also carries text (a copy from a document): then it is text. */
+  function onpaste(e: ClipboardEvent) {
+    const dt = e.clipboardData;
+    if (!offered || !dt || dt.files.length === 0 || dt.getData('text/plain') !== '') return;
+    e.preventDefault();
+    void attach(dt.files[0]);
+  }
+  function ondragover(e: DragEvent) {
+    if (!carriesFiles(e.dataTransfer)) return;
+    // A file never navigates the page away; it is welcome here only while an image can be attached.
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = offered ? 'copy' : 'none';
+    dragging = offered;
+  }
+  function ondrop(e: DragEvent) {
+    dragging = false;
+    if (!carriesFiles(e.dataTransfer)) return;
+    e.preventDefault();
+    if (offered) void attach(e.dataTransfer!.files[0]);
   }
   /** Draws the prepared copy, scaled down; a canvas needs no `img-src` in the CSP. */
   function thumbnail(node: HTMLCanvasElement, source: PreparedImage) {
@@ -100,7 +128,7 @@
   }
 </script>
 
-<form class="composer" onsubmit={(e) => (e.preventDefault(), send())}>
+<form class="composer" class:dragging {onpaste} {ondragover} {ondrop} ondragleave={() => (dragging = false)} onsubmit={(e) => (e.preventDefault(), send())}>
   <div class="mode" role="radiogroup" aria-label={t(m.composer_mode)}>
     <button type="button" role="radio" data-testid="mode-new" aria-checked={!refining} onclick={() => (draft.mode = 'new')}>{morph ? t(m.composer_generate_b) : t(m.composer_mode_new)}</button>
     <button type="button" role="radio" data-testid="mode-refine" aria-checked={refining} onclick={() => (draft.mode = 'refine')}>
@@ -125,7 +153,7 @@
         <p class="note-image" data-testid="image-disclosure">{imageTarget.local ? t(m.image_disclosure_local) : t(m.image_disclosure_cloud, { provider: imageTarget.name })}</p>
         <button type="button" data-testid="image-remove" onclick={remove}>{t(m.image_remove)}</button>
       {/if}
-      <button type="button" data-testid="image-attach" disabled={!imageTarget.images || running || preparing} onclick={() => picker?.click()}>{t(m.image_attach)}</button>
+      <button type="button" data-testid="image-attach" bind:this={attachButton} disabled={!imageTarget.images || running || preparing} onclick={() => picker?.click()}>{t(m.image_attach)}</button>
       {#if !imageTarget.images}<p class="note" data-testid="image-unsupported">{t(m.image_unsupported)}</p>{/if}
       {#if problem}<p class="note" role="alert" data-testid="image-error">{problem === 'svg' ? t(m.image_error_svg) : t(m.image_error_undecodable)}</p>{/if}
       <p class="visually-hidden" role="status" data-testid="image-status">{status}</p>
@@ -171,6 +199,10 @@
     border-radius: 4px;
     padding: 0.4rem 0.5rem;
     font: inherit;
+  }
+  .composer.dragging {
+    outline: 2px dashed #7fd1ae;
+    outline-offset: 4px;
   }
   .mode {
     display: flex;

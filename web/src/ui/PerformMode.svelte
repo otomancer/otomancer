@@ -22,6 +22,7 @@
   import Keyboard from './Keyboard.svelte';
   import Visualizations from './viz/Visualizations.svelte';
   import type { Draft } from './draft.ts';
+  import type { PreparedImage } from '../image/prepare.ts';
 
   // Perform mode (docs/ui.md): the Prompt bar and sheet, large Macros, visualizations, Morph, the Pattern strip and a
   // large keyboard. No parameter editor. Everything it shows is the app's state, shared with Generate mode.
@@ -50,6 +51,7 @@
     thread,
     generationOff,
     refineName,
+    imageTarget,
     ongenerate,
     onrefine,
     onselectvariation,
@@ -57,6 +59,7 @@
     oncancelgeneration,
     onsettings,
     draft = $bindable(),
+    image = $bindable(null),
     sheetOpen,
     onopensheet,
     onclosesheet,
@@ -91,13 +94,17 @@
     thread: GeneratorState;
     generationOff: 'nokey' | 'nomodel' | null;
     refineName: string | null;
-    ongenerate: (prompt: string, count: number) => void;
+    ongenerate: (prompt: string, count: number, image?: PreparedImage) => void;
     onrefine: (instruction: string, count: number) => void;
     onselectvariation: (turnId: string, index: number) => void;
     onretryvariation: (turnId: string, index?: number) => void;
     oncancelgeneration: () => void;
     onsettings: () => void;
     draft: Draft;
+    /** Where a Reference image would go, as in Generate mode. */
+    imageTarget: { readonly name: string; readonly local: boolean; readonly images: boolean };
+    /** The attached Reference image (the prepared copy), shared with Generate mode. */
+    image?: PreparedImage | null;
     sheetOpen: boolean;
     onopensheet: () => void;
     onclosesheet: () => void;
@@ -136,9 +143,9 @@
       <div class="close">
         <button type="button" data-testid="sheet-close" onclick={onclosesheet}>{t(m.perform_sheet_close)}</button>
       </div>
-      <Composer bind:draft running={thread.running} off={generationOff} {refineName} morph={morph.engaged} {ongenerate} {onrefine} oncancel={oncancelgeneration} onaddkey={onsettings} />
+      <Composer bind:draft bind:image {imageTarget} running={thread.running} off={generationOff} {refineName} morph={morph.engaged} {ongenerate} {onrefine} oncancel={oncancelgeneration} onaddkey={onsettings} />
       {#if last}
-        <ThreadTurn pads turn={last} {onsettings} onselect={(i) => onselectvariation(last.id, i)} onretry={(i) => onretryvariation(last.id, i)} />
+        <ThreadTurn pads turn={last} {onsettings} onselect={(i) => onselectvariation(last.id, i)} onretry={(i) => onretryvariation(last.id, i)} ontextonly={() => ongenerate(last.text, last.variations.length)} />
       {/if}
     </div>
   {/if}
@@ -167,6 +174,7 @@
         {onsettings}
         onselect={onselectvariation}
         onretry={onretryvariation}
+        ontextonly={(turn) => ongenerate(turn.text, turn.variations.length)}
         bind:draft
         bind:pickerOpen
         midi={morphMidi(midi)}

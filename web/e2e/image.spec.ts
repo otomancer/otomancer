@@ -343,3 +343,156 @@ test('the thread shows the thumbnail, and the Generation record keeps one of at 
   expect({ width: decoded.width, height: decoded.height }).toEqual({ width: 256, height: 128 });
   await noCspViolations(page);
 });
+
+// Every way to attach an image: paste and drag and drop, in the composer and the Prompt sheet.
+
+/** Sends a paste or a drop carrying `file` (or `text`) to the element and says whether the app took the event over. */
+async function send(page: Page, selector: string, kind: 'paste' | 'drop', payload: { file: Buffer; name: string; mimeType: string } | { text: string }): Promise<boolean> {
+  return page.evaluate(
+    ([sel, k, name, mime, b64, text]) => {
+      const dt = new DataTransfer();
+      if (b64) dt.items.add(new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], name!, { type: mime! }));
+      else dt.setData('text/plain', text!);
+      const target = document.querySelector(sel!)!;
+      if (k === 'drop') target.dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true }));
+      const init = { bubbles: true, cancelable: true };
+      const event = k === 'paste' ? new ClipboardEvent('paste', { ...init, clipboardData: dt }) : new DragEvent('drop', { ...init, dataTransfer: dt });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    },
+    [selector, kind, 'name' in payload ? payload.name : '', 'name' in payload ? payload.mimeType : '', 'file' in payload ? payload.file.toString('base64') : '', 'text' in payload ? payload.text : ''] as const,
+  );
+}
+const COMPOSER = '[data-testid="prompt-composer"]';
+const thumbSize = (page: Page) => page.getByTestId('image-thumbnail').locator('canvas').evaluate((c: HTMLCanvasElement) => `${c.width}x${c.height}`);
+
+test('paste attaches an image, text still pastes as text, a second image replaces the first, and each change is announced', async ({ page }) => {
+  const bodies = await provider(page);
+  await page.goto('/');
+  const wide = await makeJpeg(page, 400, 200);
+  const tall = await makeJpeg(page, 100, 300);
+  expect(await send(page, COMPOSER, 'paste', { text: 'just words' })).toBe(false);
+  await expect(page.getByTestId('image-thumbnail')).toHaveCount(0);
+  expect(await send(page, COMPOSER, 'paste', { file: wide, name: 'wide.jpg', mimeType: 'image/jpeg' })).toBe(true);
+  await expect(page.getByTestId('image-thumbnail')).toBeVisible();
+  await expect(page.getByTestId('image-status')).toHaveText('Image attached: wide.jpg');
+  expect(await thumbSize(page)).toBe('96x48');
+  await send(page, COMPOSER, 'paste', { file: tall, name: 'tall.jpg', mimeType: 'image/jpeg' });
+  await expect(page.getByTestId('image-status')).toHaveText('Image replaced: tall.jpg');
+  expect(await thumbSize(page)).toBe('32x96');
+  await expect(page.getByTestId('image-thumbnail')).toHaveCount(1);
+  await page.getByTestId('generate').click();
+  await expect(page.getByTestId('card-name')).toHaveText('Glass Rain', { timeout: 15_000 });
+  const sent = await decode(page, jpegOf(imageUrlOf(bodies[0]!)), []);
+  expect({ w: sent.width, h: sent.height }).toEqual({ w: 100, h: 300 });
+});
+
+test('drop attaches an image on the composer, and a file dropped elsewhere does not navigate away', async ({ page }) => {
+  await provider(page);
+  await page.goto('/');
+  const photo = await makeJpeg(page, 300, 300);
+  expect(await send(page, 'body', 'drop', { file: photo, name: 'out.jpg', mimeType: 'image/jpeg' })).toBe(true);
+  await expect(page.getByTestId('image-thumbnail')).toHaveCount(0);
+  expect(page.url()).toBe('http://127.0.0.1:4173/');
+  expect(await send(page, '[data-testid="image-row"]', 'drop', { file: photo, name: 'in.jpg', mimeType: 'image/jpeg' })).toBe(true);
+  await expect(page.getByTestId('image-status')).toHaveText('Image attached: in.jpg');
+  await expect(page.getByTestId('image-thumbnail')).toBeVisible();
+  await send(page, 'form.composer', 'drop', { file: await makeJpeg(page, 60, 60), name: 'again.jpg', mimeType: 'image/jpeg' });
+  await expect(page.getByTestId('image-status')).toHaveText('Image replaced: again.jpg');
+});
+
+test('in Refine nothing attaches, an attached image is kept and is not sent, and it goes with the next new sound', async ({ page }) => {
+  const bodies = await provider(page);
+  await page.goto('/');
+  // A sound to refine, then an image attached for the next new one.
+  await page.getByTestId('prompt-composer').fill('glassy rain');
+  await page.getByTestId('generate').click();
+  await expect(page.getByTestId('card-name')).toHaveText('Glass Rain', { timeout: 15_000 });
+  const photo = await makeJpeg(page, 200, 100);
+  await send(page, COMPOSER, 'paste', { file: photo, name: 'a.jpg', mimeType: 'image/jpeg' });
+  await expect(page.getByTestId('image-thumbnail')).toBeVisible();
+  await page.getByTestId('mode-refine').click();
+  await expect(page.getByTestId('image-row')).toHaveCount(0);
+  // Not offered: a paste is not taken over, a drop does nothing but does not navigate away either.
+  expect(await send(page, COMPOSER, 'paste', { file: await makeJpeg(page, 50, 50), name: 'b.jpg', mimeType: 'image/jpeg' })).toBe(false);
+  expect(await send(page, 'form.composer', 'drop', { file: await makeJpeg(page, 50, 50), name: 'b.jpg', mimeType: 'image/jpeg' })).toBe(true);
+  await page.getByTestId('prompt-composer').fill('softer');
+  await page.getByTestId('generate').click();
+  await expect.poll(() => bodies.length).toBeGreaterThanOrEqual(2);
+  await expect(page.getByTestId('cancel-generation')).toHaveCount(0, { timeout: 15_000 });
+  const before = bodies.length;
+  expect(bodies.slice(1).join('')).not.toContain('input_image');
+  await page.getByTestId('mode-new').click();
+  expect(await thumbSize(page)).toBe('96x48');
+  await page.getByTestId('generate').click();
+  await expect.poll(() => bodies.length).toBe(before + 1);
+  expect(bodies[before]).toContain('input_image');
+});
+
+test('the keyboard attaches, replaces and removes, and each is announced', async ({ page }) => {
+  await provider(page);
+  await page.goto('/');
+  const attachButton = page.getByTestId('image-attach');
+  await attachButton.focus();
+  const chooser = page.waitForEvent('filechooser');
+  await page.keyboard.press('Enter');
+  await (await chooser).setFiles({ name: 'k.jpg', mimeType: 'image/jpeg', buffer: await makeJpeg(page, 80, 80) });
+  await expect(page.getByTestId('image-status')).toHaveText('Image attached: k.jpg');
+  const second = page.waitForEvent('filechooser');
+  await attachButton.focus();
+  await page.keyboard.press('Space');
+  await (await second).setFiles({ name: 'k2.jpg', mimeType: 'image/jpeg', buffer: await makeJpeg(page, 90, 90) });
+  await expect(page.getByTestId('image-status')).toHaveText('Image replaced: k2.jpg');
+  await expect(page.getByTestId('image-status')).toHaveAttribute('role', 'status');
+  await page.getByTestId('image-remove').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('image-status')).toHaveText('Image removed');
+  // Focus stays on something that is still there.
+  await expect(attachButton).toBeFocused();
+});
+
+test('Perform mode: the Prompt sheet takes a paste and a drop, and Generate B from an image makes the result B', async ({ page }) => {
+  const bodies = await provider(page);
+  await page.goto('/');
+  await page.getByTestId('view-perform').click();
+  await page.getByTestId('prompt-bar').click();
+  await expect(page.getByTestId('image-row')).toBeVisible();
+  expect(await send(page, COMPOSER, 'paste', { text: 'plain' })).toBe(false);
+  await send(page, COMPOSER, 'paste', { file: await makeJpeg(page, 200, 100), name: 'p.jpg', mimeType: 'image/jpeg' });
+  await expect(page.getByTestId('image-status')).toHaveText('Image attached: p.jpg');
+  await send(page, 'form.composer', 'drop', { file: await makeJpeg(page, 100, 200), name: 'd.jpg', mimeType: 'image/jpeg' });
+  await expect(page.getByTestId('image-status')).toHaveText('Image replaced: d.jpg');
+  await page.getByTestId('generate').click();
+  await expect(page.getByTestId('cancel-generation')).toHaveCount(0, { timeout: 15_000 });
+  expect(bodies[0]).toContain('input_image');
+  // Morph engaged: the composer says Generate B, and the image makes B.
+  await page.getByTestId('sheet-close').click();
+  await page.getByTestId('morph-toggle').click();
+  await page.getByTestId('prompt-bar').click();
+  await expect(page.getByTestId('mode-new')).toHaveText('Generate B');
+  await send(page, COMPOSER, 'paste', { file: await makeJpeg(page, 120, 120), name: 'b.jpg', mimeType: 'image/jpeg' });
+  await page.getByTestId('generate').click();
+  await expect.poll(() => bodies.length).toBe(2);
+  expect(bodies[1]).toContain('input_image');
+  await page.getByTestId('sheet-close').click();
+  await expect(page.getByTestId('morph-pad-b')).toContainText('Glass Rain', { timeout: 15_000 });
+});
+
+test('Perform mode: a refused image on a B card offers a change of model and, with a Prompt, the text alone', async ({ page }) => {
+  const bodies = await provider(page, [400], REFUSED);
+  await page.goto('/');
+  await page.getByTestId('view-perform').click();
+  await page.getByTestId('morph-toggle').click();
+  await page.getByTestId('prompt-bar').click();
+  await send(page, COMPOSER, 'paste', { file: await makeJpeg(page, 120, 120), name: 'b.jpg', mimeType: 'image/jpeg' });
+  await page.getByTestId('prompt-composer').fill('glassy rain');
+  await page.getByTestId('generate').click();
+  await page.getByTestId('sheet-close').click();
+  const failed = page.getByTestId('morph-block').getByTestId('variation-failed');
+  await expect(failed).toHaveAttribute('data-failure', 'image_rejected', { timeout: 15_000 });
+  await expect(page.getByTestId('morph-block').getByTestId('image-change-model')).toBeVisible();
+  await page.getByTestId('morph-block').getByTestId('image-text-only').click();
+  await expect(page.getByTestId('morph-pad-b')).toContainText('Glass Rain', { timeout: 15_000 });
+  expect(bodies).toHaveLength(2);
+  expect(bodies[1]).not.toContain('input_image');
+});

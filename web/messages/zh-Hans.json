@@ -467,6 +467,7 @@
   "image_preparing": "正在准备图片…",
   "image_unsupported": "此提供商不支持图片。",
   "image_attached": "已附加图片：{name}",
+  "image_replaced": "图片已替换：{name}",
   "image_removed": "已移除图片",
   "card_image_reading": "图片解读",
   "thread_image_only": "来自图片"

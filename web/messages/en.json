@@ -467,6 +467,7 @@
   "image_preparing": "Preparing the image…",
   "image_unsupported": "This provider does not take images.",
   "image_attached": "Image attached: {name}",
+  "image_replaced": "Image replaced: {name}",
   "image_removed": "Image removed",
   "card_image_reading": "Image reading",
   "thread_image_only": "From an image"
