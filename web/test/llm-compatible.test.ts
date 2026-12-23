@@ -206,7 +206,7 @@ test('image: a refusal is image_rejected and never schema_rejected, also for Ope
   const cases = [
     ['openrouter', OPENROUTER, 404, { error: { message: 'No endpoints found that support image input' } }],
     ['openrouter', OPENROUTER, 503, { error: { message: 'No endpoints found that support image input' } }],
-    ['openrouter', OPENROUTER, 400, { error: { code: 400, message: 'unsupported_image_format', metadata: {} } }],
+    ['openrouter', OPENROUTER, 400, { error: { code: 400, message: 'Model does not support image input', metadata: {} } }],
     ['ollama', OLLAMA, 500, { error: 'this model is missing data required for image input' }],
     ['custom', OLLAMA, 400, { error: { message: 'image input is not supported - hint: provide the mmproj file' } }],
   ] as const;
@@ -222,6 +222,20 @@ test('image: a refusal is image_rejected and never schema_rejected, also for Ope
   // The same words without an image in the request are what they were before.
   const { fetchFn } = respond(404, JSON.stringify({ error: { message: 'No endpoints found that support image input' } }));
   assert.equal((await failure(createCompatibleAdapter({ baseUrl: OPENROUTER }, 'openrouter', fetchFn), request)).kind, 'schema_rejected');
+});
+
+test('image: a fault of this image or of the model name is not a missing capability', async () => {
+  const cases = [
+    [400, { error: { code: 400, message: 'image_too_large', metadata: {} } }],
+    [400, { error: { message: 'The model `llama-3.2-11b-vision-preview` has been decommissioned' } }],
+    [500, { error: { message: 'Failed to decode image' } }],
+  ] as const;
+  for (const [status, body] of cases) {
+    const { fetchFn } = respond(status, JSON.stringify(body));
+    const error = await failure(createCompatibleAdapter({ baseUrl: OPENROUTER }, 'openrouter', fetchFn), withImage);
+    assert.notEqual(error.kind, 'image_rejected', JSON.stringify(body));
+    assert.notEqual(error.kind, 'schema_rejected', JSON.stringify(body));
+  }
 });
 
 test('image: the routing 404 that does not name the image stays a rejected schema', async () => {

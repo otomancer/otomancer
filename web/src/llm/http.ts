@@ -75,10 +75,20 @@ export async function* postEvents(post: StreamedPost): AsyncGenerator<Record<str
   }
 }
 
+const IMAGE_WORDS = /image|vision|multimodal|mmproj/i;
 /**
- * Whether a provider's error text is about the image of the request. Wordings are from the documentation findings
- * (docs/reference-image.md), not measured: the match is on the image words, and an adapter tries it before any schema
- * match, only for a request that carried an image. A false match costs one failure card that offers a way out; a miss
- * would be taken for a rejected schema and mark the model as unconstrained for good.
+ * Words of an error that is about something else than a missing capability: this image (too large, malformed, wrong
+ * type, not decodable), the model's name or availability (`gpt-image-1`, a decommissioned `-vision-` model), or the
+ * account and the service (quota, load). None of these is cured by a model that takes images, nor by dropping the image.
  */
-export const refusesImage = (message: string): boolean => /image|vision|multimodal|mmproj/i.test(message);
+const NOT_A_CAPABILITY =
+  /too[ _](large|big|small)|exceed|maximum|\bmb\b|dimension|resolution|invalid[ _]image|malformed|corrupt|(could not|couldn't|unable to|failed to|cannot) (process|decode|load|read|download|fetch|parse)|image_not_found|not found|decommission|deprecat|does not exist|media[ _]type|mime|(image|file)[ _]format|base64|quota|rate limit|credit|billing|overload|capacity|time(d )?out/i;
+
+/**
+ * Whether a provider's error text says the model does not take the image of the request. Wordings are from the
+ * documentation findings (docs/reference-image.md), not measured: the match is on the image words, minus the errors
+ * about this image, the model's name or the service. An adapter tries it before any schema match, only for a request
+ * that carried an image. A false match gives one failure card that blames the model; a miss falls to the generic
+ * network failure (or, where the message names the schema, to a rejected schema).
+ */
+export const refusesImage = (message: string): boolean => IMAGE_WORDS.test(message) && !NOT_A_CAPABILITY.test(message);
