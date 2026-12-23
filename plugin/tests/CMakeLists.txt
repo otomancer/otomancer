@@ -45,6 +45,14 @@ if(UNIX AND NOT APPLE)
   add_test(NAME plugin_gui_test COMMAND plugin_gui_test)
   set_tests_properties(plugin_gui_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 240
     ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper_gui_test>;OTOMANCER_KEYCHAIN=off")
+  # Generation in that window against a stand-in endpoint on 127.0.0.1 (the same helper, the same virtual display).
+  add_executable(plugin_gui_generation_test gui_generation_test.cpp)
+  target_include_directories(plugin_gui_generation_test PRIVATE ${CORE_TESTS} ${X11_INCLUDE_DIRS} ${XTST_INCLUDE_DIRS})
+  target_link_libraries(plugin_gui_generation_test PRIVATE otomancer_plugin_impl ${X11_LIBRARIES} ${XTST_LIBRARIES})
+  add_dependencies(plugin_gui_generation_test otomancer_ui_helper_gui_test)
+  add_test(NAME plugin_gui_generation_test COMMAND plugin_gui_generation_test)
+  set_tests_properties(plugin_gui_generation_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 240
+    ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper_gui_test>;OTOMANCER_KEYCHAIN=off")
   # What ships (the .clap's neighbours and the .vst3 bundle's) has no hook; the test build's module is the control of the search.
   add_test(NAME plugin_no_gui_hook COMMAND ${CMAKE_COMMAND}
     "-DSHIPPED=${CMAKE_BINARY_DIR}/assets/Otomancer.clap;$<TARGET_FILE:otomancer_ui_webview>;$<TARGET_FILE:otomancer_ui_helper>;$<TARGET_FILE:otomancer_vst3>;${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/${CMAKE_SYSTEM_PROCESSOR}-linux/otomancer-ui-webview.so;${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/${CMAKE_SYSTEM_PROCESSOR}-linux/otomancer-ui-helper"
