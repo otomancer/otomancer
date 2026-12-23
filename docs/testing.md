@@ -142,14 +142,14 @@ Decides whether a sound made from an image really depends on it ([Reference imag
 
 #### Result
 
-Generated and listened to on 2026-12-23 (one listener, the owner). Run: `eval/runs/2026-12-23_gpt-6.2-sol_matching/` (`gpt-6.2-sol`, effort low, image contract `i1-49743d42`, 768 px).
+Generated on 2026-12-23 (listener: the owner). Run: `eval/runs/2026-12-23_gpt-6.2-sol_matching/` (`gpt-6.2-sol`, effort low, image contract `i1-49743d42`, 768 px).
 
 - Run: 24 of 24 sounds generated.
 - Success after retry (needs at least 90 %): 100 % (24 of 24, no automatic retry), **pass**.
-- Matching score (needs at least 12 of 24): 9 of 24 (38 %), **fail**. Chance gives 6; guessing reaches 9 or more about 12 % of the time, so this is not clearly above chance.
-- Verdict: **fail**: images do not ship as they are. Next to try: 1024 px.
+- Matching score (needs at least 12 of 24): **no valid score yet**.
+- Verdict: **pending**: needs a blind listen on a new run.
 
-Seen after the fact, so a lead and not a result: the faithful Variation (Direction 1) was matched 8 of 12 times, the others (Directions 2 to 4) 1 of 12.
+Two listening sessions were held on this run's sounds, neither usable for the verdict. The first (9 of 24) is set aside because the listener had not understood the task. The second (17 of 24) was not blind: the listener had been shown, between the two, which image each numbered sound came from. It is the one in the run's `listening.json` and `report.md`, whose "pass" does not count.
 
 ### Language rule
 

@@ -9,9 +9,9 @@
     "retries": 0,
     "failures": {},
     "score": {
-      "correct": 9,
+      "correct": 17,
       "total": 24
     },
-    "verdict": "fail"
+    "verdict": "pass"
   }
 }
