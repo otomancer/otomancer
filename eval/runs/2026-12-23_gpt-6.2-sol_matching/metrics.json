@@ -1,0 +1,14 @@
+{
+  "matching": {
+    "success": {
+      "ok": 24,
+      "total": 24,
+      "share": 1
+    },
+    "successVerdict": "pass",
+    "retries": 0,
+    "failures": {},
+    "score": null,
+    "verdict": "pending"
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Glasswood",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 0,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 27,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 74,
+        "fm": 16
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 0
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 2600,
+        "resonance": 19,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 55,
+        "envAmount": 0.8,
+        "velocity": 0.65
+      },
+      "ampEnv": {
+        "attack": 11,
+        "decay": 1450,
+        "sustain": 17,
+        "release": 1900,
+        "velocity": 54
+      },
+      "modEnv": {
+        "attack": 5,
+        "decay": 480,
+        "sustain": 0,
+        "release": 650
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.23,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 850
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.06,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 17
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 5
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 7
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 14
+        },
+        "chorus": {
+          "rate": 0.2,
+          "depth": 19,
+          "mix": 8
+        },
+        "delay": {
+          "time": 410,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 19,
+          "damping": 67,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 66,
+          "decay": 4.8,
+          "damping": 58,
+          "preDelay": 24,
+          "mix": 27
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Low Sun",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 12
+          },
+          {
+            "param": "oscA.fm",
+            "amount": 14
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Snowpack",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -7
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 25
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": -10
+          }
+        ]
+      },
+      {
+        "name": "Bare Branches",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 16
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 16
+          },
+          {
+            "param": "ampEnv.decay",
+            "amount": -4
+          }
+        ]
+      },
+      {
+        "name": "Long Shadows",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 8
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "Bare trunks and a fallen limb cross a still, snow-covered woodland. Low sunlight picks out pale bark and lays long blue-gray shadows over the snow, giving the scene a quiet rhythm without any visible movement.",
+    "explanation": "Instead of bark crackles or wind noise, the winter woods become clear glass tones with a brief FM glint that fades as each note rings. Low Sun brightens that glint, while Snowpack softens it and darkens the reverb. Bare Branches makes the notes shorter and more varied in timbre, and Long Shadows stretches the release and brings out the echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

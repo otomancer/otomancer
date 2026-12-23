@@ -1,0 +1,239 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Mossledge Falls",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -2.7,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 38
+      },
+      "oscA": {
+        "table": "airy",
+        "position": 39,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 25,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 24,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 9
+      },
+      "noise": {
+        "level": 65,
+        "color": -12
+      },
+      "filter": {
+        "cutoff": 2100,
+        "resonance": 14,
+        "morph": 27,
+        "slope": "12db",
+        "keytrack": 12,
+        "envAmount": 0.25,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 850,
+        "decay": 2200,
+        "sustain": 94,
+        "release": 2300,
+        "velocity": 18
+      },
+      "modEnv": {
+        "attack": 1600,
+        "decay": 3200,
+        "sustain": 52,
+        "release": 2400
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 3.8,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 400
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.19,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 6
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 11
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 11
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 14
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 15
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 24,
+          "mix": 15
+        },
+        "delay": {
+          "time": 137,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 13,
+          "damping": 68,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 60,
+          "decay": 3.6,
+          "damping": 62,
+          "preDelay": 15,
+          "mix": 27
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Whitewater",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 23
+          },
+          {
+            "param": "noise.color",
+            "amount": 14
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Sunlit Spray",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 16
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 21
+          }
+        ]
+      },
+      {
+        "name": "Mossy Ledge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.color",
+            "amount": -19
+          },
+          {
+            "param": "filter.morph",
+            "amount": -19
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 20
+          }
+        ]
+      },
+      {
+        "name": "Green Pool",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 6
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "Silvery ribbons of water fall steadily over a dark, mossy ledge into a still green pool. Warm light catches the leaves and wet stones, giving the scene a sheltered calm beneath the constant rush.",
+    "explanation": "A continuous rush of filtered noise carries the waterfall, with a faint airy tone underneath and irregular glassy flickers like spray catching the light. Whitewater thickens the rush, while Sunlit Spray lifts the bright droplets out of it. Mossy Ledge softens the hiss into shadow, and Green Pool lets the sound spread into a longer, darker reflection.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

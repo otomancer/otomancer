@@ -1,0 +1,247 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Glass Breaker",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "choir",
+        "position": 32,
+        "octave": -1,
+        "semitone": 0,
+        "fine": -3,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 41,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 4,
+        "level": 9
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 720,
+        "resonance": 14,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 28,
+        "envAmount": 2.8,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 1900,
+        "decay": 3700,
+        "sustain": 58,
+        "release": 4200,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 2450,
+        "decay": 1400,
+        "sustain": 14,
+        "release": 2500
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.21,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": true,
+        "fadeIn": 1400
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 38
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 22
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.23,
+          "depth": 34,
+          "mix": 22
+        },
+        "delay": {
+          "time": 590,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 23,
+          "damping": 66,
+          "pingPong": true,
+          "mix": 8
+        },
+        "reverb": {
+          "size": 81,
+          "decay": 6.2,
+          "damping": 58,
+          "preDelay": 27,
+          "mix": 28
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Deep Teal",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 16
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -2
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -13
+          }
+        ]
+      },
+      {
+        "name": "Curl",
+        "value": 0,
+        "targets": [
+          {
+            "param": "modEnv.attack",
+            "amount": 5
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 10
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "White Spray",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 24
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 17
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Backwash",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 10
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 19
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0,
+        7,
+        14
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 86,
+          "gate": 94,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "A deep teal wave folds over itself beneath a pale blue sky, its translucent lip catching the light as white spray blows backward. There’s a moment of cool suspension before the whole weight of the wave comes down.",
+    "explanation": "Instead of surf noise, a low choir swells into a bright glass layer that flashes at the crest and quickly recedes. The pattern leaves a full bar of space between swells so the tail can drain away. Deep Teal adds weight, Curl delays and heightens the crest, White Spray brings out the glass, and Backwash lengthens the fading echoes.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Filament Afterimage",
+    "tempo": 76,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "harmonics",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 74,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 3,
+        "level": 28
+      },
+      "noise": {
+        "level": 2,
+        "color": 18
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 17,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 0.6,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 190,
+        "decay": 1100,
+        "sustain": 89,
+        "release": 320,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 620,
+        "decay": 1300,
+        "sustain": 64,
+        "release": 350
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 1.8,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 480
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.13,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 2
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 3
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 0,
+          "mix": 0
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 32,
+          "mix": 19
+        },
+        "delay": {
+          "time": 680,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 61,
+          "damping": 37,
+          "pingPong": true,
+          "mix": 24
+        },
+        "reverb": {
+          "size": 96,
+          "decay": 11,
+          "damping": 43,
+          "preDelay": 83,
+          "mix": 32
+        },
+        "tone": {
+          "tilt": 0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Hot Core",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 17
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 11
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Glass Rim",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 24
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Red Afterimage",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.damping",
+            "amount": -16
+          }
+        ]
+      },
+      {
+        "name": "Black Surround",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 24
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "Two yellow-orange bars glow inside a clear glass capsule against black, tracing its edges in red. The light looks steady at the core, with a suggestion of heat shimmer along the glass.",
+    "explanation": "A steady harmonic tone and a faint glassy shimmer stay close and centered, but the effects turn the tiny capsule into a vast space: wide echoes peel away into a long, clean tail. Hot Core brightens the filament, while Glass Rim widens its faint halo. Red Afterimage brings out the repeats, and Black Surround pushes the reverb farther behind the dry note.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

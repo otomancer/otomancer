@@ -1,0 +1,568 @@
+{
+  "images": [
+    {
+      "id": "sea-wave",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "sea-wave_v1",
+          "imageReading": "A deep blue-green wave curls beneath a pale sky, with cool light catching its translucent lip and white spray. The flat horizon feels calm against the weight of the breaker as it pitches forward and collapses into foam.",
+          "render": {
+            "lufs": -23.061,
+            "truePeakDbtp": -9.657,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "sea-wave_v2",
+          "imageReading": "A deep teal wave folds over itself beneath a pale blue sky, its translucent lip catching the light as white spray blows backward. There’s a moment of cool suspension before the whole weight of the wave comes down.",
+          "render": {
+            "lufs": -20.798,
+            "truePeakDbtp": -6.453,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "aurora",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "aurora_v1",
+          "imageReading": "A faint green aurora curls across a deep blue sky above a thin amber horizon and a still, nearly black ridgeline. The scene feels quiet and expansive, with the light slowly folding over the unmoving hills.",
+          "render": {
+            "lufs": -18.363,
+            "truePeakDbtp": -8.552,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "aurora_v3",
+          "imageReading": "A faint green aurora curls over a black ridgeline, with a thin seam of amber light under the deep blue sky. The scene feels hushed and cold: the ground holds still while the ribbon seems to ripple sideways.",
+          "render": {
+            "lufs": -23.14,
+            "truePeakDbtp": -12.88,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "waterfall",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "waterfall_v1",
+          "imageReading": "Silvery ribbons of water fall steadily over a dark, mossy ledge into a still green pool. Warm light catches the leaves and wet stones, giving the scene a sheltered calm beneath the constant rush.",
+          "render": {
+            "lufs": -18.018,
+            "truePeakDbtp": -8.834,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "waterfall_v4",
+          "imageReading": "Sunlit leaves crown a dark rock ledge, where separate ribbons of white water fall into a green pool above a stony shallows. The scene feels cool and still around the edges, with a steady downward rush and little flashes of light where the water lands.",
+          "render": {
+            "lufs": -23.103,
+            "truePeakDbtp": -12.844,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "misty-mountain",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "misty-mountain_v1",
+          "imageReading": "Dark conifers stand below a steep, snow-streaked rock face in flat gray light. The scene feels cold and still, with a low bank of fog seeming to drift across the slope.",
+          "render": {
+            "lufs": -12.352,
+            "truePeakDbtp": -3.037,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "misty-mountain_v2",
+          "imageReading": "Dark conifers stand beneath a steep, snow-streaked rock face in cold, diffuse light. The mountain feels still and imposing while a low band of fog seems to slide across the treeline.",
+          "render": {
+            "lufs": -14.491,
+            "truePeakDbtp": -4.559,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ice-crystals",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "ice-crystals_v1",
+          "imageReading": "Low light catches a rough, ice-like surface in silver patches, with blue-gray shadows and a few dark specks. The ground looks still and cold; the only sense of movement comes from scattered glints across the uneven crust.",
+          "render": {
+            "lufs": -18.019,
+            "truePeakDbtp": -5.546,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "ice-crystals_v3",
+          "imageReading": "Low silver light catches the gritty, ice-like crust on a blue-gray path, leaving dark patches between the highlights. The surface feels cold and still, though the scattered glints draw the eye across it in short jumps.",
+          "render": {
+            "lufs": -21.748,
+            "truePeakDbtp": -1.498,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sand-dune",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "sand-dune_v1",
+          "imageReading": "A grainy black-and-white photograph shows a pale sand dune rising above a shadowed foreground, with fine ripples in the sand and sparse scrub along the horizon. The scene feels quiet and exposed; the ripples suggest wind moving slowly across an otherwise still slope.",
+          "render": {
+            "lufs": -20.389,
+            "truePeakDbtp": -10.47,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "sand-dune_v4",
+          "imageReading": "A monochrome photograph shows a low sand dune under a pale sky, with fine ripples crossing the shadowed foreground. The muted light makes the scene feel still, while the ridges suggest the slow passage of wind.",
+          "render": {
+            "lufs": -16.439,
+            "truePeakDbtp": -7.533,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rusty-chain",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "rusty-chain_v1",
+          "imageReading": "Heavy iron chain links lie tangled and still, their rough orange-brown rust catching dull light above nearly black gaps. The pile feels weighty and jammed, with just enough implied movement for a link to scrape and knock against its neighbor.",
+          "render": {
+            "lufs": -21.548,
+            "truePeakDbtp": -2.888,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "rusty-chain_v2",
+          "imageReading": "Thick, rust-pitted chain links crowd the frame, with warm copper light grazing their curves and deep shadows caught between them. The pile is still and heavy, but the overlapping loops draw the eye around and back into the tangle.",
+          "render": {
+            "lufs": -15.918,
+            "truePeakDbtp": -2.791,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fireplace",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "fireplace_v1",
+          "imageReading": "White-gold flames flicker over blackened logs and red embers behind a fine fireplace screen. The surrounding darkness makes the little bursts of light feel warm, close, and irregular.",
+          "render": {
+            "lufs": -18.057,
+            "truePeakDbtp": -7.471,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "fireplace_v3",
+          "imageReading": "White-gold flames curl over charred logs behind a fine fireplace screen, with red embers barely visible in the surrounding dark. The hearth feels sheltered and warm, even as the light flickers restlessly against the brick.",
+          "render": {
+            "lufs": -20.726,
+            "truePeakDbtp": -11.638,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "yellow-flower",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "yellow-flower_v1",
+          "imageReading": "Sunlight catches the thin yellow petals of a wildflower, sharply outlined against a soft blue-green blur. The scene feels warm and still, though the slender stems and uneven petal tips suggest a slight sway in the breeze.",
+          "render": {
+            "lufs": -18.943,
+            "truePeakDbtp": -1.527,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "yellow-flower_v4",
+          "imageReading": "Sunlight makes the yellow petals glow against a soft blue-green blur. The slender stems lean at different angles, suggesting a gentle sway in an otherwise still scene.",
+          "render": {
+            "lufs": -18.063,
+            "truePeakDbtp": -2.124,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "snow-forest",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "snow-forest_v1",
+          "imageReading": "Bare trunks and fallen branches stand over unbroken snow, with low sunlight catching the bark and casting long blue-gray shadows. The woods feel hushed and still, with only a suggestion of air moving through the fine twigs.",
+          "render": {
+            "lufs": -22.214,
+            "truePeakDbtp": -8.79,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        },
+        {
+          "variation": 2,
+          "direction": "timbre",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "snow-forest_v2",
+          "imageReading": "Bare trunks and a fallen limb cross a still, snow-covered woodland. Low sunlight picks out pale bark and lays long blue-gray shadows over the snow, giving the scene a quiet rhythm without any visible movement.",
+          "render": {
+            "lufs": -23.815,
+            "truePeakDbtp": -1.414,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "volcano-ash",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "volcano-ash_v1",
+          "imageReading": "A jagged shelf of dark, layered rock cuts across the foreground, with a broad, bare ridge rising under a bright blue sky. The ground feels heavy and still as soft clouds drift overhead and patches of light pick out the rock’s rough edges.",
+          "render": {
+            "lufs": -17.826,
+            "truePeakDbtp": -9.478,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        },
+        {
+          "variation": 3,
+          "direction": "movement",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "volcano-ash_v3",
+          "imageReading": "Dark, layered rock cuts across the foreground beneath a bare ridge and a vivid blue sky. The scene feels stark and still, with soft clouds and patches of sunlight suggesting the only movement.",
+          "render": {
+            "lufs": -21.587,
+            "truePeakDbtp": -10.521,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "neon-lamp",
+      "variations": [
+        {
+          "variation": 1,
+          "direction": "faithful",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "neon-lamp_v1",
+          "imageReading": "Two yellow-orange bars glow inside a clear glass capsule, with red reflections along its edges and dark wires trailing into blackness. The capsule is still, but tiny glints in the glass suggest a faint electrical flicker around the steady light.",
+          "render": {
+            "lufs": -19.882,
+            "truePeakDbtp": -11.565,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        },
+        {
+          "variation": 4,
+          "direction": "space",
+          "retries": 0,
+          "attemptFailures": [],
+          "costEstimate": null,
+          "outcome": "ok",
+          "id": "neon-lamp_v4",
+          "imageReading": "Two yellow-orange bars glow inside a clear glass capsule against black, tracing its edges in red. The light looks steady at the core, with a suggestion of heat shimmer along the glass.",
+          "render": {
+            "lufs": -23.603,
+            "truePeakDbtp": -13.021,
+            "nonFinite": 0,
+            "checks": {
+              "nonSilent": true,
+              "noClipping": true,
+              "noNaN": true,
+              "inWindow": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Aurora Flicker",
+    "tempo": 104,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 33,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -3,
+        "level": 78,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 28,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 4,
+        "level": 23
+      },
+      "noise": {
+        "level": 3,
+        "color": 18
+      },
+      "filter": {
+        "cutoff": 2100,
+        "resonance": 14,
+        "morph": 4,
+        "slope": "12db",
+        "keytrack": 40,
+        "envAmount": 0.8,
+        "velocity": 0.4
+      },
+      "ampEnv": {
+        "attack": 16,
+        "decay": 310,
+        "sustain": 44,
+        "release": 1250,
+        "velocity": 48
+      },
+      "modEnv": {
+        "attack": 54,
+        "decay": 260,
+        "sustain": 12,
+        "release": 670
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 2.5,
+        "sync": true,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 85
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.18,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 12
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 17
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 14
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-position",
+          "amount": 17
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 12
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 15
+        },
+        "chorus": {
+          "rate": 0.27,
+          "depth": 24,
+          "mix": 19
+        },
+        "delay": {
+          "time": 440,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 29,
+          "damping": 62,
+          "pingPong": true,
+          "mix": 18
+        },
+        "reverb": {
+          "size": 77,
+          "decay": 5.8,
+          "damping": 58,
+          "preDelay": 27,
+          "mix": 32
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Green Ribbon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 18
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 10
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Black Ridge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 14
+          },
+          {
+            "param": "oscB.level",
+            "amount": -13
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -17
+          }
+        ]
+      },
+      {
+        "name": "Amber Rim",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 7
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Night Sky",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 14
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 45,
+      "chord": [
+        0,
+        7,
+        12,
+        14,
+        19
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 24,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 90,
+          "gate": 75,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 52,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 73,
+          "gate": 62,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 80,
+          "gate": 85,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 47,
+          "gate": 48,
+          "probability": 70
+        },
+        {
+          "offset": 0,
+          "velocity": 66,
+          "gate": 65,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 40,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "A faint green aurora curls over a black ridgeline, with a thin seam of amber light under the deep blue sky. The scene feels hushed and cold: the ground holds still while the ribbon seems to ripple sideways.",
+    "explanation": "A dark pad and a thin glass overtone keep the scene hushed, but instead of one slow swell, the aurora breaks into quick, swung bursts with gaps between them. Green Ribbon makes the glass flicker and sway wider, while Black Ridge brings the darker body forward. Amber Rim brightens the front of each note, and Night Sky lets the echoes hang in the gaps.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

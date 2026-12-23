@@ -1,0 +1,240 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Under the Cinder Ridge",
+    "tempo": 54,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -22.5,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 49
+      },
+      "noise": {
+        "level": 9,
+        "color": -44
+      },
+      "filter": {
+        "cutoff": 940,
+        "resonance": 14,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 22,
+        "envAmount": 0.65,
+        "velocity": 0.15
+      },
+      "ampEnv": {
+        "attack": 2400,
+        "decay": 6500,
+        "sustain": 88,
+        "release": 5700,
+        "velocity": 20
+      },
+      "modEnv": {
+        "attack": 5300,
+        "decay": 8000,
+        "sustain": 50,
+        "release": 6200
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.21,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 2200
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.048,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 17,
+          "mix": 27
+        },
+        "chorus": {
+          "rate": 0.12,
+          "depth": 22,
+          "mix": 12
+        },
+        "delay": {
+          "time": 570,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 14,
+          "damping": 72,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 77,
+          "decay": 6.8,
+          "damping": 61,
+          "preDelay": 34,
+          "mix": 23
+        },
+        "tone": {
+          "tilt": -1.1
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rock Shelf",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 23
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Loose Cinders",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 17
+          },
+          {
+            "param": "noise.color",
+            "amount": 13
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Cloud Shadows",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[1].amount",
+            "amount": 8
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 13
+          },
+          {
+            "param": "lfo2.rate",
+            "amount": 0.18
+          }
+        ]
+      },
+      {
+        "name": "Blue Sky",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 20
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 40,
+      "chord": [
+        0,
+        7
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "A jagged shelf of dark, layered rock cuts across the foreground, with a broad, bare ridge rising under a bright blue sky. The ground feels heavy and still as soft clouds drift overhead and patches of light pick out the rock’s rough edges.",
+    "explanation": "A low, hollow fifth holds steady while faint grit and a slow filter swell trace the changing light on the ridge. Rock Shelf adds low-end weight and saturation, and Loose Cinders brings the grain forward. Cloud Shadows deepens and quickens the slow sweep, while Blue Sky opens the filter and widens the reverberant space.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

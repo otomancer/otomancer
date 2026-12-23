@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Petals Under Glass",
+    "tempo": 82,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -6.3,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 22
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 74,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 23,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 17
+      },
+      "noise": {
+        "level": 3,
+        "color": 14
+      },
+      "filter": {
+        "cutoff": 3200,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 46,
+        "envAmount": 1.1,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 6,
+        "decay": 620,
+        "sustain": 24,
+        "release": 220,
+        "velocity": 51
+      },
+      "modEnv": {
+        "attack": 2,
+        "decay": 180,
+        "sustain": 0,
+        "release": 190
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.43,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 280
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.16,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 6
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 10
+        },
+        {
+          "source": "note-random",
+          "destination": "filter-cutoff",
+          "amount": 2
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "filter-cutoff",
+          "amount": 6
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 19,
+          "mix": 24
+        },
+        "chorus": {
+          "rate": 0.31,
+          "depth": 16,
+          "mix": 6
+        },
+        "delay": {
+          "time": 77,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 12,
+          "damping": 67,
+          "pingPong": false,
+          "mix": 17
+        },
+        "reverb": {
+          "size": 13,
+          "decay": 0.42,
+          "damping": 63,
+          "preDelay": 4,
+          "mix": 9
+        },
+        "tone": {
+          "tilt": 0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Yellow Petals",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Leaning Stems",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 8
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 14
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Blue Blur",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.delay.time",
+            "amount": 3
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 13
+          }
+        ]
+      },
+      {
+        "name": "Sunlit Grain",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 26
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 22
+          },
+          {
+            "param": "noise.level",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "Sunlight makes the yellow petals glow against a soft blue-green blur. The slender stems lean at different angles, suggesting a gentle sway in an otherwise still scene.",
+    "explanation": "A bright, lightly glassy pluck sways gently, but instead of floating in a wide wash, it sits close and dry with a short slapback and a touch of saturation. Yellow Petals brings out the upper glint, while Leaning Stems deepens the sway. Blue Blur pushes the reflection farther back, and Sunlit Grain roughens the attack.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

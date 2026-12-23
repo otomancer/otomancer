@@ -1,0 +1,241 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Aurora Over the Ridge",
+    "tempo": 54,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -16,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 48
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 74,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "spectral-swell",
+        "position": 36,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 17
+      },
+      "noise": {
+        "level": 2,
+        "color": 18
+      },
+      "filter": {
+        "cutoff": 2100,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 38,
+        "envAmount": 0.85,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 2900,
+        "decay": 6200,
+        "sustain": 83,
+        "release": 7100,
+        "velocity": 16
+      },
+      "modEnv": {
+        "attack": 5700,
+        "decay": 8300,
+        "sustain": 45,
+        "release": 7800
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.21,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 2400
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.058,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 19
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 7
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 5,
+          "mix": 10
+        },
+        "chorus": {
+          "rate": 0.17,
+          "depth": 33,
+          "mix": 23
+        },
+        "delay": {
+          "time": 720,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 19,
+          "damping": 65,
+          "pingPong": true,
+          "mix": 6
+        },
+        "reverb": {
+          "size": 87,
+          "decay": 9.2,
+          "damping": 59,
+          "preDelay": 36,
+          "mix": 31
+        },
+        "tone": {
+          "tilt": -0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Green Curtain",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Amber Horizon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Black Ridgeline",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 12
+          },
+          {
+            "param": "oscB.level",
+            "amount": -12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "Open Sky",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.panSpread",
+            "amount": 29
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 17
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 9
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 45,
+      "chord": [
+        0,
+        7,
+        14
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 78,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "A faint green aurora curls across a deep blue sky above a thin amber horizon and a still, nearly black ridgeline. The scene feels quiet and expansive, with the light slowly folding over the unmoving hills.",
+    "explanation": "A steady low drone traces the dark ridge while a faint octave layer slowly changes color and drifts across the stereo field. Green Curtain brings that shimmer forward, and Amber Horizon brightens the soft swell beneath it. Black Ridgeline darkens and steadies the sound, while Open Sky spreads it wider and lets the tail hang longer.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

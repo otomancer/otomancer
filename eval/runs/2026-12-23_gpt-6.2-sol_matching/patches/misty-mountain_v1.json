@@ -1,0 +1,240 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Fog Below the Ridge",
+    "tempo": 52,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -16,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 34
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 73,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "soft-pad",
+        "position": 44,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 18
+      },
+      "noise": {
+        "level": 14,
+        "color": -24
+      },
+      "filter": {
+        "cutoff": 980,
+        "resonance": 13,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 28,
+        "envAmount": 0.6,
+        "velocity": 0.1
+      },
+      "ampEnv": {
+        "attack": 2800,
+        "decay": 6200,
+        "sustain": 88,
+        "release": 6900,
+        "velocity": 18
+      },
+      "modEnv": {
+        "attack": 5100,
+        "decay": 7600,
+        "sustain": 57,
+        "release": 7200
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.11,
+        "sync": false,
+        "division": "4/1",
+        "retrigger": false,
+        "fadeIn": 3000
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.036,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 7
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 6
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 8
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 8
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 20
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 24,
+          "mix": 13
+        },
+        "delay": {
+          "time": 650,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 15,
+          "damping": 72,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 86,
+          "decay": 8.4,
+          "damping": 74,
+          "preDelay": 36,
+          "mix": 33
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Low Fog",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 15
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 6
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 8
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Dark Pines",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 15
+          },
+          {
+            "param": "oscB.level",
+            "amount": -12
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -16
+          }
+        ]
+      },
+      {
+        "name": "Snow Streaks",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Rock Face",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.size",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.preDelay",
+            "amount": 13
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 38,
+      "chord": [
+        0,
+        7
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 80,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "Dark conifers stand below a steep, snow-streaked rock face in flat gray light. The scene feels cold and still, with a low bank of fog seeming to drift across the slope.",
+    "explanation": "A low open fifth holds steady like the rock face while filtered noise drifts across it and a faint octave catches the gray light. Low Fog thickens the moving haze, and Dark Pines brings the hollow lower tone forward. Snow Streaks lifts the pale upper layer, while Rock Face pushes the reverberation farther back and lets it linger.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

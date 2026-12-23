@@ -1,0 +1,237 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Glass Above the Pines",
+    "tempo": 56,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 38
+      },
+      "oscA": {
+        "table": "drawbar",
+        "position": 24,
+        "octave": -1,
+        "semitone": 0,
+        "fine": -2,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 42,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 16
+      },
+      "noise": {
+        "level": 0,
+        "color": 0
+      },
+      "filter": {
+        "cutoff": 1350,
+        "resonance": 16,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 30,
+        "envAmount": 0.65,
+        "velocity": 0.15
+      },
+      "ampEnv": {
+        "attack": 3100,
+        "decay": 6700,
+        "sustain": 82,
+        "release": 7400,
+        "velocity": 22
+      },
+      "modEnv": {
+        "attack": 5100,
+        "decay": 8200,
+        "sustain": 45,
+        "release": 6800
+      },
+      "lfo1": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": false,
+        "division": "2/1",
+        "retrigger": false,
+        "fadeIn": 2200
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.055,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo2",
+          "destination": "osc-b-level",
+          "amount": 11
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 14
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "pan",
+          "amount": 9
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 12,
+          "mix": 23
+        },
+        "chorus": {
+          "rate": 0.14,
+          "depth": 25,
+          "mix": 17
+        },
+        "delay": {
+          "time": 670,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 21,
+          "damping": 68,
+          "pingPong": true,
+          "mix": 7
+        },
+        "reverb": {
+          "size": 83,
+          "decay": 9,
+          "damping": 65,
+          "preDelay": 38,
+          "mix": 33
+        },
+        "tone": {
+          "tilt": -1.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rock Face",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 16
+          },
+          {
+            "param": "oscA.position",
+            "amount": 18
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Snow Streaks",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Low Fog",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 7
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          }
+        ]
+      },
+      {
+        "name": "Treeline",
+        "value": 0,
+        "targets": [
+          {
+            "param": "voice.panSpread",
+            "amount": 20
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 45,
+      "chord": [
+        0,
+        7,
+        12
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "Dark conifers stand beneath a steep, snow-streaked rock face in cold, diffuse light. The mountain feels still and imposing while a low band of fog seems to slide across the treeline.",
+    "explanation": "Rather than mimic wind with noise, this patch uses a low drawbar drone for the weight of the mountain and a high glass layer that comes and goes like snow through fog. Rock Face thickens the organ harmonics, while Snow Streaks brings the glass into focus. Low Fog deepens the slow fluctuations and adds reverb; Treeline spreads the voices and lengthens their fade into a darker tail.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

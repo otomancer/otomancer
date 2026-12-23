@@ -1,0 +1,243 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Sunlit Wildflower",
+    "tempo": 78,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -6,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 42
+      },
+      "oscA": {
+        "table": "pluck",
+        "position": 33,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -1,
+        "level": 76,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 24,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 18
+      },
+      "noise": {
+        "level": 3,
+        "color": 24
+      },
+      "filter": {
+        "cutoff": 3100,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 42,
+        "envAmount": 1.2,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 16,
+        "decay": 780,
+        "sustain": 24,
+        "release": 1350,
+        "velocity": 48
+      },
+      "modEnv": {
+        "attack": 9,
+        "decay": 330,
+        "sustain": 9,
+        "release": 900
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.65,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 260
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.17,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 9
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 2
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 22
+        },
+        "chorus": {
+          "rate": 0.28,
+          "depth": 23,
+          "mix": 15
+        },
+        "delay": {
+          "time": 390,
+          "sync": false,
+          "division": "1/8D",
+          "feedback": 16,
+          "damping": 64,
+          "pingPong": true,
+          "mix": 7
+        },
+        "reverb": {
+          "size": 63,
+          "decay": 3.4,
+          "damping": 59,
+          "preDelay": 24,
+          "mix": 23
+        },
+        "tone": {
+          "tilt": 0.7
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sunlit Petals",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 10
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Meadow Breeze",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 14
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 16
+          },
+          {
+            "param": "mod[5].amount",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "name": "Soft Focus",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 12
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 15
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -13
+          }
+        ]
+      },
+      {
+        "name": "Green Stems",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.level",
+            "amount": 15
+          },
+          {
+            "param": "oscB.level",
+            "amount": -12
+          },
+          {
+            "param": "ampEnv.sustain",
+            "amount": 22
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "Sunlight catches the thin yellow petals of a wildflower, sharply outlined against a soft blue-green blur. The scene feels warm and still, though the slender stems and uneven petal tips suggest a slight sway in the breeze.",
+    "explanation": "A soft pluck catches a brief glint of glass an octave above, then fades into a blurred tail. Slow stereo sway and an irregular flicker in the upper tone suggest petals moving without a fixed beat. Sunlit Petals brings out the glint, and Meadow Breeze makes the sway and rustle more audible. Soft Focus blurs the tail, while Green Stems brings forward the warmer body and lets it hold longer.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

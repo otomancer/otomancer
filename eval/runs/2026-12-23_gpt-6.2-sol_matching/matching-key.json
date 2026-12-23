@@ -1,0 +1,139 @@
+{
+  "session": "7cf534110f16de31",
+  "images": {
+    "690e9487d0bc11cd.jpg": "sea-wave",
+    "767439ff260ca106.jpg": "aurora",
+    "e07125394cd3a90d.jpg": "waterfall",
+    "0f71d125e3eefc62.jpg": "misty-mountain",
+    "b4400809a68c7a03.jpg": "ice-crystals",
+    "797f1ed5f6a97990.jpg": "sand-dune",
+    "23e1aeebf2e94518.jpg": "rusty-chain",
+    "2524569e6993a548.jpg": "fireplace",
+    "db69b485dc98d168.jpg": "yellow-flower",
+    "9599eb3870217d38.jpg": "snow-forest",
+    "177dc086b0d31974.jpg": "volcano-ash",
+    "f4bb071e43ffac5b.jpg": "neon-lamp"
+  },
+  "trials": {
+    "18813410f87a0ead": {
+      "image": "sea-wave",
+      "variation": "sea-wave_v1",
+      "correct": "690e9487d0bc11cd.jpg"
+    },
+    "48aea1085bf78d4e": {
+      "image": "sea-wave",
+      "variation": "sea-wave_v2",
+      "correct": "690e9487d0bc11cd.jpg"
+    },
+    "427616e9fd5c0647": {
+      "image": "aurora",
+      "variation": "aurora_v1",
+      "correct": "767439ff260ca106.jpg"
+    },
+    "5b39508f1660d4fb": {
+      "image": "aurora",
+      "variation": "aurora_v3",
+      "correct": "767439ff260ca106.jpg"
+    },
+    "82ffe9a1c812b9b8": {
+      "image": "waterfall",
+      "variation": "waterfall_v1",
+      "correct": "e07125394cd3a90d.jpg"
+    },
+    "24c499c6a971bedf": {
+      "image": "waterfall",
+      "variation": "waterfall_v4",
+      "correct": "e07125394cd3a90d.jpg"
+    },
+    "0c01e1abbeb28d8f": {
+      "image": "misty-mountain",
+      "variation": "misty-mountain_v1",
+      "correct": "0f71d125e3eefc62.jpg"
+    },
+    "66e500e20a83f8d7": {
+      "image": "misty-mountain",
+      "variation": "misty-mountain_v2",
+      "correct": "0f71d125e3eefc62.jpg"
+    },
+    "7152732d2110b76d": {
+      "image": "ice-crystals",
+      "variation": "ice-crystals_v1",
+      "correct": "b4400809a68c7a03.jpg"
+    },
+    "c83fe068a516eec2": {
+      "image": "ice-crystals",
+      "variation": "ice-crystals_v3",
+      "correct": "b4400809a68c7a03.jpg"
+    },
+    "a8e72b261e43240d": {
+      "image": "sand-dune",
+      "variation": "sand-dune_v1",
+      "correct": "797f1ed5f6a97990.jpg"
+    },
+    "edee840591ace87c": {
+      "image": "sand-dune",
+      "variation": "sand-dune_v4",
+      "correct": "797f1ed5f6a97990.jpg"
+    },
+    "7c82e225e97c1da8": {
+      "image": "rusty-chain",
+      "variation": "rusty-chain_v1",
+      "correct": "23e1aeebf2e94518.jpg"
+    },
+    "8b8e78487a9e17f6": {
+      "image": "rusty-chain",
+      "variation": "rusty-chain_v2",
+      "correct": "23e1aeebf2e94518.jpg"
+    },
+    "19975b4bbca06516": {
+      "image": "fireplace",
+      "variation": "fireplace_v1",
+      "correct": "2524569e6993a548.jpg"
+    },
+    "f01ad00baee4abe8": {
+      "image": "fireplace",
+      "variation": "fireplace_v3",
+      "correct": "2524569e6993a548.jpg"
+    },
+    "52d1571d2ebbaa3f": {
+      "image": "yellow-flower",
+      "variation": "yellow-flower_v1",
+      "correct": "db69b485dc98d168.jpg"
+    },
+    "16f7b3f5f61994c0": {
+      "image": "yellow-flower",
+      "variation": "yellow-flower_v4",
+      "correct": "db69b485dc98d168.jpg"
+    },
+    "d0b43c4f5a926e30": {
+      "image": "snow-forest",
+      "variation": "snow-forest_v1",
+      "correct": "9599eb3870217d38.jpg"
+    },
+    "11388fc9a3d330f0": {
+      "image": "snow-forest",
+      "variation": "snow-forest_v2",
+      "correct": "9599eb3870217d38.jpg"
+    },
+    "f6620b5850d9af73": {
+      "image": "volcano-ash",
+      "variation": "volcano-ash_v1",
+      "correct": "177dc086b0d31974.jpg"
+    },
+    "d708b23339abce6c": {
+      "image": "volcano-ash",
+      "variation": "volcano-ash_v3",
+      "correct": "177dc086b0d31974.jpg"
+    },
+    "2d2f96ba68191db8": {
+      "image": "neon-lamp",
+      "variation": "neon-lamp_v1",
+      "correct": "f4bb071e43ffac5b.jpg"
+    },
+    "51780356bf2a317b": {
+      "image": "neon-lamp",
+      "variation": "neon-lamp_v4",
+      "correct": "f4bb071e43ffac5b.jpg"
+    }
+  }
+}

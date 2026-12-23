@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Fire Behind Mesh",
+    "tempo": 76,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -2.7,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "noise-band",
+        "position": 28,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 29,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 8,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 8
+      },
+      "noise": {
+        "level": 30,
+        "color": -25
+      },
+      "filter": {
+        "cutoff": 2800,
+        "resonance": 9,
+        "morph": 6,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 0.65,
+        "velocity": 0.15
+      },
+      "ampEnv": {
+        "attack": 24,
+        "decay": 1100,
+        "sustain": 78,
+        "release": 640,
+        "velocity": 18
+      },
+      "modEnv": {
+        "attack": 1,
+        "decay": 105,
+        "sustain": 0,
+        "release": 120
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 13,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 35
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 1.17,
+        "sync": false,
+        "division": "1/2"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 19
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 6
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 16
+        },
+        {
+          "source": "lfo2",
+          "destination": "amp",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 6
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 13
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 18,
+          "mix": 28
+        },
+        "chorus": {
+          "rate": 0.3,
+          "depth": 14,
+          "mix": 0
+        },
+        "delay": {
+          "time": 120,
+          "sync": false,
+          "division": "1/16",
+          "feedback": 8,
+          "damping": 76,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 22,
+          "decay": 0.74,
+          "damping": 72,
+          "preDelay": 7,
+          "mix": 11
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Embers",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 14
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -8
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 16
+          }
+        ]
+      },
+      {
+        "name": "Sparks",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 24
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 8
+          },
+          {
+            "param": "noise.color",
+            "amount": 24
+          }
+        ]
+      },
+      {
+        "name": "Flame Tongues",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 22
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 18
+          },
+          {
+            "param": "lfo2.rate",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "name": "Mesh Screen",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -20
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": -7
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 82,
+          "gate": 100,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "White-gold flames flicker over blackened logs and red embers behind a fine fireplace screen. The surrounding darkness makes the little bursts of light feel warm, close, and irregular.",
+    "explanation": "A faint low glow sits under dry, filtered noise, with random jumps in brightness and level that crackle without falling into a beat. Embers deepens the bed, Sparks makes the crackles brighter and sharper, and Flame Tongues exaggerates the uneven swell of the fire. Mesh Screen muffles the top end and pulls the sound closer.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

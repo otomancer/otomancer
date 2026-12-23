@@ -1,0 +1,256 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Clockwork Hearth",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -16,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 18
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 74,
+        "fm": 3
+      },
+      "oscB": {
+        "table": "harmonics",
+        "position": 25,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 19
+      },
+      "noise": {
+        "level": 8,
+        "color": -32
+      },
+      "filter": {
+        "cutoff": 1100,
+        "resonance": 17,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 30,
+        "envAmount": 1.6,
+        "velocity": 0.18
+      },
+      "ampEnv": {
+        "attack": 180,
+        "decay": 560,
+        "sustain": 24,
+        "release": 610,
+        "velocity": 36
+      },
+      "modEnv": {
+        "attack": 270,
+        "decay": 160,
+        "sustain": 8,
+        "release": 420
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 1.6,
+        "sync": true,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.12,
+        "sync": true,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-b-level",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 8
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 5
+        },
+        {
+          "source": "velocity",
+          "destination": "osc-b-position",
+          "amount": 10
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 19,
+          "mix": 38
+        },
+        "chorus": {
+          "rate": 0.26,
+          "depth": 16,
+          "mix": 9
+        },
+        "delay": {
+          "time": 410,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 19,
+          "damping": 68,
+          "pingPong": false,
+          "mix": 7
+        },
+        "reverb": {
+          "size": 35,
+          "decay": 1.9,
+          "damping": 67,
+          "preDelay": 13,
+          "mix": 18
+        },
+        "tone": {
+          "tilt": -1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Gold Flame",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 19
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Charred Log",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 30
+          },
+          {
+            "param": "oscA.position",
+            "amount": 13
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          }
+        ]
+      },
+      {
+        "name": "Wire Screen",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 10
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 9
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Ember Bed",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.sustain",
+            "amount": 24
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 5
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 12
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "arp",
+      "root": 45,
+      "chord": [
+        0,
+        7,
+        12,
+        19
+      ],
+      "order": "up-down",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 90,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 61,
+          "gate": 68,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 83,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 51,
+          "gate": 63,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "White-gold flames curl over charred logs behind a fine fireplace screen, with red embers barely visible in the surrounding dark. The hearth feels sheltered and warm, even as the light flickers restlessly against the brick.",
+    "explanation": "A warm, hollow tone carries a thin gold overtone, but instead of crackling unpredictably, it rises and falls in a steady, measured arpeggio. Each note brightens slightly after it starts, so the rhythm feels like a regular breath rather than a series of sparks. Gold Flame brings the overtones forward, Charred Log darkens and saturates the body, Wire Screen adds a grainy edge, and Ember Bed lets the notes linger between pulses.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

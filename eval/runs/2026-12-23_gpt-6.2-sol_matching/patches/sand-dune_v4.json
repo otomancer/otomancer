@@ -1,0 +1,239 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Dune at Hand",
+    "tempo": 58,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 12
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 66,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 44,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 3,
+        "level": 25
+      },
+      "noise": {
+        "level": 17,
+        "color": -32
+      },
+      "filter": {
+        "cutoff": 1450,
+        "resonance": 16,
+        "morph": 9,
+        "slope": "12db",
+        "keytrack": 28,
+        "envAmount": 0.7,
+        "velocity": 0.2
+      },
+      "ampEnv": {
+        "attack": 1800,
+        "decay": 5300,
+        "sustain": 81,
+        "release": 3600,
+        "velocity": 23
+      },
+      "modEnv": {
+        "attack": 3400,
+        "decay": 4800,
+        "sustain": 52,
+        "release": 3400
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.31,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 1600
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.085,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 3
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 12
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-position",
+          "amount": 6
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 19,
+          "mix": 32
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 14,
+          "mix": 7
+        },
+        "delay": {
+          "time": 28,
+          "sync": false,
+          "division": "1/32",
+          "feedback": 8,
+          "damping": 76,
+          "pingPong": false,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 13,
+          "decay": 0.44,
+          "damping": 83,
+          "preDelay": 2,
+          "mix": 10
+        },
+        "tone": {
+          "tilt": -1.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sand Grain",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 13
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 19
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Wind Ridges",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 12
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 8
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 9
+          }
+        ]
+      },
+      {
+        "name": "Pale Sky",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 6
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 19
+          }
+        ]
+      },
+      {
+        "name": "Near Shadow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": -10
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": -9
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": -7
+          },
+          {
+            "param": "noise.color",
+            "amount": -17
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "A monochrome photograph shows a low sand dune under a pale sky, with fine ripples crossing the shadowed foreground. The muted light makes the scene feel still, while the ridges suggest the slow passage of wind.",
+    "explanation": "A hollow pad swells under a fine layer of wind noise, with slow shivers tracing the ridges in the sand. Instead of putting the dune in a vast wash, a short dark reflection and mild saturation bring the texture close, as if the sand were right under your ear. Sand Grain roughens the surface, Wind Ridges deepens the motion, Pale Sky lifts the airy harmonics, and Near Shadow strips away the little space that remains.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

@@ -142,10 +142,10 @@ Decides whether a sound made from an image really depends on it ([Reference imag
 
 #### Result
 
-Not run yet. It needs the owner's API key and ears.
+Generated on 2026-12-23; not listened to yet. Run: `eval/runs/2026-12-23_gpt-6.2-sol_matching/` (`gpt-6.2-sol`, effort low, image contract `i1-49743d42`, 768 px).
 
-- Run: pending.
-- Success after retry (needs at least 90 %): pending.
+- Run: 24 of 24 sounds generated.
+- Success after retry (needs at least 90 %): 100 % (24 of 24, no automatic retry), **pass**.
 - Matching score (needs at least 12 of 24): pending.
 - Verdict: **pending**.
 

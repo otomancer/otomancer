@@ -1,0 +1,17 @@
+{
+  "matchingFormat": 1,
+  "identity": {
+    "contractVersion": "c1-e7a4fab0",
+    "imageContractVersion": "i1-49743d42",
+    "schemaVersion": 1,
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "longSide": 768
+  },
+  "partial": false,
+  "price": null,
+  "startedAt": "2026-12-23T13:30:30.800Z",
+  "complete": true,
+  "finishedAt": "2026-12-23T13:34:17.254Z"
+}

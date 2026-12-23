@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Silver Crust",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -4.4,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 36
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 32,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 68,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 28,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 27
+      },
+      "noise": {
+        "level": 11,
+        "color": 22
+      },
+      "filter": {
+        "cutoff": 2400,
+        "resonance": 21,
+        "morph": 9,
+        "slope": "12db",
+        "keytrack": 48,
+        "envAmount": 1.15,
+        "velocity": 0.45
+      },
+      "ampEnv": {
+        "attack": 19,
+        "decay": 1150,
+        "sustain": 58,
+        "release": 1650,
+        "velocity": 49
+      },
+      "modEnv": {
+        "attack": 5,
+        "decay": 230,
+        "sustain": 0,
+        "release": 280
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 1.7,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 260
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 7
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2.5
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 6
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.22,
+          "depth": 17,
+          "mix": 10
+        },
+        "delay": {
+          "time": 310,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 16,
+          "damping": 65,
+          "pingPong": false,
+          "mix": 4
+        },
+        "reverb": {
+          "size": 52,
+          "decay": 2.7,
+          "damping": 60,
+          "preDelay": 13,
+          "mix": 18
+        },
+        "tone": {
+          "tilt": -0.4
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Silver Glints",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 12
+          },
+          {
+            "param": "oscA.level",
+            "amount": 14
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 11
+          }
+        ]
+      },
+      {
+        "name": "Crusted Ice",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 15
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 12
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Blue Shadows",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 22
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": -7
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -21
+          }
+        ]
+      },
+      {
+        "name": "Low Sun",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 16
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 8
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 5
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "Low light catches a rough, ice-like surface in silver patches, with blue-gray shadows and a few dark specks. The ground looks still and cold; the only sense of movement comes from scattered glints across the uneven crust.",
+    "explanation": "Each note starts with a fine scrape of noise, then settles into a glassy tone over a low, hollow layer. Small, irregular changes in the glass tone catch the ear like light off rough ice, without establishing a beat. Silver Glints brightens those flickers, Crusted Ice brings out the grit, Blue Shadows deepens and darkens the tone, and Low Sun lets notes linger after release.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

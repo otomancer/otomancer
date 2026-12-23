@@ -1,0 +1,253 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Blue Breaker",
+    "tempo": 54,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -12,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "soft-pad",
+        "position": 23,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 39,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 12,
+        "octave": -2,
+        "semitone": 0,
+        "fine": 0,
+        "level": 27
+      },
+      "noise": {
+        "level": 22,
+        "color": 28
+      },
+      "filter": {
+        "cutoff": 370,
+        "resonance": 12,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 0,
+        "envAmount": 3.8,
+        "velocity": 0
+      },
+      "ampEnv": {
+        "attack": 1750,
+        "decay": 2350,
+        "sustain": 9,
+        "release": 1350,
+        "velocity": 22
+      },
+      "modEnv": {
+        "attack": 1680,
+        "decay": 1300,
+        "sustain": 8,
+        "release": 1000
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 5.2,
+        "sync": false,
+        "division": "1/8",
+        "retrigger": false,
+        "fadeIn": 900
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.11,
+        "sync": false,
+        "division": "2/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 55
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": -12
+        },
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 7
+        },
+        {
+          "source": "lfo1",
+          "destination": "filter-cutoff",
+          "amount": 2
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 14
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-a-position",
+          "amount": 15
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 13,
+          "mix": 23
+        },
+        "chorus": {
+          "rate": 0.19,
+          "depth": 24,
+          "mix": 11
+        },
+        "delay": {
+          "time": 340,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 0,
+          "damping": 65,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 63,
+          "decay": 2.9,
+          "damping": 52,
+          "preDelay": 12,
+          "mix": 18
+        },
+        "tone": {
+          "tilt": -0.5
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Deep Water",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 24
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Curl",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.envAmount",
+            "amount": 12
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 13
+          },
+          {
+            "param": "modEnv.attack",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "name": "White Spray",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 20
+          },
+          {
+            "param": "noise.color",
+            "amount": 22
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "name": "Open Horizon",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 19
+          },
+          {
+            "param": "fx.reverb.size",
+            "amount": 25
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 14
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 90,
+          "gate": 90,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 1,
+          "probability": 100
+        },
+        {
+          "offset": -2,
+          "velocity": 76,
+          "gate": 83,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 1,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "A deep blue-green wave curls beneath a pale sky, with cool light catching its translucent lip and white spray. The flat horizon feels calm against the weight of the breaker as it pitches forward and collapses into foam.",
+    "explanation": "A low swell rises into a bright rush of filtered noise, then falls away like a wave breaking and washing back. The sequence alternates stronger and softer breakers with space for the foam to fade. Deep Water adds weight, Curl delays and sharpens the crest, White Spray brings out the churning hiss, and Open Horizon widens its movement and space.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

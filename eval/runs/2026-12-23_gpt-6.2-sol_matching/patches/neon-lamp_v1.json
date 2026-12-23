@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Twin-Bar Glow",
+    "tempo": 60,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 0,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 0.8,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "harmonics",
+        "position": 23,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 77,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "sine-fold",
+        "position": 12,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 1.8,
+        "level": 28
+      },
+      "noise": {
+        "level": 4,
+        "color": 26
+      },
+      "filter": {
+        "cutoff": 1850,
+        "resonance": 21,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 22,
+        "envAmount": 0.55,
+        "velocity": 0.1
+      },
+      "ampEnv": {
+        "attack": 140,
+        "decay": 460,
+        "sustain": 91,
+        "release": 340,
+        "velocity": 12
+      },
+      "modEnv": {
+        "attack": 240,
+        "decay": 820,
+        "sustain": 40,
+        "release": 310
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 7.8,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 240
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.16,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 2.8
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 2
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2.2
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 9
+        },
+        {
+          "source": "lfo1",
+          "destination": "fm",
+          "amount": 1.5
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 18,
+          "mix": 49
+        },
+        "chorus": {
+          "rate": 0.26,
+          "depth": 13,
+          "mix": 5
+        },
+        "delay": {
+          "time": 34,
+          "sync": false,
+          "division": "1/32",
+          "feedback": 11,
+          "damping": 37,
+          "pingPong": false,
+          "mix": 4
+        },
+        "reverb": {
+          "size": 14,
+          "decay": 0.57,
+          "damping": 52,
+          "preDelay": 4,
+          "mix": 8
+        },
+        "tone": {
+          "tilt": -0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Orange Core",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 9
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Glass Rim",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 11
+          },
+          {
+            "param": "filter.resonance",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "name": "Live Wires",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[0].amount",
+            "amount": 8
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 8
+          },
+          {
+            "param": "lfo1.rate",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Black Surround",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": -8
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": -5
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -16
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 33,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 82,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "Two yellow-orange bars glow inside a clear glass capsule, with red reflections along its edges and dark wires trailing into blackness. The capsule is still, but tiny glints in the glass suggest a faint electrical flicker around the steady light.",
+    "explanation": "A steady low electrical hum and its octave glow together, with tiny irregular flickers of grit rather than a beat. Orange Core makes the hum hotter and brighter, while Glass Rim brings out a thin metallic edge and a short reflection. Live Wires makes the flicker more pronounced; Black Surround dries and darkens the sound so the hum stands out in isolation.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

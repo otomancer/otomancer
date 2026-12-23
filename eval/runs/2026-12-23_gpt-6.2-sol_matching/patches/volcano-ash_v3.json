@@ -1,0 +1,277 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Basalt Skip",
+    "tempo": 103,
+    "engine": {
+      "voice": {
+        "mode": "mono",
+        "glide": 85,
+        "level": -13,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 0
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 36,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 5
+      },
+      "oscB": {
+        "table": "sub",
+        "position": 14,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 0,
+        "level": 37
+      },
+      "noise": {
+        "level": 11,
+        "color": -53
+      },
+      "filter": {
+        "cutoff": 940,
+        "resonance": 28,
+        "morph": 9,
+        "slope": "12db",
+        "keytrack": 30,
+        "envAmount": 1.7,
+        "velocity": 0.8
+      },
+      "ampEnv": {
+        "attack": 7,
+        "decay": 310,
+        "sustain": 39,
+        "release": 420,
+        "velocity": 46
+      },
+      "modEnv": {
+        "attack": 65,
+        "decay": 225,
+        "sustain": 12,
+        "release": 330
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 1.6,
+        "sync": true,
+        "division": "1/8D",
+        "retrigger": false,
+        "fadeIn": 180
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 12
+        },
+        {
+          "source": "lfo1",
+          "destination": "amp",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 10
+        },
+        {
+          "source": "note-random",
+          "destination": "filter-resonance",
+          "amount": 8
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 13
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 22,
+          "mix": 30
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 20,
+          "mix": 8
+        },
+        "delay": {
+          "time": 360,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 26,
+          "damping": 65,
+          "pingPong": true,
+          "mix": 14
+        },
+        "reverb": {
+          "size": 73,
+          "decay": 3.8,
+          "damping": 59,
+          "preDelay": 34,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Basalt",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 21
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -14
+          }
+        ]
+      },
+      {
+        "name": "Loose Scree",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 13
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 18
+          },
+          {
+            "param": "mod[4].amount",
+            "amount": 17
+          }
+        ]
+      },
+      {
+        "name": "Sunbreak",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": 9
+          },
+          {
+            "param": "oscA.position",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Cloud Shadow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 10
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 20
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 43,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/8",
+      "swing": 17,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 94,
+          "gate": 84,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 68,
+          "gate": 52,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 55,
+          "gate": 42,
+          "probability": 76
+        },
+        {
+          "offset": 3,
+          "velocity": 82,
+          "gate": 93,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 50,
+          "probability": 100
+        },
+        {
+          "offset": -5,
+          "velocity": 76,
+          "gate": 78,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 51,
+          "gate": 35,
+          "probability": 62
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "Dark, layered rock cuts across the foreground beneath a bare ridge and a vivid blue sky. The scene feels stark and still, with soft clouds and patches of sunlight suggesting the only movement.",
+    "explanation": "Instead of letting the still landscape become a drone, this patch turns its layered rock into a syncopated bass figure: heavy low notes, gritty attacks, and occasional higher skips. Basalt adds low-end weight and saturation, while Loose Scree brings out the grain and makes each strike a little different. Sunbreak lifts the filter for flashes of brightness; Cloud Shadow deepens the slow tonal drift and lets echoes fill the gaps.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

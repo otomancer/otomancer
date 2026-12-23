@@ -1,0 +1,677 @@
+[
+  {
+    "id": "sea-wave",
+    "createdAt": 1798032650785,
+    "kind": "new",
+    "text": "",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "imageContractVersion": "i1-49743d42",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "sea-wave_v1"
+        },
+        "explanation": "A low swell rises into a bright rush of filtered noise, then falls away like a wave breaking and washing back. The sequence alternates stronger and softer breakers with space for the foam to fade. Deep Water adds weight, Curl delays and sharpens the crest, White Spray brings out the churning hiss, and Open Horizon widens its movement and space.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 9179,
+          "cachedInputTokens": 5517,
+          "outputTokens": 1222
+        },
+        "latencyMs": 15250,
+        "retries": 0,
+        "costEstimate": null
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "sea-wave_v2"
+        },
+        "explanation": "Instead of surf noise, a low choir swells into a bright glass layer that flashes at the crest and quickly recedes. The pattern leaves a full bar of space between swells so the tail can drain away. Deep Teal adds weight, Curl delays and heightens the crest, White Spray brings out the glass, and Backwash lengthens the fading echoes.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 9197,
+          "cachedInputTokens": 5517,
+          "outputTokens": 958
+        },
+        "latencyMs": 13484,
+        "retries": 0,
+        "costEstimate": null
+      }
+    ]
+  },
+  {
+    "id": "aurora",
+    "createdAt": 1798032670088,
+    "kind": "new",
+    "text": "",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "imageContractVersion": "i1-49743d42",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "aurora_v1"
+        },
+        "explanation": "A steady low drone traces the dark ridge while a faint octave layer slowly changes color and drifts across the stereo field. Green Curtain brings that shimmer forward, and Amber Horizon brightens the soft swell beneath it. Black Ridgeline darkens and steadies the sound, while Open Sky spreads it wider and lets the tail hang longer.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 9208,
+          "cachedInputTokens": 5517,
+          "outputTokens": 941
+        },
+        "latencyMs": 11786,
+        "retries": 0,
+        "costEstimate": null
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "aurora_v3"
+        },
+        "explanation": "A dark pad and a thin glass overtone keep the scene hushed, but instead of one slow swell, the aurora breaks into quick, swung bursts with gaps between them. Green Ribbon makes the glass flicker and sway wider, while Black Ridge brings the darker body forward. Amber Rim brightens the front of each note, and Night Sky lets the echoes hang in the gaps.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 9227,
+          "cachedInputTokens": 5517,
+          "outputTokens": 1077
+        },
+        "latencyMs": 13422,
+        "retries": 0,
+        "costEstimate": null
+      }
+    ]
+  },
+  {
+    "id": "waterfall",
+    "createdAt": 1798032688903,
+    "kind": "new",
+    "text": "",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "imageContractVersion": "i1-49743d42",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "waterfall_v1"
+        },
+        "explanation": "A continuous rush of filtered noise carries the waterfall, with a faint airy tone underneath and irregular glassy flickers like spray catching the light. Whitewater thickens the rush, while Sunlit Spray lifts the bright droplets out of it. Mossy Ledge softens the hiss into shadow, and Green Pool lets the sound spread into a longer, darker reflection.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -29.306939494223816,
+            "to": -18.0180706481681,
+            "level": {
+              "from": -14,
+              "to": -2.7
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 9179,
+          "cachedInputTokens": 5517,
+          "outputTokens": 938
+        },
+        "latencyMs": 12576,
+        "retries": 0,
+        "costEstimate": null
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "waterfall_v4"
+        },
+        "explanation": "A held, airy chord carries a glassy overtone and an uneven wash of spray. Instead of a big echo behind the falls, the sound sits close to the stones, with a short stereo slap and barely any reverb tail. White Ribbons thickens the falling strands, Pebble Scatter brings out the quick reflections, Dark Ledge adds a darker saturated edge, and Pool Glint brightens and lengthens the little room around the sound.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 9196,
+          "cachedInputTokens": 5517,
+          "outputTokens": 966
+        },
+        "latencyMs": 13978,
+        "retries": 0,
+        "costEstimate": null
+      }
+    ]
+  },
+  {
+    "id": "misty-mountain",
+    "createdAt": 1798032708164,
+    "kind": "new",
+    "text": "",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "imageContractVersion": "i1-49743d42",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "misty-mountain_v1"
+        },
+        "explanation": "A low open fifth holds steady like the rock face while filtered noise drifts across it and a faint octave catches the gray light. Low Fog thickens the moving haze, and Dark Pines brings the hollow lower tone forward. Snow Streaks lifts the pale upper layer, while Rock Face pushes the reverberation farther back and lets it linger.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 9179,
+          "cachedInputTokens": 5517,
+          "outputTokens": 944
+        },
+        "latencyMs": 12683,
+        "retries": 0,
+        "costEstimate": null
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "misty-mountain_v2"
+        },
+        "explanation": "Rather than mimic wind with noise, this patch uses a low drawbar drone for the weight of the mountain and a high glass layer that comes and goes like snow through fog. Rock Face thickens the organ harmonics, while Snow Streaks brings the glass into focus. Low Fog deepens the slow fluctuations and adds reverb; Treeline spreads the voices and lengthens their fade into a darker tail.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 9197,
+          "cachedInputTokens": 5517,
+          "outputTokens": 941
+        },
+        "latencyMs": 13492,
+        "retries": 0,
+        "costEstimate": null
+      }
+    ]
+  },
+  {
+    "id": "ice-crystals",
+    "createdAt": 1798032726694,
+    "kind": "new",
+    "text": "",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "imageContractVersion": "i1-49743d42",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "ice-crystals_v1"
+        },
+        "explanation": "Each note starts with a fine scrape of noise, then settles into a glassy tone over a low, hollow layer. Small, irregular changes in the glass tone catch the ear like light off rough ice, without establishing a beat. Silver Glints brightens those flickers, Crusted Ice brings out the grit, Blue Shadows deepens and darkens the tone, and Low Sun lets notes linger after release.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -26.593161585805486,
+            "to": -18.019187998221817,
+            "level": {
+              "from": -13,
+              "to": -4.4
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 9122,
+          "cachedInputTokens": 5517,
+          "outputTokens": 881
+        },
+        "latencyMs": 12731,
+        "retries": 0,
+        "costEstimate": null
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "ice-crystals_v3"
+        },
+        "explanation": "Cold glass tones and a dry scrape of noise keep the texture icy, but instead of sitting still, the patch skips in uneven bursts with gaps between them. Silver Glints sharpens the flashes, while Crusted Grit brings out the scrape at the start of each note. Dark Patches brings forward the hollow low octave, and Low Light lets the echoes and tails linger across the gaps.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -37.47841309474398,
+            "to": -21.748477119358977,
+            "level": {
+              "from": -14,
+              "to": 1.8
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 9141,
+          "cachedInputTokens": 5517,
+          "outputTokens": 1145
+        },
+        "latencyMs": 15391,
+        "retries": 0,
+        "costEstimate": null
+      }
+    ]
+  },
+  {
+    "id": "sand-dune",
+    "createdAt": 1798032741921,
+    "kind": "new",
+    "text": "",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "imageContractVersion": "i1-49743d42",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "sand-dune_v1"
+        },
+        "explanation": "A muted hollow tone swells beneath a dry wash of filtered noise, with fine ripples in the hiss and slower gusts drifting across the stereo field. Sand Grain brings out the rasp, while Pale Crest lifts a thin, bright overtone above it. Long Shadow darkens the sound and lets it linger; Crosswind makes the gusts stronger and wider.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 9237,
+          "cachedInputTokens": 5517,
+          "outputTokens": 1071
+        },
+        "latencyMs": 13232,
+        "retries": 0,
+        "costEstimate": null
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "sand-dune_v4"
+        },
+        "explanation": "A hollow pad swells under a fine layer of wind noise, with slow shivers tracing the ridges in the sand. Instead of putting the dune in a vast wash, a short dark reflection and mild saturation bring the texture close, as if the sand were right under your ear. Sand Grain roughens the surface, Wind Ridges deepens the motion, Pale Sky lifts the airy harmonics, and Near Shadow strips away the little space that remains.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 9254,
+          "cachedInputTokens": 5517,
+          "outputTokens": 908
+        },
+        "latencyMs": 12892,
+        "retries": 0,
+        "costEstimate": null
+      }
+    ]
+  },
+  {
+    "id": "rusty-chain",
+    "createdAt": 1798032757935,
+    "kind": "new",
+    "text": "",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "imageContractVersion": "i1-49743d42",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "rusty-chain_v1"
+        },
+        "explanation": "Each key strike gives a low iron knock with a brief gritty scrape and a short, dark ring. Rust adds grain and saturation, Iron Weight brings up the low thud, and Link Scrape makes the metal rasp longer. Dark Gaps lets a faint second clank bounce back from the spaces between the links.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -28.751034891072063,
+            "to": -21.54790401177328,
+            "level": {
+              "from": -12,
+              "to": -4.3
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 9179,
+          "cachedInputTokens": 5517,
+          "outputTokens": 871
+        },
+        "latencyMs": 13290,
+        "retries": 0,
+        "costEstimate": null
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "rusty-chain_v2"
+        },
+        "explanation": "Instead of struck metal, a low, wordless choir and a soft octave beneath it give the chain its weight; slow timbral cycles let the layers pass in and out of one another without a beat. Copper Glint brings out the warm edge, while Pitted Rust adds grain through darker noise and saturation. Interlocked deepens the overlapping motion, and Between the Links brings up the lower layer and darkens the space around it.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 9197,
+          "cachedInputTokens": 5517,
+          "outputTokens": 893
+        },
+        "latencyMs": 12792,
+        "retries": 0,
+        "costEstimate": null
+      }
+    ]
+  },
+  {
+    "id": "fireplace",
+    "createdAt": 1798032781527,
+    "kind": "new",
+    "text": "",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "imageContractVersion": "i1-49743d42",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fireplace_v1"
+        },
+        "explanation": "A faint low glow sits under dry, filtered noise, with random jumps in brightness and level that crackle without falling into a beat. Embers deepens the bed, Sparks makes the crackles brighter and sharper, and Flame Tongues exaggerates the uneven swell of the fire. Mesh Screen muffles the top end and pulls the sound closer.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -27.30369452682813,
+            "to": -18.057477976861044,
+            "level": {
+              "from": -12,
+              "to": -2.7
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 9237,
+          "cachedInputTokens": 5517,
+          "outputTokens": 916
+        },
+        "latencyMs": 12829,
+        "retries": 0,
+        "costEstimate": null
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "fireplace_v3"
+        },
+        "explanation": "A warm, hollow tone carries a thin gold overtone, but instead of crackling unpredictably, it rises and falls in a steady, measured arpeggio. Each note brightens slightly after it starts, so the rhythm feels like a regular breath rather than a series of sparks. Gold Flame brings the overtones forward, Charred Log darkens and saturates the body, Wire Screen adds a grainy edge, and Ember Bed lets the notes linger between pulses.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 9256,
+          "cachedInputTokens": 5517,
+          "outputTokens": 1006
+        },
+        "latencyMs": 15043,
+        "retries": 0,
+        "costEstimate": null
+      }
+    ]
+  },
+  {
+    "id": "yellow-flower",
+    "createdAt": 1798032797505,
+    "kind": "new",
+    "text": "",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "imageContractVersion": "i1-49743d42",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "yellow-flower_v1"
+        },
+        "explanation": "A soft pluck catches a brief glint of glass an octave above, then fades into a blurred tail. Slow stereo sway and an irregular flicker in the upper tone suggest petals moving without a fixed beat. Sunlit Petals brings out the glint, and Meadow Breeze makes the sway and rustle more audible. Soft Focus blurs the tail, while Green Stems brings forward the warmer body and lets it hold longer.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -25.883117543810037,
+            "to": -18.943204256904586,
+            "level": {
+              "from": -13,
+              "to": -6
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 9179,
+          "cachedInputTokens": 5517,
+          "outputTokens": 906
+        },
+        "latencyMs": 12392,
+        "retries": 0,
+        "costEstimate": null
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "yellow-flower_v4"
+        },
+        "explanation": "A bright, lightly glassy pluck sways gently, but instead of floating in a wide wash, it sits close and dry with a short slapback and a touch of saturation. Yellow Petals brings out the upper glint, while Leaning Stems deepens the sway. Blue Blur pushes the reflection farther back, and Sunlit Grain roughens the attack.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -24.683920170358824,
+            "to": -18.062780777052705,
+            "level": {
+              "from": -13,
+              "to": -6.3
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 9196,
+          "cachedInputTokens": 5517,
+          "outputTokens": 856
+        },
+        "latencyMs": 11796,
+        "retries": 0,
+        "costEstimate": null
+      }
+    ]
+  },
+  {
+    "id": "snow-forest",
+    "createdAt": 1798032814816,
+    "kind": "new",
+    "text": "",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "imageContractVersion": "i1-49743d42",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "snow-forest_v1"
+        },
+        "explanation": "Each note starts with a soft, hollow knock and a brief glassy glint, then fades into a muted tail with a faint rustle underneath. Rough Bark brings out the grain, while Low Sun catches the upper harmonics like light on the snow. Snow Blanket softens the attack and darkens the wash; Long Shadows lets the notes linger after you lift your fingers.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 9179,
+          "cachedInputTokens": 5517,
+          "outputTokens": 872
+        },
+        "latencyMs": 12293,
+        "retries": 0,
+        "costEstimate": null
+      },
+      {
+        "direction": "timbre",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "snow-forest_v2"
+        },
+        "explanation": "Instead of bark crackles or wind noise, the winter woods become clear glass tones with a brief FM glint that fades as each note rings. Low Sun brightens that glint, while Snowpack softens it and darkens the reverb. Bare Branches makes the notes shorter and more varied in timbre, and Long Shadows stretches the release and brings out the echoes.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -36.79464203606052,
+            "to": -23.814726637356518,
+            "level": {
+              "from": -13,
+              "to": 0
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 9197,
+          "cachedInputTokens": 5517,
+          "outputTokens": 863
+        },
+        "latencyMs": 12818,
+        "retries": 0,
+        "costEstimate": null
+      }
+    ]
+  },
+  {
+    "id": "volcano-ash",
+    "createdAt": 1798032837180,
+    "kind": "new",
+    "text": "",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "imageContractVersion": "i1-49743d42",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "volcano-ash_v1"
+        },
+        "explanation": "A low, hollow fifth holds steady while faint grit and a slow filter swell trace the changing light on the ridge. Rock Shelf adds low-end weight and saturation, and Loose Cinders brings the grain forward. Cloud Shadows deepens and quickens the slow sweep, while Blue Sky opens the filter and widens the reverberant space.",
+        "validationReport": [
+          {
+            "kind": "levelled",
+            "path": "engine.voice.level",
+            "from": -10.477569593336533,
+            "to": -17.825973116825757,
+            "level": {
+              "from": -15,
+              "to": -22.5
+            }
+          }
+        ],
+        "usage": {
+          "inputTokens": 9237,
+          "cachedInputTokens": 5517,
+          "outputTokens": 941
+        },
+        "latencyMs": 12932,
+        "retries": 0,
+        "costEstimate": null
+      },
+      {
+        "direction": "movement",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "volcano-ash_v3"
+        },
+        "explanation": "Instead of letting the still landscape become a drone, this patch turns its layered rock into a syncopated bass figure: heavy low notes, gritty attacks, and occasional higher skips. Basalt adds low-end weight and saturation, while Loose Scree brings out the grain and makes each strike a little different. Sunbreak lifts the filter for flashes of brightness; Cloud Shadow deepens the slow tonal drift and lets echoes fill the gaps.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 9256,
+          "cachedInputTokens": 5517,
+          "outputTokens": 1065
+        },
+        "latencyMs": 15531,
+        "retries": 0,
+        "costEstimate": null
+      }
+    ]
+  },
+  {
+    "id": "neon-lamp",
+    "createdAt": 1798032857253,
+    "kind": "new",
+    "text": "",
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "effort": "low",
+    "schemaVersion": 1,
+    "contractVersion": "c1-e7a4fab0",
+    "imageContractVersion": "i1-49743d42",
+    "variations": [
+      {
+        "direction": "faithful",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "neon-lamp_v1"
+        },
+        "explanation": "A steady low electrical hum and its octave glow together, with tiny irregular flickers of grit rather than a beat. Orange Core makes the hum hotter and brighter, while Glass Rim brings out a thin metallic edge and a short reflection. Live Wires makes the flicker more pronounced; Black Surround dries and darkens the sound so the hum stands out in isolation.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 9179,
+          "cachedInputTokens": 5517,
+          "outputTokens": 943
+        },
+        "latencyMs": 13250,
+        "retries": 0,
+        "costEstimate": null
+      },
+      {
+        "direction": "space",
+        "outcome": {
+          "kind": "ok",
+          "entryId": "neon-lamp_v4"
+        },
+        "explanation": "A steady harmonic tone and a faint glassy shimmer stay close and centered, but the effects turn the tiny capsule into a vast space: wide echoes peel away into a long, clean tail. Hot Core brightens the filament, while Glass Rim widens its faint halo. Red Afterimage brings out the repeats, and Black Surround pushes the reverb farther behind the dry note.",
+        "validationReport": [],
+        "usage": {
+          "inputTokens": 9196,
+          "cachedInputTokens": 5517,
+          "outputTokens": 850
+        },
+        "latencyMs": 11336,
+        "retries": 0,
+        "costEstimate": null
+      }
+    ]
+  }
+]

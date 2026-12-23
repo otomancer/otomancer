@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Wind Over Sand",
+    "tempo": 56,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 3,
+        "panSpread": 28
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 24,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 58,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "airy",
+        "position": 32,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 13
+      },
+      "noise": {
+        "level": 27,
+        "color": 8
+      },
+      "filter": {
+        "cutoff": 1450,
+        "resonance": 12,
+        "morph": 12,
+        "slope": "12db",
+        "keytrack": 22,
+        "envAmount": 0.7,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 2300,
+        "decay": 4800,
+        "sustain": 77,
+        "release": 4100,
+        "velocity": 22
+      },
+      "modEnv": {
+        "attack": 4700,
+        "decay": 5600,
+        "sustain": 48,
+        "release": 3600
+      },
+      "lfo1": {
+        "shape": "triangle",
+        "rate": 0.68,
+        "sync": false,
+        "division": "1/2",
+        "retrigger": false,
+        "fadeIn": 1400
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.075,
+        "sync": false,
+        "division": "8/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 4
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 5
+        },
+        {
+          "source": "lfo2",
+          "destination": "pan",
+          "amount": 14
+        },
+        {
+          "source": "lfo2",
+          "destination": "noise-level",
+          "amount": 8
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 8
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 4
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 9,
+          "mix": 17
+        },
+        "chorus": {
+          "rate": 0.16,
+          "depth": 20,
+          "mix": 9
+        },
+        "delay": {
+          "time": 410,
+          "sync": false,
+          "division": "1/4",
+          "feedback": 0,
+          "damping": 68,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 75,
+          "decay": 3.4,
+          "damping": 68,
+          "preDelay": 27,
+          "mix": 15
+        },
+        "tone": {
+          "tilt": -1.2
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Sand Grain",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 18
+          },
+          {
+            "param": "noise.color",
+            "amount": 12
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 7
+          }
+        ]
+      },
+      {
+        "name": "Pale Crest",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 8
+          },
+          {
+            "param": "oscB.level",
+            "amount": 13
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Long Shadow",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -4
+          },
+          {
+            "param": "ampEnv.release",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Crosswind",
+        "value": 0,
+        "targets": [
+          {
+            "param": "mod[2].amount",
+            "amount": 18
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 12
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "A grainy black-and-white photograph shows a pale sand dune rising above a shadowed foreground, with fine ripples in the sand and sparse scrub along the horizon. The scene feels quiet and exposed; the ripples suggest wind moving slowly across an otherwise still slope.",
+    "explanation": "A muted hollow tone swells beneath a dry wash of filtered noise, with fine ripples in the hiss and slower gusts drifting across the stereo field. Sand Grain brings out the rasp, while Pale Crest lifts a thin, bright overtone above it. Long Shadow darkens the sound and lets it linger; Crosswind makes the gusts stronger and wider.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

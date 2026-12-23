@@ -1,0 +1,301 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Silver on Frozen Ground",
+    "tempo": 103,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": 1.8,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 32
+      },
+      "oscA": {
+        "table": "glass",
+        "position": 31,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 72,
+        "fm": 7
+      },
+      "oscB": {
+        "table": "hollow",
+        "position": 24,
+        "octave": -1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 29
+      },
+      "noise": {
+        "level": 8,
+        "color": 16
+      },
+      "filter": {
+        "cutoff": 2350,
+        "resonance": 19,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 52,
+        "envAmount": 1.45,
+        "velocity": 0.55
+      },
+      "ampEnv": {
+        "attack": 2.5,
+        "decay": 205,
+        "sustain": 8,
+        "release": 145,
+        "velocity": 66
+      },
+      "modEnv": {
+        "attack": 0.8,
+        "decay": 67,
+        "sustain": 0,
+        "release": 90
+      },
+      "lfo1": {
+        "shape": "sample-hold",
+        "rate": 5,
+        "sync": true,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.09,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 13
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 24
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 14
+        },
+        {
+          "source": "velocity",
+          "destination": "fm",
+          "amount": 9
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 2.5
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-b-level",
+          "amount": 7
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 8,
+          "mix": 17
+        },
+        "chorus": {
+          "rate": 0.21,
+          "depth": 16,
+          "mix": 8
+        },
+        "delay": {
+          "time": 280,
+          "sync": true,
+          "division": "1/8D",
+          "feedback": 24,
+          "damping": 62,
+          "pingPong": true,
+          "mix": 12
+        },
+        "reverb": {
+          "size": 65,
+          "decay": 3.8,
+          "damping": 54,
+          "preDelay": 21,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": 0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Silver Glints",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": 12
+          },
+          {
+            "param": "mod[0].amount",
+            "amount": 19
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 14
+          }
+        ]
+      },
+      {
+        "name": "Crusted Grit",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 12
+          },
+          {
+            "param": "mod[2].amount",
+            "amount": 17
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "Dark Patches",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 23
+          },
+          {
+            "param": "oscA.level",
+            "amount": -13
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": -5
+          }
+        ]
+      },
+      {
+        "name": "Low Light",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 2.1
+          },
+          {
+            "param": "fx.delay.mix",
+            "amount": 15
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 20
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "sequence",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 16,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 88,
+          "gate": 54,
+          "probability": 100
+        },
+        {
+          "offset": 12,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 61,
+          "gate": 25,
+          "probability": 85
+        },
+        {
+          "offset": 14,
+          "velocity": 47,
+          "gate": 23,
+          "probability": 72
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 7,
+          "velocity": 75,
+          "gate": 43,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 24,
+          "velocity": 52,
+          "gate": 20,
+          "probability": 68
+        },
+        {
+          "offset": 12,
+          "velocity": 69,
+          "gate": 35,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 0,
+          "velocity": 0,
+          "gate": 30,
+          "probability": 100
+        },
+        {
+          "offset": 19,
+          "velocity": 58,
+          "gate": 27,
+          "probability": 83
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "Low silver light catches the gritty, ice-like crust on a blue-gray path, leaving dark patches between the highlights. The surface feels cold and still, though the scattered glints draw the eye across it in short jumps.",
+    "explanation": "Cold glass tones and a dry scrape of noise keep the texture icy, but instead of sitting still, the patch skips in uneven bursts with gaps between them. Silver Glints sharpens the flashes, while Crusted Grit brings out the scrape at the start of each note. Dark Patches brings forward the hollow low octave, and Low Light lets the echoes and tails linger across the gaps.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

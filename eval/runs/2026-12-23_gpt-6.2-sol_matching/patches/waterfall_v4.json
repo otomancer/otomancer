@@ -1,0 +1,237 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Shallows Under Glass",
+    "tempo": 72,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -15,
+        "bendRange": 2,
+        "drift": 2,
+        "panSpread": 22
+      },
+      "oscA": {
+        "table": "airy",
+        "position": 34,
+        "octave": 0,
+        "semitone": 0,
+        "fine": -2,
+        "level": 68,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 27,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 3,
+        "level": 24
+      },
+      "noise": {
+        "level": 16,
+        "color": 10
+      },
+      "filter": {
+        "cutoff": 2900,
+        "resonance": 16,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 36,
+        "envAmount": 0.7,
+        "velocity": 0.25
+      },
+      "ampEnv": {
+        "attack": 470,
+        "decay": 2300,
+        "sustain": 78,
+        "release": 760,
+        "velocity": 24
+      },
+      "modEnv": {
+        "attack": 650,
+        "decay": 1800,
+        "sustain": 30,
+        "release": 650
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 1.3,
+        "sync": false,
+        "division": "1/4",
+        "retrigger": false,
+        "fadeIn": 350
+      },
+      "lfo2": {
+        "shape": "triangle",
+        "rate": 0.19,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 7
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-b-position",
+          "amount": 13
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-a-position",
+          "amount": 16
+        },
+        {
+          "source": "lfo2",
+          "destination": "filter-cutoff",
+          "amount": 4
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 12
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 9
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 11,
+          "mix": 16
+        },
+        "chorus": {
+          "rate": 0.8,
+          "depth": 32,
+          "mix": 19
+        },
+        "delay": {
+          "time": 39,
+          "sync": false,
+          "division": "1/32",
+          "feedback": 12,
+          "damping": 64,
+          "pingPong": true,
+          "mix": 14
+        },
+        "reverb": {
+          "size": 13,
+          "decay": 0.42,
+          "damping": 66,
+          "preDelay": 2,
+          "mix": 9
+        },
+        "tone": {
+          "tilt": 0.6
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "White Ribbons",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "fx.chorus.depth",
+            "amount": 19
+          },
+          {
+            "param": "fx.chorus.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Pebble Scatter",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 21
+          },
+          {
+            "param": "fx.delay.feedback",
+            "amount": 16
+          },
+          {
+            "param": "fx.delay.time",
+            "amount": 1.6
+          }
+        ]
+      },
+      {
+        "name": "Dark Ledge",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.drive.amount",
+            "amount": 24
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 22
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -18
+          }
+        ]
+      },
+      {
+        "name": "Pool Glint",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.reverb.mix",
+            "amount": 14
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 2.1
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": -26
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "drone",
+      "root": 48,
+      "chord": [
+        0,
+        7,
+        14
+      ],
+      "order": "as-played",
+      "octaves": 1,
+      "division": "1/1",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 76,
+          "gate": 200,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "Sunlit leaves crown a dark rock ledge, where separate ribbons of white water fall into a green pool above a stony shallows. The scene feels cool and still around the edges, with a steady downward rush and little flashes of light where the water lands.",
+    "explanation": "A held, airy chord carries a glassy overtone and an uneven wash of spray. Instead of a big echo behind the falls, the sound sits close to the stones, with a short stereo slap and barely any reverb tail. White Ribbons thickens the falling strands, Pebble Scatter brings out the quick reflections, Dark Ledge adds a darker saturated edge, and Pool Glint brightens and lengthens the little room around the sound.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

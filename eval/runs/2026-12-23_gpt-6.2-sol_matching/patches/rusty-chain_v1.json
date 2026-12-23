@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Rusted Links",
+    "tempo": 76,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -4.3,
+        "bendRange": 2,
+        "drift": 1.4,
+        "panSpread": 22
+      },
+      "oscA": {
+        "table": "metallic",
+        "position": 33,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 78,
+        "fm": 8
+      },
+      "oscB": {
+        "table": "basic-shapes",
+        "position": 0,
+        "octave": -1,
+        "semitone": 5,
+        "fine": -9,
+        "level": 34
+      },
+      "noise": {
+        "level": 8,
+        "color": -27
+      },
+      "filter": {
+        "cutoff": 1080,
+        "resonance": 25,
+        "morph": 8,
+        "slope": "12db",
+        "keytrack": 33,
+        "envAmount": 1.65,
+        "velocity": 0.6
+      },
+      "ampEnv": {
+        "attack": 1.2,
+        "decay": 510,
+        "sustain": 0,
+        "release": 245,
+        "velocity": 72
+      },
+      "modEnv": {
+        "attack": 0.7,
+        "decay": 88,
+        "sustain": 0,
+        "release": 72
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 17,
+        "sync": false,
+        "division": "1/16",
+        "retrigger": false,
+        "fadeIn": 0
+      },
+      "lfo2": {
+        "shape": "smooth-random",
+        "rate": 0.36,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "mod-env",
+          "destination": "fm",
+          "amount": 21
+        },
+        {
+          "source": "mod-env",
+          "destination": "noise-level",
+          "amount": 18
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 11
+        },
+        {
+          "source": "lfo1",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "note-random",
+          "destination": "pan",
+          "amount": 13
+        },
+        {
+          "source": "mod-wheel",
+          "destination": "filter-cutoff",
+          "amount": 8
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 26,
+          "mix": 47
+        },
+        "chorus": {
+          "rate": 0.31,
+          "depth": 10,
+          "mix": 0
+        },
+        "delay": {
+          "time": 54,
+          "sync": false,
+          "division": "1/32",
+          "feedback": 13,
+          "damping": 72,
+          "pingPong": true,
+          "mix": 9
+        },
+        "reverb": {
+          "size": 25,
+          "decay": 0.85,
+          "damping": 77,
+          "preDelay": 7,
+          "mix": 12
+        },
+        "tone": {
+          "tilt": -1.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rust",
+        "value": 0,
+        "targets": [
+          {
+            "param": "noise.level",
+            "amount": 16
+          },
+          {
+            "param": "mod[1].amount",
+            "amount": 13
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 22
+          }
+        ]
+      },
+      {
+        "name": "Iron Weight",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 30
+          },
+          {
+            "param": "filter.envAmount",
+            "amount": -4
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": -15
+          }
+        ]
+      },
+      {
+        "name": "Link Scrape",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.fm",
+            "amount": 17
+          },
+          {
+            "param": "mod[3].amount",
+            "amount": 12
+          },
+          {
+            "param": "modEnv.decay",
+            "amount": 0.8
+          }
+        ]
+      },
+      {
+        "name": "Dark Gaps",
+        "value": 0,
+        "targets": [
+          {
+            "param": "fx.delay.mix",
+            "amount": 13
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 18
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "Heavy iron chain links lie tangled and still, their rough orange-brown rust catching dull light above nearly black gaps. The pile feels weighty and jammed, with just enough implied movement for a link to scrape and knock against its neighbor.",
+    "explanation": "Each key strike gives a low iron knock with a brief gritty scrape and a short, dark ring. Rust adds grain and saturation, Iron Weight brings up the low thud, and Link Scrape makes the metal rasp longer. Dark Gaps lets a faint second clank bounce back from the spaces between the links.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}

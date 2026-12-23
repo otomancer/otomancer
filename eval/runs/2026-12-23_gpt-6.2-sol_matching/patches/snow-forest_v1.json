@@ -1,0 +1,235 @@
+{
+  "patch": {
+    "schemaVersion": 1,
+    "name": "Still Snow Woods",
+    "tempo": 64,
+    "engine": {
+      "voice": {
+        "mode": "poly",
+        "glide": 0,
+        "level": -14,
+        "bendRange": 2,
+        "drift": 1.5,
+        "panSpread": 40
+      },
+      "oscA": {
+        "table": "hollow",
+        "position": 33,
+        "octave": 0,
+        "semitone": 0,
+        "fine": 0,
+        "level": 72,
+        "fm": 0
+      },
+      "oscB": {
+        "table": "glass",
+        "position": 21,
+        "octave": 1,
+        "semitone": 0,
+        "fine": 2,
+        "level": 13
+      },
+      "noise": {
+        "level": 4,
+        "color": -31
+      },
+      "filter": {
+        "cutoff": 1830,
+        "resonance": 9,
+        "morph": 0,
+        "slope": "12db",
+        "keytrack": 45,
+        "envAmount": 0.65,
+        "velocity": 0.35
+      },
+      "ampEnv": {
+        "attack": 18,
+        "decay": 1550,
+        "sustain": 28,
+        "release": 2300,
+        "velocity": 52
+      },
+      "modEnv": {
+        "attack": 7,
+        "decay": 460,
+        "sustain": 0,
+        "release": 850
+      },
+      "lfo1": {
+        "shape": "smooth-random",
+        "rate": 0.24,
+        "sync": false,
+        "division": "1/1",
+        "retrigger": false,
+        "fadeIn": 600
+      },
+      "lfo2": {
+        "shape": "sine",
+        "rate": 0.061,
+        "sync": false,
+        "division": "4/1"
+      },
+      "mod": [
+        {
+          "source": "lfo1",
+          "destination": "noise-level",
+          "amount": 1.8
+        },
+        {
+          "source": "lfo2",
+          "destination": "osc-b-position",
+          "amount": 5
+        },
+        {
+          "source": "mod-env",
+          "destination": "osc-b-level",
+          "amount": 10
+        },
+        {
+          "source": "note-random",
+          "destination": "osc-a-position",
+          "amount": 4
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        },
+        {
+          "source": "none",
+          "destination": "none",
+          "amount": 0
+        }
+      ],
+      "fx": {
+        "drive": {
+          "amount": 6,
+          "mix": 18
+        },
+        "chorus": {
+          "rate": 0.18,
+          "depth": 12,
+          "mix": 8
+        },
+        "delay": {
+          "time": 310,
+          "sync": false,
+          "division": "1/8",
+          "feedback": 14,
+          "damping": 72,
+          "pingPong": false,
+          "mix": 0
+        },
+        "reverb": {
+          "size": 65,
+          "decay": 3.1,
+          "damping": 73,
+          "preDelay": 24,
+          "mix": 24
+        },
+        "tone": {
+          "tilt": -0.8
+        }
+      }
+    },
+    "macros": [
+      {
+        "name": "Rough Bark",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscA.position",
+            "amount": 14
+          },
+          {
+            "param": "fx.drive.amount",
+            "amount": 19
+          },
+          {
+            "param": "fx.drive.mix",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "name": "Low Sun",
+        "value": 0,
+        "targets": [
+          {
+            "param": "oscB.level",
+            "amount": 17
+          },
+          {
+            "param": "filter.cutoff",
+            "amount": 7
+          },
+          {
+            "param": "fx.tone.tilt",
+            "amount": 15
+          }
+        ]
+      },
+      {
+        "name": "Snow Blanket",
+        "value": 0,
+        "targets": [
+          {
+            "param": "filter.cutoff",
+            "amount": -5
+          },
+          {
+            "param": "fx.reverb.damping",
+            "amount": 18
+          },
+          {
+            "param": "ampEnv.attack",
+            "amount": 0.6
+          }
+        ]
+      },
+      {
+        "name": "Long Shadows",
+        "value": 0,
+        "targets": [
+          {
+            "param": "ampEnv.release",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.decay",
+            "amount": 9
+          },
+          {
+            "param": "fx.reverb.mix",
+            "amount": 10
+          }
+        ]
+      }
+    ],
+    "pattern": {
+      "mode": "off",
+      "root": 48,
+      "chord": [
+        0
+      ],
+      "order": "up",
+      "octaves": 1,
+      "division": "1/16",
+      "swing": 0,
+      "steps": [
+        {
+          "offset": 0,
+          "velocity": 100,
+          "gate": 50,
+          "probability": 100
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "imageReading": "Bare trunks and fallen branches stand over unbroken snow, with low sunlight catching the bark and casting long blue-gray shadows. The woods feel hushed and still, with only a suggestion of air moving through the fine twigs.",
+    "explanation": "Each note starts with a soft, hollow knock and a brief glassy glint, then fades into a muted tail with a faint rustle underneath. Rough Bark brings out the grain, while Low Sun catches the upper harmonics like light on the snow. Snow Blanket softens the attack and darkens the wash; Long Shadows lets the notes linger after you lift your fingers.",
+    "provider": "openai",
+    "model": "gpt-6.2-sol"
+  }
+}
