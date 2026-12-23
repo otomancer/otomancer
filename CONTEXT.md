@@ -8,6 +8,14 @@ A playable synthesizer whose sound is generated from a free-text description: a 
 The free-text description of a sound the user wants, e.g. "lunar landscape with alien squirrels".
 _Avoid_: query, description, input text
 
+**Reference image**:
+An image the user attaches to a Generation to inspire its sound, with or without a Prompt; where the two disagree, the Prompt wins. It suggests mood, matter, light and movement; it is not read as technical data, such as a screenshot of another synthesizer.
+_Avoid_: attachment, photo, visual prompt
+
+**Image reading**:
+What one Variation took from the Reference image, in a sentence or two of mood, matter, light and movement; it never identifies or describes the people shown. It stands for the image wherever the image itself is not kept or sent, such as in Provenance and in a Refinement.
+_Avoid_: caption, description, image analysis
+
 **Patch**:
 The named, complete set of parameter values for the Engine; what is loaded and played.
 _Avoid_: preset, timbre, sound, config
@@ -21,7 +29,7 @@ The versioned definition of every Patch parameter: its id, type, range, unit, cu
 _Avoid_: preset format, parameter list
 
 **Generation**:
-The record binding a Prompt, or a Refinement instruction, to the Variations produced from it, with the model, date and Patch-schema version used.
+The record binding a Prompt, a Reference image or both, or a Refinement instruction, to the Variations produced from it, with the model, date and Patch-schema version used.
 _Avoid_: spell, result, output
 
 **Macro**:
@@ -81,7 +89,7 @@ One Patch in the Library with its origin — a Variation of a Generation, a Capt
 _Avoid_: preset, item, slot
 
 **Provenance**:
-Where a Library entry's sound came from, frozen as text when the entry is made: the Prompt and any Refinement instructions, the Explanation and model, or the parents of a Capture, or the Patch a saved edit started from.
+Where a Library entry's sound came from, frozen as text when the entry is made: the Prompt, the Image reading and any Refinement instructions, the Explanation and model, or the parents of a Capture, or the Patch a saved edit started from.
 _Avoid_: history, lineage, metadata
 
 **Generate mode**:
