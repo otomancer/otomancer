@@ -125,7 +125,7 @@
         <p class="note-image" data-testid="image-disclosure">{imageTarget.local ? t(m.image_disclosure_local) : t(m.image_disclosure_cloud, { provider: imageTarget.name })}</p>
         <button type="button" data-testid="image-remove" onclick={remove}>{t(m.image_remove)}</button>
       {/if}
-      <button type="button" data-testid="image-attach" disabled={!imageTarget.images || running} onclick={() => picker?.click()}>{t(m.image_attach)}</button>
+      <button type="button" data-testid="image-attach" disabled={!imageTarget.images || running || preparing} onclick={() => picker?.click()}>{t(m.image_attach)}</button>
       {#if !imageTarget.images}<p class="note" data-testid="image-unsupported">{t(m.image_unsupported)}</p>{/if}
       {#if problem}<p class="note" role="alert" data-testid="image-error">{problem === 'svg' ? t(m.image_error_svg) : t(m.image_error_undecodable)}</p>{/if}
       <p class="visually-hidden" role="status" data-testid="image-status">{status}</p>
