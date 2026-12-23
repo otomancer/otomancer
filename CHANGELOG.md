@@ -1,15 +1,28 @@
 # Changelog
 
-## Web app, 2026-12-23 — Reference image
+## 1.2.0 — Reference image
 
-Released in the web app only (https://otomancer.app), with no version tag: the published Plugin archives are still 1.1.0 and have no Reference image. The release bar (the blind matching test, `docs/reference-image.md#release-bar`) passed with 17 of 24 on `gpt-6.2-sol`.
-
-**Untested:** images have been tried live with OpenAI only. Anthropic, Gemini and OpenAI-compatible endpoints are offered but have never received a real image, and what each says when it refuses one is taken from documentation. The other browsers of the release checklist and a screen reader were not tried.
+A picture can now inspire a sound, in the web app (https://otomancer.app, there since 2026-12-23) and in the Linux Plugin window. The release bar (the blind matching test, `docs/reference-image.md#release-bar`) passed with 17 of 24 on `gpt-6.2-sol`.
 
 - **Reference image** (`docs/reference-image.md`): one image, with or without a Prompt, inspires a new sound in the web app and in the Plugin window (Linux). Attach it with the file picker, paste, or drag and drop (the Plugin window has the picker only). The page makes a reduced JPEG copy (long side 768 px, no metadata, GPS position included); the original file never leaves the device.
 - **Generation:** every Variation of an image request gets the image and returns an **Image reading** (on the card, in Provenance, in Library search, and in the text chain of a Refinement, which sends no image). Text-only requests and `contractVersion` are unchanged; image requests add `imageContractVersion`. Anthropic, OpenAI, Gemini and OpenAI-compatible adapters place the image. A model that refuses it gives the new `image_rejected` failure: no retry, no schema fallback, and a card that offers another model or the text alone.
 - **Library:** the Generation record keeps one 256 px thumbnail (a backup includes it and says so; share links and single-sound exports never do). With provenance on, they carry the Image reading, and the toggle's label names it.
 - **UI texts** for all of it are in the seven languages (the same caveat on non-reviewed translations applies).
+
+### Evaluation
+
+`contractVersion` (`c1-e7a4fab0`) and `schemaVersion` (1) are unchanged, so the figures of the 1.0.0 run `2026-12-20_gpt-6.2-sol` still hold for text Generation in the web app, and Patches, share links, projects and Library backups load as before. Images were evaluated by the matching run `2026-12-23_gpt-6.2-sol_matching`: one model, one listener, the second listening session (the first scored 9 of 24 and was set aside because the task was misunderstood; the answers had been shown in between, and the listener states they did not consult them).
+
+### Checked by hand
+
+The owner, on Linux, in Reaper and in Bitwig, with real keys: Generation with Anthropic, OpenAI and Gemini, a Refinement, the key found again after restarting the DAW, a window closed during a Generation, and a Reference image chosen with the file picker.
+
+### Not tested
+
+- **Images** on Anthropic, Gemini and OpenAI-compatible endpoints are not recorded as tried: live image tests are on OpenAI, and what each says when it refuses an image is taken from documentation.
+- **macOS and Windows Plugin builds were never run by hand.** macOS is experimental. The Plugin has no window there.
+- **Linux Plugin:** the other checks of `docs/release.md` (CLAP and VST3 scan, automation recording, preset browser, two instances, closing and reopening the window ten times, a project saved by 1.1.0) are not individually reported.
+- The other browsers of the release checklist and a screen reader were not tried with images. MIDI learn was not tried with a real controller, the Daisy Seed3 was never run, and five of the seven UI languages are not reviewed by native speakers.
 
 ## 1.1.0 — Plugin
 

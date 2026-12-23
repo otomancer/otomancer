@@ -4,7 +4,7 @@ Otomancer is a browser synthesizer you program with words. Describe a sound ("fa
 
 The output is an instrument, not a recording. There is no account, no subscription and no server of ours in the middle.
 
-Status: **v1.1.0**. The web app is at https://otomancer.app (since 2026-12-23 it also takes a picture, with or without a Prompt, to inspire a sound; tried live with OpenAI only), and the **Plugin** (CLAP and VST3 instrument, [install steps](#plugin)) is released: with a window on Linux, and sound only on Windows and macOS. Only the Linux Plugin has been tried by hand; the Windows and macOS builds have never been run by hand and are untested ([CHANGELOG.md](CHANGELOG.md), "Not tested"; [ADR 0006](docs/adr/0006-plugin-scope-and-identity.md)). The showcase page (demo clips, a song made with the engine, screenshots) is at https://www.otomancer.app. The specification and the docs are in `docs/`; terms are defined in `CONTEXT.md`.
+Status: **v1.2.0**. The web app is at https://otomancer.app (it also takes a picture, with or without a Prompt, to inspire a sound; images tried live with OpenAI), and the **Plugin** (CLAP and VST3 instrument, [install steps](#plugin)) is released: with a window on Linux, and sound only on Windows and macOS. Only the Linux Plugin has been tried by hand; the Windows and macOS builds have never been run by hand and are untested ([CHANGELOG.md](CHANGELOG.md), "Not tested"; [ADR 0006](docs/adr/0006-plugin-scope-and-identity.md)). The showcase page (demo clips, a song made with the engine, screenshots) is at https://www.otomancer.app. The specification and the docs are in `docs/`; terms are defined in `CONTEXT.md`.
 
 ## What you can do without a key
 
@@ -60,7 +60,7 @@ Anthropic, OpenAI, Gemini, and any OpenAI-compatible endpoint (OpenRouter, Ollam
 
 Verification status, stated plainly:
 
-- The **Anthropic and Gemini adapters have been verified only against mock (scripted) streams**, plus the key-test and preflight checks described in `docs/privacy.md`. They have not been exercised in a full Generation against the live APIs. Expect rough edges, and please report them.
+- The **Anthropic and Gemini adapters are not evaluated**: the owner has run text Generation with them by hand in the Plugin window, but no evaluation run covers them, and images on them are not recorded as tried. Expect rough edges, and please report them.
 - The OpenAI-compatible adapter is the one that has been tried against real services.
 - Models outside the curated list are labelled "untested".
 

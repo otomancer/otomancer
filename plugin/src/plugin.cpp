@@ -14,7 +14,7 @@
 #include <cstring>
 
 #ifndef OTOMANCER_VERSION
-#define OTOMANCER_VERSION "1.1.0"
+#define OTOMANCER_VERSION "1.2.0"
 #endif
 
 namespace otomancer {

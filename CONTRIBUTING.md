@@ -15,7 +15,7 @@ French, Spanish, German, Japanese and Simplified Chinese were drafted by an AI a
 
 ## Provider adapters
 
-The Anthropic and Gemini adapters have only been verified against mock streams, not against a full live Generation. Reports and fixes from people with real keys are very useful: say which model you used and include the typed error the app showed. Never paste an API key in an issue.
+The Anthropic and Gemini adapters have had no evaluation run: beyond mock streams, only text Generation by hand. Reports and fixes from people with real keys are very useful: say which model you used and include the typed error the app showed. Never paste an API key in an issue.
 
 ## Code
 

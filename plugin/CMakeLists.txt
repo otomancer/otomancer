@@ -9,7 +9,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_GENERATOR MATCHES "Visual Studio|Xcode|Multi-Config")
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type")
 endif()
-project(otomancer_plugin VERSION 1.1.0 LANGUAGES C CXX)
+project(otomancer_plugin VERSION 1.2.0 LANGUAGES C CXX)
 
 # clap-wrapper's macOS code is Objective-C++: enable the languages here, at the top level (enabled from inside its own directory, CMake
 # generates no rule to compile them: "CMAKE_OBJCXX_COMPILE_OBJECT" missing).
