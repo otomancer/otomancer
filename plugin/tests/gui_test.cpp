@@ -29,7 +29,7 @@ int main() {
 
   // Never the developer's own remembered size.
   const std::filesystem::path dataHome = std::filesystem::temp_directory_path() / ("otomancer_gui_test_" + std::to_string(getpid()));
-  setenv("XDG_DATA_HOME", dataHome.c_str(), 1);
+  isolate(dataHome);
   // The helper's test hook: where the page's controls are, so no click depends on the layout or on the language (the hook is off
   // without this variable). The page's testids are the interface: macro-knob-0, pattern-latch, open-library, rail-search, keyboard.
   std::filesystem::create_directories(dataHome);

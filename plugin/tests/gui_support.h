@@ -106,6 +106,36 @@ struct XServer {
   }
 };
 
+// Everything the helper and its webview could reach of the developer's own: home, XDG folders (WebKitGTK keeps storage, cache and
+// cookies there), the session bus (so no keyring, no portal, no autolaunched daemon), the settings backend and the keychain switch.
+// Call it after the X server has started (a nested Xephyr needs the developer's display), before the first window. Returns the data
+// home. Everything lives under `root`, which the caller removes.
+inline std::filesystem::path isolate(const std::filesystem::path& root) {
+  namespace fs = std::filesystem;
+  std::error_code ignored;
+  fs::remove_all(root, ignored);
+  for (const char* sub : {"home", "data", "config", "cache", "state", "run"}) fs::create_directories(root / sub);
+  fs::permissions(root / "run", fs::perms::owner_all, ignored);
+  setenv("HOME", (root / "home").c_str(), 1);
+  setenv("XDG_DATA_HOME", (root / "data").c_str(), 1);
+  setenv("XDG_CONFIG_HOME", (root / "config").c_str(), 1);
+  setenv("XDG_CACHE_HOME", (root / "cache").c_str(), 1);
+  setenv("XDG_STATE_HOME", (root / "state").c_str(), 1);
+  setenv("XDG_RUNTIME_DIR", (root / "run").c_str(), 1);
+  for (const char* gone : {"XDG_DOWNLOAD_DIR", "XDG_DATA_DIRS", "XDG_CONFIG_DIRS", "DBUS_STARTER_ADDRESS", "DBUS_STARTER_BUS_TYPE",
+                           "GNOME_KEYRING_CONTROL", "XAUTHORITY"})
+    unsetenv(gone);
+  // A bus address with nothing behind it: nothing to connect to, and no daemon launched for want of an address.
+  const std::string dead = "unix:path=" + (root / "no-bus").string();
+  setenv("DBUS_SESSION_BUS_ADDRESS", dead.c_str(), 1);
+  setenv("DBUS_SYSTEM_BUS_ADDRESS", dead.c_str(), 1);
+  setenv("GSETTINGS_BACKEND", "memory", 1);
+  setenv("NO_AT_BRIDGE", "1", 1);
+  setenv("GTK_USE_PORTAL", "0", 1);
+  setenv("OTOMANCER_KEYCHAIN", "off", 1);
+  return root / "data";
+}
+
 // The whole screen as 0xRRGGBB pixels, a sample of them.
 inline std::vector<uint32_t> screen(Display* d) {
   XImage* image = XGetImage(d, DefaultRootWindow(d), 0, 0, kWidth, kHeight, AllPlanes, ZPixmap);

@@ -176,6 +176,16 @@ size_t filesWith(const std::filesystem::path& folder, const char* needle) {
   return n;
 }
 
+// Whether any file under `root` other than keys.json holds `needle` (the webview's storage and cache included).
+bool anywhereExceptKeys(const std::filesystem::path& root, const char* needle) {
+  std::error_code ignored;
+  for (std::filesystem::recursive_directory_iterator it(root, std::filesystem::directory_options::skip_permission_denied, ignored), end; it != end; it.increment(ignored)) {
+    if (!it->is_regular_file(ignored) || it->path().filename() == "keys.json") continue;
+    if (slurp(it->path()).find(needle) != std::string::npos) return true;
+  }
+  return false;
+}
+
 // How many of a folder's records have `field` equal to `text` (the files are JSON objects, in whatever spacing the writer used).
 size_t recordsWith(const std::filesystem::path& folder, const char* field, const std::string& text) {
   size_t n = 0;
@@ -221,13 +231,12 @@ int main() {
   Display* d = XOpenDisplay(server.display.c_str());
   if (!d) return 2;
 
-  // Everything the Plugin writes goes to a folder of this test, never to the developer's own data or keyring.
-  const std::filesystem::path dataHome = std::filesystem::temp_directory_path() / ("otomancer_gui_generation_" + std::to_string(getpid()));
-  std::filesystem::remove_all(dataHome);
+  // Everything the Plugin and its webview write or reach goes to a folder of this test (home, XDG folders, a session bus with nothing
+  // on it, no keychain), never to the developer's own data or keyring.
+  const std::filesystem::path root = std::filesystem::temp_directory_path() / ("otomancer_gui_generation_" + std::to_string(getpid()));
+  const std::filesystem::path dataHome = isolate(root);
   const std::filesystem::path folder = dataHome / "Otomancer";
   std::filesystem::create_directories(folder);
-  setenv("XDG_DATA_HOME", dataHome.c_str(), 1);
-  setenv("OTOMANCER_KEYCHAIN", "off", 1);
   const std::string layoutFile = (dataHome / "layout.json").string();
   setenv("OTOMANCER_GUI_TEST", layoutFile.c_str(), 1);
 
@@ -292,7 +301,11 @@ int main() {
   CHECK(pump(h, 60, [&] { return recordsWith(entries, "origin", "variation") == 1 && recordsWith(generations, "text", "glassy rain") == 1; }));
   const auto posts = endpoint.posts();
   CHECK(posts.size() == 1);
-  if (posts.empty()) return finish();
+  if (posts.empty()) {
+    gui->destroy(h.plugin());
+    std::filesystem::remove_all(root);
+    return finish();
+  }
   CHECK(posts[0].path == "/v1/chat/completions");
   CHECK(posts[0].authorization == std::string("Bearer ") + kKey);
   CHECK(posts[0].body.find("glassy rain") != std::string::npos);
@@ -300,8 +313,8 @@ int main() {
   CHECK(pump(h, 10, [&] { return nameOf(h.instrument()->patchJson(0)) == "Glass Rain"; }));
   CHECK(startName != "Glass Rain");
   saveShot(screen(d), "generated");
-  // No key in a file the page or the Library wrote.
-  CHECK(filesWith(entries, kKey) == 0 && filesWith(generations, kKey) == 0);
+  // No key in a file the page or the Library wrote, nor in the webview's storage and cache (everything under the test's folder but the key file).
+  CHECK(filesWith(entries, kKey) == 0 && filesWith(generations, kKey) == 0 && !anywhereExceptKeys(root, kKey));
 
   // A Refinement completes: the call carries the Patch it starts from and the new instruction, and its Generation is recorded.
   CHECK(clickOn("mode-refine"));
@@ -343,6 +356,6 @@ int main() {
   gui->destroy(h.plugin());
   for (Window w : windows) XDestroyWindow(d, w);
   XCloseDisplay(d);
-  std::filesystem::remove_all(dataHome);
+  std::filesystem::remove_all(root);
   return finish();
 }
