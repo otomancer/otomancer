@@ -167,7 +167,7 @@ test('a backup entry at the current version is stored clamped, like every import
 
 // The Reference image in the Library ([Reference image, What is kept](../../docs/reference-image.md#what-is-kept)).
 const READING = 'Rain on a window at night, slow and blue.';
-const THUMB = '/9j/AAAA-thumbnail-bytes';
+const THUMB = '/9j/AAAAthumbnailbytes';
 
 test('the Image reading is in a single-sound export and a share link only with provenance, and no image ever is', async () => {
   const lib = await opened();
