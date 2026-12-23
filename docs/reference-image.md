@@ -43,6 +43,8 @@ Previews are drawn on `<canvas>`, so the CSP needs no `img-src` addition.
 | 1024 px | ~1,370 tokens | ~1,230 | ~1,030 |
 | 768 px | ~780 | ~690 | ~260 |
 
+The Gemini figure is the doubtful one: its page also yields 1,032 for 768 px ([findings](#findings-from-documentation-not-measured)).
+
 Mood should survive the smaller size; reading fine detail is out of scope. If the [matching test](#release-bar) fails, 1024 px is the first thing to try.
 
 ## Generation
@@ -70,10 +72,12 @@ Mood should survive the smaller size; reading fine detail is out of scope. If th
 |---|---|
 | Anthropic | `{ type: "image", source: { type: "base64", media_type, data } }` |
 | OpenAI | `{ type: "input_image", image_url: "data:image/jpeg;base64,…" }` |
-| Gemini | `{ type: "image", data, mime_type }`: inferred from the documented audio shape, to be confirmed |
+| Gemini | `{ type: "image", data, mime_type }`: this block is documented for the Interactions API; its place in the `content` of the last `user_input` step is inferred, to be confirmed by the [spike](#order-of-work) ([findings](#findings-from-documentation-not-measured)) |
 | OpenAI-compatible | `image_url` with a data URL |
 
 Only Anthropic documents images and structured output in one request. The [spike](#order-of-work) checks all three.
+
+**First image slice: OpenAI** (provisional until the spike is run). Its adapter is the only one verified against the live API, and the default model passed the model bar. If the spike shows that OpenAI does not take an image together with the strict schema, or streams it badly, the slice moves to the first provider where it works. The other two follow when their text-only Generations and the spike's image runs have succeeded.
 
 ### Models that take no image
 
@@ -130,9 +134,40 @@ Chance is 25 %. **At least 50 % (12 of 24)** is needed to ship. Below that, the 
 
 Automatic checks: success after retry at least 90 %, as for a [selectable model](testing.md#model-bar), and no change in text-only requests (`contractVersion` is the same before and after).
 
+## Findings from documentation, not measured
+
+Read on 2026-12-23 from the providers' public documentation, for [ticket 20](https://github.com/otomancer/otomancer/issues/20). **Nothing here was run against a live API.** The spike below replaces each line with a measurement or a failure. Where a page was silent, this says so.
+
+**Image block and limits**
+
+| | shape (as documented) | formats | tokens for a 768 px square, from the documented formula |
+|---|---|---|---|
+| Anthropic | `{ "type": "image", "source": { "type": "base64", "media_type": "image/jpeg", "data": "…" } }` in a user message's `content`; the docs' examples put the image before the text | JPEG, PNG, GIF, WebP; 10 MB per image (base64) | `⌈w/28⌉ × ⌈h/28⌉` = 784. Long side capped at 1,568 px (4.7 and later: 2,576 px, so more tokens for big images). No metadata is read |
+| OpenAI (Responses) | `{ "type": "input_image", "image_url": "data:image/jpeg;base64,…" }` beside an `input_text` part; `detail` is optional, default `auto` | PNG, JPEG, WEBP, non-animated GIF | Patch models: `⌈w/32⌉ × ⌈h/32⌉ × 1.2` = 692. Older tile models: 85 + 170 per 512 px tile = 765. **The documented model table does not list the default `gpt-6.2-sol`**, so its method is unknown until measured |
+| Gemini (Interactions) | `{ "type": "image", "data": "<base64>", "mime_type": "image/jpeg" }` as a content block; `uri` and `resolution` also exist. The reference lists the content types (audio, document, image, text, video) and shows `user_input` steps with a `content` array of text blocks only | PNG, JPEG, WEBP, HEIC, HEIF (the reference enum has more) | **The page contradicts itself**: "larger images are tiled into 768 × 768 tiles of 258 tokens" would give 258, but its crop-unit recipe (`floor(min(w,h)/1.5)`, then divide) gives 4 tiles, 1,032. Gemini 3 also has `media_resolution`, which caps tokens per image. Expect 258 to 1,032 until measured; the table above uses the lower one |
+
+Inline data counts toward a 20 MB request limit on Gemini. The Interactions usage object has `total_input_tokens` and `input_tokens_by_modality`, so Gemini's image tokens can be read directly.
+
+**Not stated in the pages read**: that any of the three accepts an image together with a strict JSON schema (the pages read for Anthropic's vision and OpenAI's image input do not mention structured output; Gemini's structured-output page says nothing about image input), and that it does so while streaming. Gemini's page does say that structured output streams, as valid partial JSON. This is what the spike measures.
+
+**How a model without vision refuses an image**
+
+- **Anthropic, Gemini**: no documentation found. All current Claude models in the vision page's list take images, so the probe needs an older or text-only model, if one still exists.
+- **OpenAI**: no official text. Forum reports for Chat Completions: HTTP 400, `invalid_request_error`, "Invalid content type. image_url is only supported by certain models". The wording on the Responses API is unknown. The same family of 400s also covers a malformed `image_url` ("Invalid image URL"), so the text alone does not prove a missing capability.
+- **OpenRouter**: the errors page documents a JSON body `{ error: { code, message, metadata } }` with the HTTP status equal to `code`; image problems are 400 (`invalid_image`, `unsupported_image_format`, `image_too_large`) or 404 (`image_not_found`), and 503 when no provider meets the routing requirements. Secondary sources, not the official page, say that a request with an image for a model with no image endpoint fails with 404 "No endpoints found that support image input", because OpenRouter filters endpoints by the request's content.
+
+**A risk already visible in the adapters** (read from the code, not run): an image refusal is easy to take for a rejected schema.
+
+- The OpenAI-compatible adapter treats an OpenRouter 404 or 503 whose message matches `no endpoints found that` as `schema_rejected`. A 404 is not a passing condition there, so an image refusal of that wording would mark the model as unconstrained for good.
+- The OpenAI adapter takes a 400 as `schema_rejected` only when the message mentions a schema or the parameter is `text.format`; the Anthropic and Gemini adapters likewise match on "schema" in the message. An image refusal that does not say "schema" falls through to `network`, which is retried and misreported instead. So `image_rejected` needs its own match, tried first, and the spike's probe records the real texts to match on.
+
+**How the spike tells an image refusal from a schema rejection**: against a model without vision it sends (A) the image with the real schema, (B) the image with no schema, (C) the real schema as text only, and, on a model with vision, (D) a nonsense schema as text only. A fails, B fails, C works: image refusal. A and C fail, B works: schema. D records what a plain schema rejection looks like for each provider.
+
+**Where the spike lives**: the code is throwaway and is on the branch `spike/reference-image` (`web/spike/reference-image/`), not here. It needs the owner's keys; until it has been run, the "From documentation" lines above are all there is.
+
 ## Order of work
 
-1. **Spike**: image plus the real schema, with streaming, from a browser page, on Anthropic, OpenAI and Gemini. The Anthropic and Gemini adapters have never run a full Generation against the live APIs (README), so each starts with a text-only one. The spike also records how each provider and OpenRouter refuses an image.
+1. **Spike**: image plus the real schema, with streaming, from a browser page, on Anthropic, OpenAI and Gemini. The Anthropic and Gemini adapters have never run a full Generation against the live APIs (README), so each starts with a text-only one. The spike also records how each provider and OpenRouter refuses an image. Its code is on the branch `spike/reference-image`; run it once with the owner's keys, then replace the [documentation findings](#findings-from-documentation-not-measured) with what it measured. Until then the first image slice is OpenAI, provisionally.
 2. **Preparation** module and its tests.
 3. **Contract and adapters**: image request, `imageReading`, `image_rejected`.
 4. **Library**: Provenance, Generation record, chain, export, backup.
