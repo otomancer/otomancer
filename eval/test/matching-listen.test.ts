@@ -2,7 +2,7 @@
 // (eval/test/browser/matching-page.test.ts); here the files are asserted.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { importMatchingScores, prepareMatchingListening } from '../src/matchingListen.ts';
@@ -59,6 +59,18 @@ test('24 sounds, each with its image among 4 choices, shuffled; nothing in the f
       const id = key.trials[t.key]!.variation;
       assert.deepEqual(readFileSync(join(r.dir, 'listen', t.audio)), readFileSync(join(r.dir, `renders/${id}.wav`)));
     }
+  } finally {
+    r.drop();
+  }
+});
+
+test('no file of the listening folder says in what order the sounds or the images were made: all have the same time', async () => {
+  const r = await matchingRun();
+  try {
+    prepareMatchingListening(r.dir);
+    const times = new Set(readdirSync(join(r.dir, 'listen')).map((f) => statSync(join(r.dir, 'listen', f)).mtimeMs));
+    assert.equal(times.size, 1);
+    assert.ok([...times][0]! < Date.now() - 86_400_000, 'a fixed time in the past, not the time of the copy');
   } finally {
     r.drop();
   }

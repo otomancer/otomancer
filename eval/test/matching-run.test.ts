@@ -87,6 +87,20 @@ test('the report gives the success rate after retry against 90 %, and no matchin
   }
 });
 
+test('a key the model repeats in its Image reading reaches no file of the run', async () => {
+  const provider = scriptedProvider((a) => ({ text: answer(patchFor(a.direction), 'arrays', { imageReading: `a wave, key ${KEY}`, explanation: `an explanation with ${KEY}` }) }));
+  const r = await run({}, provider);
+  try {
+    const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)]));
+    const text = files(r.dir).filter((f) => !f.endsWith('.wav'));
+    assert.ok(text.length > 24);
+    for (const file of text) assert.ok(!readFileSync(file, 'utf8').includes(KEY), `${file} holds the key`);
+    assert.match(r.text('patches/sea-wave_v1.json'), /a wave, key \[redacted\]/);
+  } finally {
+    r.drop();
+  }
+});
+
 test('failed Variations are counted after their retry, with their class, and below 90 % the run fails its generation bar', async () => {
   // Every Direction 4 call fails with an answer that is not JSON, retry included: 4 images lose one sound.
   const provider = scriptedProvider((a) => (a.direction === 3 ? { text: 'not json' } : { text: answer(patchFor(a.direction), 'arrays', { imageReading: IMAGE_READING }) }));

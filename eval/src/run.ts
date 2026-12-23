@@ -119,6 +119,7 @@ export function scrubbed(result: CallResult, redact: (text: string) => string): 
     ...result,
     patch: { ...result.patch, name: redact(result.patch.name), macros: result.patch.macros.map((m) => ({ ...m, name: redact(m.name) })) },
     explanation: redact(result.explanation),
+    ...(result.imageReading !== undefined ? { imageReading: redact(result.imageReading) } : {}),
     report: result.report.map((c) => ({ ...c, from: clean(c.from), to: clean(c.to) })),
   };
 }

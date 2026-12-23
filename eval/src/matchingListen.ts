@@ -2,7 +2,7 @@
 // For each sound that was made, the listener hears it and picks its image out of 4: the right one and three of the
 // other images, in a random order. The page is shown no name, Macro name, Image reading or Explanation.
 import { randomBytes, randomInt } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readJson, writeJson } from './files.ts';
 import { loadMatchingImages } from './matchingImages.ts';
@@ -41,6 +41,9 @@ export interface MatchingScores {
 
 const opaque = () => randomBytes(8).toString('hex');
 
+/** Every file of the listening folder gets this time, so that the order in which they were made cannot be read from it. */
+const SAME_TIME = new Date('2000-01-01T00:00:00Z');
+
 function shuffled<T>(items: readonly T[]): T[] {
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
@@ -59,7 +62,8 @@ export function prepareMatchingListening(dir: string, images: readonly MatchingI
 
   // One opaque file for each image, the same in every trial.
   const files = new Map(images.map((image) => [image.id, `${opaque()}.jpg`]));
-  for (const image of images) copyFileSync(image.path, join(dir, 'listen', files.get(image.id)!));
+  // Copied in a random order, and given the same time afterwards: neither the order of creation nor the times say which image is which.
+  for (const image of shuffled(images)) copyFileSync(image.path, join(dir, 'listen', files.get(image.id)!));
 
   const keyTrials: Record<string, MatchingKey['trials'][string]> = {};
   const trials = shuffled(
@@ -67,7 +71,6 @@ export function prepareMatchingListening(dir: string, images: readonly MatchingI
       image.variations.flatMap((v) => {
         if (v.outcome !== 'ok') return [];
         const audio = `${opaque()}.wav`;
-        copyFileSync(join(dir, 'renders', `${v.id}.wav`), join(dir, 'listen', audio));
         const correct = files.get(image.id)!;
         const others = shuffled(images.filter((i) => i.id !== image.id)).slice(0, 3).map((i) => files.get(i.id)!);
         const key = opaque();
@@ -76,9 +79,12 @@ export function prepareMatchingListening(dir: string, images: readonly MatchingI
       }),
     ),
   );
+  // The sounds too are copied in the shuffled order of the trials, not the order they were made in.
+  for (const t of trials) copyFileSync(join(dir, 'renders', `${keyTrials[t.key]!.variation}.wav`), join(dir, 'listen', t.audio));
   const session = opaque();
   writeJson(join(dir, 'matching-key.json'), { session, images: Object.fromEntries([...files].map(([id, file]) => [file, id])), trials: keyTrials } satisfies MatchingKey);
   writeJson(join(dir, 'listen', 'listen.json'), { session, kind: 'matching', trials } satisfies MatchingManifest);
+  for (const file of readdirSync(join(dir, 'listen'))) utimesSync(join(dir, 'listen', file), SAME_TIME, SAME_TIME);
   return { trials: trials.length };
 }
 
