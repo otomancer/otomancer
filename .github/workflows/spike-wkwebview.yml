@@ -45,8 +45,10 @@ jobs:
             echo "$f: archs=$archs minos=$minos"
             [ "$archs" = arm64 ] || { echo "  not arm64 only"; fail=1; }
             [ "$minos" = 12.0 ] || { echo "  minos is not 12.0"; fail=1; }
-            codesign -v "$f" 2>&1 || { echo "  codesign -v fails"; fail=1; }
-            codesign -dv "$f" 2>&1 | grep -E "Signature|flags|TeamIdentifier" || true
+            # Alone, outside the bundle: inside it codesign also looks for sealed resources, which a linker signature has none of.
+            lone=$(mktemp -d)/exe; cp "$f" "$lone"
+            codesign -v "$lone" 2>&1 || { echo "  codesign -v fails"; fail=1; }
+            codesign -dv "$lone" 2>&1 | grep -E "Signature|flags|TeamIdentifier" || true
           done
           for b in build/wkspike/assets/*.clap build/wkspike/assets/*.vst3; do
             echo "== bundle $b"; codesign -dv "$b" 2>&1 | head -8 || true; codesign -v "$b" 2>&1 || echo "(the bundle as a whole is not sealed: expected)"
@@ -128,7 +130,8 @@ jobs:
           find check | sort
           for f in check/wkspike-macos/CLAP/*/Contents/MacOS/* check/wkspike-macos/VST3/*/Contents/MacOS/*; do
             test -x "$f" || { echo "not executable after unzip: $f"; exit 1; }
-            codesign -v "$f" || { echo "signature broken by the zip: $f"; exit 1; }
+            lone=$(mktemp -d)/exe; cp "$f" "$lone"
+            codesign -v "$lone" || { echo "signature broken by the zip: $f"; exit 1; }
           done
           test -d check/wkspike-macos/CLAP/OtomancerWKSpikeInproc.clap/Contents/MacOS
           test -d check/wkspike-macos/VST3/OtomancerWKSpikeHelper.vst3/Contents/MacOS
