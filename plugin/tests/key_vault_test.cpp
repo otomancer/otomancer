@@ -1,13 +1,15 @@
 // Where the provider keys live (docs/privacy.md, Plugin): the keychain where there is one, a private file where there is none.
-// Linux has a keychain (libsecret); Windows has none yet (Credential Manager is #33), and until then a key is never written to a file there.
-// Nothing here touches a real keychain: the keychain is a fake, and the one real-keychain test only
-// checks that a library that is not there is reported as no keychain.
+// Linux has a keychain (libsecret), Windows has Credential Manager, and a key is never written to a file on Windows.
+// Nothing here touches the player's own keychain: on Linux the keychain is a fake, and the one real-keychain test only checks that a
+// library that is not there is reported as no keychain; on Windows the real Credential Manager is used under a name of the test's own
+// (OTOMANCER_KEYCHAIN_NAME), deleted before and after, and the test with no keychain at all (OTOMANCER_KEYCHAIN=off) writes nothing.
 #if defined(_WIN32)
 #include <process.h>
 #include <stdlib.h>
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <wincred.h>
 
 #include <filesystem>
 #include <string>
@@ -16,8 +18,57 @@
 #include "key_vault.h"
 #include "library_folder.h"
 
-// Windows' window is there, but its keychain is not: the keys a player types are kept in the window until it closes, and never in a
-// plain file in the per-user folder (docs/privacy.md, Plugin; #33 brings Credential Manager).
+static bool anyFileUnder(const std::filesystem::path& dir) {
+  bool any = false;
+  std::error_code ec;
+  if (std::filesystem::exists(dir, ec))
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(dir, ec)) any = any || entry.is_regular_file();
+  return any;
+}
+
+// The credential of the test's own name, as Credential Manager holds it.
+static bool credentialExists(const std::wstring& target) {
+  PCREDENTIALW found = nullptr;
+  if (!CredReadW(target.c_str(), CRED_TYPE_GENERIC, 0, &found)) return false;
+  CredFree(found);
+  return true;
+}
+
+// Credential Manager takes at most CRED_MAX_CREDENTIAL_BLOB_SIZE (2560) bytes a credential: a keys object longer than that is kept over
+// several, found whole again by another vault (another instance, or the DAW after a restart), never in a file, and forgetting removes all.
+static void testKeysLongerThanACredentialAreKeptInCredentialManagerAndNeverInAFile(const std::filesystem::path& dir) {
+  namespace fs = std::filesystem;
+  const std::wstring name = L"OtomancerTest/keys-" + std::to_wstring(_getpid()) + L"-" + std::to_wstring(GetTickCount64());
+  SetEnvironmentVariableW(L"OTOMANCER_KEYCHAIN_NAME", name.c_str());
+  _putenv_s("OTOMANCER_KEYCHAIN", "");  // the real one, under the test's name
+  SetEnvironmentVariableW(L"OTOMANCER_KEYCHAIN", nullptr);
+  {
+    otomancer::KeyVault vault = otomancer::KeyVault::openDefault();
+    vault.clear();  // nothing of an earlier run of this name
+    std::string keys = "{\"version\":1,\"keys\":{\"openai\":\"sk-1\",\"compatible\":\"";
+    keys.append(7000, 'k');
+    keys += "\"}}";
+    const otomancer::KeyVault::Reading saved = vault.write(keys);
+    CHECK(saved.ok && saved.where == otomancer::KeyVault::Where::Keychain);
+    CHECK(credentialExists(name + L"/0") && credentialExists(name + L"/1") && credentialExists(name + L"/2"));
+    CHECK(!anyFileUnder(dir));  // never in a file
+    otomancer::KeyVault other = otomancer::KeyVault::openDefault();  // another instance, or the next run of the DAW
+    const otomancer::KeyVault::Reading read = other.read();
+    CHECK(read.ok && read.where == otomancer::KeyVault::Where::Keychain && read.text == keys);
+    const std::string shorter = "{\"version\":1,\"keys\":{\"openai\":\"sk-2\"}}";
+    CHECK(other.write(shorter).ok);
+    CHECK(credentialExists(name + L"/0") && !credentialExists(name + L"/1"));  // nothing of the longer one is left
+    CHECK(vault.read().text == shorter);
+    CHECK(vault.clear());
+    CHECK(!credentialExists(name + L"/0"));
+    CHECK(vault.read().ok && vault.read().text.empty());
+  }
+  SetEnvironmentVariableW(L"OTOMANCER_KEYCHAIN_NAME", nullptr);
+  _putenv_s("OTOMANCER_KEYCHAIN", "off");
+}
+
+// With no keychain (switched off, as the tests and headless machines run), the keys a player types are kept in the window until it
+// closes, and never in a plain file in the per-user folder (docs/privacy.md, Plugin).
 int main() {
   namespace fs = std::filesystem;
   const fs::path dir = fs::temp_directory_path() / ("otomancer_key_vault_test_" + std::to_string(_getpid()));
@@ -30,12 +81,10 @@ int main() {
   const otomancer::KeyVault::Reading saved = vault.write("{\"keys\":{\"openai\":\"sk-1\"}}");
   CHECK(!saved.ok);  // not saved: the window says so
   CHECK(saved.where == otomancer::KeyVault::Where::None);
-  bool anyFile = false;
-  std::error_code ec;
-  if (fs::exists(dir, ec))
-    for (const auto& entry : fs::recursive_directory_iterator(dir, ec)) anyFile = anyFile || entry.is_regular_file();
-  CHECK(!anyFile);  // not even a temporary one
+  CHECK(!anyFileUnder(dir));  // not even a temporary one
   CHECK(vault.clear());
+  testKeysLongerThanACredentialAreKeptInCredentialManagerAndNeverInAFile(dir);
+  std::error_code ec;
   fs::remove_all(dir, ec);
   // A per-user folder with letters outside the ANSI code page (a user name) is found whole, not through a narrow string.
   const fs::path unicode = fs::temp_directory_path() / (L"otomancer_\u00dcn\u00efc\u00f6de_\u65e5\u672c_" + std::to_wstring(_getpid()));

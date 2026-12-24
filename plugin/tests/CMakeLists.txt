@@ -102,3 +102,25 @@ target_include_directories(plugin_key_vault_test PRIVATE ${CORE_TESTS})
 target_link_libraries(plugin_key_vault_test PRIVATE otomancer_plugin_impl)
 add_test(NAME plugin_key_vault_test COMMAND plugin_key_vault_test)
 set_tests_properties(plugin_key_vault_test PROPERTIES ENVIRONMENT "OTOMANCER_KEYCHAIN=off")
+
+# The keys object over a store of small blobs (Windows' Credential Manager), with a store in memory: every platform.
+add_executable(plugin_key_chunks_test key_chunks_test.cpp)
+target_include_directories(plugin_key_chunks_test PRIVATE ${CORE_TESTS})
+target_link_libraries(plugin_key_chunks_test PRIVATE otomancer_plugin_impl)
+add_test(NAME plugin_key_chunks_test COMMAND plugin_key_chunks_test)
+
+# The Library folder watched for another instance's changes, on every platform (inotify, Windows' change notification, snapshots).
+add_executable(plugin_library_watch_test library_watch_test.cpp)
+target_include_directories(plugin_library_watch_test PRIVATE ${CORE_TESTS})
+target_link_libraries(plugin_library_watch_test PRIVATE otomancer_plugin_impl)
+add_test(NAME plugin_library_watch_test COMMAND plugin_library_watch_test)
+
+# No test reaches the player's own keychain (libsecret, Credential Manager), whatever it opens: every test not already so set runs with
+# OTOMANCER_KEYCHAIN=off. plugin_key_vault_test's real Credential Manager part sets its own, under a name of its own, and deletes it.
+get_property(OTOMANCER_ALL_TESTS DIRECTORY PROPERTY TESTS)
+foreach(t ${OTOMANCER_ALL_TESTS})
+  get_test_property(${t} ENVIRONMENT t_env)
+  if(NOT t_env MATCHES "OTOMANCER_KEYCHAIN=")
+    set_property(TEST ${t} APPEND PROPERTY ENVIRONMENT "OTOMANCER_KEYCHAIN=off")
+  endif()
+endforeach()

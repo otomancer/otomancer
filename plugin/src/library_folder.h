@@ -15,15 +15,25 @@ namespace otomancer {
 //   Windows: %APPDATA%\Otomancer
 std::filesystem::path userDataFolder();
 
+// Renames `from` over `to`, as every file of the Plugin is written (aside, then renamed). On Windows a file another instance is reading at
+// that moment (opened without the right to be deleted or replaced) refuses the rename for a few milliseconds: it is tried again for a
+// little over a quarter of a second before the error is given. Elsewhere it is one try.
+void renameReplacing(const std::filesystem::path& from, const std::filesystem::path& to, std::error_code& error);
+
 // Writes a file the user asked to export (a Library backup, a Patch) into their downloads folder (`$XDG_DOWNLOAD_DIR` if set, else
 // `~/Downloads`, else the home folder), under a name that is safe and does not exist yet; returns its path, or empty on failure.
 // The Plugin's webview has no download of its own.
 std::filesystem::path saveExport(std::string_view name, std::string_view text);
 
+// How a LibraryFolder learns of another instance's changes. Native: the platform's watcher (inotify on Linux; on Windows a change
+// notification of the folder, and a look at the files when it rings). Snapshots: a look at the files (names, sizes, times) at each
+// question, with no watcher; it is what Windows does under the notification, and what the tests run on Linux too.
+enum class Watching { Native, Snapshots };
+
 class LibraryFolder {
  public:
   // `root` is the Library folder itself (`<userDataFolder>/Library`); it and the stores' folders are created here, and watched.
-  explicit LibraryFolder(std::filesystem::path root);
+  explicit LibraryFolder(std::filesystem::path root, Watching how = Watching::Native);
   ~LibraryFolder();
   LibraryFolder(const LibraryFolder&) = delete;
   LibraryFolder& operator=(const LibraryFolder&) = delete;
@@ -48,17 +58,21 @@ class LibraryFolder {
   bool writeFavourites(std::string_view json);
 
   // True once if another instance or process changed the folder since the last call; this holder's own writes never count.
-  // Linux watches the folder (inotify); the other OSs have no Plugin window yet and report nothing.
+  // Linux watches the folder (inotify), Windows does through a change notification; macOS (no Plugin window yet) looks at the files a few times a second.
   bool changedByOthers();
+
+  struct Looks;  // opaque
 
  private:
   bool ensure(std::string_view store);
   bool writeFile(const std::filesystem::path& file, std::string_view json);
   void expect(const std::filesystem::path& file);    // this holder is about to change `file`: its notification is not another's
   void unexpect(const std::filesystem::path& file);  // ... and the change did not happen
+  void settled(const std::filesystem::path& file);   // ... and it did: where files are looked at, what this holder left is the new known state
   std::filesystem::path root_;
   struct Watch;
-  Watch* watch_ = nullptr;
+  Watch* watch_ = nullptr;  // inotify (Linux, Native)
+  Looks* looks_ = nullptr;  // looking at the files (Snapshots, and Windows)
 };
 
 }  // namespace otomancer

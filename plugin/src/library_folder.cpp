@@ -1,6 +1,8 @@
 #include "library_folder.h"
 
 #include <atomic>
+#include <chrono>
+#include <cstdint>
 #include <exception>
 #include <vector>
 #include <cerrno>
@@ -105,6 +107,16 @@ bool isJson(std::string_view text, Shape shape) {
 }
 }  // namespace
 
+void renameReplacing(const fs::path& from, const fs::path& to, std::error_code& error) {
+  fs::rename(from, to, error);
+#if defined(_WIN32)
+  for (int attempt = 0; error && attempt < 25; ++attempt) {
+    Sleep(10);
+    fs::rename(from, to, error);
+  }
+#endif
+}
+
 fs::path saveExport(std::string_view name, std::string_view text) {
   fs::path folder;
   if (const char* set = std::getenv("XDG_DOWNLOAD_DIR"); set && set[0] == '/') folder = set;
@@ -168,25 +180,100 @@ struct LibraryFolder::Watch {
 struct LibraryFolder::Watch {};
 #endif
 
-LibraryFolder::LibraryFolder(fs::path root) : root_(std::move(root)) {
+// Where there is no inotify: the files of the Library as a look found them. A file this holder writes or removes is entered here at
+// once, so that the next look finds only what another did.
+struct LibraryFolder::Looks {
+  struct File {
+    int64_t time = 0;
+    uint64_t size = 0;
+    bool operator==(const File& o) const { return time == o.time && size == o.size; }
+  };
+  using Files = std::map<std::string, File>;
+  Files known;
+  bool throttled = false;  // no notification to ask: look at most a few times a second
+  std::chrono::steady_clock::time_point last;
+#if defined(_WIN32)
+  HANDLE notification = INVALID_HANDLE_VALUE;
+#endif
+};
+
+namespace {
+bool statFile(const fs::path& file, int64_t& time, uint64_t& size) {
+  std::error_code error;
+  const auto written = fs::last_write_time(file, error);
+  if (error) return false;
+  const auto bytes = fs::file_size(file, error);
+  if (error) return false;
+  time = static_cast<int64_t>(written.time_since_epoch().count());
+  size = static_cast<uint64_t>(bytes);
+  return true;
+}
+
+// The Library's files as they are now: the stores' `.json` files and the favourites.
+LibraryFolder::Looks::Files lookAt(const fs::path& root_) {
+  LibraryFolder::Looks::Files files;
+  auto add = [&files](const fs::path& file) {
+    LibraryFolder::Looks::File f;
+    if (statFile(file, f.time, f.size)) files[file.string()] = f;
+  };
+  for (const char* store : {"entries", "generations"}) {
+    std::error_code error;
+    for (fs::directory_iterator it(root_ / store, error), end; !error && it != end; it.increment(error)) {
+      std::error_code kind;
+      if (it->is_regular_file(kind) && isLibraryFile(it->path())) add(it->path());
+    }
+  }
+  add(root_ / "favourites.json");
+  return files;
+}
+}  // namespace
+
+LibraryFolder::LibraryFolder(fs::path root, [[maybe_unused]] Watching how) : root_(std::move(root)) {
   std::error_code error;
   for (const char* store : {"entries", "generations"}) fs::create_directories(root_ / store, error);
 #if defined(__linux__)
-  watch_ = new Watch;
-  watch_->fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
-  if (watch_->fd >= 0)
-    for (const fs::path& folder : {root_, root_ / "entries", root_ / "generations"}) {
-      const int wd = inotify_add_watch(watch_->fd, folder.c_str(), IN_CLOSE_WRITE | IN_MOVED_TO | IN_MOVED_FROM | IN_DELETE);
-      if (wd >= 0) watch_->folders[wd] = folder;
-    }
+  if (how == Watching::Native) {
+    watch_ = new Watch;
+    watch_->fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
+    if (watch_->fd >= 0)
+      for (const fs::path& folder : {root_, root_ / "entries", root_ / "generations"}) {
+        const int wd = inotify_add_watch(watch_->fd, folder.c_str(), IN_CLOSE_WRITE | IN_MOVED_TO | IN_MOVED_FROM | IN_DELETE);
+        if (wd >= 0) watch_->folders[wd] = folder;
+      }
+    return;
+  }
 #endif
+  looks_ = new Looks;
+#if defined(_WIN32)
+  if (how == Watching::Native) {
+    // A notification of the folder and what is under it (the stores): it rings for any change, this holder's own too, and the look
+    // that follows tells whose. Without one (it could not be made) the look is taken a few times a second.
+    looks_->notification = FindFirstChangeNotificationW(root_.c_str(), TRUE, FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_SIZE | FILE_NOTIFY_CHANGE_LAST_WRITE);
+    looks_->throttled = looks_->notification == INVALID_HANDLE_VALUE;
+  }
+#elif !defined(__linux__)
+  looks_->throttled = how == Watching::Native;  // macOS: no watcher yet, a look a few times a second
+#endif
+  looks_->known = lookAt(root_);
 }
 
 LibraryFolder::~LibraryFolder() {
 #if defined(__linux__)
   if (watch_ && watch_->fd >= 0) close(watch_->fd);
 #endif
+#if defined(_WIN32)
+  if (looks_ && looks_->notification != INVALID_HANDLE_VALUE) FindCloseChangeNotification(looks_->notification);
+#endif
   delete watch_;
+  delete looks_;
+}
+
+
+void LibraryFolder::settled([[maybe_unused]] const fs::path& file) {
+  if (!looks_) return;
+  Looks::File f;
+  if (statFile(file, f.time, f.size)) looks_->known[file.string()] = f;
+  else looks_->known.erase(file.string());
 }
 
 void LibraryFolder::expect([[maybe_unused]] const fs::path& file) {
@@ -204,6 +291,23 @@ void LibraryFolder::unexpect([[maybe_unused]] const fs::path& file) {
 }
 
 bool LibraryFolder::changedByOthers() {
+  if (looks_) {
+#if defined(_WIN32)
+    if (looks_->notification != INVALID_HANDLE_VALUE) {
+      if (WaitForSingleObject(looks_->notification, 0) != WAIT_OBJECT_0) return false;
+      FindNextChangeNotification(looks_->notification);  // re-armed before the look, so a change during it rings again
+    }
+#endif
+    if (looks_->throttled) {
+      const auto now = std::chrono::steady_clock::now();
+      if (now - looks_->last < std::chrono::milliseconds(250)) return false;
+      looks_->last = now;
+    }
+    Looks::Files now = lookAt(root_);
+    const bool others = now != looks_->known;
+    looks_->known = std::move(now);
+    return others;
+  }
 #if defined(__linux__)
   if (!watch_ || watch_->fd < 0) return false;
   bool others = false;
@@ -262,8 +366,9 @@ bool LibraryFolder::writeFile(const fs::path& file, std::string_view json) {
   }
   if (!error) {
     expect(file);
-    fs::rename(aside, file, error);
+    renameReplacing(aside, file, error);
     if (error) unexpect(file);
+    else settled(file);
   }
   if (error) fs::remove(aside, error);
   return !error;
@@ -307,6 +412,7 @@ bool LibraryFolder::remove(std::string_view store, std::string_view id) {
   if (existed) expect(file);
   fs::remove(file, error);
   if (error && existed) unexpect(file);
+  settled(file);
   return !error;
 }
 
@@ -321,6 +427,7 @@ bool LibraryFolder::clear(std::string_view store) {
     expect(file);
     std::error_code removed;
     if (!fs::remove(file, removed) || removed) unexpect(file);  // it was not there, or could not go: no notification comes
+    settled(file);
     if (removed) ok = false;
   }
   return ok && !error;

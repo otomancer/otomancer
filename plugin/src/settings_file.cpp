@@ -42,8 +42,11 @@ bool isObject(const std::string& text) {
 }
 
 // The file's text if it is a JSON object, else empty (missing, unreadable or damaged: the defaults, until it is written again).
-std::string readObject(const fs::path& file) {
+// `opened` (if given) says whether the file could be opened at all: on Windows a file another process is replacing may refuse it for a
+// moment, which is no reason to forget the settings.
+std::string readObject(const fs::path& file, bool* opened = nullptr) {
   std::ifstream in(file, std::ios::binary);
+  if (opened) *opened = in.is_open();
   std::ostringstream all;
   all << in.rdbuf();
   return in && isObject(all.str()) ? all.str() : std::string();
@@ -163,7 +166,7 @@ uint32_t SettingsFile::put(const std::string& json) {
       out.write(json.data(), static_cast<std::streamsize>(json.size()));
       if (!out.flush()) error = std::make_error_code(std::errc::io_error);
     }
-    if (!error) fs::rename(aside, file_, error);
+    if (!error) renameReplacing(aside, file_, error);
     if (error) {
       fs::remove(aside, error);
       return 0;
@@ -179,8 +182,10 @@ void SettingsFile::reload() {
   const Stamp now = stamp();
   const std::lock_guard<std::mutex> lock(mutex_);
   if (now == seen_) return;
+  bool opened = true;
+  const std::string next = now.exists ? readObject(file_, &opened) : std::string();
+  if (!opened) return;  // refused for the moment: the next look tries again, and the settings stay as they are
   seen_ = now;
-  const std::string next = now.exists ? readObject(file_) : std::string();
   if (next == text_) return;
   text_ = next;
   apply(text_);

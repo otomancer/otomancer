@@ -2,6 +2,8 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -13,7 +15,12 @@
 #if defined(__linux__)
 #include <dlfcn.h>
 #endif
-#if !defined(_WIN32)
+#if defined(_WIN32)
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <wincred.h>
+#else
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -116,15 +123,137 @@ class LibsecretKeychain : public Keychain {
 };
 #endif
 
+
+#if defined(_WIN32)
+// Windows' Credential Manager: generic credentials of the user, named "<name>/<index>" (the name is "Otomancer/keys"), one blob each.
+// They are kept for this machine (CRED_PERSIST_LOCAL_MACHINE): found again after a restart, and not roamed with the profile.
+class CredentialBlobs : public BlobStore {
+ public:
+  CredentialBlobs() {
+    std::wstring value(256, L'\0');
+    const DWORD n = GetEnvironmentVariableW(L"OTOMANCER_KEYCHAIN_NAME", value.data(), static_cast<DWORD>(value.size()));
+    if (n > 0 && n < value.size()) {
+      value.resize(n);
+      name_ = value;
+    } else {
+      name_ = L"Otomancer/keys";
+    }
+  }
+  size_t maxBlob() const override { return CRED_MAX_CREDENTIAL_BLOB_SIZE; }
+  Keychain::Status read(unsigned index, std::string& blob) override {
+    PCREDENTIALW found = nullptr;
+    if (!CredReadW(target(index).c_str(), CRED_TYPE_GENERIC, 0, &found)) return GetLastError() == ERROR_NOT_FOUND ? Keychain::Status::Missing : Keychain::Status::Unavailable;
+    blob.assign(reinterpret_cast<const char*>(found->CredentialBlob), found->CredentialBlobSize);
+    CredFree(found);
+    return Keychain::Status::Found;
+  }
+  bool write(unsigned index, const std::string& blob) override {
+    const std::wstring target = this->target(index);
+    CREDENTIALW credential = {};
+    credential.Type = CRED_TYPE_GENERIC;
+    credential.TargetName = const_cast<LPWSTR>(target.c_str());
+    credential.CredentialBlobSize = static_cast<DWORD>(blob.size());
+    credential.CredentialBlob = reinterpret_cast<LPBYTE>(const_cast<char*>(blob.data()));
+    credential.Persist = CRED_PERSIST_LOCAL_MACHINE;
+    credential.UserName = const_cast<LPWSTR>(L"Otomancer");
+    return CredWriteW(&credential, 0) != FALSE;
+  }
+  bool remove(unsigned index) override { return CredDeleteW(target(index).c_str(), CRED_TYPE_GENERIC, 0) || GetLastError() == ERROR_NOT_FOUND; }
+
+ private:
+  std::wstring target(unsigned index) const { return name_ + L"/" + std::to_wstring(index); }
+  std::wstring name_;
+};
+#endif
+
+// FNV-1a: a check that the blobs read belong together, not a protection.
+std::string checksumOf(const std::string& text) {
+  uint64_t h = 1469598103934665603ull;
+  for (unsigned char c : text) h = (h ^ c) * 1099511628211ull;
+  char buffer[17];
+  std::snprintf(buffer, sizeof buffer, "%016llx", static_cast<unsigned long long>(h));
+  return buffer;
+}
+
+class ChunkedKeychain : public Keychain {
+ public:
+  explicit ChunkedKeychain(std::unique_ptr<BlobStore> store) : store_(std::move(store)) {}
+  Status lookup(std::string& secret) override {
+    for (int attempt = 0; attempt < 3; ++attempt) {  // a save by another process in the middle of the read: look again
+      std::string first;
+      const Status head = store_->read(0, first);
+      if (head != Status::Found) return head;
+      const size_t eol = first.find('\n');
+      const size_t space = first.find(' ');
+      if (eol == std::string::npos || space == std::string::npos || space > eol) return Status::Missing;  // not ours
+      const long count = std::strtol(first.substr(0, space).c_str(), nullptr, 10);
+      const std::string sum = first.substr(space + 1, eol - space - 1);
+      if (count < 1 || count > kMostBlobs) return Status::Missing;
+      std::string joined = first.substr(eol + 1);
+      bool whole = true;
+      for (long i = 1; i < count && whole; ++i) {
+        std::string piece;
+        const Status s = store_->read(static_cast<unsigned>(i), piece);
+        if (s == Status::Unavailable) return s;
+        whole = s == Status::Found;
+        joined += piece;
+      }
+      if (whole && checksumOf(joined) == sum) {
+        secret = std::move(joined);
+        return Status::Found;
+      }
+    }
+    return Status::Unavailable;
+  }
+  bool store(const std::string& secret) override {
+    constexpr size_t kHeader = 2 + 1 + 16 + 1;  // "<count> <16 hex digits>\n"
+    if (store_->maxBlob() <= kHeader + 4) return false;
+    const size_t room = store_->maxBlob() - kHeader;  // the same room in every blob: simpler, and never too long
+    const size_t count = secret.empty() ? 1 : (secret.size() + room - 1) / room;
+    if (count > static_cast<size_t>(kMostBlobs)) return false;
+    char head[32];
+    std::snprintf(head, sizeof head, "%zu %s\n", count, checksumOf(secret).c_str());
+    for (size_t i = count; i-- > 1;)  // the rest first, the head last
+      if (!store_->write(static_cast<unsigned>(i), secret.substr(i * room, room))) return false;
+    if (!store_->write(0, head + secret.substr(0, room))) return false;
+    removeFrom(static_cast<unsigned>(count));  // what a longer secret left
+    return true;
+  }
+  bool clear() override {
+    bool ok = store_->remove(0);  // the head first: what is left then reads as nothing
+    for (unsigned i = 1; i < static_cast<unsigned>(kMostBlobs); ++i) {
+      std::string probe;
+      if (store_->read(i, probe) != Status::Found) break;
+      ok = store_->remove(i) && ok;
+    }
+    return ok;
+  }
+
+ private:
+  void removeFrom(unsigned first) {
+    for (unsigned i = first; i < static_cast<unsigned>(kMostBlobs); ++i) {
+      std::string probe;
+      if (store_->read(i, probe) != Status::Found) break;
+      store_->remove(i);
+    }
+  }
+  static constexpr long kMostBlobs = 64;
+  std::unique_ptr<BlobStore> store_;
+};
+
 }  // namespace
+
+std::unique_ptr<Keychain> makeChunkedKeychain(std::unique_ptr<BlobStore> store) { return std::make_unique<ChunkedKeychain>(std::move(store)); }
 
 std::unique_ptr<Keychain> openOsKeychain() {
   const char* off = std::getenv("OTOMANCER_KEYCHAIN");
   if (off && std::strcmp(off, "off") == 0) return nullptr;
 #if defined(__linux__)
   return LibsecretKeychain::open();
+#elif defined(_WIN32)
+  return makeChunkedKeychain(std::make_unique<CredentialBlobs>());
 #else
-  return nullptr;  // the macOS Keychain and Windows' Credential Manager come with their windows' last tickets
+  return nullptr;  // the macOS Keychain comes with its window
 #endif
 }
 
@@ -132,11 +261,13 @@ KeyVault::KeyVault(std::unique_ptr<Keychain> keychain, fs::path file) : keychain
 
 KeyVault KeyVault::openDefault() {
 #if defined(_WIN32)
-  // No Credential Manager yet (#33): keys are never put in a plain file there. A save fails, and the window keeps the keys until it closes.
-  return KeyVault(nullptr, fs::path());
-#endif
+  // Credential Manager only: keys are never put in a plain file there. If it does not take a save, the save fails (the page says so) and
+  // the window keeps the keys until it closes.
+  return KeyVault(openOsKeychain(), fs::path());
+#else
   const fs::path folder = userDataFolder();
   return KeyVault(openOsKeychain(), folder.empty() ? fs::path() : folder / "keys.json");
+#endif
 }
 
 KeyVault::Reading KeyVault::read() {
@@ -200,7 +331,7 @@ bool KeyVault::writeFile(const std::string& text) {
     return false;
   }
 #endif
-  fs::rename(temp, file_, ec);
+  renameReplacing(temp, file_, ec);
   if (ec) {
     fs::remove(temp, ec);
     return false;

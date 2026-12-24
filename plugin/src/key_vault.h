@@ -20,8 +20,23 @@ class Keychain {
   virtual bool clear() = 0;  // true when nothing is left (also when nothing was there)
 };
 
-// The OS keychain: libsecret on Linux (found with dlopen, so it is no build or load dependency), nothing elsewhere yet (the window,
-// which is what needs keys, is Linux only). Null when the library is not there or `OTOMANCER_KEYCHAIN=off` is set (tests, headless).
+// A store that keeps small blobs by number, which is what Windows' Credential Manager is (a credential holds at most 2560 bytes, and
+// the keys object of a player with several providers can be longer). `makeChunkedKeychain` keeps one secret over as many as it takes.
+class BlobStore {
+ public:
+  virtual ~BlobStore() = default;
+  virtual size_t maxBlob() const = 0;
+  virtual Keychain::Status read(unsigned index, std::string& blob) = 0;
+  virtual bool write(unsigned index, const std::string& blob) = 0;
+  virtual bool remove(unsigned index) = 0;  // true when it is gone (also when it was never there)
+};
+// The secret is cut into blobs 1..n-1 and blob 0, written last, holds the count and a checksum of the whole: a secret torn by a failed
+// save or by another process saving at the same time is therefore found as unavailable, never as keys made of two saves.
+std::unique_ptr<Keychain> makeChunkedKeychain(std::unique_ptr<BlobStore> store);
+
+// The OS keychain: libsecret on Linux (found with dlopen, so it is no build or load dependency), Credential Manager on Windows, nothing
+// on macOS yet (it has no window). Null when the service is not there or `OTOMANCER_KEYCHAIN=off` is set (tests, headless).
+// `OTOMANCER_KEYCHAIN_NAME` (Windows) replaces the credentials' name, so that a test never touches the player's own.
 std::unique_ptr<Keychain> openOsKeychain();
 
 class KeyVault {

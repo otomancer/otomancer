@@ -16,6 +16,7 @@
 
 #include "check.h"
 #include "instrument.h"
+#include "library_folder.h"
 #include "ui_bridge.h"
 #include "webview2_window.h"
 
@@ -68,6 +69,7 @@ struct Session : WindowEvents {
   std::unique_ptr<WindowBackend> backend;
   HWND parent = nullptr;
   std::vector<std::string> lines;
+  std::vector<std::string> sent;  // what went to the page
   std::vector<WindowSize> sizes;
   std::vector<double> scales;
   WindowStatus status = WindowStatus::Open;
@@ -94,8 +96,16 @@ struct Session : WindowEvents {
   void tick() {
     status = backend->pump(*this);
     if (status != WindowStatus::Open) return;
-    for (const std::string& line : bridge.poll()) backend->toPage(line);
+    for (const std::string& line : bridge.poll()) {
+      sent.push_back(line);
+      backend->toPage(line);
+    }
     backend->flush();
+  }
+  bool told(const char* text) const {
+    for (const std::string& line : sent)
+      if (line.find(text) != std::string::npos) return true;
+    return false;
   }
   bool said(const char* text) const {
     for (const std::string& line : lines)
@@ -167,6 +177,46 @@ static void testClosingAndReopeningTheWindowStartsTheSamePageAgain() {
   window.win32 = s->parent;
   CHECK(s->backend->attach(&window, {960, 600}));
   CHECK(runUntil({s.get()}, [&] { return pageIsUp(*s); }, kLoadMs));
+}
+
+// The Library is the folder every instance and host shares (ADR 0004): a change another one makes while this window is open is told to
+// the page (`libraryChanged`, the page then asks for the Library again), where Linux has had inotify and Windows a change notification.
+static void testALibraryChangeAnotherInstanceMakesIsToldToTheOpenPage() {
+  auto s = makeSession();
+  CHECK(s->open(960, 600));
+  CHECK(runUntil({s.get()}, [&] { return pageIsUp(*s); }, kLoadMs));
+  runUntil({s.get()}, [] { return false; }, 500);
+  CHECK(!s->told("libraryChanged"));
+  LibraryFolder other(LibraryFolder::defaultRoot());  // another instance, or another Plugin host
+  CHECK(other.put("entries", "from-the-other", "{\"id\":\"from-the-other\",\"label\":{\"name\":\"Elsewhere\"}}"));
+  CHECK(runUntil({s.get()}, [&] { return s->told("libraryChanged"); }, 10000));
+}
+
+// A window closed in the middle of a Generation: the page that held it is gone, and the instance, which kept the note of it, tells the next
+// page that the turn was interrupted (once).
+static void testAWindowClosedDuringAGenerationShowsTheTurnAsInterruptedWhenItOpensAgain() {
+  auto s = makeSession();
+  CHECK(s->open(960, 600));
+  CHECK(runUntil({s.get()}, [&] { return pageIsUp(*s); }, kLoadMs));
+  s->bridge.fromUi("{\"t\":\"running\",\"data\":\"{\\\"prompt\\\":\\\"glassy rain\\\"}\"}");  // what the page says when a Generation starts
+  s->backend->detach();
+  s->bridge.closed();  // what the controller tells the instance
+  s->sent.clear();
+  s->lines.clear();
+  clap_window window{};
+  window.api = CLAP_WINDOW_API_WIN32;
+  window.win32 = s->parent;
+  CHECK(s->backend->attach(&window, {960, 600}));
+  CHECK(runUntil({s.get()}, [&] { return pageIsUp(*s); }, kLoadMs));
+  CHECK(s->told("\"interrupted\"") && s->told("glassy rain"));
+  // told once: a third window does not show it again
+  s->backend->detach();
+  s->bridge.closed();
+  s->sent.clear();
+  s->lines.clear();
+  CHECK(s->backend->attach(&window, {960, 600}));
+  CHECK(runUntil({s.get()}, [&] { return pageIsUp(*s); }, kLoadMs));
+  CHECK(!s->told("\"interrupted\""));
 }
 
 static void testTwoInstancesHaveWindowsOfTheirOwn() {
@@ -348,6 +398,8 @@ int main() {
   testThePageStartsAsksTheInstanceForItsStateAndGetsTheAnswers();
   testTheWebViewFollowsTheSizeTheHostSetsAndTheSizeTheHostChangedByItself();
   testClosingAndReopeningTheWindowStartsTheSamePageAgain();
+  testALibraryChangeAnotherInstanceMakesIsToldToTheOpenPage();
+  testAWindowClosedDuringAGenerationShowsTheTurnAsInterruptedWhenItOpensAgain();
   testTwoInstancesHaveWindowsOfTheirOwn();
   testTheDisplayScaleIsReportedAndIsTheWindowsOwn();
   testAClickInThePageGivesTheKeyboardBackToTheHostWindow();
