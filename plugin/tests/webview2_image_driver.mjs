@@ -254,6 +254,7 @@ try {
   const clip = await mailbox('clipboard', join(work, 'red-over-blue.png'), 20000);
   note('info', 'an image put on the Windows clipboard', clip ?? 'no answer');
   if (clip === 'ok') {
+    note((await present('image-thumbnail')) ? 'fail' : 'pass', 'nothing is attached before the paste');
     await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', modifiers: 2, windowsVirtualKeyCode: 86, key: 'v', code: 'KeyV', commands: ['paste'] });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', modifiers: 2, windowsVirtualKeyCode: 86, key: 'v', code: 'KeyV' });
     await sleep(1500);
