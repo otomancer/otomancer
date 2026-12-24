@@ -270,6 +270,10 @@ try {
     await shot('image-pasted');
   }
 
+  // nothing attached from here on: whatever a drop leaves would be a drop's
+  if (await present('image-remove')) await click('image-remove');
+  note((await present('image-thumbnail')) ? 'fail' : 'pass', 'Remove clears the pasted image');
+
   // ---- drop: the page cancels every drop (a drop that is not cancelled makes a webview navigate to the file) ----
   const before = await page('location.href');
   await page(`window.__drops = []; for (const t of ['dragover', 'drop']) window.addEventListener(t, (e) => window.__drops.push({ t, files: e.dataTransfer ? e.dataTransfer.files.length : -1, types: e.dataTransfer ? Array.from(e.dataTransfer.types) : [], prevented: e.defaultPrevented }), false); true`);

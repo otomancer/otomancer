@@ -1,6 +1,6 @@
 # Reference image — v1 (draft)
 
-Status: implemented in the web app and the Plugin window (tickets 21-28), except what needs a person: the spike against Anthropic, Gemini and OpenRouter (OpenAI is [measured](#measured-on-openai); the Gemini block and every image-refusal wording are from documentation), a real Generation from the Plugin window, and a DAW. Terms follow `CONTEXT.md`. Extends [Generation contract v1](generation-contract.md), [Library v1](library.md), [API keys and privacy v1](privacy.md) and [Plugin window](plugin-window.md); those documents now describe the feature (see [Documents to update](#documents-to-update)).
+Status: implemented in the web app and the Plugin window on Linux and Windows (tickets 21-28 and 37; macOS is ticket 39), except what needs a person: the spike against Anthropic, Gemini and OpenRouter (OpenAI is [measured](#measured-on-openai); the Gemini block and every image-refusal wording are from documentation), a real Generation from the Plugin window, and a DAW. Terms follow `CONTEXT.md`. Extends [Generation contract v1](generation-contract.md), [Library v1](library.md), [API keys and privacy v1](privacy.md) and [Plugin window](plugin-window.md); those documents now describe the feature (see [Documents to update](#documents-to-update)).
 
 The user can attach one image to a Generation, and its mood, matter, light and movement inspire the sound.
 
@@ -32,7 +32,7 @@ The original file never leaves the device. When the image is attached, the page 
 
 Re-encoding from pixels drops all metadata, GPS position included. A test checks this on a photo that has it.
 
-A file the browser cannot decode (HEIC outside Safari, for example) fails here, with a message naming the problem, before any request. SVG is refused.
+A file the browser cannot decode (HEIC outside Safari, for example) fails here, with a message naming the problem, before any request. SVG is refused. In the Plugin's Windows window (WebView2), a HEIC file that the webview cannot decode gives that message ("This browser cannot read that file as an image.") and attaches nothing; where Windows has Microsoft's HEIF extensions installed the webview may read it, which was not tried.
 
 Previews are drawn on `<canvas>`, so the CSP needs no `img-src` addition.
 
@@ -116,8 +116,10 @@ Only Anthropic documents images and structured output in one request; OpenAI doe
 
 ## Plugin
 
-- **Linux only for now**: the Plugin has no window on Windows and macOS, so no Generation either.
-- The **file picker** is required. Paste and drag and drop are enabled only if they work in the real webview. **Result** (run in the real helper and webview under Xvfb, [Plugin window, Images](plugin-window.md#images)): the file picker works; **paste and drag and drop do not**, so the Plugin does not offer them, and its page cancels every drop, because an uncancelled one navigates the webview to the dropped file.
+- **Linux and Windows**: the Plugin takes images in its window on both. macOS has no window yet (ticket 39).
+- The **file picker** is required. Paste and drag and drop are enabled only if they work in the real webview. **Result per platform** ([Plugin window, Images](plugin-window.md#images)):
+  - **Linux** (the real helper and webview under Xvfb): the file picker works; paste and drag and drop do not, so the Plugin does not offer them, and its page cancels every drop, because an uncancelled one navigates the webview to the dropped file.
+  - **Windows** (the real WebView2 on windows-2022): the file picker works, with Windows' own dialog, and the preparation, the request, the record and the thread are the same. **Paste works and is offered**: an image on the clipboard reaches the page on Ctrl+V and is attached. **Drag and drop is not offered**, as on Linux, and the page cancels every drop: a drag from Explorer or a DAW could not be made on the runner, so nothing says it works. HEIC gives the message (below).
 - The image stays in the page. It never goes in the `running` note, which the instance caps at 64 KB; an interrupted turn says that it had an image (`image` in the note), without showing it.
 - Thumbnails reach disk inside the Generation record's JSON file, where every instance reads them. The thread shows a thumbnail only for the turn the window itself ran, as in the web app.
 - **Prerequisite**: one successful Generation with a real provider from the real Plugin window, which has never been done. If that is late, the web app ships without waiting.
@@ -191,7 +193,7 @@ Inline data counts toward a 20 MB request limit on Gemini. The Interactions usag
 4. **Library**: Provenance, Generation record, chain, export, backup.
 5. **UI**: composer, Prompt sheet, thread, disclosure, in all seven languages.
 6. **Matching test**; release of the web app.
-7. **Plugin**: a real Generation, then the file picker, then paste and drag and drop.
+7. **Plugin**: a real Generation, then the file picker, then paste and drag and drop (Linux and Windows done in the real webview; what needs the owner's own machine and DAWs is in the [checklist](plugin-window.md#checklist-for-the-owner-reaper-and-bitwig-with-your-own-key)).
 
 Step 7 can start in parallel. Web app and Plugin ship together if it is ready.
 
