@@ -63,9 +63,12 @@ add_custom_command(
   VERBATIM)
 
 # The window's platform part (src/gui/window_backend.h): everything else of the window is shared by the three OSs. Linux: a helper process
-# that holds the webview. Elsewhere there is no window yet, and the Plugin does not offer the gui extension.
+# that holds the webview. Windows: a WebView2 webview in the host's own process. macOS has no window yet, and the Plugin does not offer
+# the gui extension there.
 if(UNIX AND NOT APPLE)
   set(WINDOW_BACKEND_SOURCE src/gui/helper_process_window.cpp)
+elseif(WIN32)
+  set(WINDOW_BACKEND_SOURCE src/gui/webview2_window.cpp)
 else()
   set(WINDOW_BACKEND_SOURCE src/gui/no_window.cpp)
 endif()
@@ -76,6 +79,10 @@ target_include_directories(otomancer_plugin_impl PUBLIC src src/gui ${CMAKE_CURR
 target_include_directories(otomancer_plugin_impl SYSTEM PUBLIC ${choc_SOURCE_DIR})
 find_package(Threads REQUIRED)  # the settings file is watched for another process's changes (src/settings_file.cpp)
 target_link_libraries(otomancer_plugin_impl PUBLIC otomancer_core clap Threads::Threads)
+if(WIN32)
+  # choc's WebView2 (the loader is embedded in it) and the window's Win32 calls; the page is the embedded assets (below).
+  target_link_libraries(otomancer_plugin_impl PUBLIC otomancer_ui_assets_lib ole32 oleaut32 shell32 shlwapi user32 advapi32 gdi32)
+endif()
 target_compile_definitions(otomancer_plugin_impl PUBLIC OTOMANCER_VERSION="${PROJECT_VERSION}")
 if(MSVC)
   target_compile_options(otomancer_plugin_impl PRIVATE /W3)

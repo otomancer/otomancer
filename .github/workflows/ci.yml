@@ -125,6 +125,22 @@ jobs:
       - name: Use Ninja for CMake
         if: matrix.name == 'Windows'
         run: echo "CMAKE_GENERATOR=Ninja" >> "$GITHUB_ENV"
+      # Windows: the window is a WebView2 webview in the host's process, which needs the Evergreen runtime (windows-2022 has it with Edge; the
+      # step installs it if it is ever missing). The window's own test then fails, not skips, if there is none.
+      - name: WebView2 runtime (Windows)
+        if: matrix.name == 'Windows'
+        shell: pwsh
+        run: |
+          $key = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          $version = (Get-ItemProperty -Path $key -ErrorAction SilentlyContinue).pv
+          if (-not $version -or $version -eq '0.0.0.0') {
+            Write-Host 'No WebView2 runtime: installing the Evergreen bootstrapper'
+            Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile "$env:RUNNER_TEMP\MicrosoftEdgeWebview2Setup.exe"
+            Start-Process -FilePath "$env:RUNNER_TEMP\MicrosoftEdgeWebview2Setup.exe" -ArgumentList '/silent','/install' -Wait
+            $version = (Get-ItemProperty -Path $key -ErrorAction SilentlyContinue).pv
+          }
+          Write-Host "WebView2 runtime: $version"
+          "OTOMANCER_REQUIRE_WEBVIEW2=1" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       # Linux: the window's helper process builds against GTK and WebKitGTK, and its tests run on a virtual X display (docs/plugin-window.md).
       - name: Install the window's build dependencies and Xvfb
         if: matrix.name == 'Linux'

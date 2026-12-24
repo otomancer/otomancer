@@ -27,6 +27,16 @@ if(UNIX AND NOT APPLE)
   set_tests_properties(plugin_helper_process_window_test PROPERTIES TIMEOUT 60)
 endif()
 
+# Windows' backend of that seam for real: a WebView2 webview in this process under a window of the test's own. Skipped (77) where there is
+# no WebView2 runtime; CI sets OTOMANCER_REQUIRE_WEBVIEW2, so there the test cannot pass by not running.
+if(WIN32)
+  add_executable(plugin_webview2_window_test webview2_window_test.cpp)
+  target_include_directories(plugin_webview2_window_test PRIVATE ${CORE_TESTS})
+  target_link_libraries(plugin_webview2_window_test PRIVATE otomancer_plugin_impl)
+  add_test(NAME plugin_webview2_window_test COMMAND plugin_webview2_window_test)
+  set_tests_properties(plugin_webview2_window_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600 ENVIRONMENT "OTOMANCER_KEYCHAIN=off")
+endif()
+
 # The Library on disk: plain files in a folder shared by every instance (ADR 0004), with no window.
 add_executable(plugin_library_test library_test.cpp)
 target_include_directories(plugin_library_test PRIVATE ${CORE_TESTS})
