@@ -12,6 +12,12 @@ target_include_directories(plugin_window_test PRIVATE ${CORE_TESTS})
 target_link_libraries(plugin_window_test PRIVATE otomancer_plugin_impl)
 add_test(NAME plugin_window_test COMMAND plugin_window_test)
 
+# What every platform's window shares: the controller between the CLAP extensions, the bridge and a platform's backend (a fake here).
+add_executable(plugin_window_controller_test window_controller_test.cpp)
+target_include_directories(plugin_window_controller_test PRIVATE ${CORE_TESTS})
+target_link_libraries(plugin_window_controller_test PRIVATE otomancer_plugin_impl)
+add_test(NAME plugin_window_controller_test COMMAND plugin_window_controller_test)
+
 # The Library on disk: plain files in a folder shared by every instance (ADR 0004), with no window.
 add_executable(plugin_library_test library_test.cpp)
 target_include_directories(plugin_library_test PRIVATE ${CORE_TESTS})

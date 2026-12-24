@@ -1,5 +1,5 @@
 // The window's size, remembered per machine (docs/plugin-window.md, Size): a small JSON file in the per-user folder that the
-// Plugin's settings live in (ADR 0004), never in a project's state. Linux only, as the window is.
+// Plugin's settings live in (ADR 0004), never in a project's state.
 #pragma once
 #include <cstdint>
 

@@ -62,8 +62,16 @@ add_custom_command(
   COMMENT "Generating the Factory Patch presets"
   VERBATIM)
 
+# The window's platform part (src/gui/window_backend.h): everything else of the window is shared by the three OSs. Linux: a helper process
+# that holds the webview. Elsewhere there is no window yet, and the Plugin does not offer the gui extension.
+if(UNIX AND NOT APPLE)
+  set(WINDOW_BACKEND_SOURCE src/gui/helper_process_window.cpp)
+else()
+  set(WINDOW_BACKEND_SOURCE src/gui/no_window.cpp)
+endif()
+
 # Everything the plugin does, as a static library: the entry points, no export. The tests link it directly.
-add_library(otomancer_plugin_impl STATIC src/instrument.cpp src/plugin.cpp src/ui_bridge.cpp src/gui/gui.cpp src/gui/window_size.cpp src/library_folder.cpp src/settings_file.cpp src/key_vault.cpp ${FACTORY_PRESETS_CPP})
+add_library(otomancer_plugin_impl STATIC src/instrument.cpp src/plugin.cpp src/ui_bridge.cpp src/gui/gui.cpp src/gui/window_size.cpp ${WINDOW_BACKEND_SOURCE} src/library_folder.cpp src/settings_file.cpp src/key_vault.cpp ${FACTORY_PRESETS_CPP})
 target_include_directories(otomancer_plugin_impl PUBLIC src src/gui ${CMAKE_CURRENT_SOURCE_DIR}/../core/src)
 target_include_directories(otomancer_plugin_impl SYSTEM PUBLIC ${choc_SOURCE_DIR})
 find_package(Threads REQUIRED)  # the settings file is watched for another process's changes (src/settings_file.cpp)

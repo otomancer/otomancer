@@ -2,8 +2,11 @@
 
 #include <algorithm>
 
-#if defined(__linux__)
+#if defined(_WIN32)
+#include <process.h>
+#else
 #include <unistd.h>
+#endif
 
 #include <cstdio>
 #include <cstdlib>
@@ -14,7 +17,6 @@
 
 #include "choc/text/choc_JSON.h"
 #include "library_folder.h"
-#endif
 
 namespace otomancer {
 
@@ -22,9 +24,15 @@ WindowSize atLeastMinimum(WindowSize size) {
   return {std::max(size.width, kMinimumWindowSize.width), std::max(size.height, kMinimumWindowSize.height)};
 }
 
-#if defined(__linux__)
 namespace {
-constexpr double kLargest = 32767;  // an X window is no larger
+constexpr double kLargest = 32767;  // no window is larger (X's limit; the smallest of the platforms')
+int processId() {
+#if defined(_WIN32)
+  return _getpid();
+#else
+  return static_cast<int>(getpid());
+#endif
+}
 
 // window.json in the per-user folder; empty where there is no home.
 std::filesystem::path sizeFile() {
@@ -58,7 +66,7 @@ void saveWindowSize(WindowSize size) {
   error.clear();
   // Written aside and renamed, so that another instance never reads half a file.
   std::filesystem::path aside = file;
-  aside += "." + std::to_string(getpid());
+  aside += "." + std::to_string(processId());
   {
     std::ofstream out(aside);
     out << "{\"width\": " << size.width << ", \"height\": " << size.height << "}\n";
@@ -67,6 +75,5 @@ void saveWindowSize(WindowSize size) {
   if (!error) std::filesystem::rename(aside, file, error);
   if (error) std::filesystem::remove(aside, error);
 }
-#endif
 
 }  // namespace otomancer

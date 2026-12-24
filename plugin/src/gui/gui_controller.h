@@ -1,0 +1,46 @@
+// The shared part of the window: one per instance, on the main thread. Everything platform-specific is behind the WindowBackend.
+#pragma once
+#include <clap/clap.h>
+
+#include <memory>
+
+#include "ui_bridge.h"
+#include "window_backend.h"
+#include "window_size.h"
+
+namespace otomancer {
+
+class GuiController final : private WindowEvents {
+ public:
+  GuiController(const clap_host* host, UiBridge* bridge, std::unique_ptr<WindowBackend> backend);
+  ~GuiController();
+
+  bool isApiSupported(const char* api, bool floating) const;
+  const char* api() const { return backend_->api(); }
+  bool create(const char* api, bool floating);
+  void destroy();
+  bool setParent(const clap_window* window);
+  bool show();
+  bool hide();
+  bool setSize(uint32_t w, uint32_t h);
+  void adjustSize(uint32_t* w, uint32_t* h) const;
+  uint32_t width() const { return size_.width; }
+  uint32_t height() const { return size_.height; }
+  void onTimer(clap_id id);
+
+ private:
+  void fromPage(std::string_view line) override;
+  void resized(WindowSize size) override;
+  void closeWindow();  // the instance is told the window is gone, once
+
+  const clap_host* host_;
+  UiBridge* bridge_;
+  std::unique_ptr<WindowBackend> backend_;
+  const clap_host_timer_support* timers_ = nullptr;
+  clap_id timerId_ = CLAP_INVALID_ID;
+  WindowSize size_ = kDefaultWindowSize;
+  bool resized_ = false;
+  bool open_ = false;  // a window is attached and has not gone away
+};
+
+}  // namespace otomancer
