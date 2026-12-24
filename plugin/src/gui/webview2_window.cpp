@@ -80,7 +80,8 @@ class WebView2Window final : public WindowBackend {
     // The page never leaves the app: a link out opens in the browser (https only), and nothing else is followed, so the window can never
     // be navigated away from the page that holds the player's work.
     options.shouldAllowRequest = [](const choc::ui::WebView::Options::Request& request) {
-      if (request.uri.rfind("https://", 0) == 0) ShellExecuteA(nullptr, "open", request.uri.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+      const bool fromThePlayer = request.type == choc::ui::WebView::Options::Request::Type::newWindow || request.isMainFrame;
+      if (fromThePlayer && request.uri.rfind("https://", 0) == 0) ShellExecuteA(nullptr, "open", request.uri.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
       return false;
     };
     // `bind` needs the webview ready (choc's WebView2 is made asynchronously), and the page has to find the binding when it starts: the

@@ -96,3 +96,10 @@ if [ "$pv_status" -ne 0 ]; then printf '%s\n' "$pv_output" >&2; echo "check-plug
 # The editor tests' own lines, so that a run that skipped them says so in the log.
 printf '%s\n' "$pv_output" | grep -i "editor" || echo "check-plugin: pluginval ran no editor test"
 printf '%s\n' "$pv_output" | tail -n 1
+# On Windows pluginval's editor tests are only proof that the window opened if its webview left its data in the Plugin's own folder (the
+# redirected one, not the developer's %APPDATA%): a test that finds no editor passes too.
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    [ -d "$data_home/Otomancer/WebView2" ] || { echo "check-plugin: pluginval's editor tests left no WebView2 data in $data_home/Otomancer: no window was opened" >&2; exit 1; }
+    echo "pluginval's editor tests opened the WebView2 window (its data is under the redirected %APPDATA%)" ;;
+esac
