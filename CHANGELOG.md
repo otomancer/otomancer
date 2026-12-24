@@ -4,6 +4,8 @@
 
 - **Windows Plugin window** (`docs/plugin-window.md`, Windows): the web app's UI in a WebView2 webview in the host's process, with Perform, Generate (the editor and undo) and Morph with Capture. It needs the WebView2 runtime. CI builds it and runs pluginval's editor tests on windows-2022.
 - **Not yet on Windows:** a remembered window size, the DAW's keys and focus, and a message for a missing runtime (#32); Credential Manager for provider keys, and the Library and settings reaching other instances at once (#33). Until then a key typed on Windows is not saved to disk.
+- **Reference image on Windows** (#37): the file picker (Windows' own dialog), the preparation, the thumbnail, HEIC's message and paste work in the real WebView2 on CI; paste is offered there, drag and drop is not (`docs/plugin-window.md`, Images on Windows).
+- **Fix, local endpoints in the Windows window:** an older WebView2 runtime (Chromium 131) threw on `targetAddressSpace: 'loopback'` before any request, so Ollama, LM Studio and custom loopback endpoints failed with "could not be reached". The option is now sent only to a browser that accepts it.
 - Not tried by hand in a Windows host yet.
 
 ## 1.2.0 — Reference image

@@ -39,7 +39,7 @@ if(WIN32)
   # A Reference image in that window (ticket #37): the real WebView2, driven by node over its DevTools port (webview2_image_driver.mjs).
   add_executable(plugin_webview2_image_test webview2_image_test.cpp)
   target_include_directories(plugin_webview2_image_test PRIVATE ${CORE_TESTS})
-  target_link_libraries(plugin_webview2_image_test PRIVATE otomancer_plugin_impl dbghelp)
+  target_link_libraries(plugin_webview2_image_test PRIVATE otomancer_plugin_impl)
   add_test(NAME plugin_webview2_image_test COMMAND plugin_webview2_image_test)
   set_tests_properties(plugin_webview2_image_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)
 endif()

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loopbackDenied, testEndpoint } from '../src/providers/endpointTest.ts';
-import { newEndpoint } from '../src/providers/endpoints.ts';
+import { forgetLoopbackProbe, newEndpoint } from '../src/providers/endpoints.ts';
 
 type Answer = { status: number; body?: unknown } | Error;
 function fake(answers: Record<string, Answer>) {
@@ -63,6 +63,7 @@ test('the loopback permission: denied only when the browser says so, never by th
 // TypeError before any request is made, which the page reported as "could not be reached". A browser that does not know it must not get it.
 test('the loopback address space is declared only to a browser that knows the value', async () => {
   const real = globalThis.Request;
+  forgetLoopbackProbe();
   try {
     globalThis.Request = class {
       constructor(_url: string, init?: { targetAddressSpace?: string }) {
@@ -74,5 +75,6 @@ test('the loopback address space is declared only to a browser that knows the va
     assert.deepEqual(calls, [{ url: 'http://localhost:11434/v1/models', headers: {}, method: 'GET' }]);
   } finally {
     globalThis.Request = real;
+    forgetLoopbackProbe();
   }
 });

@@ -5,12 +5,13 @@
 //
 // Its own executable, and its own WebView2 data folder: the webview is started with a debugging port, which the other test's browser (same
 // process, same folder) could not take. Skipped (77) where there is no WebView2 runtime or no node, unless OTOMANCER_REQUIRE_WEBVIEW2 is set.
-// The keys go to Credential Manager under a name of this test's own (OTOMANCER_KEYCHAIN_NAME) and are removed at the end.
+// It writes to the real Credential Manager (under a fixed name of its own, cleared at the start and by a guard at the end) and empties the
+// clipboard, so it runs only in CI (OTOMANCER_REQUIRE_WEBVIEW2 is set there: a missing runtime or node is then a failure) or when
+// OTOMANCER_IMAGE_TEST=1 asks for it; anywhere else it is skipped (77).
 // Evidence (evidence.json and screenshots) is written to OTOMANCER_EVIDENCE_DIR, or a temporary folder.
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#include <dbghelp.h>
 
 #include <atomic>
 #include <chrono>
@@ -21,7 +22,6 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
-#include <map>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -39,46 +39,12 @@ namespace fs = std::filesystem;
 namespace {
 
 const fs::path kRoot = fs::temp_directory_path() / ("otomancer_webview2_image_test_" + std::to_string(GetCurrentProcessId()));
+// The test's own credentials: never the player's ("Otomancer/keys"). A fixed name, so that a run that was killed leaves nothing for the next.
+const char* const kCredentialName = "OtomancerImageTest/keys";
 constexpr int kStandInPort = 19731;
 constexpr int kDebugPort = 19732;
 
-std::atomic<const char*> g_stage{"start"};
 std::atomic<unsigned long long> g_beat{0};  // one more at every pass of the main thread's loop
-
-// Where another thread of this process is, as module!symbol+offset lines (built while it is suspended, printed after: it may hold stdout's lock).
-std::string stackOf(HANDLE thread) {
-  std::string out;
-#if defined(_M_X64)
-  HANDLE self = GetCurrentProcess();
-  if (SuspendThread(thread) == static_cast<DWORD>(-1)) return "cannot suspend the thread\n";
-  CONTEXT context{};
-  context.ContextFlags = CONTEXT_FULL;
-  if (GetThreadContext(thread, &context)) {
-    SymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS | SYMOPT_LOAD_LINES);
-    SymInitialize(self, nullptr, TRUE);
-    STACKFRAME64 frame{};
-    frame.AddrPC.Offset = context.Rip;
-    frame.AddrFrame.Offset = context.Rbp;
-    frame.AddrStack.Offset = context.Rsp;
-    frame.AddrPC.Mode = frame.AddrFrame.Mode = frame.AddrStack.Mode = AddrModeFlat;
-    for (int i = 0; i < 40 && StackWalk64(IMAGE_FILE_MACHINE_AMD64, self, thread, &frame, &context, nullptr, SymFunctionTableAccess64, SymGetModuleBase64, nullptr); ++i) {
-      char buffer[sizeof(SYMBOL_INFO) + 256] = {};
-      auto* symbol = reinterpret_cast<SYMBOL_INFO*>(buffer);
-      symbol->SizeOfStruct = sizeof(SYMBOL_INFO);
-      symbol->MaxNameLen = 255;
-      DWORD64 displacement = 0;
-      const DWORD64 module = SymGetModuleBase64(self, frame.AddrPC.Offset);
-      char line[400];
-      if (SymFromAddr(self, frame.AddrPC.Offset, &displacement, symbol))
-        std::snprintf(line, sizeof line, "  #%d %s+0x%llx (module base 0x%llx)\n", i, symbol->Name, static_cast<unsigned long long>(displacement), static_cast<unsigned long long>(module));
-      else std::snprintf(line, sizeof line, "  #%d 0x%llx (module base 0x%llx)\n", i, static_cast<unsigned long long>(frame.AddrPC.Offset), static_cast<unsigned long long>(module));
-      out += line;
-    }
-  }
-  ResumeThread(thread);
-#endif
-  return out;
-}
 long long nowMs() { return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
 std::string slurp(const fs::path& p) {
@@ -274,8 +240,19 @@ bool nodeIsThere(const std::wstring& node) {
 
 }  // namespace
 
-int main() {
+// Forgets the test's credentials, whatever way the test ends (a return, an exception), and when the watchdog ends it.
+struct CredentialsGuard {
+  ~CredentialsGuard() { clear(); }
+  static void clear() { KeyVault::openDefault().clear(); }
+};
+
+int run() {
   setvbuf(stdout, nullptr, _IONBF, 0);
+  const bool inCi = std::getenv("OTOMANCER_REQUIRE_WEBVIEW2") != nullptr;
+  if (!inCi && !std::getenv("OTOMANCER_IMAGE_TEST")) {
+    std::puts("skipped: this test writes to the real Credential Manager and empties the clipboard; set OTOMANCER_IMAGE_TEST=1 to run it");
+    return 77;
+  }
   const fs::path here = fs::path(__FILE__).parent_path();
   const fs::path appdata = kRoot / "appdata", work = kRoot / "work";
   const char* evidenceEnv = std::getenv("OTOMANCER_EVIDENCE_DIR");
@@ -284,8 +261,7 @@ int main() {
   fs::create_directories(work);
   fs::create_directories(evidence);
   _putenv_s("APPDATA", appdata.string().c_str());  // never the developer's own
-  const std::string credentialName = "OtomancerImageTest/" + std::to_string(GetCurrentProcessId()) + "/keys";
-  _putenv_s("OTOMANCER_KEYCHAIN_NAME", credentialName.c_str());  // never the player's own credentials
+  _putenv_s("OTOMANCER_KEYCHAIN_NAME", kCredentialName);  // never the player's own credentials
   _putenv_s("OTOMANCER_KEYCHAIN", "");                           // ctest sets "off" for every test; this one uses the real Credential Manager under its own name
   SetEnvironmentVariableW(L"OTOMANCER_KEYCHAIN", nullptr);
   _putenv_s("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", ("--remote-debugging-port=" + std::to_string(kDebugPort) + " --remote-allow-origins=*").c_str());
@@ -293,7 +269,7 @@ int main() {
   const std::string version = webview2RuntimeVersion();
   std::printf("WebView2 runtime: %s\n", version.empty() ? "none in the registry" : version.c_str());
   if (!webview2RuntimeInstalled() || !nodeIsThere(L"node")) {
-    if (std::getenv("OTOMANCER_REQUIRE_WEBVIEW2")) {
+    if (inCi) {
       std::fprintf(stderr, "no WebView2 runtime or no node, and this run requires them\n");
       return 1;
     }
@@ -307,6 +283,8 @@ int main() {
   spit(appdata / "Otomancer" / "settings.json",
        "{\"version\":1,\"provider\":\"" + id + "\",\"models\":{\"" + id + "\":\"stand-in-model\"},\"endpoints\":[{\"id\":\"" + id +
            "\",\"preset\":\"custom\",\"name\":\"Stand-in\",\"baseUrl\":\"" + origin + "/v1\"}]}");
+  CredentialsGuard::clear();  // what an earlier run that was killed may have left
+  CredentialsGuard credentials;
   {
     KeyVault vault = KeyVault::openDefault();
     const auto written = vault.write("{\"version\":1,\"keys\":{\"" + id + "@" + origin + "\":\"sk-stand-in-KEY-7788\"}}");
@@ -322,7 +300,8 @@ int main() {
   const fs::path driver = here / "webview2_image_driver.mjs";
   std::wstring command = L"node \"" + driver.wstring() + L"\" --port " + std::to_wstring(kStandInPort) + L" --cdp " + std::to_wstring(kDebugPort) + L" --work \"" +
                          work.wstring() + L"\" --evidence \"" + evidence.wstring() + L"\" --appdata \"" + appdata.wstring() + L"\" --fixtures \"" +
-                         (here / "fixtures").wstring() + L"\" --webFixtures \"" + (here.parent_path().parent_path() / "web" / "test" / "fixtures").wstring() + L"\"";
+                         (here / "fixtures").wstring() + L"\" --webFixtures \"" + (here.parent_path().parent_path() / "web" / "test" / "fixtures").wstring() + L"\" --webSrc \"" +
+                         (here.parent_path().parent_path() / "web" / "src").wstring() + L"\" --strict " + (inCi ? L"1" : L"0");
   STARTUPINFOW startup{sizeof startup};
   startup.dwFlags = STARTF_USESTDHANDLES;
   startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
@@ -348,7 +327,6 @@ int main() {
   {
     auto s = std::make_unique<Session>();
     CHECK(s->open(960, 600));
-    bool floodSaid = false;
     const long long end = nowMs() + 420000;
     std::atomic<bool> finished{false};
     // What the driver asks of the machine, answered from a thread of its own: the file dialog is modal to the main thread.
@@ -372,67 +350,45 @@ int main() {
         std::this_thread::sleep_for(std::chrono::milliseconds(30));
       }
     });
-    HANDLE mainThread = nullptr;
-    DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &mainThread, 0, FALSE, DUPLICATE_SAME_ACCESS);
-    std::thread watchdog([&] {  // says where the main thread is when it stops answering, and ends a test whose loop is stuck for good
+    std::thread watchdog([&] {  // ends a test whose main thread is stuck for good once the driver is done (nothing then answers the window)
       unsigned long long last = g_beat;
       int stuckFor = 0;
-      for (int i = 0; !finished; ++i) {
+      while (!finished) {
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
         if (g_beat != last) {
           last = g_beat;
           stuckFor = 0;
-          continue;
-        }
-        if (++stuckFor == 40) std::printf("[test] the main thread has not come round for 20 s (stage: %s):\n%s", g_stage.load(), stackOf(mainThread).c_str());
-        if (stuckFor > 40 && WaitForSingleObject(process.hProcess, 0) == WAIT_OBJECT_0) {
+        } else if (++stuckFor > 40 && WaitForSingleObject(process.hProcess, 0) == WAIT_OBJECT_0) {
           std::puts("[test] the driver is done and the main thread is stuck: ending the test");
+          CredentialsGuard::clear();  // TerminateProcess runs no destructors
           TerminateProcess(GetCurrentProcess(), 5);
         }
       }
     });
     while (nowMs() < end) {
-      g_stage = "message loop";
       ++g_beat;
       MSG msg;
-      // At most a few hundred messages per pass: a window that keeps the queue full (a modal dialog of the browser's, say) must not keep
-      // this loop from answering the driver. What it was is told once, for the log.
-      int handled = 0;
-      std::map<UINT, int> kinds;
-      while (handled < 300 && PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
-        ++handled;
-        ++kinds[msg.message];
+      // At most a few hundred messages per pass, so that a busy queue cannot keep this loop from noticing the driver's end.
+      for (int handled = 0; handled < 300 && PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE); ++handled) {
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
       }
-      if (handled == 300 && !floodSaid) {
-        floodSaid = true;
-        std::printf("[test] the message queue stayed full; kinds:");
-        for (const auto& [kind, n] : kinds) std::printf(" 0x%04x x%d", static_cast<unsigned>(kind), n);
-        std::printf("\n");
-      }
-      g_stage = "tick";
       s->tick();
-      g_stage = "mailboxes";
       DWORD code = 0;
       if (WaitForSingleObject(process.hProcess, 0) == WAIT_OBJECT_0) {
         GetExitCodeProcess(process.hProcess, &code);
         exitCode = static_cast<int>(code);
         break;
       }
-      g_stage = "waiting";
       MsgWaitForMultipleObjects(0, nullptr, FALSE, 10, QS_ALLINPUT);
     }
     finished = true;
     watchdog.join();
     automation.join();
-    g_stage = "closing the window";
     stopDriver();
   }
   std::printf("the driver exited with %d\n", exitCode);
-  g_stage = "cleaning up";
   CHECK(exitCode == 0);
-  KeyVault::openDefault().clear();  // the test's own credentials
   std::error_code ignored;
   if (!evidenceEnv) std::printf("evidence: %s\n", evidence.string().c_str());
   else fs::remove_all(kRoot / "appdata", ignored);
@@ -442,4 +398,14 @@ int main() {
   }
   std::puts("webview2 image test passed");
   return 0;
+}
+
+// An exception (a fixture that cannot be copied, say) unwinds through `run`, whose guard forgets the credentials.
+int main() {
+  try {
+    return run();
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "the test threw: %s\n", e.what());
+    return 1;
+  }
 }

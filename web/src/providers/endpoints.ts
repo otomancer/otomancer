@@ -59,14 +59,19 @@ export function isLoopback(url: string): boolean {
 
 /** Whether this browser takes `targetAddressSpace: 'loopback'`. The option is an enum in `RequestInit`: Chromium before it knew the value (a WebView2
  * runtime of the Plugin's Windows window) throws a TypeError at once, with no request made; browsers that do not know the option ignore it. */
+let loopbackSpaceKnown: boolean | undefined;
+/** Asks the browser again at the next call (for a test that stands in another browser). */
+export const forgetLoopbackProbe = (): void => void (loopbackSpaceKnown = undefined);
 function knowsLoopbackAddressSpace(): boolean {
-  if (typeof Request === 'undefined') return true;
+  if (loopbackSpaceKnown !== undefined) return loopbackSpaceKnown;
+  if (typeof Request === 'undefined') return (loopbackSpaceKnown = true);
   try {
     new Request('http://127.0.0.1/', { targetAddressSpace: 'loopback' } as RequestInit);
-    return true;
+    loopbackSpaceKnown = true;
   } catch {
-    return false;
+    loopbackSpaceKnown = false;
   }
+  return loopbackSpaceKnown;
 }
 
 /** The extra `fetch` option for a loopback URL: Chrome then asks for the loopback permission instead of blocking. */

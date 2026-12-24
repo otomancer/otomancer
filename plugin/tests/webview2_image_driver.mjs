@@ -11,9 +11,14 @@
 import { createServer } from 'node:http';
 import { mkdirSync, readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith('--') ? [...acc, [a.slice(2), all[i + 1]]] : acc), []));
-const { port, cdp, work, evidence, appdata, fixtures, webFixtures } = args;
+const { port, cdp, work, evidence, appdata, fixtures, webFixtures, webSrc } = args;
+// In CI (strict) what a run could not do is a failure; on a developer's machine it is a note.
+const strict = args.strict === '1';
+const unlessStrict = strict ? 'fail' : 'info';
+const { pasteWorksIn } = await import(pathToFileURL(join(webSrc, 'engine', 'pluginPlatform.ts')).href);
 const library = join(appdata, 'Otomancer', 'Library');
 mkdirSync(evidence, { recursive: true });
 
@@ -49,7 +54,7 @@ const posts = [];
 const seen = []; // every request, for what the page reaches
 const chunk = (content, finish) => `data: ${JSON.stringify({ id: 'x', object: 'chat.completion.chunk', model: 'stand-in-model', choices: [{ index: 0, delta: content ? { content } : {}, finish_reason: finish ?? null }] })}\n\n`;
 const server = createServer((req, res) => {
-  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': req.headers['access-control-request-headers'] ?? '*', 'access-control-allow-methods': 'POST, GET, OPTIONS', 'access-control-allow-private-network': 'true' };
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': req.headers['access-control-request-headers'] ?? '*', 'access-control-allow-methods': 'POST, GET, OPTIONS' }; // ordinary CORS only: Ollama and LM Studio send no private-network header
   let body = '';
   req.on('data', (d) => (body += d));
   req.on('end', () => {
@@ -159,7 +164,9 @@ try {
   const up = await until('app', () => present('view-generate'), 150000);
   note(up ? 'pass' : 'fail', 'the Plugin page runs in the real WebView2');
   if (!up) finish(1);
-  await page('navigator.userAgent').then((ua) => note('info', 'user agent', ua));
+  const ua = await page('navigator.userAgent');
+  note('info', 'user agent', ua);
+  note(pasteWorksIn(ua) ? 'pass' : 'fail', "this WebView2's user agent is the one that turns paste on (pluginPlatform.ts)", ua);
   await click('view-generate');
   await until('composer', () => present('mode-new'));
   await click('mode-new');
@@ -184,7 +191,7 @@ try {
   const dialog = await mailbox('dialog', photo);
   let mechanism = 'native dialog';
   let attached = dialog === 'driven' && (await until('thumbnail', () => present('image-thumbnail'), 30000));
-  note('info', 'the native file dialog', dialog ?? 'no answer');
+  note(dialog === 'driven' ? 'pass' : unlessStrict, "the file was chosen in Windows' own dialog", dialog ?? 'no answer');
   if (!attached) {
     mechanism = 'the file input given the file over the DevTools protocol (the dialog itself was not exercised)';
     const { result } = await send('Runtime.evaluate', { expression: byId('image-input') });
@@ -252,7 +259,7 @@ try {
   // ---- paste: an image on the clipboard reaches the page in this webview, and the page takes it (a listener of ours also looks) ----
   await page(`window.__paste = []; document.addEventListener('paste', (e) => { const d = e.clipboardData; window.__paste.push({ types: Array.from(d.types), files: Array.from(d.files).map((f) => ({ type: f.type, size: f.size })), text: d.getData('text/plain') }); }, true); (${byId('prompt-composer')})?.focus(); true`);
   const clip = await mailbox('clipboard', join(work, 'red-over-blue.png'), 20000);
-  note('info', 'an image put on the Windows clipboard', clip ?? 'no answer');
+  note(clip === 'ok' ? 'pass' : unlessStrict, 'an image was put on the Windows clipboard for the paste', clip ?? 'no answer');
   if (clip === 'ok') {
     note((await present('image-thumbnail')) ? 'fail' : 'pass', 'nothing is attached before the paste');
     await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', modifiers: 2, windowsVirtualKeyCode: 86, key: 'v', code: 'KeyV', commands: ['paste'] });
@@ -285,11 +292,12 @@ try {
     await sleep(1500);
     const drops = await page('window.__drops');
     const after = await page('location.href');
-    note('info', 'drop (synthetic, over the DevTools protocol: not an operating system drag from Explorer or a DAW)', { drops, hrefBefore: before, hrefAfter: after });
-    note(after === before && (await present('view-generate')) ? 'pass' : 'fail', 'a file dropped on the page does not take the webview away from the app');
-    note((await present('image-thumbnail')) ? 'fail' : 'pass', 'a dropped file is not attached (drops are not offered)');
+    note('info', 'what the page saw of the synthetic drag (over the DevTools protocol, not an operating system drag from Explorer or a DAW)', { drops, hrefBefore: before, hrefAfter: after });
+    note(drops.some((d) => d.t === 'dragover' && d.prevented) ? 'pass' : unlessStrict, 'a synthetic dragover over the page reaches it and is cancelled (defaultPrevented); a drop event never arrived, so a cancelled drop is not claimed');
+    note(after === before && (await present('view-generate')) ? 'pass' : 'fail', 'after the synthetic drag the webview is still the app');
+    note((await present('image-thumbnail')) ? 'fail' : 'pass', 'nothing is attached by the synthetic drag (drops are not offered)');
   } catch (e) {
-    note('info', 'drop could not be dispatched', String(e));
+    note(unlessStrict, 'the synthetic drag could not be dispatched', String(e));
   }
 } catch (e) {
   note('fail', 'the driver itself', String(e?.stack ?? e));

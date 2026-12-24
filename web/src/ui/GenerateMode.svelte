@@ -95,7 +95,7 @@
     ongenerate: (prompt: string, count: number, image?: PreparedImage) => void;
     /** Where a Reference image would go (Generate mode's composer). */
     imageTarget: { readonly name: string; readonly local: boolean; readonly images: boolean };
-    /** Paste and drag and drop attach an image (not offered in the Plugin's window). */
+    /** Paste attaches an image (not offered in the Linux Plugin window), and so does drag and drop (never offered in the Plugin's window). */
     paste?: boolean;
     drop?: boolean;
     onrefine: (instruction: string, count: number) => void;
