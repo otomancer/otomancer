@@ -52,7 +52,8 @@
     generationOff,
     refineName,
     imageTarget,
-    pasteAndDrop = true,
+    paste = true,
+    drop = true,
     ongenerate,
     onrefine,
     onselectvariation,
@@ -105,7 +106,8 @@
     /** Where a Reference image would go, as in Generate mode. */
     imageTarget: { readonly name: string; readonly local: boolean; readonly images: boolean };
     /** Paste and drag and drop attach an image (not offered in the Plugin's window). */
-    pasteAndDrop?: boolean;
+    paste?: boolean;
+    drop?: boolean;
     /** The attached Reference image (the prepared copy), shared with Generate mode. */
     image?: PreparedImage | null;
     sheetOpen: boolean;
@@ -146,7 +148,7 @@
       <div class="close">
         <button type="button" data-testid="sheet-close" onclick={onclosesheet}>{t(m.perform_sheet_close)}</button>
       </div>
-      <Composer bind:draft bind:image {imageTarget} {pasteAndDrop} running={thread.running} off={generationOff} {refineName} morph={morph.engaged} {ongenerate} {onrefine} oncancel={oncancelgeneration} onaddkey={onsettings} />
+      <Composer bind:draft bind:image {imageTarget} {paste} {drop} running={thread.running} off={generationOff} {refineName} morph={morph.engaged} {ongenerate} {onrefine} oncancel={oncancelgeneration} onaddkey={onsettings} />
       {#if last}
         <ThreadTurn pads turn={last} {onsettings} onselect={(i) => onselectvariation(last.id, i)} onretry={(i) => onretryvariation(last.id, i)} ontextonly={() => ongenerate(last.text, last.variations.length)} />
       {/if}

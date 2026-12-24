@@ -508,10 +508,11 @@ test('a Generation, its cards and the Prompt sheet fit the minimum window width'
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(800);
 });
 
-// A Reference image in the Plugin's window (docs/plugin-window.md, Images): the file picker is the way in. In the real webview
-// (WebKitGTK on a virtual X display, plugin/tests/gui_generation_test.cpp) a pasted image never reaches the page and a dragged file
-// arrives as a link that navigates the webview away, so paste and drag and drop are not offered and a drop is cancelled.
-test('the file picker attaches an image in the Plugin page; a pasted or dropped file is not taken, and a drop is cancelled', async ({ page }) => {
+// A Reference image in the Plugin's window (docs/plugin-window.md, Images): the file picker is the way in on every platform. In the real
+// webview of Linux (WebKitGTK on a virtual X display, plugin/tests/gui_generation_test.cpp) a pasted image never reaches the page and a dragged
+// file arrives as a link that navigates the webview away, so paste and drag and drop are not offered and a drop is cancelled. In WebView2 on
+// Windows (plugin/tests/webview2_image_test.cpp) paste works and is offered; a drop is still not (see the next test).
+test('the file picker attaches an image in the Plugin page; a pasted or dropped file is not taken, and a drop is cancelled (Linux)', async ({ page }) => {
   await open(page, [], null, null, null, null, { keys: heldKeys });
   await page.getByTestId('prompt-bar').click();
   await expect(page.getByTestId('image-attach')).toBeVisible();
@@ -548,6 +549,47 @@ test('the file picker attaches an image in the Plugin page; a pasted or dropped 
   await page.getByTestId('image-input').setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: jpeg });
   await expect(page.getByTestId('image-thumbnail')).toBeVisible();
   await expect(page.getByTestId('image-disclosure')).toBeVisible();
+});
+
+// The page of the Windows window is told apart by Edge's user agent (src/engine/pluginPlatform.ts): the same file picker, and paste as well.
+test.describe('in the Windows window (WebView2)', () => {
+  test.use({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0' });
+  test('a pasted image is attached, a pasted text is not, and a drop is still cancelled and not taken', async ({ page }) => {
+    await open(page, [], null, null, null, null, { keys: heldKeys });
+    await page.getByTestId('prompt-bar').click();
+    await expect(page.getByTestId('image-attach')).toBeVisible();
+    const b64 = await page.evaluate(async () => {
+      const c = document.createElement('canvas');
+      c.width = 40;
+      c.height = 20;
+      c.getContext('2d')!.fillRect(0, 0, 40, 20);
+      const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/jpeg', 0.9));
+      let s = '';
+      for (const b of new Uint8Array(await blob.arrayBuffer())) s += String.fromCharCode(b);
+      return btoa(s);
+    });
+    const dispatch = (kind: 'paste' | 'drop', text: string) =>
+      page.evaluate(
+        ([k, data, t]) => {
+          const dt = new DataTransfer();
+          dt.items.add(new File([Uint8Array.from(atob(data!), (c) => c.charCodeAt(0))], 'x.jpg', { type: 'image/jpeg' }));
+          if (t) dt.setData('text/plain', t);
+          const target = document.querySelector('[data-testid="prompt-composer"]')!;
+          const init = { bubbles: true, cancelable: true };
+          const event = k === 'paste' ? new ClipboardEvent('paste', { ...init, clipboardData: dt }) : new DragEvent('drop', { ...init, dataTransfer: dt });
+          target.dispatchEvent(event);
+          return event.defaultPrevented;
+        },
+        [kind, b64, text] as const,
+      );
+    expect(await dispatch('drop', '')).toBe(true); // cancelled, and nothing attached
+    await expect(page.getByTestId('image-thumbnail')).toHaveCount(0);
+    expect(await dispatch('paste', 'copied from a document')).toBe(false); // a copy that carries text is text
+    await expect(page.getByTestId('image-thumbnail')).toHaveCount(0);
+    expect(await dispatch('paste', '')).toBe(true);
+    await expect(page.getByTestId('image-thumbnail')).toBeVisible();
+    await expect(page.getByTestId('image-disclosure')).toBeVisible();
+  });
 });
 
 test('a Generation from an image that a closed window cancelled says so, without the image', async ({ page }) => {

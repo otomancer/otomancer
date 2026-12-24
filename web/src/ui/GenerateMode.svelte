@@ -50,7 +50,8 @@
     generationOff,
     refineName,
     imageTarget,
-    pasteAndDrop = true,
+    paste = true,
+    drop = true,
     ongenerate,
     onrefine,
     onselectvariation,
@@ -95,7 +96,8 @@
     /** Where a Reference image would go (Generate mode's composer). */
     imageTarget: { readonly name: string; readonly local: boolean; readonly images: boolean };
     /** Paste and drag and drop attach an image (not offered in the Plugin's window). */
-    pasteAndDrop?: boolean;
+    paste?: boolean;
+    drop?: boolean;
     onrefine: (instruction: string, count: number) => void;
     onselectvariation: (turnId: string, index: number) => void;
     onretryvariation: (turnId: string, index?: number) => void;
@@ -149,7 +151,7 @@
     {#each thread.turns as turn (turn.id)}
       <ThreadTurn {turn} {onsettings} onselect={(i) => onselectvariation(turn.id, i)} onretry={(i) => onretryvariation(turn.id, i)} ontextonly={() => ongenerate(turn.text, turn.variations.length)} />
     {/each}
-    <Composer bind:draft bind:image {imageTarget} {pasteAndDrop} running={thread.running} off={generationOff} {refineName} morph={morph.engaged} {ongenerate} {onrefine} oncancel={oncancelgeneration} onaddkey={onsettings} />
+    <Composer bind:draft bind:image {imageTarget} {paste} {drop} running={thread.running} off={generationOff} {refineName} morph={morph.engaged} {ongenerate} {onrefine} oncancel={oncancelgeneration} onaddkey={onsettings} />
   </section>
   <section class="design" data-testid="design-panel">
     <h2>{t(m.design_title)}</h2>

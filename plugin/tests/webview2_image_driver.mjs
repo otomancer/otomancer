@@ -246,9 +246,10 @@ try {
   } else if (outcome === 'attached') {
     note('info', 'this WebView2 read the HEIC file (a HEIF decoder is installed here), so no message appeared');
   } else note('fail', 'a HEIC file ends in neither a message nor an image');
+  await page(`(${byId('image-error')})?.scrollIntoView({ block: 'center' })`);
   await shot('heic');
 
-  // ---- paste: does an image on the clipboard reach the page in this webview? (the page's own handler is off, so a listener of ours looks) ----
+  // ---- paste: an image on the clipboard reaches the page in this webview, and the page takes it (a listener of ours also looks) ----
   await page(`window.__paste = []; document.addEventListener('paste', (e) => { const d = e.clipboardData; window.__paste.push({ types: Array.from(d.types), files: Array.from(d.files).map((f) => ({ type: f.type, size: f.size })), text: d.getData('text/plain') }); }, true); (${byId('prompt-composer')})?.focus(); true`);
   const clip = await mailbox('clipboard', join(work, 'red-over-blue.png'), 20000);
   note('info', 'an image put on the Windows clipboard', clip ?? 'no answer');
@@ -258,7 +259,15 @@ try {
     await sleep(1500);
     const seen = await page('window.__paste');
     const file = seen.find((p) => p.files.length > 0);
-    note('info', 'paste: what the page receives on Ctrl+V with an image on the clipboard', { pastes: seen, imageReachedThePage: !!file });
+    note(file ? 'pass' : 'fail', 'paste: an image on the clipboard reaches the page on Ctrl+V as a PNG file', seen);
+    // the page's own handler (offered in the Windows window): the image is attached, upright as the fixture is (red above blue)
+    const pasted = await until('pasted thumbnail', async () => {
+      const p = await pixels('[data-testid="image-thumbnail"] canvas');
+      return isRedOverBlue(p) ? p : undefined;
+    }, 15000);
+    note(pasted ? 'pass' : 'fail', 'a pasted image is attached by the page, with its thumbnail (red above blue)', pasted);
+    await page(`(${byId('image-thumbnail')})?.scrollIntoView()`);
+    await shot('image-pasted');
   }
 
   // ---- drop: the page cancels every drop (a drop that is not cancelled makes a webview navigate to the file) ----

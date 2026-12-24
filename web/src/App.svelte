@@ -79,6 +79,7 @@
   import type { PluginSettings } from './engine/pluginSettings.ts';
   import { memoryKeyStorage } from './engine/pluginKeys.ts';
   import type { KeysWhere, PluginKeys } from './engine/pluginKeys.ts';
+  import { pasteWorksIn } from './engine/pluginPlatform.ts';
   import { createPluginMidi } from './state/pluginMidi.ts';
   import type { PluginMidi } from './state/pluginMidi.ts';
   import { keepHistory } from './state/historyKeeping.ts';
@@ -1019,7 +1020,8 @@
       {generationOff}
       {refineName}
       {imageTarget}
-      pasteAndDrop={!plugin}
+      paste={!plugin || pasteWorksIn(navigator.userAgent)}
+      drop={!plugin}
       {ongenerate}
       {onrefine}
       onselectvariation={(turnId, index) => generator.select(turnId, index)}
@@ -1056,7 +1058,8 @@
       {generationOff}
       {refineName}
       {imageTarget}
-      pasteAndDrop={!plugin}
+      paste={!plugin || pasteWorksIn(navigator.userAgent)}
+      drop={!plugin}
       {ongenerate}
       {onrefine}
       onselectvariation={(turnId, index) => generator.select(turnId, index)}

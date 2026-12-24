@@ -15,7 +15,8 @@
     onrefine,
     imageTarget = null,
     image = $bindable(null),
-    pasteAndDrop = true,
+    paste = true,
+    drop = true,
     oncancel,
     onaddkey,
     refineName,
@@ -32,8 +33,9 @@
     imageTarget?: { readonly name: string; readonly local: boolean; readonly images: boolean } | null;
     /** The Reference image attached for the next new sound: the prepared copy, never the original file. */
     image?: PreparedImage | null;
-    /** Paste and drag and drop attach an image. The Plugin's window does not offer them: they do not work in its webview (docs/plugin-window.md, Images). */
-    pasteAndDrop?: boolean;
+    /** Paste, and drag and drop, attach an image. The Plugin's window offers the first only where it works in its webview (Windows), and never the second (docs/plugin-window.md, Images). */
+    paste?: boolean;
+    drop?: boolean;
     onrefine: (instruction: string, count: number) => void;
     /** The label name of the Patch Refine would start from (B while Morph is engaged); null when there is none yet. */
     refineName: string | null;
@@ -131,7 +133,7 @@
   }
 </script>
 
-<form class="composer" class:dragging onpaste={pasteAndDrop ? onpaste : undefined} ondragover={pasteAndDrop ? ondragover : undefined} ondrop={pasteAndDrop ? ondrop : undefined} ondragleave={() => (dragging = false)} onsubmit={(e) => (e.preventDefault(), send())}>
+<form class="composer" class:dragging onpaste={paste ? onpaste : undefined} ondragover={drop ? ondragover : undefined} ondrop={drop ? ondrop : undefined} ondragleave={() => (dragging = false)} onsubmit={(e) => (e.preventDefault(), send())}>
   <div class="mode" role="radiogroup" aria-label={t(m.composer_mode)}>
     <button type="button" role="radio" data-testid="mode-new" aria-checked={!refining} onclick={() => (draft.mode = 'new')}>{morph ? t(m.composer_generate_b) : t(m.composer_mode_new)}</button>
     <button type="button" role="radio" data-testid="mode-refine" aria-checked={refining} onclick={() => (draft.mode = 'refine')}>
