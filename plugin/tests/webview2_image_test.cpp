@@ -143,14 +143,15 @@ std::wstring imageNameOf(DWORD pid) {
   }
   return name;
 }
-// The webview's own file dialog: a dialog window of the browser's process (msedgewebview2.exe), never one of the machine's others.
+// The webview's file dialog: a dialog window of this process or of the browser's (msedgewebview2.exe), never one of the machine's others.
+// (It runs in a modal loop of the thread that opened it, which is the Plugin host's main thread here: so it is answered from another thread.)
 BOOL CALLBACK findDialog(HWND w, LPARAM lp) {
   wchar_t cls[64] = {};
   GetClassNameW(w, cls, 64);
   if (wcscmp(cls, L"#32770") != 0 || !IsWindowVisible(w)) return TRUE;
   DWORD pid = 0;
   GetWindowThreadProcessId(w, &pid);
-  if (pid == GetCurrentProcessId() || imageNameOf(pid).find(L"msedgewebview2") == std::wstring::npos) return TRUE;
+  if (pid != GetCurrentProcessId() && imageNameOf(pid).find(L"msedgewebview2") == std::wstring::npos) return TRUE;
   reinterpret_cast<DialogSearch*>(lp)->dialog = w;
   return FALSE;
 }
@@ -347,10 +348,30 @@ int main() {
   {
     auto s = std::make_unique<Session>();
     CHECK(s->open(960, 600));
-    Dialog dialog;
-    bool clipboardDone = false, floodSaid = false;
+    bool floodSaid = false;
     const long long end = nowMs() + 420000;
     std::atomic<bool> finished{false};
+    // What the driver asks of the machine, answered from a thread of its own: the file dialog is modal to the main thread.
+    std::thread automation([&] {
+      Dialog dialog;
+      bool clipboardDone = false;
+      while (!finished) {
+        if (!dialog.active() && fs::exists(work / "want-dialog") && !fs::exists(work / "dialog-result")) {
+          dialog.want(fs::path(slurp(work / "want-dialog")).wstring());
+          fs::remove(work / "want-dialog");
+        }
+        if (dialog.active()) {
+          const std::string result = dialog.step();
+          if (!result.empty()) spit(work / "dialog-result", result);
+        }
+        if (!clipboardDone && fs::exists(work / "want-clipboard")) {
+          clipboardDone = true;
+          std::puts("putting an image on the clipboard");
+          spit(work / "clipboard-result", putImageOnClipboard(s->parent, slurp(work / "red-over-blue.png")) ? "ok" : "clipboard-refused");
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(30));
+      }
+    });
     HANDLE mainThread = nullptr;
     DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &mainThread, 0, FALSE, DUPLICATE_SAME_ACCESS);
     std::thread watchdog([&] {  // says where the main thread is when it stops answering, and ends a test whose loop is stuck for good
@@ -393,21 +414,6 @@ int main() {
       g_stage = "tick";
       s->tick();
       g_stage = "mailboxes";
-      if (!dialog.active() && fs::exists(work / "want-dialog") && !fs::exists(work / "dialog-result")) {
-        dialog.want(fs::path(slurp(work / "want-dialog")).wstring());
-        fs::remove(work / "want-dialog");
-      }
-      if (dialog.active()) {
-        g_stage = "dialog";
-        const std::string result = dialog.step();
-        if (!result.empty()) spit(work / "dialog-result", result);
-      }
-      if (!clipboardDone && fs::exists(work / "want-clipboard")) {
-        clipboardDone = true;
-        std::puts("putting an image on the clipboard");
-        g_stage = "clipboard";
-        spit(work / "clipboard-result", putImageOnClipboard(s->parent, slurp(work / "red-over-blue.png")) ? "ok" : "clipboard-refused");
-      }
       DWORD code = 0;
       if (WaitForSingleObject(process.hProcess, 0) == WAIT_OBJECT_0) {
         GetExitCodeProcess(process.hProcess, &code);
@@ -419,6 +425,7 @@ int main() {
     }
     finished = true;
     watchdog.join();
+    automation.join();
     g_stage = "closing the window";
     stopDriver();
   }

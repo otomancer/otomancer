@@ -163,6 +163,17 @@ try {
   note(attachable ? 'pass' : 'fail', 'the composer offers "Add an image"');
   note((await present('image-unsupported')) ? 'fail' : 'pass', 'the endpoint is taken as one that reads images');
 
+  // Can the page reach the stand-in at all? (a loopback address from a page served from https://choc.localhost)
+  for (const [name, init] of [
+    ['a plain GET', {}],
+    ['a POST with a JSON body (so a preflight)', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }],
+  ]) {
+    const r = await page(`fetch('http://127.0.0.1:${port}/v1/probe', ${JSON.stringify(init)}).then((r) => 'HTTP ' + r.status, (e) => 'failed: ' + e)`);
+    note('info', `the page reaches the stand-in provider with ${name}`, r);
+  }
+  note('info', 'what the stand-in saw of those', seen.slice());
+  posts.length = 0;
+
   // ---- the file picker: the real dialog if the C++ side can drive it, else the page's file input is given the file ----
   const photo = join(work, 'gps-rotated.jpg');
   await realClick('image-attach');
