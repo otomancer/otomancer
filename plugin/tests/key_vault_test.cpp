@@ -11,8 +11,11 @@
 #include <windows.h>
 #include <wincred.h>
 
+#include <atomic>
 #include <filesystem>
+#include <functional>
 #include <string>
+#include <thread>
 
 #include "check.h"
 #include "key_vault.h"
@@ -50,18 +53,52 @@ static void testKeysLongerThanACredentialAreKeptInCredentialManagerAndNeverInAFi
     keys += "\"}}";
     const otomancer::KeyVault::Reading saved = vault.write(keys);
     CHECK(saved.ok && saved.where == otomancer::KeyVault::Where::Keychain);
-    CHECK(credentialExists(name + L"/0") && credentialExists(name + L"/1") && credentialExists(name + L"/2"));
+    CHECK(credentialExists(name + L"/0") && credentialExists(name + L"/1") && credentialExists(name + L"/2") && credentialExists(name + L"/3"));  // the head and three pieces
     CHECK(!anyFileUnder(dir));  // never in a file
     otomancer::KeyVault other = otomancer::KeyVault::openDefault();  // another instance, or the next run of the DAW
     const otomancer::KeyVault::Reading read = other.read();
     CHECK(read.ok && read.where == otomancer::KeyVault::Where::Keychain && read.text == keys);
     const std::string shorter = "{\"version\":1,\"keys\":{\"openai\":\"sk-2\"}}";
     CHECK(other.write(shorter).ok);
-    CHECK(credentialExists(name + L"/0") && !credentialExists(name + L"/1"));  // nothing of the longer one is left
+    CHECK(credentialExists(name + L"/0") && credentialExists(name + L"/101") && !credentialExists(name + L"/1") && !credentialExists(name + L"/102"));  // the head, one piece, nothing of the longer one
     CHECK(vault.read().text == shorter);
+    // Two instances (or two DAWs) saving and reading at once: every read is one of the saves, whole (the named mutex serializes them).
+    const std::string a = "{\"keys\":{\"openai\":\"" + std::string(6000, 'a') + "\"}}", b = "{\"keys\":{\"openai\":\"" + std::string(5000, 'b') + "\"}}";
+    std::atomic<int> torn{0}, failed{0};
+    auto saver = [&](const std::string& text) {
+      otomancer::KeyVault mine = otomancer::KeyVault::openDefault();
+      for (int i = 0; i < 12; ++i)
+        if (!mine.write(text).ok) ++failed;
+    };
+    std::thread t1(saver, std::cref(a)), t2(saver, std::cref(b));
+    otomancer::KeyVault reader = otomancer::KeyVault::openDefault();
+    for (int i = 0; i < 24; ++i) {
+      const std::string seen = reader.read().text;
+      if (seen != a && seen != b && seen != shorter) ++torn;
+    }
+    t1.join();
+    t2.join();
+    CHECK(torn == 0 && failed == 0);
+    const std::string last = reader.read().text;
+    CHECK(last == a || last == b);
     CHECK(vault.clear());
-    CHECK(!credentialExists(name + L"/0"));
+    CHECK(!credentialExists(name + L"/0") && !credentialExists(name + L"/101") && !credentialExists(name + L"/1"));
     CHECK(vault.read().ok && vault.read().text.empty());
+  }
+  SetEnvironmentVariableW(L"OTOMANCER_KEYCHAIN_NAME", nullptr);
+  _putenv_s("OTOMANCER_KEYCHAIN", "off");
+}
+
+// A name that is set and cannot be used must not fall back to the real one: a save then fails, and nothing of the player's own is touched.
+static void testANameThatCannotBeUsedFailsClosedAndNeverUsesTheRealName() {
+  _putenv_s("OTOMANCER_KEYCHAIN", "");
+  SetEnvironmentVariableW(L"OTOMANCER_KEYCHAIN", nullptr);
+  for (const std::wstring& bad : {std::wstring(), std::wstring(300, L'n')}) {
+    SetEnvironmentVariableW(L"OTOMANCER_KEYCHAIN_NAME", bad.c_str());
+    otomancer::KeyVault vault = otomancer::KeyVault::openDefault();
+    CHECK(!vault.write("{\"keys\":{\"openai\":\"sk-1\"}}").ok);
+    CHECK(!credentialExists(L"Otomancer/keys/0"));  // the real name was not used
+    CHECK(vault.read().text.empty());
   }
   SetEnvironmentVariableW(L"OTOMANCER_KEYCHAIN_NAME", nullptr);
   _putenv_s("OTOMANCER_KEYCHAIN", "off");
@@ -84,6 +121,7 @@ int main() {
   CHECK(!anyFileUnder(dir));  // not even a temporary one
   CHECK(vault.clear());
   testKeysLongerThanACredentialAreKeptInCredentialManagerAndNeverInAFile(dir);
+  testANameThatCannotBeUsedFailsClosedAndNeverUsesTheRealName();
   std::error_code ec;
   fs::remove_all(dir, ec);
   // A per-user folder with letters outside the ANSI code page (a user name) is found whole, not through a narrow string.

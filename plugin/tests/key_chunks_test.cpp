@@ -14,7 +14,10 @@ namespace {
 struct MemoryBlobs : BlobStore {
   size_t limit = 40;
   bool running = true;
-  int failWriteAt = -1;  // the write of this blob fails (a store that gives out in the middle)
+  int writesLeft = -1;   // a store that gives out in the middle: this many writes work, then every write fails (-1: no limit)
+  int failRemoveAt = -1; // the removal of this blob fails
+  bool lockable = true;
+  int locks = 0, unlocks = 0;
   std::map<unsigned, std::string> blobs;
   size_t maxBlob() const override { return limit; }
   Keychain::Status read(unsigned index, std::string& blob) override {
@@ -25,15 +28,22 @@ struct MemoryBlobs : BlobStore {
     return Keychain::Status::Found;
   }
   bool write(unsigned index, const std::string& blob) override {
-    if (!running || blob.size() > limit || static_cast<int>(index) == failWriteAt) return false;
+    if (!running || blob.size() > limit || writesLeft == 0) return false;
+    if (writesLeft > 0) --writesLeft;
     blobs[index] = blob;
     return true;
   }
   bool remove(unsigned index) override {
-    if (!running) return false;
+    if (!running || static_cast<int>(index) == failRemoveAt) return false;
     blobs.erase(index);
     return true;
   }
+  bool lock() override {
+    if (!lockable) return false;
+    ++locks;
+    return true;
+  }
+  void unlock() override { ++unlocks; }
 };
 // Lets a test look into the store the keychain owns.
 struct SharedBlobs : BlobStore {
@@ -42,6 +52,8 @@ struct SharedBlobs : BlobStore {
   Keychain::Status read(unsigned i, std::string& b) override { return inner_->read(i, b); }
   bool write(unsigned i, const std::string& b) override { return inner_->write(i, b); }
   bool remove(unsigned i) override { return inner_->remove(i); }
+  bool lock() override { return inner_->lock(); }
+  void unlock() override { inner_->unlock(); }
   MemoryBlobs* inner_;
 };
 std::unique_ptr<Keychain> chainOver(MemoryBlobs& store) { return otomancer::makeChunkedKeychain(std::make_unique<SharedBlobs>(&store)); }
@@ -76,7 +88,7 @@ static void testAShorterSecretLeavesNoBlobOfTheLongerOne() {
   auto chain = chainOver(store);
   CHECK(chain->store(kKeys));
   CHECK(chain->store("{\"keys\":{}}"));
-  CHECK(store.blobs.size() == 1);
+  CHECK(store.blobs.size() == 2);  // the head and one piece: nothing of the longer one
   std::string back;
   CHECK(chain->lookup(back) == Keychain::Status::Found && back == "{\"keys\":{}}");
 }
@@ -92,17 +104,53 @@ static void testClearingRemovesEveryBlob() {
   CHECK(chain->clear());  // nothing left is fine
 }
 
-static void testAStoreThatGivesOutHalfwayNeverGivesBackKeysMadeOfTwoSaves() {
+// A save that fails at any point leaves the keys that were there readable, and one that works leaves the new ones: never a mixture,
+// never nothing (the old pieces are not overwritten under the old head).
+static void testASaveThatFailsAnywhereLeavesThePreviousKeysReadable() {
+  const std::string older = "{\"keys\":{\"openai\":\"" + std::string(100, 'a') + "\"}}";
+  const std::string newer = "{\"keys\":{\"openai\":\"" + std::string(130, 'b') + "\"}}";
+  for (int works = 0; works < 14; ++works) {
+    MemoryBlobs store;
+    auto chain = chainOver(store);
+    CHECK(chain->store(older));
+    store.writesLeft = works;
+    const bool saved = chain->store(newer);
+    store.writesLeft = -1;
+    std::string back;
+    CHECK(chain->lookup(back) == Keychain::Status::Found);
+    CHECK(back == (saved ? newer : older));
+    // and the next save, when the store works again, goes through over whatever the failure left
+    CHECK(chain->store(newer));
+    CHECK(chain->lookup(back) == Keychain::Status::Found && back == newer);
+  }
+}
+
+static void testForgettingGoesOnPastAFailureAndSaysItFailed() {
   MemoryBlobs store;
   auto chain = chainOver(store);
-  const std::string older = "{\"keys\":{\"openai\":\"" + std::string(100, 'a') + "\"}}";
-  const std::string newer = "{\"keys\":{\"openai\":\"" + std::string(100, 'b') + "\"}}";
-  CHECK(chain->store(older));
-  store.failWriteAt = 2;
-  CHECK(!chain->store(newer));
+  CHECK(chain->store(kKeys));
+  const size_t before = store.blobs.size();
+  CHECK(before > 2);
+  store.failRemoveAt = static_cast<int>(store.blobs.begin()->first);  // the head... or the first piece, whichever is first in the store
+  CHECK(!chain->clear());  // a failure is reported
+  CHECK(store.blobs.size() == 1);  // and everything else was removed: only the blob that would not go is left
+  store.failRemoveAt = -1;
+  CHECK(chain->clear());
+  CHECK(store.blobs.empty());
+}
+
+static void testOneSaveOrReadAtATimeAndAStoreThatCannotBeLockedIsNotUsed() {
+  MemoryBlobs store;
+  auto chain = chainOver(store);
   std::string back;
-  const auto status = chain->lookup(back);
-  CHECK(status != Keychain::Status::Found || back == older || back == newer);  // never a mixture
+  CHECK(chain->store(kKeys) && chain->lookup(back) == Keychain::Status::Found && chain->clear());
+  CHECK(store.locks == 3 && store.unlocks == 3);  // each taken once and given back
+  store.lockable = false;
+  CHECK(!chain->store(kKeys));
+  CHECK(chain->lookup(back) == Keychain::Status::Unavailable);
+  CHECK(!chain->clear());
+  CHECK(store.blobs.empty());  // nothing was touched
+  CHECK(store.locks == 3 && store.unlocks == 3);
 }
 
 static void testABlobTheStoreCannotTakeIsNotClaimedStored() {
@@ -117,7 +165,9 @@ int main() {
   testNothingStoredIsMissingAndAServiceThatIsNotThereIsUnavailable();
   testAShorterSecretLeavesNoBlobOfTheLongerOne();
   testClearingRemovesEveryBlob();
-  testAStoreThatGivesOutHalfwayNeverGivesBackKeysMadeOfTwoSaves();
+  testASaveThatFailsAnywhereLeavesThePreviousKeysReadable();
+  testForgettingGoesOnPastAFailureAndSaysItFailed();
+  testOneSaveOrReadAtATimeAndAStoreThatCannotBeLockedIsNotUsed();
   testABlobTheStoreCannotTakeIsNotClaimedStored();
   if (g_failures != 0) {
     std::fprintf(stderr, "%d check(s) failed\n", g_failures);

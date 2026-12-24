@@ -9,6 +9,12 @@
 
 #include "choc/text/choc_JSON.h"
 
+#if defined(_WIN32)
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
 namespace otomancer {
 
 namespace fs = std::filesystem;
@@ -151,6 +157,12 @@ UiBridge::UiBridge(Instrument& instrument, Hooks hooks) : instrument_(instrument
   seenSettings_ = settings_->revision();
 }
 
+#if defined(_WIN32)
+namespace {
+void moduleMarker() {}  // an address inside this module, for GetModuleHandleExW
+}  // namespace
+#endif
+
 UiBridge::~UiBridge() {
   settings_->detach(&instrument_);
   if (!keyJobs_) return;
@@ -162,8 +174,17 @@ UiBridge::~UiBridge() {
   }
   keyJobs_->wake.notify_all();
   // A worker waiting on the keychain (a locked keyring waiting for a password) is not waited for: it ends by itself, holding the state alive.
-  if (idle) keyJobs_->worker.join();
-  else keyJobs_->worker.detach();
+  if (idle) {
+    keyJobs_->worker.join();
+  } else {
+#if defined(_WIN32)
+    // The worker may stay blocked in a Credential Manager call (or wait for the keys' mutex) after the host has unloaded the Plugin, and
+    // would then run unmapped code: the module stays loaded until the process ends, as the window's does (webview2_window.cpp).
+    HMODULE ignored = nullptr;
+    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, reinterpret_cast<LPCWSTR>(&moduleMarker), &ignored);
+#endif
+    keyJobs_->worker.detach();
+  }
 }
 
 // The settings file as the page reads and writes it (web/src/engine/pluginSettings.ts): `get`, answered by `settingsResult` with the

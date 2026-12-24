@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
+#include <cwchar>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -129,16 +130,32 @@ class LibsecretKeychain : public Keychain {
 // They are kept for this machine (CRED_PERSIST_LOCAL_MACHINE): found again after a restart, and not roamed with the profile.
 class CredentialBlobs : public BlobStore {
  public:
-  CredentialBlobs() {
+  // The credentials' name: "Otomancer/keys", or OTOMANCER_KEYCHAIN_NAME where that is set. A name that is set and cannot be used (empty,
+  // or too long) is no name at all: null, never the real one (a test that set it must not reach the player's own keys).
+  static std::unique_ptr<CredentialBlobs> open() {
     std::wstring value(256, L'\0');
+    SetLastError(0);
     const DWORD n = GetEnvironmentVariableW(L"OTOMANCER_KEYCHAIN_NAME", value.data(), static_cast<DWORD>(value.size()));
-    if (n > 0 && n < value.size()) {
+    std::wstring name = L"Otomancer/keys";
+    if (n == 0 && GetLastError() != ERROR_ENVVAR_NOT_FOUND) return nullptr;  // set, and empty
+    if (n >= value.size()) return nullptr;                                      // set, and too long
+    if (n > 0) {
       value.resize(n);
-      name_ = value;
-    } else {
-      name_ = L"Otomancer/keys";
+      name = value;
     }
+    auto blobs = std::unique_ptr<CredentialBlobs>(new CredentialBlobs(name));
+    if (!blobs->mutex_) return nullptr;
+    return blobs;
   }
+  ~CredentialBlobs() override {
+    if (mutex_) CloseHandle(mutex_);
+  }
+  // One save, read or forgetting at a time on the machine's session, whichever instance or DAW makes it.
+  bool lock() override {
+    const DWORD r = WaitForSingleObject(mutex_, 10000);
+    return r == WAIT_OBJECT_0 || r == WAIT_ABANDONED;  // abandoned: its owner died; the checksum covers what it left
+  }
+  void unlock() override { ReleaseMutex(mutex_); }
   size_t maxBlob() const override { return CRED_MAX_CREDENTIAL_BLOB_SIZE; }
   Keychain::Status read(unsigned index, std::string& blob) override {
     PCREDENTIALW found = nullptr;
@@ -161,8 +178,17 @@ class CredentialBlobs : public BlobStore {
   bool remove(unsigned index) override { return CredDeleteW(target(index).c_str(), CRED_TYPE_GENERIC, 0) || GetLastError() == ERROR_NOT_FOUND; }
 
  private:
+  explicit CredentialBlobs(std::wstring name) : name_(std::move(name)) {
+    // A mutex named after the credentials' name (a hash: a name has slashes, which a mutex's has not).
+    uint64_t h = 1469598103934665603ull;
+    for (wchar_t c : name_) h = (h ^ static_cast<uint64_t>(c)) * 1099511628211ull;
+    wchar_t mutexName[64];
+    swprintf(mutexName, 64, L"Local\\OtomancerKeys-%016llx", static_cast<unsigned long long>(h));
+    mutex_ = CreateMutexW(nullptr, FALSE, mutexName);
+  }
   std::wstring target(unsigned index) const { return name_ + L"/" + std::to_wstring(index); }
   std::wstring name_;
+  HANDLE mutex_ = nullptr;
 };
 #endif
 
@@ -179,21 +205,76 @@ class ChunkedKeychain : public Keychain {
  public:
   explicit ChunkedKeychain(std::unique_ptr<BlobStore> store) : store_(std::move(store)) {}
   Status lookup(std::string& secret) override {
-    for (int attempt = 0; attempt < 3; ++attempt) {  // a save by another process in the middle of the read: look again
-      std::string first;
-      const Status head = store_->read(0, first);
-      if (head != Status::Found) return head;
-      const size_t eol = first.find('\n');
-      const size_t space = first.find(' ');
-      if (eol == std::string::npos || space == std::string::npos || space > eol) return Status::Missing;  // not ours
-      const long count = std::strtol(first.substr(0, space).c_str(), nullptr, 10);
-      const std::string sum = first.substr(space + 1, eol - space - 1);
-      if (count < 1 || count > kMostBlobs) return Status::Missing;
-      std::string joined = first.substr(eol + 1);
+    Held held(*store_);
+    if (!held.ok) return Status::Unavailable;
+    return lookupLocked(secret);
+  }
+  bool store(const std::string& secret) override {
+    Held held(*store_);
+    if (!held.ok) return false;
+    const size_t room = store_->maxBlob();
+    const size_t count = (secret.size() + room - 1) / room;
+    if (room == 0 || count > static_cast<size_t>(kMostBlobs)) return false;
+    // The generation the head does not name: the pieces of the secret that is kept now are not touched.
+    long current = -1;
+    std::string head;
+    if (store_->read(0, head) == Status::Found) current = std::strtol(head.c_str(), nullptr, 10);
+    const unsigned generation = current == 0 ? 1 : 0;
+    removePieces(generation);  // what an earlier failed save left there
+    for (size_t i = 0; i < count; ++i)
+      if (!store_->write(pieceIndex(generation, i), secret.substr(i * room, room))) {
+        removePieces(generation);
+        return false;
+      }
+    char text[64];
+    std::snprintf(text, sizeof text, "%u %zu %s\n", generation, count, checksumOf(secret).c_str());
+    if (!store_->write(0, text)) {  // the head names the new secret; until it is written, the old one is the secret
+      removePieces(generation);
+      return false;
+    }
+    removePieces(generation == 0 ? 1 : 0);  // the old generation, now unnamed
+    return true;
+  }
+  bool clear() override {
+    Held held(*store_);
+    if (!held.ok) return false;
+    bool ok = store_->remove(0);  // the head first: what is left then reads as nothing
+    ok = removePieces(0) && ok;
+    ok = removePieces(1) && ok;
+    return ok;
+  }
+
+ private:
+  struct Held {
+    explicit Held(BlobStore& s) : store(s), ok(s.lock()) {}
+    ~Held() {
+      if (ok) store.unlock();
+    }
+    BlobStore& store;
+    bool ok;
+  };
+  static constexpr long kMostBlobs = 64;
+  static unsigned pieceIndex(unsigned generation, size_t i) { return 1 + generation * 100 + static_cast<unsigned>(i); }
+  // Every piece of a generation, going on past one that will not go; true when all are gone.
+  bool removePieces(unsigned generation) {
+    bool ok = true;
+    for (long i = 0; i < kMostBlobs; ++i) ok = store_->remove(pieceIndex(generation, static_cast<size_t>(i))) && ok;
+    return ok;
+  }
+  Status lookupLocked(std::string& secret) {
+    for (int attempt = 0; attempt < 3; ++attempt) {  // a save by a process that does not lock, in the middle of the read: look again
+      std::string head;
+      const Status status = store_->read(0, head);
+      if (status != Status::Found) return status;
+      unsigned generation = 0;
+      unsigned long long count = 0;
+      char sum[17] = {};
+      if (std::sscanf(head.c_str(), "%u %llu %16s", &generation, &count, sum) != 3 || generation > 1 || count > static_cast<unsigned long long>(kMostBlobs)) return Status::Missing;  // not ours
+      std::string joined;
       bool whole = true;
-      for (long i = 1; i < count && whole; ++i) {
+      for (unsigned long long i = 0; i < count && whole; ++i) {
         std::string piece;
-        const Status s = store_->read(static_cast<unsigned>(i), piece);
+        const Status s = store_->read(pieceIndex(generation, static_cast<size_t>(i)), piece);
         if (s == Status::Unavailable) return s;
         whole = s == Status::Found;
         joined += piece;
@@ -205,39 +286,6 @@ class ChunkedKeychain : public Keychain {
     }
     return Status::Unavailable;
   }
-  bool store(const std::string& secret) override {
-    constexpr size_t kHeader = 2 + 1 + 16 + 1;  // "<count> <16 hex digits>\n"
-    if (store_->maxBlob() <= kHeader + 4) return false;
-    const size_t room = store_->maxBlob() - kHeader;  // the same room in every blob: simpler, and never too long
-    const size_t count = secret.empty() ? 1 : (secret.size() + room - 1) / room;
-    if (count > static_cast<size_t>(kMostBlobs)) return false;
-    char head[32];
-    std::snprintf(head, sizeof head, "%zu %s\n", count, checksumOf(secret).c_str());
-    for (size_t i = count; i-- > 1;)  // the rest first, the head last
-      if (!store_->write(static_cast<unsigned>(i), secret.substr(i * room, room))) return false;
-    if (!store_->write(0, head + secret.substr(0, room))) return false;
-    removeFrom(static_cast<unsigned>(count));  // what a longer secret left
-    return true;
-  }
-  bool clear() override {
-    bool ok = store_->remove(0);  // the head first: what is left then reads as nothing
-    for (unsigned i = 1; i < static_cast<unsigned>(kMostBlobs); ++i) {
-      std::string probe;
-      if (store_->read(i, probe) != Status::Found) break;
-      ok = store_->remove(i) && ok;
-    }
-    return ok;
-  }
-
- private:
-  void removeFrom(unsigned first) {
-    for (unsigned i = first; i < static_cast<unsigned>(kMostBlobs); ++i) {
-      std::string probe;
-      if (store_->read(i, probe) != Status::Found) break;
-      store_->remove(i);
-    }
-  }
-  static constexpr long kMostBlobs = 64;
   std::unique_ptr<BlobStore> store_;
 };
 
@@ -251,7 +299,8 @@ std::unique_ptr<Keychain> openOsKeychain() {
 #if defined(__linux__)
   return LibsecretKeychain::open();
 #elif defined(_WIN32)
-  return makeChunkedKeychain(std::make_unique<CredentialBlobs>());
+  auto blobs = CredentialBlobs::open();
+  return blobs ? makeChunkedKeychain(std::move(blobs)) : nullptr;
 #else
   return nullptr;  // the macOS Keychain comes with its window
 #endif

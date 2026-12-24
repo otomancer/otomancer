@@ -110,7 +110,11 @@ bool isJson(std::string_view text, Shape shape) {
 void renameReplacing(const fs::path& from, const fs::path& to, std::error_code& error) {
   fs::rename(from, to, error);
 #if defined(_WIN32)
-  for (int attempt = 0; error && attempt < 25; ++attempt) {
+  // Only a file in use is waited for (access denied, sharing or lock violation); a missing folder or a full disk is given at once.
+  auto inUse = [](const std::error_code& e) {
+    return e.category() == std::system_category() && (e.value() == ERROR_ACCESS_DENIED || e.value() == ERROR_SHARING_VIOLATION || e.value() == ERROR_LOCK_VIOLATION);
+  };
+  for (int attempt = 0; error && inUse(error) && attempt < 25; ++attempt) {
     Sleep(10);
     fs::rename(from, to, error);
   }
@@ -269,11 +273,14 @@ LibraryFolder::~LibraryFolder() {
 }
 
 
-void LibraryFolder::settled([[maybe_unused]] const fs::path& file) {
-  if (!looks_) return;
-  Looks::File f;
-  if (statFile(file, f.time, f.size)) looks_->known[file.string()] = f;
-  else looks_->known.erase(file.string());
+// `written` is what this holder wrote, looked at before it was renamed into place (a rename keeps size and time): looking at `file`
+// afterwards could record another instance's write, made in between, as this one's and never tell of it.
+void LibraryFolder::settled(const fs::path& file, int64_t time, uint64_t size) {
+  if (looks_) looks_->known[file.string()] = Looks::File{time, size};
+}
+
+void LibraryFolder::forgotten(const fs::path& file) {
+  if (looks_) looks_->known.erase(file.string());
 }
 
 void LibraryFolder::expect([[maybe_unused]] const fs::path& file) {
@@ -365,10 +372,13 @@ bool LibraryFolder::writeFile(const fs::path& file, std::string_view json) {
     if (!out.flush()) error = std::make_error_code(std::errc::io_error);
   }
   if (!error) {
+    Looks::File written;
+    const bool looked = statFile(aside, written.time, written.size);
     expect(file);
     renameReplacing(aside, file, error);
     if (error) unexpect(file);
-    else settled(file);
+    else if (looked) settled(file, written.time, written.size);
+    else forgotten(file);  // not looked at: the next look finds it and tells of it, as of another's
   }
   if (error) fs::remove(aside, error);
   return !error;
@@ -412,7 +422,7 @@ bool LibraryFolder::remove(std::string_view store, std::string_view id) {
   if (existed) expect(file);
   fs::remove(file, error);
   if (error && existed) unexpect(file);
-  settled(file);
+  forgotten(file);
   return !error;
 }
 
@@ -427,7 +437,7 @@ bool LibraryFolder::clear(std::string_view store) {
     expect(file);
     std::error_code removed;
     if (!fs::remove(file, removed) || removed) unexpect(file);  // it was not there, or could not go: no notification comes
-    settled(file);
+    forgotten(file);
     if (removed) ok = false;
   }
   return ok && !error;

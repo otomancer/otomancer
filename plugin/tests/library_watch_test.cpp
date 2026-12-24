@@ -7,10 +7,14 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <string>
 #include <thread>
 
 #if defined(_WIN32)
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
 #include <process.h>
 #define getpid _getpid
 #else
@@ -96,7 +100,38 @@ static void testAFileCopiedInByHandAndATemporaryFile(Watching how, const char* n
   CHECK(a.getAll("entries").items.size() == 1);
 }
 
+#if defined(_WIN32)
+// A file another instance is reading (opened as an ifstream does, without the right to be deleted) refuses the rename over it for a
+// moment: that is waited out. An error that waiting does not mend (the source is not there) is given at once.
+static void testARenameWaitsOutAFileInUseAndGivesAnyOtherErrorAtOnce() {
+  const fs::path dir = freshRoot("rename");
+  fs::create_directories(dir);
+  { std::ofstream(dir / "target.json") << "old"; }
+  { std::ofstream(dir / "aside.tmp") << "new, longer"; }
+  HANDLE reading = CreateFileW((dir / "target.json").c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+  CHECK(reading != INVALID_HANDLE_VALUE);
+  std::thread closer([&] {
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    CloseHandle(reading);
+  });
+  std::error_code error;
+  otomancer::renameReplacing(dir / "aside.tmp", dir / "target.json", error);
+  closer.join();
+  CHECK(!error);
+  std::ifstream in(dir / "target.json");
+  std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  CHECK(text == "new, longer");
+  const auto start = std::chrono::steady_clock::now();
+  otomancer::renameReplacing(dir / "missing.tmp", dir / "target.json", error);
+  CHECK(error);
+  CHECK(std::chrono::steady_clock::now() - start < std::chrono::milliseconds(150));
+}
+#endif
+
 int main() {
+#if defined(_WIN32)
+  testARenameWaitsOutAFileInUseAndGivesAnyOtherErrorAtOnce();
+#endif
   testAnotherInstancesSaveAndRemoveReach(Watching::Snapshots, "snap1");
   testGenerationRecordsFavouritesAndClearingReach(Watching::Snapshots, "snap2");
   testAFileCopiedInByHandAndATemporaryFile(Watching::Snapshots, "snap3");

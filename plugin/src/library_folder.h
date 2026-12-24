@@ -2,6 +2,7 @@
 // record) in a per-user folder, plain files that every instance, and every Plugin host, reads and writes. No window, no pipes:
 // the UI bridge carries the page's requests here.
 #pragma once
+#include <cstdint>
 #include <filesystem>
 #include <string>
 #include <string_view>
@@ -68,7 +69,8 @@ class LibraryFolder {
   bool writeFile(const std::filesystem::path& file, std::string_view json);
   void expect(const std::filesystem::path& file);    // this holder is about to change `file`: its notification is not another's
   void unexpect(const std::filesystem::path& file);  // ... and the change did not happen
-  void settled(const std::filesystem::path& file);   // ... and it did: where files are looked at, what this holder left is the new known state
+  void settled(const std::filesystem::path& file, int64_t time, uint64_t size);  // ... and it did: where files are looked at, the known state
+  void forgotten(const std::filesystem::path& file);                              // ... a file this holder removed
   std::filesystem::path root_;
   struct Watch;
   Watch* watch_ = nullptr;  // inotify (Linux, Native)

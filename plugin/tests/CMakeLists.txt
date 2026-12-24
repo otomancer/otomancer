@@ -117,10 +117,14 @@ add_test(NAME plugin_library_watch_test COMMAND plugin_library_watch_test)
 
 # No test reaches the player's own keychain (libsecret, Credential Manager), whatever it opens: every test not already so set runs with
 # OTOMANCER_KEYCHAIN=off. plugin_key_vault_test's real Credential Manager part sets its own, under a name of its own, and deletes it.
-get_property(OTOMANCER_ALL_TESTS DIRECTORY PROPERTY TESTS)
-foreach(t ${OTOMANCER_ALL_TESTS})
-  get_test_property(${t} ENVIRONMENT t_env)
-  if(NOT t_env MATCHES "OTOMANCER_KEYCHAIN=")
-    set_property(TEST ${t} APPEND PROPERTY ENVIRONMENT "OTOMANCER_KEYCHAIN=off")
-  endif()
-endforeach()
+# Deferred to the end of this directory, so that a test declared after this point is covered too.
+function(otomancer_keychain_off_for_all_tests)
+  get_property(all_tests DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY TESTS)
+  foreach(t ${all_tests})
+    get_test_property(${t} ENVIRONMENT t_env)
+    if(NOT t_env MATCHES "OTOMANCER_KEYCHAIN=")
+      set_property(TEST ${t} APPEND PROPERTY ENVIRONMENT "OTOMANCER_KEYCHAIN=off")
+    endif()
+  endforeach()
+endfunction()
+cmake_language(DEFER DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} CALL otomancer_keychain_off_for_all_tests)

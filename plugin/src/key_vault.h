@@ -29,9 +29,14 @@ class BlobStore {
   virtual Keychain::Status read(unsigned index, std::string& blob) = 0;
   virtual bool write(unsigned index, const std::string& blob) = 0;
   virtual bool remove(unsigned index) = 0;  // true when it is gone (also when it was never there)
+  // Held for the whole of a save, a read or a forgetting, so that two instances or two DAWs never interleave them. false: it could not
+  // be taken, and nothing is then done. Every `lock` that returns true is followed by one `unlock`.
+  virtual bool lock() { return true; }
+  virtual void unlock() {}
 };
-// The secret is cut into blobs 1..n-1 and blob 0, written last, holds the count and a checksum of the whole: a secret torn by a failed
-// save or by another process saving at the same time is therefore found as unavailable, never as keys made of two saves.
+// The secret is cut into blobs of a generation (one of two ranges of numbers); blob 0, the head, names the generation, the count and a
+// checksum of the whole, and is written last, after which the other generation's blobs are removed. A save that fails at any point
+// therefore leaves the previous secret, which the head still names, readable; and a read finds a secret whole or not at all.
 std::unique_ptr<Keychain> makeChunkedKeychain(std::unique_ptr<BlobStore> store);
 
 // The OS keychain: libsecret on Linux (found with dlopen, so it is no build or load dependency), Credential Manager on Windows, nothing
