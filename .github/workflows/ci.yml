@@ -167,6 +167,15 @@ jobs:
         run: pnpm build:plugin
       - name: Plugin tests, parity render, clap-validator, pluginval
         run: pnpm test:plugin
+        env:
+          # Windows: where the Reference image test of the real WebView2 writes what it saw (evidence.json, screenshots).
+          OTOMANCER_EVIDENCE_DIR: ${{ github.workspace }}/webview2-image-evidence
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.name == 'Windows'
+        with:
+          name: webview2-image-evidence
+          path: webview2-image-evidence/*
+          if-no-files-found: warn
       - name: Pack the archive (the .clap, the .vst3 and the install instructions)
         run: |
           version=""
