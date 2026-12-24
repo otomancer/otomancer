@@ -84,6 +84,8 @@ const logged = [];
 ws.onmessage = (m) => {
   const msg = JSON.parse(m.data);
   if (msg.method === 'Log.entryAdded') logged.push(`${msg.params.entry.level}: ${msg.params.entry.text} ${msg.params.entry.url ?? ''}`);
+  if (msg.method === 'Network.loadingFailed') logged.push(`network failure: ${msg.params.errorText} blocked=${msg.params.blockedReason ?? ''} cors=${JSON.stringify(msg.params.corsErrorStatus ?? '')}`);
+  if (msg.method === 'Network.requestWillBeSent' && msg.params.request.url.startsWith('http://127.0.0.1')) logged.push(`request ${msg.params.request.method} ${msg.params.request.url} ${JSON.stringify(msg.params.request.headers)}`);
   if (msg.method === 'Runtime.consoleAPICalled') logged.push(`console.${msg.params.type}: ${msg.params.args.map((a) => a.value ?? a.description).join(' ')}`);
   if (msg.id && waiting.has(msg.id)) {
     const { resolve, reject } = waiting.get(msg.id);
@@ -139,7 +141,8 @@ function jpegFacts(buf) {
     if (marker === 0xda) break;
     const len = buf.readUInt16BE(i + 2);
     if ((marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker))) (f.height = buf.readUInt16BE(i + 5)), (f.width = buf.readUInt16BE(i + 7));
-    if ((marker >= 0xe1 && marker <= 0xef) || marker === 0xfe) f.metadata.push(marker.toString(16));
+    if (marker === 0xe2 && buf.subarray(i + 4, i + 16).toString('latin1') === 'ICC_PROFILE\0') f.icc = true; // a colour profile, not personal data
+    else if ((marker >= 0xe1 && marker <= 0xef) || marker === 0xfe) f.metadata.push(marker.toString(16));
     i += 2 + len;
   }
   return f;
@@ -152,6 +155,7 @@ try {
   // ---- the page is up, in Generate mode ----
   await send('Log.enable');
   await send('Runtime.enable');
+  await send('Network.enable');
   const up = await until('app', () => present('view-generate'), 150000);
   note(up ? 'pass' : 'fail', 'the Plugin page runs in the real WebView2');
   if (!up) finish(1);
@@ -198,7 +202,7 @@ try {
   await click('generate');
   const made = await until('generation', () => posts.length > 0 && filesUnder(join(library, 'generations')).length > 0 && filesUnder(join(library, 'entries')).length >= posts.length, 45000);
   if (!made) {
-    note('info', 'the page after a Generation that gave nothing', { turn: await page(`Array.from(document.querySelectorAll('[data-testid="turn"]')).map((t) => t.innerText).join('|').slice(0, 1500)`), nokey: await present('composer-nokey'), seen, logged: logged.slice(-15) });
+    note('info', 'the page after a Generation that gave nothing', { turn: await page(`Array.from(document.querySelectorAll('[data-testid="turn"]')).map((t) => t.innerText).join('|').slice(0, 1500)`), nokey: await present('composer-nokey'), seen, logged: logged.slice(-25) });
     await shot('generation-failed');
   }
   note(made ? 'pass' : 'fail', 'an image alone gives Variations: Library entries and a Generation record', { posts: posts.length, entries: filesUnder(join(library, 'entries')).length });
