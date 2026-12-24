@@ -225,6 +225,8 @@ int main() {
   _putenv_s("APPDATA", appdata.string().c_str());  // never the developer's own
   const std::string credentialName = "OtomancerImageTest/" + std::to_string(GetCurrentProcessId()) + "/keys";
   _putenv_s("OTOMANCER_KEYCHAIN_NAME", credentialName.c_str());  // never the player's own credentials
+  _putenv_s("OTOMANCER_KEYCHAIN", "");                           // ctest sets "off" for every test; this one uses the real Credential Manager under its own name
+  SetEnvironmentVariableW(L"OTOMANCER_KEYCHAIN", nullptr);
   _putenv_s("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", ("--remote-debugging-port=" + std::to_string(kDebugPort) + " --remote-allow-origins=*").c_str());
 
   const std::string version = webview2RuntimeVersion();
