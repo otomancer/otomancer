@@ -20,7 +20,10 @@
 #include <cerrno>
 #endif
 #if defined(_WIN32)
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
 #include <process.h>
+#include <windows.h>
 #else
 #include <fcntl.h>
 #include <unistd.h>
@@ -30,10 +33,27 @@ namespace otomancer {
 
 namespace fs = std::filesystem;
 
+#if defined(_WIN32)
+namespace {
+// A variable of the process as a path, read as UTF-16: a user name with letters outside the ANSI code page is a path the narrow getenv cannot hold.
+fs::path wideEnvironmentPath(const wchar_t* name) {
+  std::wstring value(512, L'\0');
+  DWORD n = GetEnvironmentVariableW(name, value.data(), static_cast<DWORD>(value.size()));
+  if (n >= value.size()) {
+    value.resize(n);
+    n = GetEnvironmentVariableW(name, value.data(), static_cast<DWORD>(value.size()));
+  }
+  if (n == 0 || n >= value.size()) return {};
+  value.resize(n);
+  return fs::path(value);
+}
+}  // namespace
+#endif
+
 fs::path userDataFolder() {
 #if defined(_WIN32)
-  const char* appData = std::getenv("APPDATA");
-  return appData && appData[0] ? fs::path(appData) / "Otomancer" : fs::path();
+  const fs::path appData = wideEnvironmentPath(L"APPDATA");
+  return appData.empty() ? fs::path() : appData / "Otomancer";
 #elif defined(__APPLE__)
   const char* home = std::getenv("HOME");
   return home && home[0] == '/' ? fs::path(home) / "Library" / "Application Support" / "Otomancer" : fs::path();
@@ -94,7 +114,7 @@ fs::path saveExport(std::string_view name, std::string_view text) {
     if (!fs::is_directory(folder, error)) folder = home;
   } else {
 #if defined(_WIN32)
-    if (const char* profile = std::getenv("USERPROFILE")) folder = fs::path(profile) / "Downloads";
+    if (const fs::path profile = wideEnvironmentPath(L"USERPROFILE"); !profile.empty()) folder = profile / "Downloads";
 #endif
   }
   if (folder.empty()) return {};

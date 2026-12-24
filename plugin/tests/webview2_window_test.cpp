@@ -104,7 +104,7 @@ bool runUntil(std::vector<Session*> sessions, const std::function<bool()>& done,
   return done();
 }
 
-std::unique_ptr<Session> makeSession() { return std::make_unique<Session>(makeWebView2Window(webview2RuntimeInstalled)); }
+std::unique_ptr<Session> makeSession(unsigned notReadyAfterMs = 30000) { return std::make_unique<Session>(makeWebView2Window(webview2RuntimeInstalled, notReadyAfterMs)); }
 
 bool pageIsUp(const Session& s) { return s.said("\"hello\"") && s.said("\"settings\"") && s.said("\"keys\"") && s.said("\"library\""); }
 
@@ -118,9 +118,7 @@ static void testThePageStartsAsksTheInstanceForItsStateAndGetsTheAnswers() {
   // page's next question reached the instance
   CHECK(runUntil({s.get()}, [&] { return pageIsUp(*s); }, kLoadMs));
   CHECK(s->status == WindowStatus::Open);
-}
-
-static void testTheWebViewsDataIsInThePluginsOwnFolderAndTheHostsEnvironmentIsLeftAlone() {
+  // the webview's data is in the Plugin's own folder, and the host's environment is left as it was
   CHECK(fs::exists(kDataHome / "Otomancer" / "WebView2" / "EBWebView"));
   wchar_t buffer[8];
   CHECK(GetEnvironmentVariableW(L"WEBVIEW2_USER_DATA_FOLDER", buffer, 8) == 0);
@@ -181,14 +179,15 @@ static void testARuntimeThatCannotStartNeverBlocksOrCrashesTheHost() {
   fs::create_directories(empty);
   SetEnvironmentVariableW(L"WEBVIEW2_BROWSER_EXECUTABLE_FOLDER", empty.wstring().c_str());
   {
-    auto s = makeSession();
+    auto s = makeSession(1500);  // a page not up after a second and a half is not coming
     const long long start = nowMs();
-    s->open(960, 600);
+    CHECK(s->open(960, 600));
     CHECK(nowMs() - start < 5000);
-    runUntil({s.get()}, [] { return false; }, 3000);
+    CHECK(runUntil({s.get()}, [&] { return s->status == WindowStatus::Unreachable; }, 6000));  // it is judged, not waited for for ever
     CHECK(s->lines.empty());
     for (int i = 0; i < 2000; ++i) s->backend->toPage(std::string(2000, 'x'));  // nobody takes them: they are not kept for ever
     s->backend->flush();
+    CHECK(s->backend->pump(*s) == WindowStatus::Unreachable);
     const long long detach = nowMs();
     s->backend->detach();
     CHECK(nowMs() - detach < 5000);
@@ -212,7 +211,6 @@ int main() {
   }
   testWithoutARuntimeTheWindowIsRefusedAndNothingIsCreated();
   testThePageStartsAsksTheInstanceForItsStateAndGetsTheAnswers();
-  testTheWebViewsDataIsInThePluginsOwnFolderAndTheHostsEnvironmentIsLeftAlone();
   testTheWebViewFollowsTheSizeTheHostSetsAndTheSizeTheHostChangedByItself();
   testClosingAndReopeningTheWindowStartsTheSamePageAgain();
   testTwoInstancesHaveWindowsOfTheirOwn();

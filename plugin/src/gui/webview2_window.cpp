@@ -56,9 +56,36 @@ class ScopedEnvironment {
   bool active_ = false;
 };
 
+// choc never closes the WebView2 controller, and handlers whose code lives in this module stay registered with it for a while after the
+// window is gone: if the host unloaded the Plugin then, WebView2 would call into unmapped code. So once a window has been made the module
+// stays loaded until the process ends.
+void keepThisModuleLoaded() {
+  static bool done = false;
+  if (done) return;
+  HMODULE ignored = nullptr;
+  GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, reinterpret_cast<LPCWSTR>(&keepThisModuleLoaded), &ignored);
+  done = true;
+}
+
+// Keys and gestures of a browser that would take the player out of the app or drop what it holds (F5 and Ctrl+R reload the page, which
+// would lose a Prompt and a running Generation; the context menu and zoom change what the page looks like and offer a way out). The page
+// is an instrument panel: none of it is wanted.
+constexpr const char* kNoBrowserChrome = R"((function() {
+  const block = (e) => { e.preventDefault(); };
+  window.addEventListener('contextmenu', block, true);
+  window.addEventListener('wheel', (e) => { if (e.ctrlKey) block(e); }, { capture: true, passive: false });
+  window.addEventListener('keydown', (e) => {
+    const k = e.key;
+    const reload = k === 'F5' || ((e.ctrlKey || e.metaKey) && (k === 'r' || k === 'R'));
+    const zoom = (e.ctrlKey || e.metaKey) && (k === '+' || k === '-' || k === '=' || k === '0' || k === '_');
+    const other = k === 'F3' || k === 'F7' || k === 'F12' || ((e.ctrlKey || e.metaKey) && ['p', 'P', 's', 'S', 'u', 'U', 'f', 'F', 'g', 'G', 'o', 'O', 'n', 'N', 'j', 'J', 'h', 'H', 'd', 'D'].includes(k));
+    if (reload || zoom || other) block(e);
+  }, true);
+})();)";
+
 class WebView2Window final : public WindowBackend {
  public:
-  explicit WebView2Window(std::function<bool()> runtimeInstalled) : runtimeInstalled_(std::move(runtimeInstalled)) {}
+  WebView2Window(std::function<bool()> runtimeInstalled, unsigned notReadyAfterMs) : runtimeInstalled_(std::move(runtimeInstalled)), notReadyAfterMs_(notReadyAfterMs) {}
   ~WebView2Window() override { detach(); }
 
   const char* api() const override { return CLAP_WINDOW_API_WIN32; }
@@ -79,9 +106,9 @@ class WebView2Window final : public WindowBackend {
     };
     // The page never leaves the app: a link out opens in the browser (https only), and nothing else is followed, so the window can never
     // be navigated away from the page that holds the player's work.
-    options.shouldAllowRequest = [](const choc::ui::WebView::Options::Request& request) {
+    options.shouldAllowRequest = [this](const choc::ui::WebView::Options::Request& request) {
       const bool fromThePlayer = request.type == choc::ui::WebView::Options::Request::Type::newWindow || request.isMainFrame;
-      if (fromThePlayer && request.uri.rfind("https://", 0) == 0) ShellExecuteA(nullptr, "open", request.uri.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+      if (fromThePlayer && request.uri.rfind("https://", 0) == 0 && links_.size() < 4) links_.push_back(request.uri);
       return false;
     };
     // `bind` needs the webview ready (choc's WebView2 is made asynchronously), and the page has to find the binding when it starts: the
@@ -101,10 +128,13 @@ class WebView2Window final : public WindowBackend {
         if (args.size() == 1 && args[0].isBool()) typing(args[0].getBool());
         return {};
       });
+      v.addInitScript(kNoBrowserChrome);
       v.navigate({});
       ready_ = true;
     };
 
+    keepThisModuleLoaded();
+    attachedAt_ = GetTickCount64();
     const std::filesystem::path folder = userDataFolder();
     {
       ScopedEnvironment dataFolder(L"WEBVIEW2_USER_DATA_FOLDER", folder.empty() ? std::wstring() : (folder / "WebView2").wstring());
@@ -138,6 +168,7 @@ class WebView2Window final : public WindowBackend {
     ready_ = false;
     typing_ = false;
     fromPage_.clear();
+    links_.clear();
     queuedBytes_ = 0;
     out_.clear();
     outBytes_ = 0;
@@ -177,7 +208,7 @@ class WebView2Window final : public WindowBackend {
         view_->evaluateJavascript("window.otomancerReceive && window.otomancerReceive(" + choc::json::getEscapedQuotedString(line) + ");");
       out_.clear();
       outBytes_ = 0;
-    } else if (outBytes_ > kMaxLine) {  // a page that never came (no runtime that starts): nothing is kept for ever
+    } else if (outBytes_ > kMaxLine) {  // the page is not up yet and a great deal waits for it: nothing is kept for ever
       out_.clear();
       outBytes_ = 0;
       unreachable_ = true;
@@ -200,7 +231,16 @@ class WebView2Window final : public WindowBackend {
         events.resized(*now);
       }
     }
-    return unreachable_ ? WindowStatus::Unreachable : WindowStatus::Open;
+    for (const std::string& link : links_) {  // out of the webview's handler, in the main thread's own time
+      const int n = MultiByteToWideChar(CP_UTF8, 0, link.c_str(), -1, nullptr, 0);
+      std::wstring wide(static_cast<size_t>(n > 0 ? n : 1), L'\0');
+      if (n > 0 && MultiByteToWideChar(CP_UTF8, 0, link.c_str(), -1, wide.data(), n) > 0) ShellExecuteW(nullptr, L"open", wide.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    }
+    links_.clear();
+    // A page that has not started in time (a runtime that cannot start, or none that works) is not there: the channel is as good as closed.
+    // A page that comes late makes this open again.
+    const bool late = !ready_ && GetTickCount64() - attachedAt_ > notReadyAfterMs_;
+    return unreachable_ || late ? WindowStatus::Unreachable : WindowStatus::Open;
   }
 
  private:
@@ -225,6 +265,9 @@ class WebView2Window final : public WindowBackend {
   }
 
   std::function<bool()> runtimeInstalled_;
+  unsigned notReadyAfterMs_;
+  ULONGLONG attachedAt_ = 0;
+  std::vector<std::string> links_;  // https links the page asked to open, opened by `pump` (not inside the webview's own handler)
   std::unique_ptr<choc::ui::WebView> view_;
   HWND hwnd_ = nullptr;
   HWND parent_ = nullptr;
@@ -266,8 +309,8 @@ bool webview2RuntimeInstalled() {
   return !webview2RuntimeVersion().empty();
 }
 
-std::unique_ptr<WindowBackend> makeWebView2Window(std::function<bool()> runtimeInstalled) {
-  return std::make_unique<WebView2Window>(std::move(runtimeInstalled));
+std::unique_ptr<WindowBackend> makeWebView2Window(std::function<bool()> runtimeInstalled, unsigned notReadyAfterMs) {
+  return std::make_unique<WebView2Window>(std::move(runtimeInstalled), notReadyAfterMs);
 }
 
 std::unique_ptr<WindowBackend> makeWindowBackend() { return makeWebView2Window(webview2RuntimeInstalled); }

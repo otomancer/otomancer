@@ -5,12 +5,16 @@
 #if defined(_WIN32)
 #include <process.h>
 #include <stdlib.h>
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
 
 #include <filesystem>
 #include <string>
 
 #include "check.h"
 #include "key_vault.h"
+#include "library_folder.h"
 
 // Windows' window is there, but its keychain is not: the keys a player types are kept in the window until it closes, and never in a
 // plain file in the per-user folder (docs/privacy.md, Plugin; #33 brings Credential Manager).
@@ -33,6 +37,10 @@ int main() {
   CHECK(!anyFile);  // not even a temporary one
   CHECK(vault.clear());
   fs::remove_all(dir, ec);
+  // A per-user folder with letters outside the ANSI code page (a user name) is found whole, not through a narrow string.
+  const fs::path unicode = fs::temp_directory_path() / (L"otomancer_\u00dcn\u00efc\u00f6de_\u65e5\u672c_" + std::to_wstring(_getpid()));
+  SetEnvironmentVariableW(L"APPDATA", unicode.c_str());
+  CHECK(otomancer::userDataFolder() == unicode / "Otomancer");
   if (g_failures != 0) {
     std::fprintf(stderr, "%d check(s) failed\n", g_failures);
     return 1;

@@ -16,6 +16,7 @@ bool webview2RuntimeInstalled();
 
 // The backend, with the question "is a runtime installed" given by the caller (tests). Without one, `attach` fails at once and nothing
 // is created: the Plugin and its host go on.
-std::unique_ptr<WindowBackend> makeWebView2Window(std::function<bool()> runtimeInstalled);
+// A page that has not started `notReadyAfterMs` after `attach` makes `pump` say the window is unreachable (a runtime that cannot start).
+std::unique_ptr<WindowBackend> makeWebView2Window(std::function<bool()> runtimeInstalled, unsigned notReadyAfterMs = 30000);
 
 }  // namespace otomancer
