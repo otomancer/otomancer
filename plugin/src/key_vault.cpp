@@ -124,13 +124,17 @@ std::unique_ptr<Keychain> openOsKeychain() {
 #if defined(__linux__)
   return LibsecretKeychain::open();
 #else
-  return nullptr;  // the window is Linux only; the Keychain and Credential Manager come with it
+  return nullptr;  // the macOS Keychain and Windows' Credential Manager come with their windows' last tickets
 #endif
 }
 
 KeyVault::KeyVault(std::unique_ptr<Keychain> keychain, fs::path file) : keychain_(std::move(keychain)), file_(std::move(file)) {}
 
 KeyVault KeyVault::openDefault() {
+#if defined(_WIN32)
+  // No Credential Manager yet (#33): keys are never put in a plain file there. A save fails, and the window keeps the keys until it closes.
+  return KeyVault(nullptr, fs::path());
+#endif
   const fs::path folder = userDataFolder();
   return KeyVault(openOsKeychain(), folder.empty() ? fs::path() : folder / "keys.json");
 }

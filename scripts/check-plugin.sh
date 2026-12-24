@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the third-party validators on the built Plugin (Linux, macOS, Windows in Git Bash): clap-validator on the .clap and pluginval on the .vst3.
-# On Linux pluginval's editor tests open the Plugin's window (the helper process, docs/plugin-window.md) on a virtual X display: Xvfb,
+# On Windows they open it in the runner's own desktop (a WebView2 webview, which needs the WebView2 runtime). On Linux pluginval's editor tests open the Plugin's window (the helper process, docs/plugin-window.md) on a virtual X display: Xvfb,
 # or a nested Xephyr where there is a display; with neither they are skipped and the script says so.
 # clap-validator must be installed (cargo install --locked --git https://github.com/free-audio/clap-validator --rev 1ca4c22, the commit CI uses); pluginval (a
 # pinned release, checked against its SHA-256) is downloaded to build/tools the first time. pluginval does not check CLAP.
@@ -48,6 +48,8 @@ fi
 # The validators open the window: it must not read or write the developer's remembered window size.
 data_home=$(mktemp -d)
 export XDG_DATA_HOME="$data_home"
+# On Windows the per-user folder (the window's remembered size, the WebView2 data, the Library) is under %APPDATA%.
+case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) APPDATA=$(cygpath -w "$data_home"); export APPDATA ;; esac
 # ... nor ask the developer's keychain for the provider keys the window looks for when it opens (docs/privacy.md, Plugin).
 export OTOMANCER_KEYCHAIN=off
 trap 'rm -rf "$data_home"' EXIT
@@ -84,8 +86,13 @@ if [ "$(uname -s)" = Linux ]; then
   fi
   [ ${#gui_args[@]} -eq 0 ] || echo "check-plugin: no virtual display (Xvfb, or Xephyr with a display): pluginval's GUI tests are skipped"
 fi
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) gui_args=(); echo "pluginval GUI tests: the Plugin's WebView2 window on this desktop" ;;
+esac
 echo "pluginval $pluginval_version, strictness 10: $assets/Otomancer.vst3"
 pv_status=0
 pv_output=$("$tools/$pluginval_bin" --validate-in-process "${gui_args[@]}" --strictness-level 10 "$assets/Otomancer.vst3" 2>&1) || pv_status=$?
 if [ "$pv_status" -ne 0 ]; then printf '%s\n' "$pv_output" >&2; echo "check-plugin: pluginval exited with status $pv_status" >&2; exit 1; fi
+# The editor tests' own lines, so that a run that skipped them says so in the log.
+printf '%s\n' "$pv_output" | grep -i "editor" || echo "check-plugin: pluginval ran no editor test"
 printf '%s\n' "$pv_output" | tail -n 1

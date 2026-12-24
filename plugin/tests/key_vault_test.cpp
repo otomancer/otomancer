@@ -1,7 +1,46 @@
 // Where the provider keys live (docs/privacy.md, Plugin): the keychain where there is one, a private file where there is none.
-// Linux only, as the window is. Nothing here touches a real keychain: the keychain is a fake, and the one real-keychain test only
+// Linux has a keychain (libsecret); Windows has none yet (Credential Manager is #33), and until then a key is never written to a file there.
+// Nothing here touches a real keychain: the keychain is a fake, and the one real-keychain test only
 // checks that a library that is not there is reported as no keychain.
-#if !defined(__linux__)
+#if defined(_WIN32)
+#include <process.h>
+#include <stdlib.h>
+
+#include <filesystem>
+#include <string>
+
+#include "check.h"
+#include "key_vault.h"
+
+// Windows' window is there, but its keychain is not: the keys a player types are kept in the window until it closes, and never in a
+// plain file in the per-user folder (docs/privacy.md, Plugin; #33 brings Credential Manager).
+int main() {
+  namespace fs = std::filesystem;
+  const fs::path dir = fs::temp_directory_path() / ("otomancer_key_vault_test_" + std::to_string(_getpid()));
+  fs::remove_all(dir);
+  _putenv_s("APPDATA", dir.string().c_str());
+  _putenv_s("OTOMANCER_KEYCHAIN", "off");
+  otomancer::KeyVault vault = otomancer::KeyVault::openDefault();
+  const otomancer::KeyVault::Reading before = vault.read();
+  CHECK(before.ok && before.text.empty());  // nothing saved, and nothing wrong
+  const otomancer::KeyVault::Reading saved = vault.write("{\"keys\":{\"openai\":\"sk-1\"}}");
+  CHECK(!saved.ok);  // not saved: the window says so
+  CHECK(saved.where == otomancer::KeyVault::Where::None);
+  bool anyFile = false;
+  std::error_code ec;
+  if (fs::exists(dir, ec))
+    for (const auto& entry : fs::recursive_directory_iterator(dir, ec)) anyFile = anyFile || entry.is_regular_file();
+  CHECK(!anyFile);  // not even a temporary one
+  CHECK(vault.clear());
+  fs::remove_all(dir, ec);
+  if (g_failures != 0) {
+    std::fprintf(stderr, "%d check(s) failed\n", g_failures);
+    return 1;
+  }
+  std::puts("ok");
+  return 0;
+}
+#elif !defined(__linux__)
 
 int main() { return 0; }
 #else
