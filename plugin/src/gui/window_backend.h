@@ -25,6 +25,14 @@ class WindowEvents {
   virtual void resized(WindowSize size) = 0;
 };
 
+// What a pump found.
+enum class WindowStatus {
+  Open,         // the window is there, and the channel to it works (or broke during this very pump: the next one finds out)
+  Unreachable,  // the channel is closed (it broke, or it grew past its limit) but the window may still be there: nothing can be sent or
+                // read; the instance is not told yet, as closing a window that is still there means waiting for it
+  Gone,         // the window ended on its own (its helper died): the instance is told at once
+};
+
 // One per instance's window, on the main thread only. Created idle; `attach` opens the window under the host's parent.
 class WindowBackend {
  public:
@@ -39,11 +47,13 @@ class WindowBackend {
   virtual bool show() = 0;
   virtual bool hide() = 0;
   virtual bool setSize(WindowSize size) = 0;
-  // One line for the page.
+  // One line for the page, kept until `flush`.
   virtual void toPage(std::string_view line) = 0;
-  // Every tick, and once more before `detach` (a size reported since the last tick). Delivers what the page said to `events`.
-  // False when the window is gone on its own (its helper died, its channel broke): the shared part then lets the instance know.
-  virtual bool pump(WindowEvents& events) = 0;
+  // Once per tick, after the lines of that tick: sends what is kept, and judges what the window has not taken yet.
+  virtual void flush() = 0;
+  // Every tick, and once more before `detach` (a size reported since the last tick). Delivers what the page said to `events`, even if the
+  // window has gone since: its last words are not lost.
+  virtual WindowStatus pump(WindowEvents& events) = 0;
 };
 
 // The platform's backend, or nullptr where the platform has no window yet (macOS and Windows until their windows exist).

@@ -97,19 +97,22 @@ class HelperProcessWindow final : public WindowBackend {
     if (socket_ < 0) return;
     out_.append(line);
     out_ += '\n';
+  }
+
+  void flush() override {
     writeOut();
     if (out_.size() > kMaxLine) closeSocket();  // a helper that stopped reading
   }
 
-  bool pump(WindowEvents& events) override {
-    if (socket_ < 0) return false;
+  WindowStatus pump(WindowEvents& events) override {
+    if (socket_ < 0) return WindowStatus::Unreachable;
+    readLines(events);  // first: what the helper wrote before it died is still its last word
     if (child_ > 0 && waitpid(child_, nullptr, WNOHANG) == child_) {  // the helper died
       child_ = -1;
       closeSocket();
-      return false;
+      return WindowStatus::Gone;
     }
-    readLines(events);
-    return socket_ >= 0;
+    return WindowStatus::Open;
   }
 
  private:

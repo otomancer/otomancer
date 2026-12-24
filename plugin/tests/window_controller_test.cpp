@@ -30,7 +30,10 @@ namespace {
 struct Script {
   std::vector<std::string> pageSays;     // lines the page will write, delivered by the next pump
   std::vector<std::string> toPage;       // every line the controller sent the page
-  bool alive = true;                     // false: the next pump reports the window gone
+  WindowStatus status = WindowStatus::Open;  // what the next pumps report
+  const int* closedCalls = nullptr;      // how many times the instance was told the window is gone (UiBridge::closed)
+  std::vector<int> closedAtDetach;       // that count, each time the backend was detached: the instance must be told first
+  int flushes = 0;
   bool hostResized = false;              // the next pump reports the host's window at `hostSize`
   WindowSize hostSize{0, 0};
   WindowSize attachedAt{0, 0};
@@ -47,10 +50,13 @@ class FakeBackend : public WindowBackend {
     if (!s_.attachWorks) return false;
     ++s_.attaches;
     s_.attachedAt = size;
-    s_.alive = true;
+    s_.status = WindowStatus::Open;
     return true;
   }
-  void detach() override { ++s_.detaches; }
+  void detach() override {
+    ++s_.detaches;
+    s_.closedAtDetach.push_back(s_.closedCalls ? *s_.closedCalls : -1);
+  }
   bool show() override { return true; }
   bool hide() override { return true; }
   bool setSize(WindowSize size) override {
@@ -58,13 +64,14 @@ class FakeBackend : public WindowBackend {
     return true;
   }
   void toPage(std::string_view line) override { s_.toPage.emplace_back(line); }
-  bool pump(WindowEvents& events) override {
+  void flush() override { ++s_.flushes; }
+  WindowStatus pump(WindowEvents& events) override {
     ++s_.pumps;
     for (const std::string& line : s_.pageSays) events.fromPage(line);
     s_.pageSays.clear();
     if (s_.hostResized) events.resized(s_.hostSize);
     s_.hostResized = false;
-    return s_.alive;
+    return s_.status;
   }
 
  private:
@@ -102,9 +109,17 @@ struct Rig {
   Script script;
   FakeHost host;
   Instrument instrument;
-  UiBridge bridge{instrument, {}};
+  int closedCalls = 0;  // UiBridge::closed asks the host to flush: that is how the test sees the instance told
+  UiBridge bridge{instrument, [this] {
+                    UiBridge::Hooks hooks;
+                    hooks.requestFlush = [this] { ++closedCalls; };
+                    return hooks;
+                  }()};
   std::unique_ptr<GuiController> gui;
-  Rig() { gui = std::make_unique<GuiController>(&host.host, &bridge, std::make_unique<FakeBackend>(script)); }
+  explicit Rig(bool withBackend = true) {
+    script.closedCalls = &closedCalls;
+    gui = std::make_unique<GuiController>(&host.host, &bridge, withBackend ? std::make_unique<FakeBackend>(script) : nullptr);
+  }
   void open() {
     CHECK(gui->create("fake-api", false));
     const clap_window window{"fake-api", {}};
@@ -151,6 +166,9 @@ static void testTheWindowOpensAtTheDefaultSizeAndTheTimerRuns() {
   CHECK(r.script.attaches == 1);
   CHECK(r.script.attachedAt.width == 960 && r.script.attachedAt.height == 600);
   CHECK(r.host.registered == 1);
+  r.gui->onTimer(5);
+  CHECK(r.script.pumps == 1);  // each tick asks the backend for what the page said
+  CHECK(r.script.flushes == 1);  // and lets it send what it was handed
   r.gui->destroy();
   CHECK(r.host.unregistered == 1);
   CHECK(r.script.detaches >= 1);
@@ -180,7 +198,7 @@ static void testAWindowThatWentAwayIsLeftAloneUntilTheHostParentsAgain() {
   auto rp = std::make_unique<Rig>();
   Rig& r = *rp;
   r.open();
-  r.script.alive = false;
+  r.script.status = WindowStatus::Gone;
   r.gui->onTimer(5);
   const int pumps = r.script.pumps;
   r.gui->onTimer(5);
@@ -246,7 +264,7 @@ static void testTheWindowReopensAtTheLastSizeOnThisMachine() {
     r.gui->setSize(10, 10);
     r.gui->destroy();
     auto againp = std::make_unique<Rig>();
-    Rig& again = *againp;
+  Rig& again = *againp;
     again.gui->create("fake-api", false);
     CHECK(again.gui->width() == 800 && again.gui->height() == 480);
   }
@@ -263,9 +281,76 @@ static void testASizeTheHostChangedWithoutAskingIsKeptEvenIfReportedJustBeforeTh
     r.gui->destroy();
   }
   auto againp = std::make_unique<Rig>();
-    Rig& again = *againp;
+  Rig& again = *againp;
   again.gui->create("fake-api", false);
   CHECK(again.gui->width() == 1111 && again.gui->height() == 650);
+}
+
+static void testTheInstanceIsToldTheWindowIsGoneBeforeTheBackendIsClosed() {
+  auto rp = std::make_unique<Rig>();
+  Rig& r = *rp;
+  r.open();
+  CHECK(r.closedCalls == 0);
+  r.gui->destroy();
+  CHECK(r.closedCalls == 1);
+  CHECK(!r.script.closedAtDetach.empty() && r.script.closedAtDetach.back() == 1);  // told first: the backend may take a while to close
+  r.gui->destroy();
+  CHECK(r.closedCalls == 1);  // once
+}
+
+static void testANewParentClosesTheWindowItReplaces() {
+  auto rp = std::make_unique<Rig>();
+  Rig& r = *rp;
+  r.open();
+  const clap_window window{"fake-api", {}};
+  CHECK(r.gui->setParent(&window));
+  CHECK(r.closedCalls == 1);  // the first window ended
+  CHECK(r.script.closedAtDetach.back() == 1);  // the instance was told before the backend replaced its window
+  CHECK(r.script.attaches == 2);
+}
+
+static void testAWindowTheBackendReportsGoneIsReportedToTheInstanceOnce() {
+  auto rp = std::make_unique<Rig>();
+  Rig& r = *rp;
+  r.open();
+  r.script.status = WindowStatus::Gone;
+  r.gui->onTimer(5);
+  CHECK(r.closedCalls == 1);
+  CHECK(r.script.flushes == 0);  // nothing is sent to a window that is gone
+  r.gui->destroy();
+  CHECK(r.closedCalls == 1);
+}
+
+static void testAWindowTheBackendCannotReachIsLeftAloneUntilTheEnd() {
+  auto rp = std::make_unique<Rig>();
+  Rig& r = *rp;
+  r.open();
+  r.script.status = WindowStatus::Unreachable;  // its channel broke, but the window may still be there
+  r.script.pageSays = {R"({"t":"hello"})"};
+  const int detachesBefore = r.script.detaches;
+  r.gui->onTimer(5);
+  CHECK(r.closedCalls == 0);  // not told yet: closing means waiting for the window
+  CHECK(r.script.detaches == detachesBefore);
+  CHECK(r.script.toPage.empty() && r.script.flushes == 0);
+  r.gui->destroy();
+  CHECK(r.closedCalls == 1);
+  CHECK(r.script.closedAtDetach.back() == 1);
+}
+
+static void testWithNoBackendEveryEntryPointIsSafeAndSaysNo() {
+  auto rp = std::make_unique<Rig>(false);  // a platform whose backend could not be made (a missing webview runtime)
+  Rig& r = *rp;
+  const clap_window window{"fake-api", {}};
+  CHECK(!r.gui->isApiSupported("fake-api", false));
+  CHECK(r.gui->api() == nullptr);
+  CHECK(!r.gui->create("fake-api", false));
+  CHECK(!r.gui->setParent(&window));
+  CHECK(!r.gui->show());
+  CHECK(!r.gui->hide());
+  CHECK(r.gui->setSize(900, 600));
+  r.gui->onTimer(5);
+  r.gui->destroy();
+  CHECK(r.closedCalls == 0);
 }
 
 int main() {
@@ -277,6 +362,11 @@ int main() {
   testATickOfAnotherTimerDoesNothing();
   testAWindowThatWentAwayIsLeftAloneUntilTheHostParentsAgain();
   testAParentThatCannotBeUsedFailsAndNeedsNoWindow();
+  testTheInstanceIsToldTheWindowIsGoneBeforeTheBackendIsClosed();
+  testANewParentClosesTheWindowItReplaces();
+  testAWindowTheBackendReportsGoneIsReportedToTheInstanceOnce();
+  testAWindowTheBackendCannotReachIsLeftAloneUntilTheEnd();
+  testWithNoBackendEveryEntryPointIsSafeAndSaysNo();
   testTheWindowHasAMinimumSize();
   testTheWindowReopensAtTheLastSizeOnThisMachine();
   testASizeTheHostChangedWithoutAskingIsKeptEvenIfReportedJustBeforeTheEnd();

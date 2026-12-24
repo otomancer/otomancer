@@ -18,7 +18,7 @@ GuiController::GuiController(const clap_host* host, UiBridge* bridge, std::uniqu
 
 GuiController::~GuiController() { destroy(); }
 
-bool GuiController::isApiSupported(const char* api, bool floating) const { return !floating && api && std::strcmp(api, backend_->api()) == 0; }
+bool GuiController::isApiSupported(const char* api, bool floating) const { return backend_ && !floating && api && std::strcmp(api, backend_->api()) == 0; }
 
 bool GuiController::create(const char* api, bool floating) {
   if (!isApiSupported(api, floating)) return false;
@@ -40,7 +40,7 @@ void GuiController::destroy() {
 bool GuiController::setParent(const clap_window* window) {
   if (!window || !timers_) return false;
   closeWindow();
-  if (!backend_->attach(window, size_)) return false;
+  if (!backend_ || !backend_->attach(window, size_)) return false;
   open_ = true;
   if (timerId_ == CLAP_INVALID_ID) timers_->register_timer(host_, kTimerMs, &timerId_);
   return true;
@@ -63,11 +63,14 @@ void GuiController::adjustSize(uint32_t* w, uint32_t* h) const {
 
 void GuiController::onTimer(clap_id id) {
   if (id != timerId_ || !open_) return;
-  if (!backend_->pump(*this)) {  // the window went away on its own: it stays empty
+  const WindowStatus status = backend_->pump(*this);
+  if (status == WindowStatus::Gone) {  // the window went away on its own: it stays empty
     closeWindow();
     return;
   }
+  if (status == WindowStatus::Unreachable) return;  // dealt with at the end
   for (const std::string& line : bridge_->poll()) backend_->toPage(line);
+  backend_->flush();
 }
 
 void GuiController::fromPage(std::string_view line) { bridge_->fromUi(line); }
@@ -81,7 +84,7 @@ void GuiController::resized(WindowSize size) {
 void GuiController::closeWindow() {
   if (open_) bridge_->closed();
   open_ = false;
-  backend_->detach();
+  if (backend_) backend_->detach();
 }
 
 // --- the CLAP extensions, over the controller of the instance ---
@@ -90,15 +93,18 @@ GuiController* gui(const clap_plugin* p) { return guiOf(p); }
 
 bool isApiSupported(const clap_plugin* p, const char* api, bool floating) { return gui(p) && gui(p)->isApiSupported(api, floating); }
 bool getPreferredApi(const clap_plugin* p, const char** api, bool* floating) {
-  if (!gui(p)) return false;
+  if (!gui(p) || !gui(p)->api()) return false;
   *api = gui(p)->api();
   *floating = false;
   return true;
 }
-bool guiCreate(const clap_plugin* p, const char* api, bool floating) { return gui(p)->create(api, floating); }
-void guiDestroy(const clap_plugin* p) { gui(p)->destroy(); }
+bool guiCreate(const clap_plugin* p, const char* api, bool floating) { return gui(p) && gui(p)->create(api, floating); }
+void guiDestroy(const clap_plugin* p) {
+  if (gui(p)) gui(p)->destroy();
+}
 bool setScale(const clap_plugin*, double) { return false; }
 bool getSize(const clap_plugin* p, uint32_t* w, uint32_t* h) {
+  if (!gui(p)) return false;
   *w = gui(p)->width();
   *h = gui(p)->height();
   return true;
@@ -110,27 +116,30 @@ bool getResizeHints(const clap_plugin*, clap_gui_resize_hints_t* hints) {
   return true;
 }
 bool adjustSize(const clap_plugin* p, uint32_t* w, uint32_t* h) {
+  if (!gui(p)) return false;
   gui(p)->adjustSize(w, h);
   return true;
 }
-bool setSize(const clap_plugin* p, uint32_t w, uint32_t h) { return gui(p)->setSize(w, h); }
-bool setParent(const clap_plugin* p, const clap_window* window) { return gui(p)->setParent(window); }
+bool setSize(const clap_plugin* p, uint32_t w, uint32_t h) { return gui(p) && gui(p)->setSize(w, h); }
+bool setParent(const clap_plugin* p, const clap_window* window) { return gui(p) && gui(p)->setParent(window); }
 bool setTransient(const clap_plugin*, const clap_window*) { return false; }
 void suggestTitle(const clap_plugin*, const char*) {}
-bool show(const clap_plugin* p) { return gui(p)->show(); }
-bool hide(const clap_plugin* p) { return gui(p)->hide(); }
+bool show(const clap_plugin* p) { return gui(p) && gui(p)->show(); }
+bool hide(const clap_plugin* p) { return gui(p) && gui(p)->hide(); }
 
 const clap_plugin_gui kGui = {isApiSupported, getPreferredApi, guiCreate, guiDestroy, setScale, getSize, canResize, getResizeHints, adjustSize, setSize, setParent, setTransient, suggestTitle, show, hide};
-void onTimer(const clap_plugin* p, clap_id id) { gui(p)->onTimer(id); }
+void onTimer(const clap_plugin* p, clap_id id) {
+  if (gui(p)) gui(p)->onTimer(id);
+}
 const clap_plugin_timer_support kTimerSupport = {onTimer};
 }  // namespace
 
 const clap_plugin_gui* guiExtension() { return windowAvailable() ? &kGui : nullptr; }
 const clap_plugin_timer_support* timerSupportExtension() { return windowAvailable() ? &kTimerSupport : nullptr; }
 
+// A controller whenever the platform has windows, even if its backend cannot be made this time: it then says no to everything.
 GuiController* createGui(const clap_plugin*, const clap_host* host, UiBridge* bridge) {
-  std::unique_ptr<WindowBackend> backend = makeWindowBackend();
-  return backend ? new GuiController(host, bridge, std::move(backend)) : nullptr;
+  return windowAvailable() ? new GuiController(host, bridge, makeWindowBackend()) : nullptr;
 }
 void destroyGui(GuiController* g) { delete g; }
 

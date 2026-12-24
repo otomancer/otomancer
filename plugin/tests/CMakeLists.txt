@@ -18,6 +18,15 @@ target_include_directories(plugin_window_controller_test PRIVATE ${CORE_TESTS})
 target_link_libraries(plugin_window_controller_test PRIVATE otomancer_plugin_impl)
 add_test(NAME plugin_window_controller_test COMMAND plugin_window_controller_test)
 
+# Linux's backend of that seam against stand-in helpers (shell scripts): the end of the helper, a broken channel, the output limit.
+if(UNIX AND NOT APPLE)
+  add_executable(plugin_helper_process_window_test helper_process_window_test.cpp)
+  target_include_directories(plugin_helper_process_window_test PRIVATE ${CORE_TESTS})
+  target_link_libraries(plugin_helper_process_window_test PRIVATE otomancer_plugin_impl)
+  add_test(NAME plugin_helper_process_window_test COMMAND plugin_helper_process_window_test)
+  set_tests_properties(plugin_helper_process_window_test PROPERTIES TIMEOUT 60)
+endif()
+
 # The Library on disk: plain files in a folder shared by every instance (ADR 0004), with no window.
 add_executable(plugin_library_test library_test.cpp)
 target_include_directories(plugin_library_test PRIVATE ${CORE_TESTS})

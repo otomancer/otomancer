@@ -1,4 +1,5 @@
-// The shared part of the window: one per instance, on the main thread. Everything platform-specific is behind the WindowBackend.
+// The shared part of the window: one per instance, on the main thread. Everything platform-specific is behind the WindowBackend, which
+// may be missing (a platform whose backend could not be made, such as a webview runtime that is not installed): every entry point then says no.
 #pragma once
 #include <clap/clap.h>
 
@@ -16,7 +17,7 @@ class GuiController final : private WindowEvents {
   ~GuiController();
 
   bool isApiSupported(const char* api, bool floating) const;
-  const char* api() const { return backend_->api(); }
+  const char* api() const { return backend_ ? backend_->api() : nullptr; }
   bool create(const char* api, bool floating);
   void destroy();
   bool setParent(const clap_window* window);
