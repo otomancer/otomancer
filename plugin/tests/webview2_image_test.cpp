@@ -137,7 +137,14 @@ class Dialog {
       dialog_ = search.dialog;
       wchar_t title[256] = {};
       GetWindowTextW(dialog_, title, 256);
-      std::wprintf(L"file dialog found: \"%ls\"\n", title);
+      std::printf("file dialog found: \"%ls\"; its windows:", title);
+      EnumChildWindows(dialog_, [](HWND w, LPARAM) -> BOOL {
+        wchar_t cls[64] = {};
+        GetClassNameW(w, cls, 64);
+        std::printf(" %ls#%d%s", cls, GetDlgCtrlID(w), IsWindowVisible(w) ? "" : "(hidden)");
+        return TRUE;
+      }, 0);
+      std::printf("\n");
       ChildSearch edit{L"Edit", 0};
       EnumChildWindows(dialog_, findChild, reinterpret_cast<LPARAM>(&edit));
       if (!edit.found) {
@@ -215,6 +222,7 @@ bool nodeIsThere(const std::wstring& node) {
 }  // namespace
 
 int main() {
+  setvbuf(stdout, nullptr, _IONBF, 0);
   const fs::path here = fs::path(__FILE__).parent_path();
   const fs::path appdata = kRoot / "appdata", work = kRoot / "work";
   const char* evidenceEnv = std::getenv("OTOMANCER_EVIDENCE_DIR");
@@ -307,6 +315,7 @@ int main() {
       }
       if (!clipboardDone && fs::exists(work / "want-clipboard")) {
         clipboardDone = true;
+        std::puts("putting an image on the clipboard");
         spit(work / "clipboard-result", putImageOnClipboard(s->parent, slurp(work / "red-over-blue.png")) ? "ok" : "clipboard-refused");
       }
       DWORD code = 0;

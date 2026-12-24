@@ -78,8 +78,11 @@ const ws = new WebSocket(targets.webSocketDebuggerUrl);
 await new Promise((r, j) => ((ws.onopen = r), (ws.onerror = j)));
 let nextId = 1;
 const waiting = new Map();
+const logged = [];
 ws.onmessage = (m) => {
   const msg = JSON.parse(m.data);
+  if (msg.method === 'Log.entryAdded') logged.push(`${msg.params.entry.level}: ${msg.params.entry.text} ${msg.params.entry.url ?? ''}`);
+  if (msg.method === 'Runtime.consoleAPICalled') logged.push(`console.${msg.params.type}: ${msg.params.args.map((a) => a.value ?? a.description).join(' ')}`);
   if (msg.id && waiting.has(msg.id)) {
     const { resolve, reject } = waiting.get(msg.id);
     waiting.delete(msg.id);
@@ -145,6 +148,8 @@ const filesUnder = (dir) =>
 
 try {
   // ---- the page is up, in Generate mode ----
+  await send('Log.enable');
+  await send('Runtime.enable');
   const up = await until('app', () => present('view-generate'), 150000);
   note(up ? 'pass' : 'fail', 'the Plugin page runs in the real WebView2');
   if (!up) finish(1);
@@ -178,7 +183,11 @@ try {
 
   // ---- Generate with the image alone ----
   await click('generate');
-  const made = await until('generation', () => posts.length > 0 && filesUnder(join(library, 'generations')).length > 0 && filesUnder(join(library, 'entries')).length >= posts.length, 90000);
+  const made = await until('generation', () => posts.length > 0 && filesUnder(join(library, 'generations')).length > 0 && filesUnder(join(library, 'entries')).length >= posts.length, 45000);
+  if (!made) {
+    note('info', 'the page after a Generation that gave nothing', { text: await page('document.body.innerText.slice(-1800)'), logged: logged.slice(-15) });
+    await shot('generation-failed');
+  }
   note(made ? 'pass' : 'fail', 'an image alone gives Variations: Library entries and a Generation record', { posts: posts.length, entries: filesUnder(join(library, 'entries')).length });
   const sent = posts.find((p) => p.body.includes('data:image/jpeg;base64,'));
   note(sent ? 'pass' : 'fail', 'the request carries the image as a JPEG data URL');
