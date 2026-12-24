@@ -77,7 +77,9 @@ each of 2 to 5.
    plug-in hosting mode: in Bitwig's own process, in a separate process per plugin, etc. Write down which one you used, and repeat
    the checks with another mode if you have time: it changes what "in the host's process" means.
 1. **Open, close, reopen.** Put the plugin on an instrument track and open its window. The page must appear, "Frames drawn" must keep
-   rising, and the first line must name the right process model and a pid. Close the window and open it again, five times. Close the
+   rising, and the first line must name the right process model and a pid. (Helper model: its panel is shown only while the DAW is
+   the active application, and hidden when you switch to another one: that is on purpose, so that it does not float over other
+   programs.) Close the window and open it again, five times. Close the
    project with the window open. Note any freeze, crash, blank window, or a panel left behind. Helper model: Terminal,
    `pgrep -fl wkspike-helper` shows one line per open window and nothing after all windows are closed (Activity Monitor shows
    `wkspike-helper` too).
@@ -105,8 +107,11 @@ each of 2 to 5.
    "Always Allow": write down what the dialog said (screenshot) and what you chose. Press Write, Read, Delete. The second row asks
    for the data-protection keychain, which an unsigned program is expected to be refused (OSStatus -34018): just press it and
    keep what the page says. Then **the DAW restart**: press Write, quit the DAW completely, start it, open the window, press Read: does
-   it still work, does macOS ask again? Press Delete at the end. Optional, if you have time: write with one plugin and read with the
-   other (the item belongs to the process that made it).
+   it still work, does macOS ask again? Press Delete at the end. Also try, with time: Write with one plugin, then Read with the
+   other (and with the other DAW). The item belongs to the program that made it, and CI saw what happens otherwise: a Read of an
+   item written by another unsigned program does not answer at all (it waits for a dialog that nobody can click on a runner). The
+   page keeps working meanwhile and says "still waiting after 3 s: look for a macOS dialog"; it may be behind a window. Write down
+   what the dialog says and what you chose.
 7. **Anything else** you notice: slowness at the first paint, blurry text on your display, the right-click menu (Inspect Element is
    on), dragging a file onto the window.
 
@@ -135,7 +140,7 @@ DAWs. The spike writes nowhere else.
 
 ## What CI checked before you got this
 
-The workflow builds on a macOS arm64 runner and fails, rather than skips, if any of this fails: both bundles of each format build;
+The workflow builds on a macOS arm64 runner (macos-15, 15.8.x; one run on macos-26 as well) and fails, rather than skips, if any of this fails: both bundles of each format build;
 every executable is arm64 only with minimum macOS 12.0 and a valid (linker-made, ad-hoc) signature; clap-validator passes on both
 `.clap` files and pluginval on both `.vst3` files; and a small test host loads each `.clap` the way a DAW does, opens the window in a
 real `NSWindow`, and checks in the log that the page loaded, follows a resize, that two instances live at once, that closing and
