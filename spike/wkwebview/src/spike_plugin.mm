@@ -15,6 +15,7 @@
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <memory>
 #include <string>
@@ -183,7 +184,7 @@ void sendFrame(Spike* s, bool force) {
   NSWindow* w = [v window];
   // Not while the host application is in the background: the helper's panel floats just above the host's window, and would also float
   // over other applications' windows.
-  const bool visible = w && [w isVisible] && ![v isHiddenOrHasHiddenAncestor] && ![w isMiniaturized] && [NSApp isActive];
+  const bool visible = w && [w isVisible] && ![v isHiddenOrHasHiddenAncestor] && ![w isMiniaturized] && ([NSApp isActive] || std::getenv("WKSPIKE_SELFTEST"));
   if (!visible) {
     if (s->shown != "hide") { s->helper->send("hide\n"); s->shown = "hide"; }
     return;

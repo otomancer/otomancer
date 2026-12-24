@@ -152,16 +152,29 @@ $('run').onclick = async () => {
 
 // Keychain.
 for (const b of document.querySelectorAll('button[data-op]')) b.onclick = async () => {
-  const r = JSON.parse(await spikeKeychain(b.dataset.op));
+  const r = await keychain(b.dataset.op, (s) => { const k = $('kc'); k.textContent = (k.textContent + b.dataset.op + ': ' + s + '\n').split('\n').slice(-20).join('\n'); });
   const k = $('kc'); k.textContent = (k.textContent + b.dataset.op + ': ' + r.text + '\n').split('\n').slice(-20).join('\n');
 };
+
+// Asks the native side (on a thread of its own) and waits for the answer; says so if it takes long: macOS may be showing a dialog.
+async function keychain(op, note) {
+  const ticket = await spikeKeychainStart(op);
+  if (!ticket) return { status: -1, text: 'refused' };
+  for (let i = 0; i < 1200; i++) {  // up to two minutes
+    await new Promise(r => setTimeout(r, 100));
+    const answer = await spikeKeychainResult(ticket);
+    if (answer) return JSON.parse(answer);
+    if (i === 30 && note) note('still waiting after 3 s: look for a macOS dialog (it may be behind a window)...');
+  }
+  return { status: -1, text: 'no answer after two minutes' };
+}
 
 // The CI's check (the plugin was started with WKSPIKE_SELFTEST=1): the same things, without a person.
 async function selftest() {
   try {
-    for (const op of ['write', 'read', 'delete']) { const r = JSON.parse(await spikeKeychain(op)); plog('selftest keychain ' + op + ': ' + r.status); }
-    const dp = JSON.parse(await spikeKeychain('write-dp')); plog('selftest keychain write-dp: ' + dp.status);
-    await spikeKeychain('delete-dp');
+    for (const op of ['write', 'read', 'delete']) { const r = await keychain(op); plog('selftest keychain ' + op + ': ' + r.status); }
+    const dp = await keychain('write-dp'); plog('selftest keychain write-dp: ' + dp.status);
+    await keychain('delete-dp');
     const r = await streamed('http://127.0.0.1:8787/stream', 'POST', { 'Content-Type': 'application/json', 'Authorization': 'Bearer CANARY-KEY-NOT-FOR-THE-LOG' },
       '{"hello":"spike"}', () => {}, 4);
     plog('selftest stream: status ' + r.status + ' chunks ' + r.n + ' spread ' + r.spread);

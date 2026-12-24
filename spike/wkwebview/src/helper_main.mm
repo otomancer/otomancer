@@ -124,6 +124,15 @@ int main(int argc, char** argv) {
     g_view->onSpace = [](bool) { spikeLog("forward: not possible from a helper process (no way into another process's responder chain)"); };
 
     // stdin: one command per line, on a thread of its own; applied on the main thread.
+    // If the main thread does not act on "quit" or the closed pipe within two seconds (it is blocked: a Keychain dialog, say), this
+    // process ends anyway: a helper must never outlive its plugin.
+    static auto watchdog = [] {
+      std::thread([] {
+        std::this_thread::sleep_for(std::chrono::seconds(2));
+        spikeLog("helper: the main thread did not end the process in 2 s: ending by force");
+        _exit(4);
+      }).detach();
+    };
     std::thread([] {
       std::string pending;
       char buf[256];
@@ -134,12 +143,14 @@ int main(int argc, char** argv) {
           const std::string line = pending.substr(0, nl + 1);
           pending.erase(0, nl + 1);
           if (const auto c = wkspike::parseCommand(line)) {
+            if (c->kind == wkspike::Command::Quit) watchdog();
             dispatch_async(dispatch_get_main_queue(), ^{ apply(*c); });
           } else {
             spikeLog("helper: refused a line: " + wkspike::cleanLogText(line));
           }
         }
       }
+      watchdog();
       dispatch_async(dispatch_get_main_queue(), ^{ quit("stdin closed"); });
     }).detach();
 

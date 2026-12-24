@@ -8,7 +8,10 @@
 #include <sys/time.h>
 #include <unistd.h>
 
+#include <atomic>
+#include <chrono>
 #include <cstdio>
+#include <map>
 #include <cstdlib>
 #include <filesystem>
 #include <mutex>
@@ -85,6 +88,9 @@ std::string keychain(const std::string& opWithSuffix) {
   spikeLog("keychain " + text);
   return "{\"status\":" + std::to_string(static_cast<int>(status)) + ",\"text\":" + jsonString(text) + "}";
 }
+
+std::mutex& keychainLock() { static std::mutex m; return m; }
+std::map<std::string, std::string>& keychainAnswers() { static std::map<std::string, std::string> m; return m; }
 
 std::string osVersion() { return toStd([[NSProcessInfo processInfo] operatingSystemVersionString]); }
 
@@ -170,12 +176,34 @@ SpikeView::SpikeView(std::string model, int instance) : impl_(new Impl) {
       }
       return {};
     });
-    v.bind("spikeKeychain", [](const choc::value::ValueView& a) -> choc::value::Value {
-      if (a.size() != 1 || !a[0].isString()) return choc::value::createString("{\"status\":-1,\"text\":\"bad call\"}");
+    // The Keychain is asked on another thread: a call that waits for a dialog nobody can see must not freeze this window (or the DAW).
+    // The page asks for a ticket and polls for the answer.
+    v.bind("spikeKeychainStart", [](const choc::value::ValueView& a) -> choc::value::Value {
+      if (a.size() != 1 || !a[0].isString()) return choc::value::createString("");
       const std::string op(a[0].getString());
       if (op != "write" && op != "read" && op != "delete" && op != "write-dp" && op != "read-dp" && op != "delete-dp")
-        return choc::value::createString("{\"status\":-1,\"text\":\"unknown operation\"}");
-      return choc::value::createString(keychain(op));
+        return choc::value::createString("");
+      static std::atomic<int> counter{0};
+      const std::string ticket = std::to_string(++counter);
+      spikeLog("keychain " + op + ": asking (ticket " + ticket + ")");
+      dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        const auto t0 = std::chrono::steady_clock::now();
+        const std::string answer = keychain(op);
+        const long ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
+        spikeLog("keychain " + op + ": answered after " + std::to_string(ms) + " ms (ticket " + ticket + ")");
+        std::lock_guard<std::mutex> guard(keychainLock());
+        keychainAnswers()[ticket] = answer;
+      });
+      return choc::value::createString(ticket);
+    });
+    v.bind("spikeKeychainResult", [](const choc::value::ValueView& a) -> choc::value::Value {
+      if (a.size() != 1 || !a[0].isString()) return choc::value::createString("");
+      std::lock_guard<std::mutex> guard(keychainLock());
+      auto it = keychainAnswers().find(std::string(a[0].getString()));
+      if (it == keychainAnswers().end()) return choc::value::createString("");
+      std::string answer = it->second;
+      keychainAnswers().erase(it);
+      return choc::value::createString(answer);
     });
   };
   impl_->view = std::make_unique<choc::ui::WebView>(options);
