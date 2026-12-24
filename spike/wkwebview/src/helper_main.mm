@@ -53,7 +53,9 @@ void apply(const wkspike::Command& c) {
   switch (c.kind) {
     case wkspike::Command::Frame: {
       [g_panel setFrame:NSMakeRect(c.x, c.y, c.width, c.height) display:YES];
-      if (c.level != 0 && static_cast<int>([g_panel level]) != c.level) [g_panel setLevel:c.level];
+      // One level above the host's window: ordering one process's window relative to another's is not reliable, and a panel that ends up
+      // behind the host's window is covered, and the webview of a covered window is suspended by WebKit.
+      if (static_cast<int>([g_panel level]) != c.level + 1) [g_panel setLevel:c.level + 1];
       if (!g_placed) spikeLog("helper: first frame " + std::to_string(c.x) + "," + std::to_string(c.y) + " " + std::to_string(c.width) + "x" +
                               std::to_string(c.height) + " over host window " + std::to_string(c.window) + ", level " + std::to_string(c.level));
       g_placed = true;
@@ -140,6 +142,21 @@ int main(int argc, char** argv) {
       }
       dispatch_async(dispatch_get_main_queue(), ^{ quit("stdin closed"); });
     }).detach();
+
+    // App Nap and WebKit's own throttling stop a background application whose windows are covered: ask not to be napped, and say in
+    // the log, every two seconds while the page is open, what the system thinks of the panel (that is the evidence for the ADR).
+    static id activity = [[NSProcessInfo processInfo] beginActivityWithOptions:NSActivityUserInitiatedAllowingIdleSystemSleep
+                                                                        reason:@"wkspike webview"];
+    (void)activity;
+    [NSTimer scheduledTimerWithTimeInterval:2.0 repeats:YES block:^(NSTimer*) {
+      if (!g_wanted) return;
+      const NSRect f = [g_panel frame];
+      spikeLog(std::string("helper: panel visible=") + ([g_panel isVisible] ? "1" : "0") + " occlusionVisible=" +
+               (([g_panel occlusionState] & NSWindowOcclusionStateVisible) ? "1" : "0") + " key=" + ([g_panel isKeyWindow] ? "1" : "0") +
+               " level=" + std::to_string(static_cast<int>([g_panel level])) + " onActiveSpace=" + ([g_panel isOnActiveSpace] ? "1" : "0") +
+               " frame=" + std::to_string(static_cast<int>(f.origin.x)) + "," + std::to_string(static_cast<int>(f.origin.y)) + " " +
+               std::to_string(static_cast<int>(f.size.width)) + "x" + std::to_string(static_cast<int>(f.size.height)));
+    }];
 
     // The host died without closing the pipe cleanly: this process goes with it.
     [NSTimer scheduledTimerWithTimeInterval:1.0 repeats:YES block:^(NSTimer*) {

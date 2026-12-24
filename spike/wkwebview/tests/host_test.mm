@@ -95,7 +95,9 @@ int main(int argc, char** argv) {
     [NSApplication sharedApplication];
     [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
     [NSApp finishLaunching];
+    [NSApp activateIgnoringOtherApps:YES];
     CHECK([[NSScreen screens] count] > 0, "the runner has a window server with a screen");
+    std::fprintf(stderr, "the application is active: %s\n", [NSApp isActive] ? "yes" : "no");
     std::remove(logPathNow().c_str());
 
     NSBundle* bundle = [NSBundle bundleWithPath:[NSString stringWithUTF8String:bundlePath.c_str()]];

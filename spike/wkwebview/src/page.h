@@ -72,7 +72,7 @@ let boot = null;
     '  macOS=' + info.os + '  ' + info.attached;
   $('logpath').textContent = info.log;
   plog('loaded');
-  if (info.selftest) selftest();
+  if (info.selftest) { selftest(); let beat = 0; setInterval(() => plog('heartbeat ' + (++beat) + ', frames ' + frames), 2000); }
 })();
 $('reveal').onclick = () => native('spikeReveal');
 

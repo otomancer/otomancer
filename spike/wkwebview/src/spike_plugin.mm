@@ -181,7 +181,9 @@ void sendFrame(Spike* s, bool force) {
   if (!s->helper || !s->helper->alive() || !s->parent) return;
   NSView* v = s->parent;
   NSWindow* w = [v window];
-  const bool visible = w && [w isVisible] && ![v isHiddenOrHasHiddenAncestor] && ![w isMiniaturized];
+  // Not while the host application is in the background: the helper's panel floats just above the host's window, and would also float
+  // over other applications' windows.
+  const bool visible = w && [w isVisible] && ![v isHiddenOrHasHiddenAncestor] && ![w isMiniaturized] && [NSApp isActive];
   if (!visible) {
     if (s->shown != "hide") { s->helper->send("hide\n"); s->shown = "hide"; }
     return;
