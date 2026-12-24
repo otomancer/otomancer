@@ -32,6 +32,11 @@ C:\\Program Files\\Common Files\\VST3, then rescan plugins in your Plugin host.
 The Plugin is an instrument (notes in, stereo audio out). Nothing is signed, so Windows SmartScreen may warn about the
 download: choose "More info", then "Run anyway". If the files came in a downloaded zip, right-click the zip,
 Properties, tick "Unblock" and extract it again.
+
+The Plugin's window needs the Microsoft Edge WebView2 runtime (Windows 11 and most up-to-date Windows 10 have it; otherwise
+https://developer.microsoft.com/microsoft-edge/webview2, "Evergreen"). Without it the Plugin still plays, but has no window.
+The window keeps its data in %APPDATA%\\Otomancer. Provider keys are not saved on Windows yet: a key you type works until the
+window closes.
 `,
   macos: `Otomancer Plugin (macOS, experimental)
 

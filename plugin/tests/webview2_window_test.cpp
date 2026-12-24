@@ -170,9 +170,9 @@ static void testTwoInstancesHaveWindowsOfTheirOwn() {
 }
 
 static void testWithoutARuntimeTheWindowIsRefusedAndNothingIsCreated() {
-  Session s(makeWebView2Window([] { return false; }));
-  CHECK(!s.open(960, 600));
-  CHECK(GetWindow(s.parent, GW_CHILD) == nullptr);
+  auto s = std::make_unique<Session>(makeWebView2Window([] { return false; }));
+  CHECK(!s->open(960, 600));
+  CHECK(GetWindow(s->parent, GW_CHILD) == nullptr);
 }
 
 // A runtime that cannot start: the page never comes, and neither the Plugin nor the host may crash or wait for it.

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — the Plugin window on Windows
+
+- **Windows Plugin window** (`docs/plugin-window.md`, Windows): the web app's UI in a WebView2 webview in the host's process, with Perform, Generate (the editor and undo) and Morph with Capture. It needs the WebView2 runtime. CI builds it and runs pluginval's editor tests on windows-2022.
+- **Not yet on Windows:** a remembered window size, the DAW's keys and focus, and a message for a missing runtime (#32); Credential Manager for provider keys, and the Library and settings reaching other instances at once (#33). Until then a key typed on Windows is not saved to disk.
+- Not tried by hand in a Windows host yet.
+
 ## 1.2.0 — Reference image
 
 A picture can now inspire a sound, in the web app (https://otomancer.app, there since 2026-12-23) and in the Linux Plugin window. The release bar (the blind matching test, `docs/reference-image.md#release-bar`) passed with 17 of 24 on `gpt-6.2-sol`.
