@@ -172,12 +172,12 @@ async function keychain(op, note) {
 // The CI's check (the plugin was started with WKSPIKE_SELFTEST=1): the same things, without a person.
 async function selftest() {
   try {
-    for (const op of ['write', 'read', 'delete']) { const r = await keychain(op); plog('selftest keychain ' + op + ': ' + r.status); }
-    const dp = await keychain('write-dp'); plog('selftest keychain write-dp: ' + dp.status);
-    await keychain('delete-dp');
     const r = await streamed('http://127.0.0.1:8787/stream', 'POST', { 'Content-Type': 'application/json', 'Authorization': 'Bearer CANARY-KEY-NOT-FOR-THE-LOG' },
       '{"hello":"spike"}', () => {}, 4);
     plog('selftest stream: status ' + r.status + ' chunks ' + r.n + ' spread ' + r.spread);
+    for (const op of ['write', 'read', 'delete']) { const r = await keychain(op); plog('selftest keychain ' + op + ': ' + r.status); }
+    const dp = await keychain('write-dp'); plog('selftest keychain write-dp: ' + dp.status);
+    await keychain('delete-dp');
   } catch (e) { if (e.name !== 'AbortError') plog('selftest error: ' + e.name + ' ' + e.message); else plog('selftest stream: aborted after enough chunks'); }
 }
 </script></body></html>)HTML";

@@ -124,6 +124,7 @@ int main(int argc, char** argv) {
       const long spread = at == std::string::npos ? -1 : std::atol(log.c_str() + at + std::strlen("page[1]: selftest stream: status 200 chunks 4 spread "));
       CHECK(spread >= 2000, "instance 1: the chunks arrived spread over time (streamed, not buffered)");
     }
+    pumpUntil(30, [] { return logHas("page[1]: selftest keychain write-dp"); });
     CHECK(logHas("keychain write: OSStatus 0") && logHas("keychain read: OSStatus 0") && logHas("keychain delete: OSStatus 0"),
           "instance 1: the Keychain test value is written, read and deleted from the page");
     CHECK(logHas("keychain write-dp: OSStatus"), "instance 1: the data-protection keychain call was answered (its status is only recorded)");

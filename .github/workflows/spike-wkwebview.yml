@@ -81,6 +81,8 @@ jobs:
           for model in "inproc in-process" "helper helper"; do
             set -- $model
             echo "=============== $1"
+            # An item left by the other model's binary would make this one ask the user (a dialog nobody can click here).
+            security delete-generic-password -s app.otomancer.spike.wkwebview-keychain-test >/dev/null 2>&1 || true
             build/wkspike/host_test "build/wkspike/assets/OtomancerWKSpike$(echo "${1:0:1}" | tr a-z A-Z)${1:1}.clap" "app.otomancer.spike.wkwebview-$1" "$2" 2>&1 | tee "$LOG/host-test-$1.txt" || status=1
             cp "$HOME/Library/Logs/Otomancer/wkspike.log" "$LOG/wkspike-after-host-test-$1.log" || true
           done
