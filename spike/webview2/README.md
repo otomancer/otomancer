@@ -52,6 +52,8 @@ has a panel for each of 2, 3 and 4 below.
      per second. Windows may ask you to allow the local network: note it if it does.
    - "POST streamed, Anthropic" or "OpenAI": paste your own key into the page's password field. It lives only in that request; it is
      in no file and nothing stores it.
+   The pasted key stays in the page's field until the window closes (changing the preset clears it). Do not edit the URL while a key
+   is filled in: the request would send it to whatever URL is there. Empty the field when you are done.
    The chunks must arrive spread over time. Note each result in each model, and whether the text field still takes keys while a
    request streams.
 6. **Without the WebView2 runtime.** Do not uninstall anything. Close the DAW, set a machine-wide or user environment variable

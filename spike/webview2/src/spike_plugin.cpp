@@ -34,6 +34,7 @@ constexpr const char* kModel = "in-process";
 #endif
 
 std::atomic<int> g_instances{0};
+constexpr DWORD kHelperEndMs = 5000;
 constexpr uint32_t kMinW = 320, kMinH = 240, kStartW = 640, kStartH = 480;
 
 std::wstring moduleDirectory() {
@@ -57,13 +58,25 @@ class HelperProcess {
     const std::wstring exe = moduleDirectory() + L"wv2spike-helper.exe";
     std::wstring cmd = L"\"" + exe + L"\" --parent " + std::to_wstring(reinterpret_cast<uintptr_t>(parent)) + L" --instance " +
                        std::to_wstring(instance) + L" --width " + std::to_wstring(w) + L" --height " + std::to_wstring(h);
-    STARTUPINFOW si = {sizeof si};
-    si.dwFlags = STARTF_USESTDHANDLES;
-    si.hStdInput = readEnd;
-    si.hStdOutput = si.hStdError = nul;
+    // Only these two handles are inherited: the DAW's other inheritable handles stay with the DAW.
+    HANDLE inherit[2] = {readEnd, nul};
+    SIZE_T listSize = 0;
+    InitializeProcThreadAttributeList(nullptr, 1, 0, &listSize);
+    std::unique_ptr<char[]> listMemory(new char[listSize]);
+    auto* list = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(listMemory.get());
+    bool listOk = InitializeProcThreadAttributeList(list, 1, 0, &listSize) &&
+                  UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherit, sizeof inherit, nullptr, nullptr);
+    STARTUPINFOEXW si = {};
+    si.StartupInfo.cb = sizeof si;
+    si.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+    si.StartupInfo.hStdInput = readEnd;
+    si.StartupInfo.hStdOutput = si.StartupInfo.hStdError = nul;
+    si.lpAttributeList = list;
     PROCESS_INFORMATION pi = {};
-    const BOOL ok = CreateProcessW(exe.c_str(), cmd.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi);
+    const BOOL ok = listOk && CreateProcessW(exe.c_str(), cmd.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW | EXTENDED_STARTUPINFO_PRESENT,
+                                             nullptr, nullptr, &si.StartupInfo, &pi);
     const DWORD error = GetLastError();
+    if (listOk) DeleteProcThreadAttributeList(list);
     CloseHandle(readEnd);
     CloseHandle(nul);
     if (!ok) {
@@ -84,11 +97,25 @@ class HelperProcess {
   ~HelperProcess() {
     send("quit\n");
     if (pipe_) CloseHandle(pipe_);
-    if (process_) {
-      // Only the process this object started, through its own handle.
-      if (WaitForSingleObject(process_, 1500) == WAIT_TIMEOUT) TerminateProcess(process_, 1);
-      CloseHandle(process_);
+    if (!process_) return;
+    // The helper destroys a child window of the host's window, which needs this thread: wait without blocking it. MsgWait... handles
+    // the messages other threads send to this one while it waits (WM_PARENTNOTIFY and the like), so a healthy helper ends at once.
+    const DWORD started = GetTickCount();
+    DWORD result = WAIT_TIMEOUT;
+    for (;;) {
+      const DWORD spent = GetTickCount() - started;
+      if (spent >= kHelperEndMs) break;
+      result = MsgWaitForMultipleObjectsEx(1, &process_, kHelperEndMs - spent, QS_SENDMESSAGE, 0);
+      if (result != WAIT_OBJECT_0 + 1) break;  // the process ended (sent messages were handled by the call itself), or the time is up
     }
+    if (result == WAIT_OBJECT_0) {
+      wv2spike::spikeLog("plugin: the helper ended by itself after " + std::to_string(GetTickCount() - started) + " ms");
+    } else {
+      // A real hang of the helper, not of the plugin: this line is the evidence. Only the process this object started, by its handle.
+      wv2spike::spikeLog("plugin: HELPER DID NOT END within " + std::to_string(kHelperEndMs) + " ms of quit: terminating it");
+      TerminateProcess(process_, 1);
+    }
+    CloseHandle(process_);
   }
 
  private:

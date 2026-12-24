@@ -59,11 +59,18 @@ async function native(name, ...args) { return window[name] ? window[name](...arg
 const policy = () => $('policy').value;
 const options = () => native('spikeOption', policy(), $('target').value);
 $('policy').onchange = $('target').onchange = options; setTimeout(options, 500);
-addEventListener('focusin', (e) => native('spikeFocus', isText(e.target)));
-addEventListener('pointerup', (e) => { if (!isText(e.target)) setTimeout(() => { if (!isText(document.activeElement)) native('spikeFocus', false); }, 0); });
+// A dropdown, a button or a label needs the page's focus while it is used (the host would close the dropdown): the focus goes back
+// to the host when the control is done (a choice, a click), or at the next key that reaches the page.
+const usesFocus = (e) => e && e.closest && e.closest('select, option, button, label');
+const giveBack = () => setTimeout(() => { if (!isText(document.activeElement)) native('spikeFocus', false); }, 0);
+addEventListener('focusin', (e) => { if (isText(e.target)) native('spikeFocus', true); else if (!usesFocus(e.target)) native('spikeFocus', false); });
+addEventListener('pointerup', (e) => { if (!isText(e.target) && !usesFocus(e.target)) giveBack(); });
+addEventListener('change', (e) => { if (!isText(e.target)) giveBack(); });
+addEventListener('click', (e) => { if (e.target.closest && e.target.closest('button')) giveBack(); });
 const log = (s) => { const k = $('keys'); k.textContent = (k.textContent + s + '\n').split('\n').slice(-30).join('\n'); };
 addEventListener('keydown', (e) => {
   if (isText(e.target)) return;
+  if (policy() === 'release') giveBack();  // this key reached the page; the next ones go to the host
   log('keydown ' + e.code + (policy() === 'forward' && e.code === 'Space' ? '  (posted to the host)' : ''));
   if (policy() === 'forward' && e.code === 'Space') { e.preventDefault(); native('spikeKey', 'Space', true); }
 });
@@ -86,7 +93,7 @@ const presets = {
 };
 for (const name of Object.keys(presets)) { const o = document.createElement('option'); o.textContent = name; $('preset').appendChild(o); }
 function load() { const p = presets[$('preset').value]; $('url').value = p.url; $('headers').value = p.headers; $('body').value = p.body; }
-$('preset').onchange = load; load();
+$('preset').onchange = () => { $('key').value = ''; load(); }; load();
 let controller = null;
 $('stop').onclick = () => controller && controller.abort();
 $('run').onclick = async () => {
