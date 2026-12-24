@@ -10,6 +10,7 @@
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <dbghelp.h>
 
 #include <atomic>
 #include <chrono>
@@ -42,6 +43,42 @@ constexpr int kStandInPort = 19731;
 constexpr int kDebugPort = 19732;
 
 std::atomic<const char*> g_stage{"start"};
+std::atomic<unsigned long long> g_beat{0};  // one more at every pass of the main thread's loop
+
+// Where another thread of this process is, as module!symbol+offset lines (built while it is suspended, printed after: it may hold stdout's lock).
+std::string stackOf(HANDLE thread) {
+  std::string out;
+#if defined(_M_X64)
+  HANDLE self = GetCurrentProcess();
+  if (SuspendThread(thread) == static_cast<DWORD>(-1)) return "cannot suspend the thread\n";
+  CONTEXT context{};
+  context.ContextFlags = CONTEXT_FULL;
+  if (GetThreadContext(thread, &context)) {
+    SymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS | SYMOPT_LOAD_LINES);
+    SymInitialize(self, nullptr, TRUE);
+    STACKFRAME64 frame{};
+    frame.AddrPC.Offset = context.Rip;
+    frame.AddrFrame.Offset = context.Rbp;
+    frame.AddrStack.Offset = context.Rsp;
+    frame.AddrPC.Mode = frame.AddrFrame.Mode = frame.AddrStack.Mode = AddrModeFlat;
+    for (int i = 0; i < 40 && StackWalk64(IMAGE_FILE_MACHINE_AMD64, self, thread, &frame, &context, nullptr, SymFunctionTableAccess64, SymGetModuleBase64, nullptr); ++i) {
+      char buffer[sizeof(SYMBOL_INFO) + 256] = {};
+      auto* symbol = reinterpret_cast<SYMBOL_INFO*>(buffer);
+      symbol->SizeOfStruct = sizeof(SYMBOL_INFO);
+      symbol->MaxNameLen = 255;
+      DWORD64 displacement = 0;
+      const DWORD64 module = SymGetModuleBase64(self, frame.AddrPC.Offset);
+      char line[400];
+      if (SymFromAddr(self, frame.AddrPC.Offset, &displacement, symbol))
+        std::snprintf(line, sizeof line, "  #%d %s+0x%llx (module base 0x%llx)\n", i, symbol->Name, static_cast<unsigned long long>(displacement), static_cast<unsigned long long>(module));
+      else std::snprintf(line, sizeof line, "  #%d 0x%llx (module base 0x%llx)\n", i, static_cast<unsigned long long>(frame.AddrPC.Offset), static_cast<unsigned long long>(module));
+      out += line;
+    }
+  }
+  ResumeThread(thread);
+#endif
+  return out;
+}
 long long nowMs() { return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
 std::string slurp(const fs::path& p) {
@@ -314,14 +351,28 @@ int main() {
     bool clipboardDone = false, floodSaid = false;
     const long long end = nowMs() + 420000;
     std::atomic<bool> finished{false};
-    std::thread watchdog([&] {  // says where the main thread is when it stops answering
+    HANDLE mainThread = nullptr;
+    DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &mainThread, 0, FALSE, DUPLICATE_SAME_ACCESS);
+    std::thread watchdog([&] {  // says where the main thread is when it stops answering, and ends a test whose loop is stuck for good
+      unsigned long long last = g_beat;
+      int stuckFor = 0;
       for (int i = 0; !finished; ++i) {
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
-        if (i % 40 == 39) std::printf("[test] main thread stage: %s\n", g_stage.load());
+        if (g_beat != last) {
+          last = g_beat;
+          stuckFor = 0;
+          continue;
+        }
+        if (++stuckFor == 40) std::printf("[test] the main thread has not come round for 20 s (stage: %s):\n%s", g_stage.load(), stackOf(mainThread).c_str());
+        if (stuckFor > 40 && WaitForSingleObject(process.hProcess, 0) == WAIT_OBJECT_0) {
+          std::puts("[test] the driver is done and the main thread is stuck: ending the test");
+          TerminateProcess(GetCurrentProcess(), 5);
+        }
       }
     });
     while (nowMs() < end) {
       g_stage = "message loop";
+      ++g_beat;
       MSG msg;
       // At most a few hundred messages per pass: a window that keeps the queue full (a modal dialog of the browser's, say) must not keep
       // this loop from answering the driver. What it was is told once, for the log.
