@@ -185,7 +185,7 @@ try {
   await click('generate');
   const made = await until('generation', () => posts.length > 0 && filesUnder(join(library, 'generations')).length > 0 && filesUnder(join(library, 'entries')).length >= posts.length, 45000);
   if (!made) {
-    note('info', 'the page after a Generation that gave nothing', { text: await page('document.body.innerText.slice(-1800)'), logged: logged.slice(-15) });
+    note('info', 'the page after a Generation that gave nothing', { turn: await page(`Array.from(document.querySelectorAll('[data-testid="turn"]')).map((t) => t.innerText).join('|').slice(0, 1500)`), nokey: await present('composer-nokey'), logged: logged.slice(-15) });
     await shot('generation-failed');
   }
   note(made ? 'pass' : 'fail', 'an image alone gives Variations: Library entries and a Generation record', { posts: posts.length, entries: filesUnder(join(library, 'entries')).length });

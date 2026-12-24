@@ -11,7 +11,9 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
+#include <atomic>
 #include <chrono>
+#include <thread>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -38,6 +40,7 @@ const fs::path kRoot = fs::temp_directory_path() / ("otomancer_webview2_image_te
 constexpr int kStandInPort = 19731;
 constexpr int kDebugPort = 19732;
 
+std::atomic<const char*> g_stage{"start"};
 long long nowMs() { return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
 std::string slurp(const fs::path& p) {
@@ -92,16 +95,26 @@ struct Session : WindowEvents {
 struct DialogSearch {
   HWND dialog = nullptr;
 };
+std::wstring imageNameOf(DWORD pid) {
+  std::wstring name;
+  if (HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid)) {
+    wchar_t path[MAX_PATH] = {};
+    DWORD n = MAX_PATH;
+    if (QueryFullProcessImageNameW(process, 0, path, &n)) name = path;
+    CloseHandle(process);
+  }
+  return name;
+}
+// The webview's own file dialog: a dialog window of the browser's process (msedgewebview2.exe), never one of the machine's others.
 BOOL CALLBACK findDialog(HWND w, LPARAM lp) {
   wchar_t cls[64] = {};
   GetClassNameW(w, cls, 64);
+  if (wcscmp(cls, L"#32770") != 0 || !IsWindowVisible(w)) return TRUE;
   DWORD pid = 0;
   GetWindowThreadProcessId(w, &pid);
-  if (wcscmp(cls, L"#32770") == 0 && IsWindowVisible(w) && GetWindowTextLengthW(w) > 0) {
-    reinterpret_cast<DialogSearch*>(lp)->dialog = w;
-    return FALSE;
-  }
-  return TRUE;
+  if (pid == GetCurrentProcessId() || imageNameOf(pid).find(L"msedgewebview2") == std::wstring::npos) return TRUE;
+  reinterpret_cast<DialogSearch*>(lp)->dialog = w;
+  return FALSE;
 }
 struct ChildSearch {
   const wchar_t* cls;
@@ -136,7 +149,8 @@ class Dialog {
       if (!search.dialog) return nowMs() - startedAt_ > 30000 ? finish("no-dialog-appeared") : "";
       dialog_ = search.dialog;
       wchar_t title[256] = {};
-      GetWindowTextW(dialog_, title, 256);
+      DWORD_PTR got = 0;
+      SendMessageTimeoutW(dialog_, WM_GETTEXT, 256, reinterpret_cast<LPARAM>(title), SMTO_ABORTIFHUNG, 500, &got);
       std::printf("file dialog found: \"%ls\"; its windows:", title);
       EnumChildWindows(dialog_, [](HWND w, LPARAM) -> BOOL {
         wchar_t cls[64] = {};
@@ -298,24 +312,36 @@ int main() {
     Dialog dialog;
     bool clipboardDone = false;
     const long long end = nowMs() + 420000;
+    std::atomic<bool> finished{false};
+    std::thread watchdog([&] {  // says where the main thread is when it stops answering
+      for (int i = 0; !finished; ++i) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        if (i % 40 == 39) std::printf("[test] main thread stage: %s\n", g_stage.load());
+      }
+    });
     while (nowMs() < end) {
+      g_stage = "message loop";
       MSG msg;
       while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
       }
+      g_stage = "tick";
       s->tick();
+      g_stage = "mailboxes";
       if (!dialog.active() && fs::exists(work / "want-dialog") && !fs::exists(work / "dialog-result")) {
         dialog.want(fs::path(slurp(work / "want-dialog")).wstring());
         fs::remove(work / "want-dialog");
       }
       if (dialog.active()) {
+        g_stage = "dialog";
         const std::string result = dialog.step();
         if (!result.empty()) spit(work / "dialog-result", result);
       }
       if (!clipboardDone && fs::exists(work / "want-clipboard")) {
         clipboardDone = true;
         std::puts("putting an image on the clipboard");
+        g_stage = "clipboard";
         spit(work / "clipboard-result", putImageOnClipboard(s->parent, slurp(work / "red-over-blue.png")) ? "ok" : "clipboard-refused");
       }
       DWORD code = 0;
@@ -324,11 +350,16 @@ int main() {
         exitCode = static_cast<int>(code);
         break;
       }
+      g_stage = "waiting";
       MsgWaitForMultipleObjects(0, nullptr, FALSE, 10, QS_ALLINPUT);
     }
+    finished = true;
+    watchdog.join();
+    g_stage = "closing the window";
     stopDriver();
   }
   std::printf("the driver exited with %d\n", exitCode);
+  g_stage = "cleaning up";
   CHECK(exitCode == 0);
   KeyVault::openDefault().clear();  // the test's own credentials
   std::error_code ignored;
