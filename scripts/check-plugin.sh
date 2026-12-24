@@ -52,7 +52,8 @@ export XDG_DATA_HOME="$data_home"
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) APPDATA=$(cygpath -w "$data_home"); export APPDATA ;; esac
 # ... nor ask the developer's keychain for the provider keys the window looks for when it opens (docs/privacy.md, Plugin).
 export OTOMANCER_KEYCHAIN=off
-trap 'rm -rf "$data_home"' EXIT
+# (On Windows the WebView2 of pluginval's in-process run may still hold its files when the script ends: removing them is best effort.)
+trap 'rm -rf "$data_home" 2>/dev/null || true' EXIT
 
 echo "clap-validator: $assets/Otomancer.clap"
 # Its output is kept and printed when it fails: a nonzero exit (a crashed or timed-out test) must never end the script silently.
@@ -75,7 +76,7 @@ if [ "$(uname -s)" = Linux ]; then
     if [ "$xserver" = Xvfb ]; then screen=(-screen 0 1200x900x24); else screen=(-screen 1200x900); fi
     "$xserver" -displayfd 3 "${screen[@]}" -ac -nolisten tcp 3>"$display_file" >/dev/null 2>&1 &
     xserver_pid=$!
-    trap '[ -n "$xserver_pid" ] && kill "$xserver_pid" 2>/dev/null; rm -rf "$display_file" "$data_home"' EXIT
+    trap '[ -n "$xserver_pid" ] && kill "$xserver_pid" 2>/dev/null; rm -rf "$display_file" "$data_home" 2>/dev/null || true' EXIT
     for _ in $(seq 50); do [ -s "$display_file" ] && break; sleep 0.2; done
     if [ -s "$display_file" ]; then
       export DISPLAY=":$(cat "$display_file")"
