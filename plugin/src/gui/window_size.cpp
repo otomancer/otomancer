@@ -1,6 +1,7 @@
 #include "window_size.h"
 
 #include <algorithm>
+#include <cmath>
 
 #if defined(_WIN32)
 #include <process.h>
@@ -23,6 +24,24 @@ namespace otomancer {
 WindowSize atLeastMinimum(WindowSize size) {
   return {std::max(size.width, kMinimumWindowSize.width), std::max(size.height, kMinimumWindowSize.height)};
 }
+
+double sanitizedScale(double scale) { return scale >= 1 && scale <= 8 ? scale : 1; }  // a NaN is neither
+
+namespace {
+uint32_t scaledUp(uint32_t n, double scale) { return static_cast<uint32_t>(std::ceil(n * scale - 1e-6)); }  // 800 x 1.1 is 880, not 881
+}  // namespace
+
+WindowSize toPhysical(WindowSize css, double scale) {
+  scale = sanitizedScale(scale);
+  return {scaledUp(css.width, scale), scaledUp(css.height, scale)};
+}
+
+WindowSize toCss(WindowSize physical, double scale) {
+  scale = sanitizedScale(scale);
+  return {static_cast<uint32_t>(std::lround(physical.width / scale)), static_cast<uint32_t>(std::lround(physical.height / scale))};
+}
+
+WindowSize minimumAt(double scale) { return toPhysical(kMinimumWindowSize, scale); }
 
 namespace {
 constexpr double kLargest = 32767;  // no window is larger (X's limit; the smallest of the platforms')

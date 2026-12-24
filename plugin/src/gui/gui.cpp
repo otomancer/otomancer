@@ -1,5 +1,6 @@
 #include "gui.h"
 
+#include <algorithm>
 #include <cstring>
 #include <string>
 #include <utility>
@@ -23,14 +24,17 @@ bool GuiController::isApiSupported(const char* api, bool floating) const { retur
 bool GuiController::create(const char* api, bool floating) {
   if (!isApiSupported(api, floating)) return false;
   timers_ = static_cast<const clap_host_timer_support*>(host_ && host_->get_extension ? host_->get_extension(host_, CLAP_EXT_TIMER_SUPPORT) : nullptr);
-  size_ = loadWindowSize();  // the Plugin host asks the size before it gives us a parent
+  hostGui_ = static_cast<const clap_host_gui*>(host_ && host_->get_extension ? host_->get_extension(host_, CLAP_EXT_GUI) : nullptr);
+  scale_ = sanitizedScale(backend_->scale());
+  css_ = loadWindowSize();
+  size_ = toPhysical(css_, scale_);  // the Plugin host asks the size before it gives us a parent
   resized_ = false;
   return timers_ && timers_->register_timer;  // without a timer the instance and the window could not talk
 }
 
 void GuiController::destroy() {
   if (open_) backend_->pump(*this);  // a size the window reported since the last tick
-  if (resized_) saveWindowSize(size_);
+  if (resized_) saveWindowSize(css_);
   resized_ = false;
   closeWindow();
   if (timerId_ != CLAP_INVALID_ID && timers_ && timers_->unregister_timer) timers_->unregister_timer(host_, timerId_);
@@ -56,7 +60,8 @@ bool GuiController::setSize(uint32_t w, uint32_t h) {
 }
 
 void GuiController::adjustSize(uint32_t* w, uint32_t* h) const {
-  const WindowSize size = atLeastMinimum({*w, *h});
+  const WindowSize minimum = minimumAt(scale_);
+  const WindowSize size = {std::max(*w, minimum.width), std::max(*h, minimum.height)};
   *w = size.width;
   *h = size.height;
 }
@@ -78,7 +83,18 @@ void GuiController::fromPage(std::string_view line) { bridge_->fromUi(line); }
 void GuiController::resized(WindowSize size) {
   if (size.width == size_.width && size.height == size_.height) return;
   size_ = size;
+  css_ = toCss(size, scale_);
   resized_ = true;
+}
+
+void GuiController::scaled(double scale) {
+  scale = sanitizedScale(scale);
+  if (scale == scale_) return;
+  scale_ = scale;
+  // The same layout on the new display: as many CSS pixels as the player chose, if the host agrees. If it does not, the window is what it
+  // was (`size_` is the window's, and `get_size` says so) and what is remembered is untouched.
+  const WindowSize want = toPhysical(css_, scale_);
+  if (hostGui_ && hostGui_->request_resize && hostGui_->request_resize(host_, want.width, want.height)) size_ = want;
 }
 
 void GuiController::closeWindow() {

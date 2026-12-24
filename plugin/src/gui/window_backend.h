@@ -3,7 +3,7 @@
 // Shared (gui.cpp, window_size.cpp, ui_bridge.cpp): the CLAP gui and timer extensions, the timer's tick, the lines between the page and the
 // instance, the window's remembered size and its minimum, and the window's life as the instance sees it (`UiBridge::closed`).
 // Per platform (a WindowBackend): where the webview lives and how its lines travel. On Linux it is a helper process that holds GTK and
-// WebKitGTK, reached over a socket (helper_process_window.cpp). Windows will be a webview in the host's process (ADR 0006, #31), which
+// WebKitGTK, reached over a socket (helper_process_window.cpp). Windows is a webview in the host's process (ADR 0006, #31), which
 // has no child and no socket: that is why nothing here speaks of either.
 #pragma once
 #include <clap/clap.h>
@@ -23,6 +23,8 @@ class WindowEvents {
   virtual void fromPage(std::string_view line) = 0;
   // The window the Plugin host made changed size by itself, which some hosts (Bitwig) do without calling set_size.
   virtual void resized(WindowSize size) = 0;
+  // The display the window is on has another scale now (it was dragged to another monitor, or the player changed the setting).
+  virtual void scaled(double /*scale*/) {}
 };
 
 // What a pump found.
@@ -40,6 +42,10 @@ class WindowBackend {
 
   // The CLAP window API this backend parents under (CLAP_WINDOW_API_X11, ...).
   virtual const char* api() const = 0;
+  // Device pixels per CSS pixel of the display the window is on (1.5 at 150 %); 1 where the platform's window sizes are not in device pixels
+  // or the platform does not scale. Asked before the window exists (the host's parent is not known yet: the system's scale) and again by
+  // `pump` through `WindowEvents::scaled` when it changes.
+  virtual double scale() const { return 1.0; }
   // Opens the window, at `size`, in `parent`. Replaces a window it already has. False if it could not.
   virtual bool attach(const clap_window* parent, WindowSize size) = 0;
   // Closes the window. Harmless when there is none.
@@ -56,7 +62,7 @@ class WindowBackend {
   virtual WindowStatus pump(WindowEvents& events) = 0;
 };
 
-// The platform's backend, or nullptr where the platform has no window yet (macOS and Windows until their windows exist).
+// The platform's backend, or nullptr where the platform has no window yet (macOS until its window exists).
 std::unique_ptr<WindowBackend> makeWindowBackend();
 // Whether makeWindowBackend can ever return one: decides whether the Plugin offers the gui extension.
 bool windowAvailable();

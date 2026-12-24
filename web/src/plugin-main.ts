@@ -21,8 +21,15 @@ async function open(): Promise<void> {
   // A file dropped on the window must not take the webview away from the app, and drops are not offered (docs/plugin-window.md, Images).
   blockDrops(window);
   // The computer keyboard stays with the Plugin host unless a text field has focus; the helper process binds the request.
-  const helper = window as unknown as { otomancerKeyboard?: (typing: boolean) => unknown };
-  const checkKeyboard = bindKeyboardCapture(window, () => document.activeElement as HTMLElement | null, (typing) => void helper.otomancerKeyboard?.(typing));
+  // Windows also binds `otomancerKeyboardRelease`: a click anywhere puts the webview's window in front, and the keys are the Plugin host's again.
+  const helper = window as unknown as { otomancerKeyboard?: (typing: boolean) => unknown; otomancerKeyboardRelease?: () => unknown };
+  const checkKeyboard = bindKeyboardCapture(
+    window,
+    () => document.activeElement as HTMLElement | null,
+    (typing) => void helper.otomancerKeyboard?.(typing),
+    undefined,
+    () => void helper.otomancerKeyboardRelease?.(),
+  );
   new MutationObserver(checkKeyboard).observe(document.body, { childList: true, subtree: true });
   // Letting go of a control ends the Plugin host's gesture (a knob turned with the arrow keys is let go on keyup).
   for (const type of ['pointerup', 'pointercancel', 'keyup', 'blur']) window.addEventListener(type, () => host.endGesture());

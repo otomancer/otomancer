@@ -6,9 +6,12 @@
 #include "webview2_window.h"
 
 #include <windows.h>
+#include <objbase.h>
 #include <shellapi.h>
 
 #include <cstring>
+#include <thread>
+#include <cwchar>
 #include <memory>
 #include <optional>
 #include <string>
@@ -18,6 +21,7 @@
 #include "choc/text/choc_JSON.h"
 #include "library_folder.h"  // userDataFolder
 #include "ui_assets.h"
+#include "window_message.h"
 
 namespace otomancer {
 
@@ -67,6 +71,146 @@ void keepThisModuleLoaded() {
   done = true;
 }
 
+
+std::wstring widen(const std::string& text) {
+  const int n = MultiByteToWideChar(CP_UTF8, 0, text.c_str(), -1, nullptr, 0);
+  std::wstring wide(static_cast<size_t>(n > 0 ? n : 1), L'\0');
+  if (n > 0) MultiByteToWideChar(CP_UTF8, 0, text.c_str(), -1, wide.data(), n);
+  wide.resize(wcslen(wide.c_str()));
+  return wide;
+}
+
+// Display scaling. `GetDpiForWindow` and `GetDpiForSystem` are Windows 10 (1607) and later: looked up, so that the Plugin still loads
+// on what is older (a WebView2 needs Windows 10, but the loader must not depend on a newer user32). For a process that is not DPI aware
+// both answer 96, and Windows scales the window itself: the Plugin's pixels are then the scaled ones and the scale is 1.
+double dpiToScale(UINT dpi) { return dpi >= 96 ? dpi / 96.0 : 1.0; }
+double scaleOfWindow(HWND window) {
+  using Fn = UINT(WINAPI*)(HWND);
+  static const Fn fn = reinterpret_cast<Fn>(GetProcAddress(GetModuleHandleW(L"user32.dll"), "GetDpiForWindow"));
+  return fn && window && IsWindow(window) ? dpiToScale(fn(window)) : 0;
+}
+double scaleOfSystem() {
+  using Fn = UINT(WINAPI*)();
+  static const Fn fn = reinterpret_cast<Fn>(GetProcAddress(GetModuleHandleW(L"user32.dll"), "GetDpiForSystem"));
+  if (fn) return dpiToScale(fn());
+  HDC dc = GetDC(nullptr);
+  const int dpi = dc ? GetDeviceCaps(dc, LOGPIXELSX) : 96;
+  if (dc) ReleaseDC(nullptr, dc);
+  return dpiToScale(static_cast<UINT>(dpi));
+}
+
+// Opens a link in the default browser, off the main thread: ShellExecute can wait on the shell (a slow association, a security prompt, a network
+// share), and this is the DAW's user interface thread. The thread needs COM; the code it runs is in this module, which is pinned
+// (`keepThisModuleLoaded`, called by `attach` before anything here is used), so a host that unloads plugins cannot pull it from under it.
+void openLink(std::wstring url) {
+  try {
+    std::thread([url = std::move(url)] {
+      const bool com = SUCCEEDED(CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE));
+      ShellExecuteW(nullptr, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+      if (com) CoUninitialize();
+    }).detach();
+  } catch (const std::exception&) {  // no thread to be had: the link is not opened, the host goes on
+  }
+}
+
+// The window that says what is wrong in place of the page (webview2Message): the text, centred, and a click anywhere opens the page the
+// text names. It takes no keyboard focus, so the Plugin host keeps its keys.
+struct MessageState {
+  std::wstring text, url;
+  HFONT font = nullptr;
+  double scale = 1;
+  bool pressed = false;  // the button went down in this window: a release is a click only then
+};
+
+LRESULT CALLBACK messageProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
+  auto* state = reinterpret_cast<MessageState*>(GetWindowLongPtrW(window, GWLP_USERDATA));
+  switch (message) {
+    case WM_ERASEBKGND:
+      return 1;
+    case WM_PAINT: {
+      PAINTSTRUCT paint;
+      HDC dc = BeginPaint(window, &paint);
+      RECT area{};
+      GetClientRect(window, &area);
+      FillRect(dc, &area, GetSysColorBrush(COLOR_WINDOW));
+      if (state) {
+        const int margin = static_cast<int>(24 * state->scale);
+        RECT box = area;
+        InflateRect(&box, -margin, -margin);
+        HGDIOBJ old = SelectObject(dc, state->font ? state->font : GetStockObject(DEFAULT_GUI_FONT));
+        SetBkMode(dc, TRANSPARENT);
+        SetTextColor(dc, GetSysColor(COLOR_WINDOWTEXT));
+        RECT wanted = box;
+        DrawTextW(dc, state->text.c_str(), -1, &wanted, DT_WORDBREAK | DT_NOPREFIX | DT_CENTER | DT_CALCRECT);
+        const int spare = (box.bottom - box.top) - (wanted.bottom - wanted.top);
+        if (spare > 0) OffsetRect(&box, 0, spare / 2);
+        DrawTextW(dc, state->text.c_str(), -1, &box, DT_WORDBREAK | DT_NOPREFIX | DT_CENTER);
+        SelectObject(dc, old);
+      }
+      EndPaint(window, &paint);
+      return 0;
+    }
+    case WM_SIZE:
+      InvalidateRect(window, nullptr, FALSE);
+      return 0;
+    case WM_SETCURSOR:
+      SetCursor(LoadCursorW(nullptr, MAKEINTRESOURCEW(32649) /* IDC_HAND: the macro is the narrow-string one here */));
+      return TRUE;
+    case WM_LBUTTONDOWN:
+      if (state) {
+        state->pressed = true;
+        SetCapture(window);
+      }
+      return 0;
+    case WM_LBUTTONUP:
+      if (state && state->pressed) {
+        state->pressed = false;
+        ReleaseCapture();
+        RECT area{};
+        GetClientRect(window, &area);
+        const POINT at{static_cast<short>(LOWORD(lParam)), static_cast<short>(HIWORD(lParam))};  // released over the window, not dragged off it
+        if (PtInRect(&area, at) && !state->url.empty()) openLink(state->url);
+      }
+      return 0;
+    case WM_CAPTURECHANGED:
+      if (state) state->pressed = false;
+      return 0;
+    case WM_NCDESTROY:
+      if (state) {
+        if (state->font) DeleteObject(state->font);
+        delete state;
+        SetWindowLongPtrW(window, GWLP_USERDATA, 0);
+      }
+      break;
+  }
+  return DefWindowProcW(window, message, wParam, lParam);
+}
+
+HWND createMessageWindow(HWND parent, WindowSize size, const std::string& text, const std::string& url, double scale) {
+  static const wchar_t* className = L"OtomancerWindowMessage";
+  WNDCLASSEXW cls{sizeof cls};
+  cls.lpfnWndProc = messageProc;
+  HMODULE self = nullptr;  // this module's handle: the window class and its procedure are in it
+  GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, reinterpret_cast<LPCWSTR>(&messageProc), &self);
+  cls.hInstance = self;
+  cls.lpszClassName = className;
+  cls.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32649) /* IDC_HAND: the macro is the narrow-string one here */);
+  if (!RegisterClassExW(&cls) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) return nullptr;
+  auto* state = new MessageState{widen(text), widen(url), nullptr, scale};
+  state->font = CreateFontW(-static_cast<int>(14 * scale), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+                            CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
+  HWND window = CreateWindowExW(0, className, state->text.c_str(), WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS, 0, 0, static_cast<int>(size.width),
+                                static_cast<int>(size.height), parent, nullptr, cls.hInstance, nullptr);
+  if (!window) {
+    if (state->font) DeleteObject(state->font);
+    delete state;
+    return nullptr;
+  }
+  SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(state));
+  InvalidateRect(window, nullptr, TRUE);
+  return window;
+}
+
 // Keys and gestures of a browser that would take the player out of the app or drop what it holds (F5 and Ctrl+R reload the page, which
 // would lose a Prompt and a running Generation; the context menu and zoom change what the page looks like and offer a way out). The page
 // is an instrument panel: none of it is wanted.
@@ -83,6 +227,20 @@ constexpr const char* kNoBrowserChrome = R"((function() {
   }, true);
 })();)";
 
+// choc's window passes the focus on to WebView2 whenever it is given it (WM_SETFOCUS). A Plugin host may do that itself: some give their
+// child window the focus whenever they get it, which would put the focus back in the webview just after it was handed to the host. So while
+// no text field wants the keyboard (the flag the property points to) the focus stays on choc's window, a window of the host's own process,
+// whose keys reach the host's message loop. The property is removed before the window goes.
+constexpr const wchar_t* kTypingProperty = L"OtomancerTyping";
+WNDPROC g_chocProc = nullptr;  // the same for every choc webview window: one class
+LRESULT CALLBACK viewProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
+  if (message == WM_SETFOCUS) {
+    const bool* typing = static_cast<const bool*>(GetPropW(window, kTypingProperty));
+    if (typing && !*typing) return 0;
+  }
+  return CallWindowProcW(g_chocProc, window, message, wParam, lParam);
+}
+
 class WebView2Window final : public WindowBackend {
  public:
   WebView2Window(std::function<bool()> runtimeInstalled, unsigned notReadyAfterMs) : runtimeInstalled_(std::move(runtimeInstalled)), notReadyAfterMs_(notReadyAfterMs) {}
@@ -93,9 +251,13 @@ class WebView2Window final : public WindowBackend {
   bool attach(const clap_window* window, WindowSize size) override {
     detach();
     if (!window || !window->win32 || std::strcmp(window->api, CLAP_WINDOW_API_WIN32) != 0) return false;
-    if (!runtimeInstalled_()) return false;  // the Plugin plays on; what to tell the player is #32's
     const HWND parent = static_cast<HWND>(window->win32);
     if (!IsWindow(parent)) return false;
+    keepThisModuleLoaded();  // the message window's procedure is in this module too
+    parent_ = parent;
+    size_ = parentSize_ = size;
+    attachedAt_ = GetTickCount64();
+    if (!runtimeInstalled_()) return showMessage(WebView2Problem::NotInstalled);  // the Plugin plays on, and the window says what to install
 
     choc::ui::WebView::Options options;
     options.fetchResource = [](const std::string& path) -> std::optional<choc::ui::WebView::Options::Resource> {
@@ -128,29 +290,32 @@ class WebView2Window final : public WindowBackend {
         if (args.size() == 1 && args[0].isBool()) typing(args[0].getBool());
         return {};
       });
+      v.bind("otomancerKeyboardRelease", [this](const choc::value::ValueView&) -> choc::value::Value {
+        typing_ = false;
+        giveFocusBack();
+        return {};
+      });
       v.addInitScript(kNoBrowserChrome);
       v.navigate({});
       ready_ = true;
     };
 
-    keepThisModuleLoaded();
-    attachedAt_ = GetTickCount64();
     const std::filesystem::path folder = userDataFolder();
     {
       ScopedEnvironment dataFolder(L"WEBVIEW2_USER_DATA_FOLDER", folder.empty() ? std::wstring() : (folder / "WebView2").wstring());
       view_ = std::make_unique<choc::ui::WebView>(options);
     }
-    if (!view_->loadedOK()) {
-      view_.reset();
-      return false;
-    }
+    if (!view_->loadedOK()) return showMessage(WebView2Problem::DidNotStart);
     hwnd_ = static_cast<HWND>(view_->getViewHandle());
-    if (!hwnd_) {
-      view_.reset();
-      return false;
+    if (!hwnd_) return showMessage(WebView2Problem::DidNotStart);
+    {
+      const WNDPROC current = reinterpret_cast<WNDPROC>(GetWindowLongPtrW(hwnd_, GWLP_WNDPROC));
+      if (current != viewProc) {
+        g_chocProc = current;
+        SetPropW(hwnd_, kTypingProperty, &typing_);
+        SetWindowLongPtrW(hwnd_, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(viewProc));
+      }
     }
-    parent_ = parent;
-    size_ = parentSize_ = size;
     LONG_PTR style = GetWindowLongPtrW(hwnd_, GWL_STYLE);
     style = (style & ~static_cast<LONG_PTR>(WS_POPUP)) | WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN;
     SetWindowLongPtrW(hwnd_, GWL_STYLE, style);
@@ -160,9 +325,18 @@ class WebView2Window final : public WindowBackend {
     return true;
   }
 
+  double scale() const override {
+    const double own = scaleOfWindow(parent_);
+    return own > 0 ? own : scaleOfSystem();
+  }
+
   void detach() override {
     // The view's window goes with it; its callbacks (which point here) go with the view.
+    if (hwnd_ && view_) RemovePropW(hwnd_, kTypingProperty);
     view_.reset();
+    if (messageWindow_ && IsWindow(messageWindow_)) DestroyWindow(messageWindow_);
+    messageWindow_ = nullptr;
+    lastScale_ = 0;
     hwnd_ = nullptr;
     parent_ = nullptr;
     ready_ = false;
@@ -183,6 +357,7 @@ class WebView2Window final : public WindowBackend {
   bool hide() override {
     if (!hwnd_) return false;
     typing_ = false;
+    giveFocusBack();
     ShowWindow(hwnd_, SW_HIDE);
     return true;
   }
@@ -216,13 +391,18 @@ class WebView2Window final : public WindowBackend {
   }
 
   WindowStatus pump(WindowEvents& events) override {
-    if (!view_) return WindowStatus::Unreachable;
+    if (!hwnd_) return WindowStatus::Unreachable;
     std::vector<std::string> lines;
     lines.swap(fromPage_);  // first: what the page wrote before it went is still its last word
     queuedBytes_ = 0;
     for (const std::string& line : lines) events.fromPage(line);
-    if (!view_) return WindowStatus::Unreachable;  // the instance closed the window while it was told
+    if (!hwnd_) return WindowStatus::Unreachable;  // the instance closed the window while it was told
     if (!IsWindow(hwnd_) || !IsWindow(parent_)) return WindowStatus::Gone;  // the host destroyed its window under us
+    if (const double now = scaleOfWindow(parent_); now > 0 && now != lastScale_) {  // the first tick says it too: the system's scale was only a guess
+      lastScale_ = now;
+      events.scaled(now);
+      if (!hwnd_) return WindowStatus::Unreachable;
+    }
     if (const std::optional<WindowSize> now = clientSizeOfParent(); now && (now->width != parentSize_.width || now->height != parentSize_.height)) {
       parentSize_ = *now;
       if (now->width != size_.width || now->height != size_.height) {
@@ -234,39 +414,84 @@ class WebView2Window final : public WindowBackend {
     for (const std::string& link : links_) {  // out of the webview's handler, in the main thread's own time
       const int n = MultiByteToWideChar(CP_UTF8, 0, link.c_str(), -1, nullptr, 0);
       std::wstring wide(static_cast<size_t>(n > 0 ? n : 1), L'\0');
-      if (n > 0 && MultiByteToWideChar(CP_UTF8, 0, link.c_str(), -1, wide.data(), n) > 0) ShellExecuteW(nullptr, L"open", wide.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+      if (n > 0 && MultiByteToWideChar(CP_UTF8, 0, link.c_str(), -1, wide.data(), n) > 0) openLink(wide);
     }
     links_.clear();
-    // A page that has not started in time (a runtime that cannot start, or none that works) is not there: the channel is as good as closed.
-    // A page that comes late makes this open again.
-    const bool late = !ready_ && GetTickCount64() - attachedAt_ > notReadyAfterMs_;
-    return unreachable_ || late ? WindowStatus::Unreachable : WindowStatus::Open;
+    // A page that has not started in time (a runtime that cannot start, or none that works) is not coming: the window says so, in place of
+    // the blank it would be.
+    const bool late = view_ && !ready_ && GetTickCount64() - attachedAt_ > notReadyAfterMs_;
+    if (late || unreachable_) showMessage(WebView2Problem::DidNotStart);
+    return WindowStatus::Open;
   }
 
  private:
+  // Replaces the page, if there is one, with the message: the window is still the host's child, of the size it had, and says what to do.
+  bool showMessage(WebView2Problem problem) {
+    const bool hadFocus = view_ && focusIsInView();  // destroying the window the focus is in leaves it nowhere
+    if (hwnd_ && view_) RemovePropW(hwnd_, kTypingProperty);
+    view_.reset();
+    ready_ = false;
+    typing_ = false;
+    unreachable_ = false;
+    out_.clear();
+    outBytes_ = 0;
+    fromPage_.clear();
+    queuedBytes_ = 0;
+    const std::string text = webview2Message(problem, problem == WebView2Problem::DidNotStart ? webview2RuntimeVersion() : std::string());
+    const double now = scaleOfWindow(parent_);
+    messageWindow_ = createMessageWindow(parent_, size_, text, webview2DownloadUrl(), now > 0 ? now : scaleOfSystem());
+    if (!messageWindow_) {
+      hwnd_ = nullptr;
+      parent_ = nullptr;
+      return false;
+    }
+    hwnd_ = messageWindow_;
+    parentSize_ = clientSizeOfParent().value_or(size_);
+    if (hadFocus && parent_ && IsWindow(parent_)) SetFocus(parent_);
+    return true;
+  }
+
   std::optional<WindowSize> clientSizeOfParent() const {
     RECT r{};
     if (!parent_ || !GetClientRect(parent_, &r) || r.right <= r.left || r.bottom <= r.top) return std::nullopt;  // minimised or hidden: no size
     return WindowSize{static_cast<uint32_t>(r.right - r.left), static_cast<uint32_t>(r.bottom - r.top)};
   }
 
-  // The page wants the computer keyboard (a text field has focus). Focusing the webview makes the page's own `focusin` say so again, which
-  // would focus it again: so it is done once for a field, and not at all when the focus is already inside the webview.
+  // The page wants the computer keyboard (a text field has focus). The page asks again on each click in the field (the host may have taken the
+  // keyboard back), and `typing_` makes that a no-op while the field has it: the focus is given to the webview once for a field, and not
+  // at all when it is already inside WebView2's own windows.
   void typing(bool wanted) {
     if (!wanted) {
       typing_ = false;
+      giveFocusBack();
       return;
     }
     if (typing_ || !hwnd_) return;
-    typing_ = true;
+    typing_ = true;  // first: choc's window takes the focus on only while this is set (viewProc)
     const HWND focus = GetFocus();
-    if (focus && (focus == hwnd_ || IsChild(hwnd_, focus))) return;
+    if (focus && focus != hwnd_ && IsChild(hwnd_, focus)) return;
+    if (focus == hwnd_ && parent_) SetFocus(parent_);  // it is on choc's window already: setting it again would send nothing
     SetFocus(hwnd_);  // choc passes the focus on to WebView2
+  }
+
+  // The webview's own windows belong to WebView2's process, and a key typed in them never reaches the Plugin host's message loop: so the
+  // DAW would not get the space bar. While no text field wants the keyboard the focus is therefore the host's window's. Only when the
+  // focus is in the webview now: a text field that lost it because the player clicked a control of the host must not take it back from there.
+  void giveFocusBack() {
+    if (!view_ || !hwnd_ || !parent_ || !IsWindow(parent_)) return;
+    if (focusIsInView()) SetFocus(parent_);
+  }
+  bool focusIsInView() const {
+    GUITHREADINFO info{sizeof info};
+    const HWND focus = GetGUIThreadInfo(0, &info) ? info.hwndFocus : GetFocus();  // 0: the foreground thread, whichever process it is in
+    return focus && hwnd_ && (focus == hwnd_ || IsChild(hwnd_, focus));
   }
 
   std::function<bool()> runtimeInstalled_;
   unsigned notReadyAfterMs_;
   ULONGLONG attachedAt_ = 0;
+  HWND messageWindow_ = nullptr;  // the window that stands in for the page, when there is one
+  double lastScale_ = 0;          // the parent's display scale as last reported by `pump` (0: not yet)
   std::vector<std::string> links_;  // https links the page asked to open, opened by `pump` (not inside the webview's own handler)
   std::unique_ptr<choc::ui::WebView> view_;
   HWND hwnd_ = nullptr;

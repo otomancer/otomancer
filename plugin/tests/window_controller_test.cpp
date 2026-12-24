@@ -13,6 +13,7 @@
 #include "instrument.h"
 #include "library_folder.h"
 #include "ui_bridge.h"
+#include "window_message.h"
 
 #if defined(_WIN32)
 #include <process.h>
@@ -40,12 +41,15 @@ struct Script {
   int attaches = 0, detaches = 0, pumps = 0;
   bool attachWorks = true;
   WindowSize lastSetSize{0, 0};
+  double scale = 1.0;                    // the display's scale, as the platform reports it
+  double scaleChange = 0;                // the next pump reports the display's scale as this (0: no change)
 };
 
 class FakeBackend : public WindowBackend {
  public:
   explicit FakeBackend(Script& script) : s_(script) {}
   const char* api() const override { return "fake-api"; }
+  double scale() const override { return s_.scale; }
   bool attach(const clap_window*, WindowSize size) override {
     if (!s_.attachWorks) return false;
     ++s_.attaches;
@@ -69,6 +73,8 @@ class FakeBackend : public WindowBackend {
     ++s_.pumps;
     for (const std::string& line : s_.pageSays) events.fromPage(line);
     s_.pageSays.clear();
+    if (s_.scaleChange > 0) events.scaled(s_.scaleChange);
+    s_.scaleChange = 0;
     if (s_.hostResized) events.resized(s_.hostSize);
     s_.hostResized = false;
     return s_.status;
@@ -82,6 +88,9 @@ class FakeBackend : public WindowBackend {
 struct FakeHost {
   clap_host host{};
   clap_host_timer_support timer{};
+  clap_host_gui gui{};
+  std::vector<WindowSize> resizeRequests;
+  bool acceptsResize = true;
   bool offersTimer = true;
   int registered = 0, unregistered = 0;
   clap_id id = 5;
@@ -89,7 +98,13 @@ struct FakeHost {
     host.host_data = this;
     host.get_extension = [](const clap_host* h, const char* ext) -> const void* {
       auto* self = static_cast<FakeHost*>(h->host_data);
+      if (std::string(ext) == CLAP_EXT_GUI) return &self->gui;
       return self->offersTimer && std::string(ext) == CLAP_EXT_TIMER_SUPPORT ? &self->timer : nullptr;
+    };
+    gui.request_resize = [](const clap_host* h, uint32_t w, uint32_t hh) {
+      auto* self = static_cast<FakeHost*>(h->host_data);
+      self->resizeRequests.push_back({w, hh});
+      return self->acceptsResize;
     };
     timer.register_timer = [](const clap_host* h, uint32_t, clap_id* id) {
       auto* self = static_cast<FakeHost*>(h->host_data);
@@ -353,6 +368,120 @@ static void testWithNoBackendEveryEntryPointIsSafeAndSaysNo() {
   CHECK(r.closedCalls == 0);
 }
 
+// Display scaling above 100 %: the Windows window is in physical pixels, and the page's narrowest layout is 800 x 480 CSS pixels.
+static void testTheMinimumAndTheDefaultAreInPhysicalPixelsAtAScaleAbove100Percent() {
+  std::filesystem::remove_all(kDataHome);
+  auto rp = std::make_unique<Rig>();
+  Rig& r = *rp;
+  r.script.scale = 1.5;
+  CHECK(r.gui->create("fake-api", false));
+  CHECK(r.gui->width() == 1440 && r.gui->height() == 900);  // 960 x 600 at 150 %
+  uint32_t w = 100, h = 100;
+  r.gui->adjustSize(&w, &h);
+  CHECK(w == 1200 && h == 720);  // 800 x 480 at 150 %
+  w = 1500, h = 800;
+  r.gui->adjustSize(&w, &h);
+  CHECK(w == 1500 && h == 800);
+  r.script.scale = 1.25;  // 800 x 1.25 and 480 x 1.25 are whole
+  auto again = std::make_unique<Rig>();
+  again->script.scale = 1.25;
+  again->gui->create("fake-api", false);
+  uint32_t w2 = 1, h2 = 1;
+  again->gui->adjustSize(&w2, &h2);
+  CHECK(w2 == 1000 && h2 == 600);
+  auto odd = std::make_unique<Rig>();
+  odd->script.scale = 1.1;
+  odd->gui->create("fake-api", false);  // never a pixel short of the minimum
+  uint32_t w3 = 1, h3 = 1;
+  odd->gui->adjustSize(&w3, &h3);
+  CHECK(w3 == 880 && h3 == 528);
+}
+
+static void testTheSizeIsRememberedAsTheSameWindowWhateverTheScale() {
+  std::filesystem::remove_all(kDataHome);
+  {
+    auto rp = std::make_unique<Rig>();
+    Rig& r = *rp;
+    r.script.scale = 1.5;
+    r.open();
+    CHECK(r.gui->setSize(1500, 900));  // 1000 x 600 CSS pixels
+    r.gui->destroy();
+  }
+  {
+    auto rp = std::make_unique<Rig>();
+    Rig& r = *rp;
+    r.script.scale = 1.5;
+    CHECK(r.gui->create("fake-api", false));
+    CHECK(r.gui->width() == 1500 && r.gui->height() == 900);  // reopens as it was
+  }
+  {
+    auto rp = std::make_unique<Rig>();
+    Rig& r = *rp;  // the same machine at 100 % (another monitor, another day)
+    CHECK(r.gui->create("fake-api", false));
+    CHECK(r.gui->width() == 1000 && r.gui->height() == 600);
+  }
+}
+
+static void testAWindowMovedToAnotherScaleIsAskedForTheSameLayoutAndKeepsTheMinimum() {
+  std::filesystem::remove_all(kDataHome);
+  auto rp = std::make_unique<Rig>();
+  Rig& r = *rp;
+  r.open();  // 960 x 600 at 100 %
+  r.script.scaleChange = 2.0;
+  r.gui->onTimer(5);
+  CHECK(r.host.resizeRequests.size() == 1);
+  CHECK(r.host.resizeRequests[0].width == 1920 && r.host.resizeRequests[0].height == 1200);
+  uint32_t w = 100, h = 100;
+  r.gui->adjustSize(&w, &h);
+  CHECK(w == 1600 && h == 960);
+  r.script.scaleChange = 2.0;  // said again: nothing new
+  r.gui->onTimer(5);
+  CHECK(r.host.resizeRequests.size() == 1);
+}
+
+static void testAResizeTheHostRefusesAfterAScaleChangeKeepsTheSizeTheWindowReallyHasAndTheRememberedOne() {
+  std::filesystem::remove_all(kDataHome);
+  {
+    auto rp = std::make_unique<Rig>();
+    Rig& r = *rp;
+    r.host.acceptsResize = false;
+    r.open();
+    CHECK(r.gui->setSize(1200, 800));  // 1200 x 800 CSS pixels, chosen by the player
+    r.script.scaleChange = 2.0;
+    r.gui->onTimer(5);
+    CHECK(r.host.resizeRequests.size() == 1);
+    CHECK(r.gui->width() == 1200 && r.gui->height() == 800);  // the window did not change: get_size says so
+    uint32_t w = 1, h = 1;
+    r.gui->adjustSize(&w, &h);
+    CHECK(w == 1600 && h == 960);  // but the minimum is that of the new scale
+    r.gui->destroy();
+  }
+  auto rp = std::make_unique<Rig>();
+  Rig& r = *rp;
+  CHECK(r.gui->create("fake-api", false));
+  CHECK(r.gui->width() == 1200 && r.gui->height() == 800);  // what the player chose, not what the refused scale made of it
+}
+
+static void testWithoutTheWebView2RuntimeTheWindowSaysWhatToInstall() {
+  const std::string text = webview2Message(WebView2Problem::NotInstalled, "");
+  CHECK(text.find("Otomancer is playing") != std::string::npos);  // the Plugin works either way
+  CHECK(text.find("WebView2 Runtime") != std::string::npos && text.find("not installed") != std::string::npos);
+  CHECK(text.find(webview2DownloadUrl()) != std::string::npos);
+  CHECK(std::string(webview2DownloadUrl()).rfind("https://", 0) == 0);
+  CHECK(text.find("close and reopen") != std::string::npos);
+}
+
+static void testARuntimeThatCannotStartIsNotSaidToBeMissing() {
+  const std::string text = webview2Message(WebView2Problem::DidNotStart, "126.0.2592.87");
+  CHECK(text.find("Otomancer is playing") != std::string::npos);
+  CHECK(text.find("126.0.2592.87") != std::string::npos);  // what is installed
+  CHECK(text.find("not installed") == std::string::npos);
+  CHECK(text.find("did not start") != std::string::npos);
+  CHECK(text.find(webview2DownloadUrl()) != std::string::npos);  // repairing it is the way on
+  const std::string unknown = webview2Message(WebView2Problem::DidNotStart, "");  // a runtime named by the player's environment: no version
+  CHECK(unknown.find("did not start") != std::string::npos && unknown.find("version") == std::string::npos);
+}
+
 int main() {
   useOwnDataFolder();
   testOnlyTheBackendsApiIsSupportedAndNeverFloating();
@@ -370,6 +499,12 @@ int main() {
   testTheWindowHasAMinimumSize();
   testTheWindowReopensAtTheLastSizeOnThisMachine();
   testASizeTheHostChangedWithoutAskingIsKeptEvenIfReportedJustBeforeTheEnd();
+  testTheMinimumAndTheDefaultAreInPhysicalPixelsAtAScaleAbove100Percent();
+  testTheSizeIsRememberedAsTheSameWindowWhateverTheScale();
+  testAWindowMovedToAnotherScaleIsAskedForTheSameLayoutAndKeepsTheMinimum();
+  testAResizeTheHostRefusesAfterAScaleChangeKeepsTheSizeTheWindowReallyHasAndTheRememberedOne();
+  testWithoutTheWebView2RuntimeTheWindowSaysWhatToInstall();
+  testARuntimeThatCannotStartIsNotSaidToBeMissing();
   std::filesystem::remove_all(kDataHome);
   if (g_failures) {
     std::fprintf(stderr, "%d check(s) failed\n", g_failures);

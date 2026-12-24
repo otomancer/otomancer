@@ -35,6 +35,20 @@ HWND makeParent(int w, int h) {
   return window;
 }
 
+std::wstring textOf(HWND window) {
+  wchar_t text[2048] = {};
+  GetWindowTextW(window, text, 2048);
+  return text;
+}
+
+bool contains(const std::wstring& text, const wchar_t* part) { return text.find(part) != std::wstring::npos; }
+
+// Where the keyboard is, whichever process's window it is in.
+HWND focusedWindow() {
+  GUITHREADINFO info{sizeof info};
+  return GetGUIThreadInfo(0, &info) ? info.hwndFocus : nullptr;
+}
+
 SIZE clientSize(HWND window) {
   RECT r{};
   GetClientRect(window, &r);
@@ -55,6 +69,7 @@ struct Session : WindowEvents {
   HWND parent = nullptr;
   std::vector<std::string> lines;
   std::vector<WindowSize> sizes;
+  std::vector<double> scales;
   WindowStatus status = WindowStatus::Open;
 
   explicit Session(std::unique_ptr<WindowBackend> b) : backend(std::move(b)) {}
@@ -67,6 +82,7 @@ struct Session : WindowEvents {
     bridge.fromUi(line);
   }
   void resized(WindowSize size) override { sizes.push_back(size); }
+  void scaled(double scale) override { scales.push_back(scale); }
   bool open(int w, int h) {
     parent = makeParent(w, h);
     clap_window window{};
@@ -167,14 +183,39 @@ static void testTwoInstancesHaveWindowsOfTheirOwn() {
   CHECK(GetWindow(b->parent, GW_CHILD) != nullptr);
 }
 
-static void testWithoutARuntimeTheWindowIsRefusedAndNothingIsCreated() {
+static void testWithoutARuntimeTheWindowSaysWhatToInstallAndNothingElseIsCreated() {
   auto s = std::make_unique<Session>(makeWebView2Window([] { return false; }));
-  CHECK(!s->open(960, 600));
+  CHECK(s->open(960, 600));  // the Plugin's window opens: its host is not told it failed
+  HWND message = GetWindow(s->parent, GW_CHILD);
+  CHECK(message != nullptr);
+  CHECK(clientSize(message).cx == 960 && clientSize(message).cy == 600);
+  const std::wstring text = textOf(message);
+  CHECK(contains(text, L"Otomancer is playing") && contains(text, L"WebView2 Runtime") && contains(text, L"not installed"));
+  CHECK(contains(text, L"https://developer.microsoft.com/microsoft-edge/webview2"));
+  CHECK(!fs::exists(kDataHome / "Otomancer" / "WebView2"));  // no webview was made
+  // it is a window like the page's: it follows the host's, is shown and hidden, and goes with the close
+  SetWindowPos(s->parent, nullptr, 0, 0, 1100, 700, SWP_NOZORDER | SWP_NOMOVE | SWP_NOACTIVATE);
+  CHECK(runUntil({s.get()}, [&] { return !s->sizes.empty(); }, 5000));
+  CHECK(s->status == WindowStatus::Open);
+  CHECK(clientSize(message).cx == 1100 && clientSize(message).cy == 700);
+  CHECK(s->backend->hide() && !IsWindowVisible(message));
+  CHECK(s->backend->show() && IsWindowVisible(message));
+  s->backend->toPage("{\"type\":\"state\"}");  // nobody to take it: harmless
+  s->backend->flush();
+  CHECK(s->backend->pump(*s) == WindowStatus::Open);
+  s->backend->detach();
   CHECK(GetWindow(s->parent, GW_CHILD) == nullptr);
+  CHECK(s->lines.empty());
+  // and it can be opened again, the runtime having been installed meanwhile or not
+  clap_window window{};
+  window.api = CLAP_WINDOW_API_WIN32;
+  window.win32 = s->parent;
+  CHECK(s->backend->attach(&window, {960, 600}));
+  CHECK(GetWindow(s->parent, GW_CHILD) != nullptr);
 }
 
 // A runtime that cannot start: the page never comes, and neither the Plugin nor the host may crash or wait for it.
-static void testARuntimeThatCannotStartNeverBlocksOrCrashesTheHost() {
+static void testARuntimeThatCannotStartShowsAMessageAndNeverBlocksOrCrashesTheHost() {
   const fs::path empty = kDataHome / "empty-runtime";
   fs::create_directories(empty);
   SetEnvironmentVariableW(L"WEBVIEW2_BROWSER_EXECUTABLE_FOLDER", empty.wstring().c_str());
@@ -183,16 +224,110 @@ static void testARuntimeThatCannotStartNeverBlocksOrCrashesTheHost() {
     const long long start = nowMs();
     CHECK(s->open(960, 600));
     CHECK(nowMs() - start < 5000);
-    CHECK(runUntil({s.get()}, [&] { return s->status == WindowStatus::Unreachable; }, 6000));  // it is judged, not waited for for ever
+    // before the deadline it is a blank; after it, the window says it did not start
+    CHECK(runUntil({s.get()}, [&] { HWND w = GetWindow(s->parent, GW_CHILD); return w && contains(textOf(w), L"did not start"); }, 6000));
+    HWND message = GetWindow(s->parent, GW_CHILD);
+    CHECK(contains(textOf(message), L"Otomancer is playing") && contains(textOf(message), L"https://developer.microsoft.com/microsoft-edge/webview2"));
+    CHECK(!contains(textOf(message), L"not installed"));
+    CHECK(clientSize(message).cx == 960 && clientSize(message).cy == 600);
+    CHECK(s->status == WindowStatus::Open);
     CHECK(s->lines.empty());
     for (int i = 0; i < 2000; ++i) s->backend->toPage(std::string(2000, 'x'));  // nobody takes them: they are not kept for ever
     s->backend->flush();
-    CHECK(s->backend->pump(*s) == WindowStatus::Unreachable);
+    CHECK(s->backend->pump(*s) == WindowStatus::Open);
     const long long detach = nowMs();
     s->backend->detach();
     CHECK(nowMs() - detach < 5000);
+    CHECK(GetWindow(s->parent, GW_CHILD) == nullptr);
   }
   SetEnvironmentVariableW(L"WEBVIEW2_BROWSER_EXECUTABLE_FOLDER", nullptr);
+}
+
+// Display scaling: what the system says it is, told to the controller at the first tick (this test's process is not DPI aware: 1).
+static void testTheDisplayScaleIsReportedAndIsTheWindowsOwn() {
+  auto s = makeSession();
+  CHECK(s->backend->scale() >= 1.0);  // before there is a window: the system's
+  CHECK(s->open(960, 600));
+  s->tick();
+  CHECK(s->scales.size() == 1);
+  typedef UINT(WINAPI * GetDpiForWindowFn)(HWND);
+  auto dpi = reinterpret_cast<GetDpiForWindowFn>(GetProcAddress(GetModuleHandleW(L"user32.dll"), "GetDpiForWindow"));
+  if (dpi) {
+    CHECK(s->scales.back() == dpi(s->parent) / 96.0);
+    CHECK(s->backend->scale() == s->scales.back());
+  }
+  s->tick();
+  CHECK(s->scales.size() == 1);  // said when it changes
+}
+
+// The tests of the keyboard need a session that lets this process have the foreground and, for the click, move the mouse. A session that does
+// not (a locked desktop, a runner without an interactive one) is nothing the Plugin can be blamed for: the test then says so and does not
+// run. When it does run, what it finds is the Plugin's.
+struct Foreground {
+  HWND window;
+  bool ok = false;
+  explicit Foreground(HWND w) : window(w) {
+    SetWindowPos(window, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);  // nothing of the session's covers it
+    SetForegroundWindow(window);
+    ok = GetForegroundWindow() == window;
+  }
+  ~Foreground() { SetWindowPos(window, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); }
+};
+
+void notChecked(const char* why) { std::printf("not checked: %s (checked by hand)\n", why); }
+
+// Opens a session and waits until its page is up and has stopped asking: the page that says hello is the first document, loaded again once
+// the bindings exist, and it is the second that takes a click.
+bool openAndSettle(Session& s) {
+  if (!s.open(960, 600) || !runUntil({&s}, [&] { return pageIsUp(s); }, kLoadMs)) return false;
+  size_t seen = 0;
+  long long quietSince = nowMs();
+  return runUntil({&s}, [&] {
+    if (s.lines.size() != seen) seen = s.lines.size(), quietSince = nowMs();
+    return nowMs() - quietSince > 3000;  // nothing more asked of the instance for three seconds
+  }, 60000);
+}
+
+bool inside(HWND view, HWND window) { return window && (window == view || IsChild(view, window)); }
+
+// The space bar: a click in the page leaves the webview's window with the keyboard, and the page then says it wants none (the page's side is
+// web/test/plugin-keyboard.test.ts); the backend must hand the focus to the host's window, whose message loop is where a DAW sees the keys.
+static void testAClickInThePageGivesTheKeyboardBackToTheHostWindow() {
+  auto s = makeSession();
+  CHECK(openAndSettle(*s));
+  HWND view = GetWindow(s->parent, GW_CHILD);
+  Foreground foreground(s->parent);
+  if (!foreground.ok) return notChecked("this session does not let the test have the foreground");
+  SetFocus(view);
+  RECT where{};
+  GetWindowRect(view, &where);
+  const POINT at{(where.left + where.right) / 2, (where.top + where.bottom) / 2};  // the middle of the page, wherever the window is
+  POINT now{};
+  const HWND under = WindowFromPoint(at);
+  if (!inside(view, under)) return notChecked("the middle of the window is not on the screen or is covered");
+  if (!SetCursorPos(at.x, at.y) || !GetCursorPos(&now) || now.x != at.x || now.y != at.y) return notChecked("this session does not let the test move the mouse");
+  INPUT click[2] = {};
+  click[0].type = click[1].type = INPUT_MOUSE;
+  click[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
+  click[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
+  if (SendInput(2, click, sizeof(INPUT)) != 2) return notChecked("this session does not let the test click");
+  // From here on the click was made, in the page, and the keyboard has to come back to the host.
+  CHECK(runUntil({s.get()}, [&] { return focusedWindow() == s->parent; }, 10000));
+}
+
+// A host that gives its child window the focus whenever it gets it must not end up with the focus inside the webview: the focus of choc's
+// window is kept from WebView2 while no text field wants the keyboard.
+static void testTheFocusGivenToTheWebViewsWindowIsNotPassedOnToWebView2UnlessATextFieldWantsIt() {
+  auto s = makeSession();
+  CHECK(openAndSettle(*s));
+  HWND view = GetWindow(s->parent, GW_CHILD);
+  Foreground foreground(s->parent);
+  if (!foreground.ok) return notChecked("this session does not let the test have the foreground");
+  SetFocus(view);
+  runUntil({s.get()}, [] { return false; }, 1000);  // WebView2 would take it asynchronously
+  const HWND focus = focusedWindow();
+  CHECK(!IsChild(view, focus));  // WebView2's own window took it: the Plugin passed it on
+  if (focus != view) return notChecked("this session does not let the test set the focus");
 }
 
 int main() {
@@ -209,12 +344,15 @@ int main() {
     std::puts("skipped: no WebView2 runtime");
     return 77;
   }
-  testWithoutARuntimeTheWindowIsRefusedAndNothingIsCreated();
+  testWithoutARuntimeTheWindowSaysWhatToInstallAndNothingElseIsCreated();
   testThePageStartsAsksTheInstanceForItsStateAndGetsTheAnswers();
   testTheWebViewFollowsTheSizeTheHostSetsAndTheSizeTheHostChangedByItself();
   testClosingAndReopeningTheWindowStartsTheSamePageAgain();
   testTwoInstancesHaveWindowsOfTheirOwn();
-  testARuntimeThatCannotStartNeverBlocksOrCrashesTheHost();
+  testTheDisplayScaleIsReportedAndIsTheWindowsOwn();
+  testAClickInThePageGivesTheKeyboardBackToTheHostWindow();
+  testTheFocusGivenToTheWebViewsWindowIsNotPassedOnToWebView2UnlessATextFieldWantsIt();
+  testARuntimeThatCannotStartShowsAMessageAndNeverBlocksOrCrashesTheHost();
   std::error_code ignored;
   fs::remove_all(kDataHome, ignored);
   if (g_failures) {

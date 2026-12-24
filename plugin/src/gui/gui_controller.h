@@ -32,14 +32,18 @@ class GuiController final : private WindowEvents {
  private:
   void fromPage(std::string_view line) override;
   void resized(WindowSize size) override;
+  void scaled(double scale) override;
   void closeWindow();  // the instance is told the window is gone, once
 
   const clap_host* host_;
   UiBridge* bridge_;
   std::unique_ptr<WindowBackend> backend_;
   const clap_host_timer_support* timers_ = nullptr;
+  const clap_host_gui* hostGui_ = nullptr;
   clap_id timerId_ = CLAP_INVALID_ID;
-  WindowSize size_ = kDefaultWindowSize;
+  WindowSize size_ = kDefaultWindowSize;  // physical pixels (see window_size.h)
+  double scale_ = 1.0;
+  WindowSize css_ = kDefaultWindowSize;  // the size the player chose, in CSS pixels: what is remembered (a scale change does not change it)
   bool resized_ = false;
   bool open_ = false;  // a window is attached and has not gone away
 };
