@@ -1,0 +1,39 @@
+name: Spike WebView2 (issue 29)
+
+# Throwaway: builds spike/webview2 on Windows and keeps the files to copy. Only this branch triggers it.
+on:
+  push:
+    branches: [spike/webview2-window]
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Configure
+        run: cmake -S spike/webview2 -B build/wv2spike -G Ninja
+      - name: Build
+        run: cmake --build build/wv2spike
+      - name: Protocol test
+        run: ctest --test-dir build/wv2spike --output-on-failure
+      - name: Lay out the files to copy
+        run: |
+          find build/wv2spike/assets -maxdepth 3 | sort
+          out=wv2spike
+          mkdir -p "$out/CLAP" "$out/VST3"
+          cp build/wv2spike/assets/*.clap "$out/CLAP/"
+          cp -r build/wv2spike/assets/*.vst3 "$out/VST3/" 2>/dev/null || cp -r build/wv2spike/assets/VST3/*.vst3 "$out/VST3/"
+          cp build/wv2spike/assets/wv2spike-helper.exe "$out/CLAP/"
+          cp build/wv2spike/assets/wv2spike-helper.exe "$out/VST3/"
+          cp spike/webview2/stream-server.mjs spike/webview2/README.md "$out/"
+          find "$out" | sort
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wv2spike-windows
+          path: wv2spike
+          if-no-files-found: error
