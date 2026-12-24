@@ -1,0 +1,146 @@
+name: Spike WKWebView (issue 34)
+
+# Throwaway: builds spike/wkwebview on macOS (Apple Silicon), checks what a runner can check by itself, and keeps a zip to copy.
+# Only this branch triggers it (and a manual run). Nothing here skips a check: a missing tool or a window that cannot open fails the run.
+on:
+  push:
+    branches: [spike/wkwebview-window]
+  workflow_dispatch:
+
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      LOG: ${{ github.workspace }}/wkspike-ci-logs
+    steps:
+      - uses: actions/checkout@v4
+      - name: The runner
+        run: |
+          sw_vers; uname -m; cmake --version | head -1; node --version
+          [ "$(uname -m)" = arm64 ] || { echo "not an arm64 runner"; exit 1; }
+          mkdir -p "$LOG"
+      - name: Ninja
+        run: command -v ninja >/dev/null || brew install ninja
+      - name: Configure
+        run: cmake -S spike/wkwebview -B build/wkspike -G Ninja
+      - name: Build
+        run: cmake --build build/wkspike
+      - name: Protocol test
+        run: ctest --test-dir build/wkspike --output-on-failure
+      - name: What was built
+        run: find build/wkspike/assets build/wkspike/helper -maxdepth 4 | sort
+
+      # Every Mach-O: arm64 only, macOS 12 as the minimum, a valid (ad-hoc, linker-made) signature. The bundles are not sealed or
+      # notarised: this is the "unsigned" build of ADR 0006, and what codesign says about it is kept for the record.
+      - name: Architecture, minimum macOS, signature
+        run: |
+          fail=0
+          for f in build/wkspike/assets/*.clap/Contents/MacOS/* build/wkspike/assets/*.vst3/Contents/MacOS/*; do
+            archs=$(lipo -archs "$f")
+            minos=$(vtool -show-build "$f" | awk '$1=="minos"{print $2}' | head -1)
+            echo "$f: archs=$archs minos=$minos"
+            [ "$archs" = arm64 ] || { echo "  not arm64 only"; fail=1; }
+            [ "$minos" = 12.0 ] || { echo "  minos is not 12.0"; fail=1; }
+            codesign -v "$f" 2>&1 || { echo "  codesign -v fails"; fail=1; }
+            codesign -dv "$f" 2>&1 | grep -E "Signature|flags|TeamIdentifier" || true
+          done
+          for b in build/wkspike/assets/*.clap build/wkspike/assets/*.vst3; do
+            echo "== bundle $b"; codesign -dv "$b" 2>&1 | head -8 || true; codesign -v "$b" 2>&1 || echo "(the bundle as a whole is not sealed: expected)"
+          done
+          [ "$fail" = 0 ]
+      - name: The helper is inside the helper-process bundles, executable
+        run: |
+          for b in build/wkspike/assets/OtomancerWKSpikeHelper.clap build/wkspike/assets/OtomancerWKSpikeHelper.vst3; do
+            test -x "$b/Contents/MacOS/wkspike-helper" || { echo "no executable helper in $b"; exit 1; }
+          done
+          for b in build/wkspike/assets/OtomancerWKSpikeInproc.clap build/wkspike/assets/OtomancerWKSpikeInproc.vst3; do
+            test ! -e "$b/Contents/MacOS/wkspike-helper" || { echo "the in-process bundle has a helper: $b"; exit 1; }
+          done
+
+      # The window itself, in a real NSWindow, loaded the way a host loads it. A stream server stands in for a provider.
+      - name: The window server
+        run: |
+          id; (who || true); ps -ax -o pid,comm | grep -i -E "WindowServer|loginwindow" | grep -v grep || { echo "no window server"; exit 1; }
+      - name: Host test, both models (window, page, resize, two instances, reopen, streamed fetch, Keychain, helper)
+        run: |
+          node spike/wkwebview/stream-server.mjs > "$LOG/stream-server.txt" 2>&1 &
+          server=$!
+          trap 'kill $server 2>/dev/null || true' EXIT
+          sleep 1
+          status=0
+          for model in "inproc in-process" "helper helper"; do
+            set -- $model
+            echo "=============== $1"
+            build/wkspike/host_test "build/wkspike/assets/OtomancerWKSpike$(echo "${1:0:1}" | tr a-z A-Z)${1:1}.clap" "app.otomancer.spike.wkwebview-$1" "$2" 2>&1 | tee "$LOG/host-test-$1.txt" || status=1
+            cp "$HOME/Library/Logs/Otomancer/wkspike.log" "$LOG/wkspike-after-host-test-$1.log" || true
+          done
+          exit $status
+
+      # clap-validator on both .clap files, pluginval on both .vst3 files (editor tests open the window).
+      - uses: actions/cache@v4
+        id: clap-validator
+        with:
+          path: ~/.cargo/bin/clap-validator*
+          key: clap-validator-1ca4c22-${{ runner.os }}-${{ runner.arch }}
+      - name: Install clap-validator
+        if: steps.clap-validator.outputs.cache-hit != 'true'
+        run: cargo install --locked --git https://github.com/free-audio/clap-validator --rev 1ca4c22f3214089d8c422a8df096d977adfe7ce7
+      - name: clap-validator
+        run: |
+          export PATH="$HOME/.cargo/bin:$PATH"
+          rm -f "$HOME/Library/Logs/Otomancer/wkspike.log"
+          for c in build/wkspike/assets/*.clap; do
+            echo "=== $c"
+            out=$(clap-validator validate --hide-output "$c" 2>&1 | sed 's/\x1b\[[0-9;]*m//g'; exit "${PIPESTATUS[0]}") || { printf '%s\n' "$out"; echo "clap-validator failed on $c"; exit 1; }
+            printf '%s\n' "$out" | tail -n 1
+            printf '%s\n' "$out" | tail -n 1 | grep -q " 0 failed" || { printf '%s\n' "$out"; exit 1; }
+          done
+          cp "$HOME/Library/Logs/Otomancer/wkspike.log" "$LOG/wkspike-after-clap-validator.log" || { echo "clap-validator opened no window: nothing in the log"; exit 1; }
+      - name: pluginval (v1.0.4, as scripts/check-plugin.sh)
+        run: |
+          mkdir -p build/tools
+          curl -fsSL -o build/tools/pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip
+          [ "$(shasum -a 256 build/tools/pluginval.zip | cut -d' ' -f1)" = 3c4c533bda0c5059eea3ddaea752d757ee2025041f0f47e6bcb0e87f6082b29f ] || { echo "pluginval does not match its SHA-256"; exit 1; }
+          unzip -oq build/tools/pluginval.zip -d build/tools
+          rm -f "$HOME/Library/Logs/Otomancer/wkspike.log"
+          for v in build/wkspike/assets/*.vst3; do
+            echo "=== $v"
+            build/tools/pluginval.app/Contents/MacOS/pluginval --validate-in-process --strictness-level 5 "$v" 2>&1 | tee "$LOG/pluginval-$(basename "$v").txt" | tail -n 25
+            [ "${PIPESTATUS[0]}" = 0 ] || { echo "pluginval failed on $v"; exit 1; }
+          done
+          grep -c "gui create" "$HOME/Library/Logs/Otomancer/wkspike.log" || { echo "pluginval's editor tests opened no window"; exit 1; }
+          cp "$HOME/Library/Logs/Otomancer/wkspike.log" "$LOG/wkspike-after-pluginval.log"
+
+      # upload-artifact drops executable bits and symlinks, so the files go in one zip made by ditto (which keeps bundle structure).
+      - name: Lay out the files to copy, zip them with ditto, check the zip
+        run: |
+          out=wkspike-macos
+          mkdir -p "$out/CLAP" "$out/VST3"
+          cp -R build/wkspike/assets/*.clap "$out/CLAP/"
+          cp -R build/wkspike/assets/*.vst3 "$out/VST3/"
+          cp spike/wkwebview/stream-server.mjs spike/wkwebview/README.md "$out/"
+          ditto -c -k --keepParent "$out" wkspike-macos.zip
+          rm -rf check && mkdir check && ditto -x -k wkspike-macos.zip check
+          find check | sort
+          for f in check/wkspike-macos/CLAP/*/Contents/MacOS/* check/wkspike-macos/VST3/*/Contents/MacOS/*; do
+            test -x "$f" || { echo "not executable after unzip: $f"; exit 1; }
+            codesign -v "$f" || { echo "signature broken by the zip: $f"; exit 1; }
+          done
+          test -d check/wkspike-macos/CLAP/OtomancerWKSpikeInproc.clap/Contents/MacOS
+          test -d check/wkspike-macos/VST3/OtomancerWKSpikeHelper.vst3/Contents/MacOS
+          ls -l wkspike-macos.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wkspike-macos
+          path: wkspike-macos.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wkspike-ci-logs
+          path: wkspike-ci-logs
+          if-no-files-found: warn
