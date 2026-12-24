@@ -57,8 +57,20 @@ export function isLoopback(url: string): boolean {
   return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
 }
 
+/** Whether this browser takes `targetAddressSpace: 'loopback'`. The option is an enum in `RequestInit`: Chromium before it knew the value (a WebView2
+ * runtime of the Plugin's Windows window) throws a TypeError at once, with no request made; browsers that do not know the option ignore it. */
+function knowsLoopbackAddressSpace(): boolean {
+  if (typeof Request === 'undefined') return true;
+  try {
+    new Request('http://127.0.0.1/', { targetAddressSpace: 'loopback' } as RequestInit);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** The extra `fetch` option for a loopback URL: Chrome then asks for the loopback permission instead of blocking. */
-export const loopbackInit = (url: string): { targetAddressSpace?: 'loopback' } => (isLoopback(url) ? { targetAddressSpace: 'loopback' } : {});
+export const loopbackInit = (url: string): { targetAddressSpace?: 'loopback' } => (isLoopback(url) && knowsLoopbackAddressSpace() ? { targetAddressSpace: 'loopback' } : {});
 
 /** `insecure`: plain HTTP to another host. `extras`: credentials, a query or a fragment in the URL. */
 export type BaseUrlProblem = 'invalid' | 'insecure' | 'extras';

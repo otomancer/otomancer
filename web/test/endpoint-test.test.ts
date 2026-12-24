@@ -58,3 +58,21 @@ test('the loopback permission: denied only when the browser says so, never by th
   assert.equal(await loopbackDenied(undefined), false);
   assert.deepEqual(asked, ['loopback-network', 'loopback-network']);
 });
+
+// WebView2 runtimes (Chromium 131 in the Plugin's Windows window) validate the fetch option as an enum without 'loopback' and throw a
+// TypeError before any request is made, which the page reported as "could not be reached". A browser that does not know it must not get it.
+test('the loopback address space is declared only to a browser that knows the value', async () => {
+  const real = globalThis.Request;
+  try {
+    globalThis.Request = class {
+      constructor(_url: string, init?: { targetAddressSpace?: string }) {
+        if (init?.targetAddressSpace === 'loopback') throw new TypeError("The provided value 'loopback' is not a valid enum value of type TargetAddressSpace.");
+      }
+    } as unknown as typeof Request;
+    const { fetchFn, calls } = fake({ 'http://localhost:11434/v1/models': models('gemma4') });
+    assert.deepEqual(await testEndpoint(newEndpoint('ollama', '1'), null, fetchFn), { kind: 'ok', models: ['gemma4'] });
+    assert.deepEqual(calls, [{ url: 'http://localhost:11434/v1/models', headers: {}, method: 'GET' }]);
+  } finally {
+    globalThis.Request = real;
+  }
+});
