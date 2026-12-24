@@ -23,9 +23,16 @@
 namespace wkspike {
 namespace {
 
+// Looked up once (a function-local static is initialised once, thread-safely), with the re-entrant call: the Keychain thread logs too.
 std::string homeDirectory() {
-  if (const passwd* pw = getpwuid(getuid())) return pw->pw_dir;
-  return "/tmp";
+  static const std::string home = [] {
+    passwd pw;
+    passwd* found = nullptr;
+    char buffer[4096];
+    if (getpwuid_r(getuid(), &pw, buffer, sizeof buffer, &found) == 0 && found) return std::string(pw.pw_dir);
+    return std::string("/tmp");
+  }();
+  return home;
 }
 
 std::string jsonString(const std::string& s) {

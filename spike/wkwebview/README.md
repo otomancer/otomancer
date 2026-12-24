@@ -11,8 +11,19 @@ VST3 class UIDs), so they cannot clash with it or with a saved project. In your 
 - **Otomancer WK Spike (helper process)**: `wkspike-helper` (inside the plugin's bundle, `Contents/MacOS/`) holds the webview in a
   borderless panel of its own. macOS has no way to put one process's view inside another's (Windows has `SetParent`, Linux had
   `GtkPlug`), so this is the closest there is: the plugin tells the helper, ten times a second, where the DAW's view is on the screen,
-  and the helper keeps its panel exactly over it, just above the DAW's window. The panel is not inside the DAW's window, so it may
-  behave differently when the DAW's window is covered, moved, minimised, or when you switch away. How it behaves is part of the answer.
+  and the helper keeps its panel exactly over it, just above the DAW's window, at the same window level. The panel is not inside
+  the DAW's window, so it may behave differently when the DAW's window is covered, moved, minimised, or when you switch away. How it
+  behaves is part of the answer. Properties of this model, on purpose, that are not bugs to report:
+  - The panel is **hidden whenever the DAW is not the active application**, so **Cmd+Tab away hides it**, and it comes back when you
+    return. It is also hidden while another window of the DAW is in front over the same area, or a sheet or modal dialog is open
+    (so that "Save changes?" and similar dialogs are not covered). The log says each time why it is hidden ("panel: hidden because ...").
+  - In **Bitwig with plugins in a process of their own**, the plugin's process may never be the active application, so the panel may
+    never show. If the helper window stays empty in that mode, that is the reason (see the log line "panel: hidden because") and it is
+    the result for that mode, not a failure of your setup.
+  - The keys: the panel does not take the keys when it appears, only when you click a text field in it. When you click elsewhere on the
+    page ("release"), it takes itself off the screen and back (without the keys) and asks the DAW to become active, to hand the keys back.
+    macOS may not let one process give the keys to another's window; the log line "focus released" says what happened, and whether the space
+    bar then reaches the DAW is exactly what check 4 finds out.
   The helper ends by itself when the plugin goes (or the DAW dies).
 
 ## Where everything is written down (the log)
@@ -35,7 +46,7 @@ Documents or Downloads, and that would muddy the test.
 The GitHub Actions run of the branch `spike/wkwebview-window` has one artifact, **wkspike-macos** (the other, `wkspike-ci-logs`, is
 what CI saw). Download it with your browser (Safari or Chrome, like any file: the files must carry the "downloaded from the internet"
 mark, see "Gatekeeper" below). Then, in Finder, double-click the zip. If another `wkspike-macos.zip` appears inside, double-click that
-too. You end up with a folder `wkspike-macos`, in Downloads, holding `CLAP`, `VST3`, `stream-server.mjs` and this README.
+too (the inner zip may have another name, for example `wkspike-macos 2.zip` or `wkspike-macos (1).zip`: any `.zip` that appears is the one). You end up with a folder `wkspike-macos`, in Downloads, holding `CLAP`, `VST3`, `stream-server.mjs` and this README.
 
 (The zip inside the artifact was made by `ditto` to keep bundles intact and executable. Do not repack it with other tools.)
 
@@ -62,7 +73,7 @@ Privacy & Security" if it lists them), whether you could open them anyway, and w
 
     xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/CLAP/OtomancerWKSpike*.clap ~/Library/Audio/Plug-Ins/VST3/OtomancerWKSpike*.vst3
 
-Quit and restart the DAW, rescan, and do all the checks below. If Round A already worked, Round B is the same checks with the
+(If it prints "No such xattr", that is harmless: that file had no mark. A mark you see on a plugin you copied only from the zip means the zip kept it.) Quit and restart the DAW, rescan, and do all the checks below. If Round A already worked, Round B is the same checks with the
 mark gone: do them once and say so.
 
 Where the DAW is listed: Reaper (Preferences > Plug-ins > CLAP and VST, "Re-scan"), Bitwig (Settings > Plug-ins, "Rescan"). The
@@ -95,16 +106,17 @@ each of 2 to 5.
    empty. Click the text field again: the space bar must type a space again, not toggle playback. Try also the policy "forward"
    (in-process only) and the focus target "the host window's content view". Write down which combination works in each DAW. Also
    check Cmd+Z, Cmd+C, Cmd+V, Cmd+A in the text field.
-5. **fetch, POST, streamed answer.** In the page's third panel: run "POST streamed, local server": open Terminal and run
-   `node ~/Downloads/wkspike-macos/stream-server.mjs` (needs Node.js; leave it running; Ctrl+C ends it). Ten lines arrive, one per
-   second; they must come spread over time, not all at the end. Then, with your own key, "POST streamed, Anthropic" or "OpenAI":
-   paste the key into the page's password field. It lives only in the page's memory for that request: no part of the native code ever
-   receives it, and the log does not contain it. Empty the field when you are done, and do not edit the URL while a key is filled
-   in. Also try the public "GET drip" and "POST echo". Does the text field still take keys while a request streams?
+5. **fetch, POST, streamed answer.** The criterion is answered by one request with your own key: "POST streamed, Anthropic" or
+   "OpenAI" (no Node.js needed): paste the key into the page's password field and press Run. The chunks must arrive spread over time,
+   not all at the end. If the reply is an error such as "model not found" (the model names in the presets may be out of date), the
+   request still got through and answered, but nothing streamed: change the model in the body and run again; that is not a failure of
+   the window. Optional, without a key: "POST streamed, local server": in Terminal run
+   `node ~/Downloads/wkspike-macos/stream-server.mjs` (needs Node.js; Ctrl+C ends it); ten lines, one per second. About the key: It lives only in the page's memory for that request: no part of the native code ever
+   receives it, and the log does not contain it. Empty the field when you are done. If you edit the URL to another server while a key is filled in, the page refuses to send. Also try the public "GET drip" and "POST echo". Does the text field still take keys while a request streams?
 6. **Keychain.** The page's last panel writes, reads and deletes a test value (the text "spike-test-value", not a secret) under the
    name `app.otomancer.spike.wkwebview-keychain-test`, in your login keychain, done by the process that holds the webview: the DAW
    (in-process model) or `wkspike-helper` (helper model). macOS may ask for your login password or for "Allow" /
-   "Always Allow": write down what the dialog said (screenshot) and what you chose. Press Write, Read, Delete. The second row asks
+   "Always Allow" (also if you delete the item in Terminal with `security`, or write it from a second DAW: those can show a dialog too): write down what the dialog said (screenshot) and what you chose. Press Write, Read, Delete. The second row asks
    for the data-protection keychain, which an unsigned program is expected to be refused (OSStatus -34018): just press it and
    keep what the page says. Then **the DAW restart**: press Write, quit the DAW completely, start it, open the window, press Read: does
    it still work, does macOS ask again? Press Delete at the end. Also try, with time: Write with one plugin, then Read with the
@@ -131,12 +143,22 @@ Then the ADR 0006 line for macOS ("in-process or helper process, and why") can b
 ## Remove the spike
 
     rm -rf ~/Library/Audio/Plug-Ins/CLAP/OtomancerWKSpike*.clap ~/Library/Audio/Plug-Ins/VST3/OtomancerWKSpike*.vst3
-    rm -rf ~/Downloads/wkspike-macos ~/Downloads/wkspike-macos.zip ~/wkspike
-    rm -rf ~/Library/Logs/Otomancer
+    rm -rf ~/Downloads/wkspike-macos ~/Downloads/wkspike-macos*.zip
+    rm -f ~/Library/Logs/Otomancer/wkspike.log
+    rmdir ~/Library/Logs/Otomancer 2>/dev/null
     security delete-generic-password -s app.otomancer.spike.wkwebview-keychain-test
 
-(The last line prints "could not be found" if you already pressed Delete on the page: that is fine.) Then rescan plugins in both
-DAWs. The spike writes nowhere else.
+(The last line prints "could not be found" if you already pressed Delete on the page: that is fine.) The log's folder is removed only if
+it is empty, so nothing else in it is touched. Then rescan plugins in both DAWs.
+
+WebKit also keeps a little data of its own (cookies, caches) for any program that shows a web page, and the spike does not turn that
+off. The helper's is under its own name, and can be removed:
+
+    rm -rf ~/Library/WebKit/wkspike-helper ~/Library/Caches/wkspike-helper
+
+(folders that do not exist are fine). The in-process plugin's webview keeps its data under the **DAW's** name in the same two places
+(`~/Library/WebKit/<the DAW>`, `~/Library/Caches/<the DAW>`): that is the DAW's own folder, so leave it; the spike's page stores
+nothing in it that matters.
 
 ## What CI checked before you got this
 

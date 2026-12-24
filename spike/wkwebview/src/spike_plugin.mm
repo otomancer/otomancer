@@ -79,9 +79,13 @@ class HelperProcess {
     posix_spawn_file_actions_adddup2(&actions, 1, 2);
     const std::string inst = std::to_string(instance), host = std::to_string(getpid());
     const char* argv[] = {exe.c_str(), "--instance", inst.c_str(), "--host-pid", host.c_str(), nullptr};
+    posix_spawnattr_t attr;
+    posix_spawnattr_init(&attr);
+    posix_spawnattr_setflags(&attr, POSIX_SPAWN_CLOEXEC_DEFAULT);  // the helper inherits only stdin, stdout and stderr, none of the host's other descriptors
     pid_t pid = 0;
-    const int rc = posix_spawn(&pid, exe.c_str(), &actions, nullptr, const_cast<char* const*>(argv), environ);
+    const int rc = posix_spawn(&pid, exe.c_str(), &actions, &attr, const_cast<char* const*>(argv), environ);
     posix_spawn_file_actions_destroy(&actions);
+    posix_spawnattr_destroy(&attr);
     close(fds[0]);
     if (rc != 0) {
       spikeLog("plugin: could not start " + exe + ", error " + std::to_string(rc) + " (" + std::strerror(rc) + ")");
@@ -168,7 +172,7 @@ struct Spike {
   std::unique_ptr<HelperProcess> helper;
   NSTimer* timer = nil;
   int sentWindow = -1;
-  std::string lastFrame, shown;
+  std::string lastFrame, shown, hiddenReason = "?";
 #else
   std::unique_ptr<wkspike::SpikeView> view;
   std::chrono::steady_clock::time_point lastFocus{};
@@ -182,9 +186,28 @@ void sendFrame(Spike* s, bool force) {
   if (!s->helper || !s->helper->alive() || !s->parent) return;
   NSView* v = s->parent;
   NSWindow* w = [v window];
-  // Not while the host application is in the background: the helper's panel floats just above the host's window, and would also float
-  // over other applications' windows.
-  const bool visible = w && [w isVisible] && ![v isHiddenOrHasHiddenAncestor] && ![w isMiniaturized] && ([NSApp isActive] || std::getenv("WKSPIKE_SELFTEST"));
+  // The panel floats at the host window's level, so it is hidden whenever it could cover something that belongs to the host: another of
+  // the host's windows in front of this one over the same area (a dialog, a floating window), a sheet or a modal window, or the host
+  // being in the background (it would also float over other programs).
+  std::string reason;
+  const bool selftest = std::getenv("WKSPIKE_SELFTEST") != nullptr;
+  if (!w || ![w isVisible]) reason = "the host window is not visible";
+  else if ([w isMiniaturized]) reason = "the host window is minimised";
+  else if ([v isHiddenOrHasHiddenAncestor]) reason = "the plugin view is hidden";
+  else if (![NSApp isActive] && !selftest) reason = "the host application is not the active one (Cmd+Tab, or a host that never becomes active, such as a plugin process of its own)";
+  else if ([NSApp modalWindow] || [w attachedSheet]) reason = "a modal window or sheet of the host is open";
+  else {
+    const NSRect mine = [w convertRectToScreen:[v convertRect:[v bounds] toView:nil]];
+    for (NSWindow* other in [NSApp orderedWindows]) {  // front to back
+      if (other == w) break;
+      if ([other isVisible] && !NSIsEmptyRect(NSIntersectionRect(mine, [other frame]))) { reason = "another window of the host is in front: " + std::string([[other title] UTF8String] ?: ""); break; }
+    }
+  }
+  const bool visible = reason.empty();
+  if (reason != s->hiddenReason) {
+    s->hiddenReason = reason;
+    spikeLog(visible ? "panel: shown" : "panel: hidden because " + reason);
+  }
   if (!visible) {
     if (s->shown != "hide") { s->helper->send("hide\n"); s->shown = "hide"; }
     return;
@@ -223,6 +246,7 @@ void guiDestroy(const clap_plugin* p) {
   s->helper.reset();
   s->lastFrame.clear();
   s->shown.clear();
+  s->hiddenReason = "?";
 #else
   if (s->view && s->view->nsView()) [asView(s->view->nsView()) removeFromSuperview];
   s->view.reset();

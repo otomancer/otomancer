@@ -31,6 +31,7 @@ namespace {
 pid_t g_hostPid = 0;
 NSPanel* g_panel = nil;
 std::unique_ptr<wkspike::SpikeView> g_view;
+int g_hostWindow = 0;
 bool g_wanted = false;  // the plugin asked for "show"
 bool g_placed = false;  // a frame arrived
 std::chrono::steady_clock::time_point g_lastFocus{};
@@ -53,21 +54,23 @@ void apply(const wkspike::Command& c) {
   switch (c.kind) {
     case wkspike::Command::Frame: {
       [g_panel setFrame:NSMakeRect(c.x, c.y, c.width, c.height) display:YES];
-      // One level above the host's window: ordering one process's window relative to another's is not reliable, and a panel that ends up
-      // behind the host's window is covered, and the webview of a covered window is suspended by WebKit.
-      if (static_cast<int>([g_panel level]) != c.level + 1) [g_panel setLevel:c.level + 1];
+      // The host window's own level, no higher: a raised panel would also cover the host's dialogs ("Save changes?"), which then open
+      // behind it. The plugin hides the panel while another window of the host is in front of the host's view.
+      if (static_cast<int>([g_panel level]) != c.level) [g_panel setLevel:c.level];
       if (!g_placed) spikeLog("helper: first frame " + std::to_string(c.x) + "," + std::to_string(c.y) + " " + std::to_string(c.width) + "x" +
                               std::to_string(c.height) + " over host window " + std::to_string(c.window) + ", level " + std::to_string(c.level));
       g_placed = true;
       if (g_wanted) {
         // Above the host's window, whatever process it is of (it may be refused: then the panel is only at the host's level).
+        g_hostWindow = c.window;
         [g_panel orderWindow:NSWindowAbove relativeTo:c.window];
       }
       break;
     }
     case wkspike::Command::Show:
       g_wanted = true;
-      if (g_placed) { [g_panel orderFront:nil]; [g_panel makeKeyWindow]; spikeLog("helper: shown"); }
+      // Shown, not made key: the keys stay with the host until a click on a text field makes the panel key.
+      if (g_placed) { [g_panel orderWindow:NSWindowAbove relativeTo:g_hostWindow]; spikeLog("helper: shown (not key)"); }
       break;
     case wkspike::Command::Hide:
       g_wanted = false;
@@ -114,6 +117,12 @@ int main(int argc, char** argv) {
         const BOOL ok = [g_panel makeFirstResponder:(__bridge NSView*)g_view->nsView()];
         spikeLog(std::string("focus to the page (a text field): ") + (ok ? "ok" : "refused") + ", panel is key: " + ([g_panel isKeyWindow] ? "yes" : "no"));
       } else if (g_view->policy() == "release") {
+        // Give up the key: taking the panel off the screen and putting it back (not key) leaves the keys to whatever else the system picks.
+        if ([g_panel isKeyWindow]) {
+          [g_panel orderOut:nil];
+          [g_panel orderWindow:NSWindowAbove relativeTo:g_hostWindow];
+          spikeLog(std::string("focus released: the panel gave up the key, key now: ") + ([g_panel isKeyWindow] ? "still the panel" : "not the panel"));
+        }
         // Another process's window cannot be made first responder from here: the best is to make the host the active application again.
         NSRunningApplication* host = [NSRunningApplication runningApplicationWithProcessIdentifier:g_hostPid];
         const BOOL ok = host ? [host activateWithOptions:NSApplicationActivateIgnoringOtherApps] : NO;

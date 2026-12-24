@@ -136,6 +136,11 @@ $('run').onclick = async () => {
   const p = presets[$('preset').value], out = $('out'); out.textContent = '';
   const say = (s) => { out.textContent += s + '\n'; out.scrollTop = out.scrollHeight; };
   const headers = {};
+  // A key is only ever sent to the preset's own server: if the URL was edited to another origin, nothing is sent.
+  if (p.key && $('key').value && new URL($('url').value, 'http://invalid.invalid').origin !== new URL(p.url).origin) {
+    say('REFUSED: a key is filled in and the URL is not ' + new URL(p.url).origin + ' any more. Nothing was sent. Empty the key or restore the URL.');
+    plog('fetch refused: key with another origin'); return;
+  }
   for (const line of $('headers').value.split('\n')) { const i = line.indexOf(':'); if (i > 0) headers[line.slice(0, i).trim()] = line.slice(i + 1).trim(); }
   if (p.key === 'x-api-key') headers['x-api-key'] = $('key').value;
   if (p.key === 'bearer') headers['Authorization'] = 'Bearer ' + $('key').value;
