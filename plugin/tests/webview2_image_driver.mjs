@@ -46,12 +46,14 @@ const finish = (code) => {
 const glass = readFileSync(join(webFixtures, 'glass-rain.fixed.json'), 'utf8');
 const imaged = '{"imageReading":"Red on the top half, blue below.",' + glass.slice(glass.indexOf('{') + 1);
 const posts = [];
+const seen = []; // every request, for what the page reaches
 const chunk = (content, finish) => `data: ${JSON.stringify({ id: 'x', object: 'chat.completion.chunk', model: 'stand-in-model', choices: [{ index: 0, delta: content ? { content } : {}, finish_reason: finish ?? null }] })}\n\n`;
 const server = createServer((req, res) => {
-  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': req.headers['access-control-request-headers'] ?? '*', 'access-control-allow-methods': 'POST, GET, OPTIONS' };
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': req.headers['access-control-request-headers'] ?? '*', 'access-control-allow-methods': 'POST, GET, OPTIONS', 'access-control-allow-private-network': 'true' };
   let body = '';
   req.on('data', (d) => (body += d));
   req.on('end', () => {
+    seen.push({ method: req.method, url: req.url, origin: req.headers.origin, pna: req.headers['access-control-request-private-network'] });
     if (req.method === 'OPTIONS') return res.writeHead(204, cors).end();
     if (req.method !== 'POST') return res.writeHead(404, cors).end();
     posts.push({ origin: req.headers.origin, authorization: req.headers.authorization, body });
@@ -185,7 +187,7 @@ try {
   await click('generate');
   const made = await until('generation', () => posts.length > 0 && filesUnder(join(library, 'generations')).length > 0 && filesUnder(join(library, 'entries')).length >= posts.length, 45000);
   if (!made) {
-    note('info', 'the page after a Generation that gave nothing', { turn: await page(`Array.from(document.querySelectorAll('[data-testid="turn"]')).map((t) => t.innerText).join('|').slice(0, 1500)`), nokey: await present('composer-nokey'), logged: logged.slice(-15) });
+    note('info', 'the page after a Generation that gave nothing', { turn: await page(`Array.from(document.querySelectorAll('[data-testid="turn"]')).map((t) => t.innerText).join('|').slice(0, 1500)`), nokey: await present('composer-nokey'), seen, logged: logged.slice(-15) });
     await shot('generation-failed');
   }
   note(made ? 'pass' : 'fail', 'an image alone gives Variations: Library entries and a Generation record', { posts: posts.length, entries: filesUnder(join(library, 'entries')).length });

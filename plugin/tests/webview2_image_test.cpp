@@ -20,6 +20,7 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <map>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -310,7 +311,7 @@ int main() {
     auto s = std::make_unique<Session>();
     CHECK(s->open(960, 600));
     Dialog dialog;
-    bool clipboardDone = false;
+    bool clipboardDone = false, floodSaid = false;
     const long long end = nowMs() + 420000;
     std::atomic<bool> finished{false};
     std::thread watchdog([&] {  // says where the main thread is when it stops answering
@@ -322,9 +323,21 @@ int main() {
     while (nowMs() < end) {
       g_stage = "message loop";
       MSG msg;
-      while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+      // At most a few hundred messages per pass: a window that keeps the queue full (a modal dialog of the browser's, say) must not keep
+      // this loop from answering the driver. What it was is told once, for the log.
+      int handled = 0;
+      std::map<UINT, int> kinds;
+      while (handled < 300 && PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+        ++handled;
+        ++kinds[msg.message];
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
+      }
+      if (handled == 300 && !floodSaid) {
+        floodSaid = true;
+        std::printf("[test] the message queue stayed full; kinds:");
+        for (const auto& [kind, n] : kinds) std::printf(" 0x%04x x%d", static_cast<unsigned>(kind), n);
+        std::printf("\n");
       }
       g_stage = "tick";
       s->tick();
