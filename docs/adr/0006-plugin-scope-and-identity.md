@@ -13,6 +13,10 @@ Its identity is permanent, because DAW projects store it: vendor **Otomancer**, 
 - **Stage 1, Player**: the web UI in a choc webview, opening in Perform mode, with the Library on disk ([ADR 0004](0004-plugin-library-on-disk.md)) and the parameter editor. The instance owns the state ([ADR 0005](0005-plugin-instance-owns-state.md)). Prompt and Generation are hidden.
 - **Stage 2, Generation**: Prompt, Generation and Refinement. API keys are in the OS keychain, and `fetch` goes directly from the webview, with a native proxy as the fallback.
 
+## Windows and macOS windows
+
+Both get the same window as Linux, with full parity. Windows comes first and is released as 1.3.0, then macOS as 1.4.0, so a mistake in the part the platforms share is found once. macOS is Apple Silicon only, macOS 12 or later (tried on Sequoia only), and stays unsigned and experimental: signing is reconsidered only if the macOS spike (#34) shows that the window or the keys do not work without it. Whether each webview runs in the host's process or in a helper process is decided by its spike (#29, #34).
+
 ## Behaviour that differs from the web app
 
 - A Plugin host's transport gives a Pattern only its timing. It never starts one: with no notes from the DAW, a Pattern stays silent. The stored chord and drones start only from Play in Perform mode. This changes `Engine::setClock`, which today plays the Pattern on a rising transport.
