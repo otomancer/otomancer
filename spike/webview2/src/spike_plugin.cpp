@@ -98,15 +98,18 @@ class HelperProcess {
     send("quit\n");
     if (pipe_) CloseHandle(pipe_);
     if (!process_) return;
-    // The helper destroys a child window of the host's window, which needs this thread: wait without blocking it. MsgWait... handles
-    // the messages other threads send to this one while it waits (WM_PARENTNOTIFY and the like), so a healthy helper ends at once.
+    // The helper destroys a child window of the host's window, which needs this thread: wait without blocking it. MsgWait... wakes for
+    // the messages other threads send to this one while it waits (WM_PARENTNOTIFY and the like), and PeekMessageW answers them, so a healthy helper ends at once.
     const DWORD started = GetTickCount();
     DWORD result = WAIT_TIMEOUT;
     for (;;) {
       const DWORD spent = GetTickCount() - started;
       if (spent >= kHelperEndMs) break;
       result = MsgWaitForMultipleObjectsEx(1, &process_, kHelperEndMs - spent, QS_SENDMESSAGE, 0);
-      if (result != WAIT_OBJECT_0 + 1) break;  // the process ended (sent messages were handled by the call itself), or the time is up
+      if (result != WAIT_OBJECT_0 + 1) break;  // the process ended, or the time is up
+      // The wait only says that a message was sent to this thread; the message is answered by a call that looks at the queue.
+      MSG ignored;
+      PeekMessageW(&ignored, nullptr, 0, 0, PM_NOREMOVE | PM_QS_SENDMESSAGE);
     }
     if (result == WAIT_OBJECT_0) {
       wv2spike::spikeLog("plugin: the helper ended by itself after " + std::to_string(GetTickCount() - started) + " ms");

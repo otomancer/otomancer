@@ -80,7 +80,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
       TranslateMessage(&msg);
       DispatchMessageW(&msg);
     }
+    wv2spike::spikeLog("helper: the message loop ended, destroying the view");
   }
+  wv2spike::spikeLog("helper: the view is destroyed, leaving");
   wv2spike::spikeLog("helper ends");
   return 0;
 }

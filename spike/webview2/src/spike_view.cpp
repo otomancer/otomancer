@@ -97,6 +97,7 @@ struct SpikeView::Impl {
   std::wstring timerClass;
   int width = 0, height = 0, waited = 0;
   bool ready = false;
+  ULONGLONG lastFocusCall = 0;
   std::string policy = "release", target = "parent", runtime, override_;
 
   HWND focusTarget() const {
@@ -185,6 +186,13 @@ SpikeView::SpikeView(std::string model, int instance) : impl_(new Impl) {
     v.bind("spikeFocus", [self](const choc::value::ValueView& a) -> choc::value::Value {
       if (a.size() != 1 || !a[0].isBool() || !self->parent || !self->viewWnd) return {};
       if (a[0].getBool()) {
+        // SetFocus makes choc ask WebView2 to take the focus, which fires focusin in the page, which calls this again: a loop unless
+        // this does nothing when the focus is already in the view, and at most one SetFocus in 500 ms.
+        const HWND now = GetFocus();
+        if (now && (now == self->viewWnd || IsChild(self->viewWnd, now))) return {};
+        const ULONGLONG tick = GetTickCount64();
+        if (tick - self->lastFocusCall < 500) return {};
+        self->lastFocusCall = tick;
         SetFocus(self->viewWnd);  // choc's window passes the focus on to WebView2
         spikeLog("focus to the page (a text field)");
       } else if (self->policy == "release") {
@@ -214,8 +222,11 @@ SpikeView::~SpikeView() {
   spikeLog("destroy model=" + impl_->model + " instance=" + std::to_string(impl_->instance));
   if (impl_->timerWnd) { KillTimer(impl_->timerWnd, kTimer); DestroyWindow(impl_->timerWnd); }
   UnregisterClassW(impl_->timerClass.c_str(), reinterpret_cast<HINSTANCE>(&__ImageBase));
+  spikeLog("destroy: timer window gone, destroying the webview");
   impl_->view.reset();
+  spikeLog("destroy: webview destroyed");
   if (impl_->notice) DestroyWindow(impl_->notice);
+  spikeLog("destroy: done");
   delete impl_;
 }
 
