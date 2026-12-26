@@ -95,7 +95,7 @@ case "$(uname -s)" in
 esac
 echo "pluginval $pluginval_version, strictness 10: $assets/Otomancer.vst3"
 pv_status=0
-pv_output=$("$tools/$pluginval_bin" --validate-in-process "${gui_args[@]}" --strictness-level 10 "$assets/Otomancer.vst3" 2>&1) || pv_status=$?
+pv_output=$("$tools/$pluginval_bin" --validate-in-process ${gui_args[@]+"${gui_args[@]}"} --strictness-level 10 "$assets/Otomancer.vst3" 2>&1) || pv_status=$?
 if [ "$pv_status" -ne 0 ]; then printf '%s\n' "$pv_output" >&2; echo "check-plugin: pluginval exited with status $pv_status" >&2; exit 1; fi
 # The editor tests' own lines, so that a run that skipped them says so in the log.
 printf '%s\n' "$pv_output" | grep -i "editor" || echo "check-plugin: pluginval ran no editor test"

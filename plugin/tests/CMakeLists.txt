@@ -66,6 +66,28 @@ if(WIN32)
   set_tests_properties(plugin_webview2_image_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)
 endif()
 
+# macOS: the window for real, in a Plugin host in this process (an NSWindow of the test's own) with the helper's panel over it; the helper is
+# the test build's, which has the hook that tells what the panel and the page are. Skipped (77) only where there is no window server and
+# OTOMANCER_REQUIRE_MACOS_WINDOW is not set: CI sets it, so there it cannot pass by not running.
+if(APPLE)
+  add_executable(plugin_macos_window_test macos_window_test.mm)
+  target_include_directories(plugin_macos_window_test PRIVATE ${CORE_TESTS})
+  target_compile_options(plugin_macos_window_test PRIVATE -fobjc-arc -Wno-deprecated-declarations -Wno-pedantic)
+  target_link_libraries(plugin_macos_window_test PRIVATE otomancer_plugin_impl "-framework Cocoa")
+  add_dependencies(plugin_macos_window_test otomancer_ui_helper_gui_test)
+  add_test(NAME plugin_macos_window_test COMMAND plugin_macos_window_test)
+  set_tests_properties(plugin_macos_window_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600
+    ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper_gui_test>;OTOMANCER_KEYCHAIN=off")
+  # What ships has no hook (the test build's helper is the control of the search), and the Plugin itself links no WebKit: only the helper does.
+  add_test(NAME plugin_no_gui_hook COMMAND ${CMAKE_COMMAND}
+    "-DSHIPPED=${CMAKE_BINARY_DIR}/assets/Otomancer.clap/Contents/MacOS/Otomancer;${CMAKE_BINARY_DIR}/assets/Otomancer.clap/Contents/MacOS/otomancer-ui-helper;${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/MacOS/Otomancer;${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/MacOS/otomancer-ui-helper;$<TARGET_FILE:otomancer_ui_helper>"
+    "-DHOOKED=$<TARGET_FILE:otomancer_ui_helper_gui_test>" -P ${CMAKE_CURRENT_SOURCE_DIR}/no_gui_hook.cmake)
+  foreach(bundle "Otomancer.clap" "Otomancer.vst3")
+    add_test(NAME plugin_no_webkit_${bundle} COMMAND otool -L ${CMAKE_BINARY_DIR}/assets/${bundle}/Contents/MacOS/Otomancer)
+    set_tests_properties(plugin_no_webkit_${bundle} PROPERTIES FAIL_REGULAR_EXPRESSION "WebKit")
+  endforeach()
+endif()
+
 # The Library on disk: plain files in a folder shared by every instance (ADR 0004), with no window.
 add_executable(plugin_library_test library_test.cpp)
 target_include_directories(plugin_library_test PRIVATE ${CORE_TESTS})
