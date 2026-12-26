@@ -2,8 +2,10 @@
 #   cmake -S plugin -B build/plugin && cmake --build build/plugin && ctest --test-dir build/plugin
 # (`pnpm build:plugin`, `pnpm test:plugin`). The first configure downloads clap-wrapper, the CLAP headers and the VST3 SDK.
 cmake_minimum_required(VERSION 3.21)
-# macOS: arm64 starts at 11.0 and std::filesystem needs more than clap-wrapper's own default (10.13). Set before project().
-set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
+# macOS 12 or later (ADR 0006); std::filesystem needs more than clap-wrapper's own default (10.13). Set before project().
+set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum macOS version")
+# Apple Silicon only (ADR 0006): every Mach-O of the Plugin, the window's helper included, is arm64, never universal.
+set(CMAKE_OSX_ARCHITECTURES "arm64" CACHE STRING "Architectures")
 # The Plugin shares one version number with the web app (ADR 0006); the CLAP descriptor and the bundle carry it.
 # Release unless asked otherwise. Before project(): with MSVC and Ninja, project() itself makes the build type Debug.
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_GENERATOR MATCHES "Visual Studio|Xcode|Multi-Config")
@@ -63,14 +65,15 @@ add_custom_command(
   VERBATIM)
 
 # The window's platform part (src/gui/window_backend.h): everything else of the window is shared by the three OSs. Linux: a helper process
-# that holds the webview. Windows: a WebView2 webview in the host's own process. macOS has no window yet, and the Plugin does not offer
-# the gui extension there.
+# that holds the webview. Windows: a WebView2 webview in the host's own process. macOS: a helper process too, whose borderless panel is kept
+# over the host's view.
 if(UNIX AND NOT APPLE)
   set(WINDOW_BACKEND_SOURCE src/gui/helper_process_window.cpp)
 elseif(WIN32)
   set(WINDOW_BACKEND_SOURCE src/gui/webview2_window.cpp)
 else()
-  set(WINDOW_BACKEND_SOURCE src/gui/no_window.cpp)
+  # macOS: the window is a panel in a helper process, kept over the host's view (src/gui/macos_window.mm, helper_macos.mm).
+  set(WINDOW_BACKEND_SOURCE src/gui/macos_window.mm)
 endif()
 
 # Everything the plugin does, as a static library: the entry points, no export. The tests link it directly.
@@ -87,6 +90,11 @@ target_link_libraries(otomancer_plugin_impl PUBLIC otomancer_core clap Threads::
 if(WIN32)
   # choc's WebView2 (the loader is embedded in it) and the window's Win32 calls; the page is the embedded assets (below).
   target_link_libraries(otomancer_plugin_impl PUBLIC otomancer_ui_assets_lib ole32 oleaut32 shell32 shlwapi user32 advapi32 gdi32)
+endif()
+if(APPLE)
+  # The Plugin's side of the window is Objective-C++ (AppKit), with no WebKit: the webview is the helper's.
+  target_link_libraries(otomancer_plugin_impl PUBLIC "-framework AppKit")
+  set_source_files_properties(src/gui/macos_window.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc;-Wno-deprecated-declarations;-Wno-pedantic")
 endif()
 target_compile_definitions(otomancer_plugin_impl PUBLIC OTOMANCER_VERSION="${PROJECT_VERSION}")
 if(MSVC)
@@ -195,6 +203,31 @@ if(UNIX AND NOT APPLE)
     VERBATIM)
 endif()
 
+# macOS: the window's helper process, `otomancer-ui-helper`, holds the webview and the panel (src/gui/helper_macos.mm). It goes inside both
+# bundles, beside the Plugin's own executable (Contents/MacOS), so that a bundle is all there is to copy; the signing target below seals them
+# after that. The gui test's own helper has the test hook (OTOMANCER_GUI_TEST_HOOK), in a folder of its own: nothing that ships has it.
+if(APPLE)
+  function(otomancer_macos_helper target output_dir hook)
+    add_executable(${target} src/gui/helper_macos.mm src/gui/panel_protocol.cpp)
+    target_include_directories(${target} PRIVATE src/gui)
+    target_include_directories(${target} SYSTEM PRIVATE ${choc_SOURCE_DIR})
+    target_link_libraries(${target} PRIVATE otomancer_ui_assets_lib "-framework AppKit" "-framework WebKit" "-framework Foundation" "-framework CoreGraphics")
+    target_compile_options(${target} PRIVATE -fobjc-arc -Wall -Wextra -Wno-deprecated-declarations)
+    if(hook)
+      target_compile_definitions(${target} PRIVATE OTOMANCER_GUI_TEST_HOOK=1)
+    endif()
+    set_target_properties(${target} PROPERTIES OUTPUT_NAME "otomancer-ui-helper" RUNTIME_OUTPUT_DIRECTORY ${output_dir})
+  endfunction()
+  otomancer_macos_helper(otomancer_ui_helper ${CMAKE_BINARY_DIR}/helper OFF)
+  otomancer_macos_helper(otomancer_ui_helper_gui_test ${CMAKE_BINARY_DIR}/gui-test ON)
+  foreach(format clap vst3)
+    add_dependencies(otomancer_${format} otomancer_ui_helper)
+    add_custom_command(TARGET otomancer_${format} POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:otomancer_ui_helper> $<TARGET_FILE_DIR:otomancer_${format}>/otomancer-ui-helper
+      VERBATIM)
+  endforeach()
+endif()
+
 # macOS: both bundles are sealed as a whole, ad hoc, as the very last step of the build (scripts/sign-macos.sh): the linker signs only the
 # Mach-O it writes, and a bundle with that alone did not load as a CLAP (#34). Nothing may be added to a bundle after this target: a
 # POST_BUILD command of otomancer_clap or otomancer_vst3 runs before it, because it depends on them. `plugin_macos_signature` (tests/) checks it.
@@ -203,7 +236,7 @@ if(APPLE)
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../scripts/sign-macos.sh ${CMAKE_BINARY_DIR}/assets/Otomancer.clap ${CMAKE_BINARY_DIR}/assets/Otomancer.vst3
     COMMENT "Signing the macOS bundles (ad hoc, as a whole)"
     VERBATIM)
-  add_dependencies(otomancer_sign_macos otomancer_clap otomancer_vst3)
+  add_dependencies(otomancer_sign_macos otomancer_clap otomancer_vst3 otomancer_ui_helper)
 endif()
 
 add_subdirectory(tests)

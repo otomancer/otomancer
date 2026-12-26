@@ -165,16 +165,30 @@ jobs:
         run: echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - name: Build the Plugin (CLAP and VST3), no -ffast-math
         run: pnpm build:plugin
+      # macOS: every Mach-O is arm64 only with minimum macOS 12.0, the bundles' plists parse and differ; prints what the bundles hold and how they are signed.
+      - name: Check the macOS binaries (arm64, macOS 12, bundle contents)
+        if: matrix.name == 'macOS'
+        run: bash scripts/check-macos-binaries.sh
+      # macOS: the window's test needs the runner's window server, and fails, not skips, without one.
+      - name: Require the macOS window test
+        if: matrix.name == 'macOS'
+        run: echo "OTOMANCER_REQUIRE_MACOS_WINDOW=1" >> "$GITHUB_ENV"
       - name: Plugin tests, parity render, clap-validator, pluginval
         run: pnpm test:plugin
         env:
-          # Windows: where the Reference image test of the real WebView2 writes what it saw (evidence.json, screenshots).
-          OTOMANCER_EVIDENCE_DIR: ${{ github.workspace }}/webview2-image-evidence
+          # Windows: where the Reference image test of the real WebView2 writes what it saw (evidence.json, screenshots). macOS: what the window test saw.
+          OTOMANCER_EVIDENCE_DIR: ${{ github.workspace }}/window-evidence
       - uses: actions/upload-artifact@v4
         if: always() && matrix.name == 'Windows'
         with:
           name: webview2-image-evidence
-          path: webview2-image-evidence/*
+          path: window-evidence/*
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.name == 'macOS'
+        with:
+          name: macos-window-evidence
+          path: window-evidence/*
           if-no-files-found: warn
       - name: Pack the archive (the .clap, the .vst3 and the install instructions)
         run: |

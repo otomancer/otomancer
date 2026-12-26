@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the third-party validators on the built Plugin (Linux, macOS, Windows in Git Bash): clap-validator on the .clap and pluginval on the .vst3.
-# On Windows they open it in the runner's own desktop (a WebView2 webview, which needs the WebView2 runtime). On Linux pluginval's editor tests open the Plugin's window (the helper process, docs/plugin-window.md) on a virtual X display: Xvfb,
+# On macOS and Windows they open it in the runner's own desktop (a WebView2 webview, which needs the WebView2 runtime). On Linux pluginval's editor tests open the Plugin's window (the helper process, docs/plugin-window.md) on a virtual X display: Xvfb,
 # or a nested Xephyr where there is a display; with neither they are skipped and the script says so.
 # clap-validator must be installed (cargo install --locked --git https://github.com/free-audio/clap-validator --rev 1ca4c22, the commit CI uses); pluginval (a
 # pinned release, checked against its SHA-256) is downloaded to build/tools the first time. pluginval does not check CLAP.
@@ -13,7 +13,7 @@ for f in "$assets/Otomancer.clap" "$assets/Otomancer.vst3"; do
   [ -e "$f" ] || { echo "check-plugin: $f is missing: run \"pnpm build:plugin\" first" >&2; exit 2; }
 done
 # What ships has no hook of the gui test (docs/plugin-window.md): its webview module is built apart (plugin_no_gui_hook checks it too).
-if [ "$(uname -s)" = Linux ]; then
+if [ "$(uname -s)" = Linux ] || [ "$(uname -s)" = Darwin ]; then
   if grep -rqa OTOMANCER_GUI_TEST "$assets"; then
     echo "check-plugin: $assets carries the gui test's hook (OTOMANCER_GUI_TEST)" >&2; exit 1
   fi
@@ -48,6 +48,8 @@ fi
 # The validators open the window: it must not read or write the developer's remembered window size.
 data_home=$(mktemp -d)
 export XDG_DATA_HOME="$data_home"
+# On macOS the per-user folder and the window's log are under HOME (the window's folder `Library/Application Support/Otomancer`, `Library/Logs/Otomancer`).
+case "$(uname -s)" in Darwin*) export HOME="$data_home" OTOMANCER_LOG_DIR="$data_home/log" ;; esac
 # On Windows the per-user folder (the window's remembered size, the WebView2 data, the Library) is under %APPDATA%.
 case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) APPDATA=$(cygpath -w "$data_home"); export APPDATA ;; esac
 # ... nor ask the developer's keychain for the provider keys the window looks for when it opens (docs/privacy.md, Plugin).
@@ -89,6 +91,7 @@ if [ "$(uname -s)" = Linux ]; then
 fi
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) gui_args=(); echo "pluginval GUI tests: the Plugin's WebView2 window on this desktop" ;;
+  Darwin*) gui_args=(); echo "pluginval GUI tests: the Plugin's window, a panel of the helper process, in this session" ;;
 esac
 echo "pluginval $pluginval_version, strictness 10: $assets/Otomancer.vst3"
 pv_status=0
@@ -100,6 +103,12 @@ printf '%s\n' "$pv_output" | tail -n 1
 # On Windows pluginval's editor tests are only proof that the window opened if its webview left its data in the Plugin's own folder (the
 # redirected one, not the developer's %APPDATA%): a test that finds no editor passes too.
 case "$(uname -s)" in
+  Darwin*)
+    # pluginval passes with no editor at all: the Plugin's own log shows that its editor opened the window and the helper put its panel over it.
+    for line in "helper started" "first frame" "shown (not key)"; do
+      grep -q "$line" "$data_home/log/ui.log" 2>/dev/null || { echo "check-plugin: pluginval's editor tests left no \"$line\" in the window's log: no window was opened" >&2; cat "$data_home/log/ui.log" >&2 2>/dev/null; exit 1; }
+    done
+    echo "pluginval's editor tests opened the window (the helper started, placed its panel and showed it, not key)" ;;
   MINGW*|MSYS*|CYGWIN*)
     [ -d "$data_home/Otomancer/WebView2" ] || { echo "check-plugin: pluginval's editor tests left no WebView2 data in $data_home/Otomancer: no window was opened" >&2; exit 1; }
     echo "pluginval's editor tests opened the WebView2 window (its data is under the redirected %APPDATA%)" ;;
