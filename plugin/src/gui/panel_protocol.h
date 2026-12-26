@@ -1,0 +1,45 @@
+// The macOS window's pure decisions, apart from AppKit so that every OS tests them (docs/plugin-window.md, macOS). On macOS no process
+// can put a view inside another process's window, so the window is a borderless panel in the helper process, kept over the Plugin host's
+// view: the Plugin tells the helper where the view is on the screen (`frame`), whether the panel may be shown (`show`, `hide`), and the
+// helper keeps the panel directly above the host's window in the screen's order.
+#pragma once
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace otomancer::panel {
+
+// Where the host's view is on the screen, in the points of the screen (Cocoa: the origin is the bottom left of the main display), the
+// number of the host's window and its level. The panel takes the level, so that it is ordered among the host's windows and above no other
+// program's.
+struct Frame {
+  int x, y, width, height;
+  int window;
+  int level;
+};
+
+std::string formatFrame(const Frame& frame);  // "frame X Y W H WINDOW LEVEL\n"
+// Nothing but a well-formed frame: six whole numbers, a size from 1 to 16384.
+std::optional<Frame> parseFrame(std::string_view line);
+
+// What the Plugin can see of the host's window, in the Plugin host's own process.
+struct HostWindowState {
+  bool windowVisible;   // on the screen at all (not closed, not hidden with its application)
+  bool miniaturized;
+  bool viewHidden;      // the Plugin's view, or one of its ancestors, is hidden (the host closed the editor without destroying it)
+  bool onActiveSpace;
+  bool modalOpen;       // the application is in a modal session (a dialog that blocks the host)
+  bool sheetOpen;       // a sheet hangs from the window
+};
+// Why the panel must not be on the screen, or "" when it may be. The text is for the log. The panel is not hidden because the host is not
+// the active application: a host may keep its plugins in a process that never is, and a panel ordered above the host's window is under
+// whatever another program has in front of it anyway.
+const char* hiddenBecause(const HostWindowState& state);
+
+// The screen's windows, front to back (their numbers). The panel has to be put back directly above the host's window when it is below it
+// (the host's window was brought to the front) or not on the screen; a panel above it stays, so a dialog of the host in front of both is
+// not covered. False when the host's window is not on the screen: there is nothing to be above.
+bool panelNeedsReorder(const std::vector<int>& frontToBack, int hostWindow, int panelWindow);
+
+}  // namespace otomancer::panel

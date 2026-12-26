@@ -18,6 +18,12 @@ target_include_directories(plugin_window_controller_test PRIVATE ${CORE_TESTS})
 target_link_libraries(plugin_window_controller_test PRIVATE otomancer_plugin_impl)
 add_test(NAME plugin_window_controller_test COMMAND plugin_window_controller_test)
 
+# The macOS window's pure decisions (the panel's frame lines, when it is hidden, when it is put back above the host's window): every OS.
+add_executable(plugin_panel_protocol_test panel_protocol_test.cpp)
+target_include_directories(plugin_panel_protocol_test PRIVATE ${CORE_TESTS})
+target_link_libraries(plugin_panel_protocol_test PRIVATE otomancer_plugin_impl)
+add_test(NAME plugin_panel_protocol_test COMMAND plugin_panel_protocol_test)
+
 # The channel to a window's helper process, on the two platforms whose window is one, against stand-in helpers.
 if(UNIX)
   add_executable(plugin_helper_channel_test helper_channel_test.cpp)
