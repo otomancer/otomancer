@@ -19,7 +19,7 @@ while IFS= read -r f; do
   [ "$minos" = 12.0 ] || { echo "check-macos-binaries: $f has minimum macOS $minos, not 12.0" >&2; status=1; }
   echo "  linked: $(otool -L "$f" | tail -n +2 | awk '{print $1}' | tr '\n' ' ')"
 done < <(find "$assets" -type f)
-[ "$count" -ge 6 ] || { echo "check-macos-binaries: found $count Mach-O files under $assets, expected the Plugin and the helper in both bundles and the helper itself" >&2; status=1; }
+[ "$count" -eq 4 ] || { echo "check-macos-binaries: found $count Mach-O files under $assets, expected 4: the Plugin and the helper in each of the two bundles" >&2; status=1; }
 
 ids=()
 for bundle in "$assets"/Otomancer.clap "$assets"/Otomancer.vst3; do
