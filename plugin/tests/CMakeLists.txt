@@ -24,6 +24,13 @@ target_include_directories(plugin_panel_protocol_test PRIVATE ${CORE_TESTS})
 target_link_libraries(plugin_panel_protocol_test PRIVATE otomancer_plugin_impl)
 add_test(NAME plugin_panel_protocol_test COMMAND plugin_panel_protocol_test)
 
+# The window's log: bounded, one line each, in a folder a test can name.
+if(UNIX)
+  add_executable(plugin_ui_log_test ui_log_test.cpp)
+  target_include_directories(plugin_ui_log_test PRIVATE ${CORE_TESTS} ${CMAKE_CURRENT_SOURCE_DIR}/../src/gui)
+  add_test(NAME plugin_ui_log_test COMMAND plugin_ui_log_test)
+endif()
+
 # The channel to a window's helper process, on the two platforms whose window is one, against stand-in helpers.
 if(UNIX)
   add_executable(plugin_helper_channel_test helper_channel_test.cpp)
