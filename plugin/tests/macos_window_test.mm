@@ -294,7 +294,8 @@ int main() {
     CHECK(log.str().find("helper started") != std::string::npos);
     CHECK(log.str().find("first frame") != std::string::npos);
     CHECK(log.str().find("shown (not key)") != std::string::npos);
-    CHECK(log.str().find("page visibilityState=visible") != std::string::npos);
+    CHECK(log.str().find("one second after the show: page visibilityState=visible") != std::string::npos);
+    CHECK(log.str().find("four seconds after the show: page visibilityState=visible") != std::string::npos);
     std::fprintf(stderr, "---- ui.log ----\n%s\n", log.str().c_str());
     gEvidence += "ui.log:\n" + log.str();
     fs::remove_all(root, ignored);

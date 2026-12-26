@@ -52,7 +52,6 @@ std::unique_ptr<choc::ui::WebView> gView;
 int gHostWindow = 0;
 bool gWanted = false;  // the Plugin asked for "show"
 bool gPlaced = false;  // a frame has arrived
-bool gReportedVisibility = false;
 
 NSView* pageView() { return gView ? (__bridge NSView*)gView->getViewHandle() : nil; }
 
@@ -94,68 +93,6 @@ void orderAboveHost() {
   [gPanel orderWindow:NSWindowAbove relativeTo:gHostWindow];
 }
 
-// After the first show, what WebKit and the system think of the panel: the evidence for a window that stays grey.
-void reportVisibilityOnce() {
-  if (gReportedVisibility || !gView) return;
-  gReportedVisibility = true;
-  gView->evaluateJavascript("document.visibilityState", [](const std::string&, const choc::value::ValueView& result) {
-    uiLog("helper", std::string("one second after the first show: page visibilityState=") +
-                        (result.isString() ? std::string(result.getString()) : std::string("?")) + ", panel visible=" +
-                        ([gPanel isVisible] ? "1" : "0") + " occluded=" + (([gPanel occlusionState] & NSWindowOcclusionStateVisible) ? "0" : "1") +
-                        " key=" + ([gPanel isKeyWindow] ? "1" : "0"));
-  });
-}
-
-void apply(const std::string& line) {
-  if (!line.empty() && line.front() == '{') {
-    if (gView)
-      gView->evaluateJavascript("window.otomancerReceive && window.otomancerReceive(" + choc::json::getEscapedQuotedString(line) + ");");
-    return;
-  }
-  if (const auto frame = otomancer::panel::parseFrame(line)) {
-    const NSRect rect = NSMakeRect(frame->x, frame->y, frame->width, frame->height);
-    if (!NSEqualRects(rect, [gPanel frame])) [gPanel setFrame:rect display:YES];
-    if (static_cast<int>([gPanel level]) != frame->level) [gPanel setLevel:frame->level];
-    if (!gPlaced) uiLog("helper", "first frame " + std::to_string(frame->x) + "," + std::to_string(frame->y) + " " + std::to_string(frame->width) + "x" +
-                                      std::to_string(frame->height) + " over host window " + std::to_string(frame->window) + ", level " + std::to_string(frame->level));
-    gPlaced = true;
-    gHostWindow = frame->window;
-    orderAboveHost();
-  } else if (line == "show") {
-    const bool first = !gWanted;
-    gWanted = true;
-    orderAboveHost();  // shown, not made key: the keys stay with the Plugin host
-    if (first && gPlaced) {
-      uiLog("helper", "shown (not key)");
-      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ reportVisibilityOnce(); });
-    }
-  } else if (line == "hide") {
-    if (gWanted) uiLog("helper", "hidden");
-    gWanted = false;
-    [gPanel orderOut:nil];
-  }
-}
-
-// A text field of the page has the focus (or lost it). The panel takes the keys only for a text field, and hands them back when it ends.
-void wantKeys(bool typing) {
-  gKeysWanted = typing;
-  if (typing) {
-    if (![gPanel isKeyWindow]) {
-      [gPanel makeKeyWindow];
-      uiLog("helper", std::string("a text field has the focus: the panel is key: ") + ([gPanel isKeyWindow] ? "yes" : "no"));
-    }
-    if (NSView* v = pageView()) [gPanel makeFirstResponder:v];
-  } else if ([gPanel isKeyWindow]) {
-    writeLine("release-keys\n");
-  }
-}
-
-#ifdef OTOMANCER_GUI_TEST_HOOK
-// Test hook (plugin/tests/macos_window_test.mm). Compiled only into the test build of this helper (otomancer_ui_helper_gui_test): the one that
-// ships has none of it, which `plugin_no_gui_hook` checks. Where OTOMANCER_GUI_TEST names a file: about every 100 ms, what the panel and the
-// page are, written there (its own file, renamed into place), so that a test sees what a user would, with no interaction: whether the panel is
-// on the screen, key, where, whether WebKit thinks the page is visible and draws frames, and how many colours the window really shows
-// (a window that stays grey shows two). The hook only reads; nothing comes back from the file.
 // How many colours the window `number` shows, as the system composes it (-1: it could not be captured), and the colour of its middle.
 int distinctColours(int number, std::string* middle) {
   using Create = CGImageRef (*)(CGRect, CGWindowListOption, CGWindowID, CGWindowImageOption);
@@ -189,6 +126,71 @@ int distinctColours(int number, std::string* middle) {
   return count;
 }
 
+// After the first show, what WebKit and the system think of the panel, and what the system shows of it: the evidence for a window that stays
+// grey. `when` says how long after the show this is. A window that is a page has many colours; one colour (the window's grey, or the page's
+// background before anything is drawn) four seconds on is a window that stays grey, whatever WebKit says.
+void reportPanel(const char* when) {
+  if (!gView || !gWanted) return;
+  gView->evaluateJavascript("document.visibilityState", [when](const std::string&, const choc::value::ValueView& result) {
+    std::string middle;
+    const int colours = distinctColours(static_cast<int>([gPanel windowNumber]), &middle);
+    uiLog("helper", std::string(when) + " after the show: page visibilityState=" + (result.isString() ? std::string(result.getString()) : std::string("?")) +
+                        ", panel visible=" + ([gPanel isVisible] ? "1" : "0") + " occluded=" + (([gPanel occlusionState] & NSWindowOcclusionStateVisible) ? "0" : "1") +
+                        " key=" + ([gPanel isKeyWindow] ? "1" : "0") + ", what the system shows of it: " + std::to_string(colours) + " colours (-1: not readable), " + middle);
+  });
+}
+
+void apply(const std::string& line) {
+  if (!line.empty() && line.front() == '{') {
+    if (gView)
+      gView->evaluateJavascript("window.otomancerReceive && window.otomancerReceive(" + choc::json::getEscapedQuotedString(line) + ");");
+    return;
+  }
+  if (const auto frame = otomancer::panel::parseFrame(line)) {
+    const NSRect rect = NSMakeRect(frame->x, frame->y, frame->width, frame->height);
+    if (!NSEqualRects(rect, [gPanel frame])) [gPanel setFrame:rect display:YES];
+    if (static_cast<int>([gPanel level]) != frame->level) [gPanel setLevel:frame->level];
+    if (!gPlaced) uiLog("helper", "first frame " + std::to_string(frame->x) + "," + std::to_string(frame->y) + " " + std::to_string(frame->width) + "x" +
+                                      std::to_string(frame->height) + " over host window " + std::to_string(frame->window) + ", level " + std::to_string(frame->level));
+    gPlaced = true;
+    gHostWindow = frame->window;
+    orderAboveHost();
+  } else if (line == "show") {
+    const bool first = !gWanted;
+    gWanted = true;
+    orderAboveHost();  // shown, not made key: the keys stay with the Plugin host
+    if (first && gPlaced) {
+      uiLog("helper", "shown (not key)");
+      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ reportPanel("one second"); });
+      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 4 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ reportPanel("four seconds"); });
+    }
+  } else if (line == "hide") {
+    if (gWanted) uiLog("helper", "hidden");
+    gWanted = false;
+    [gPanel orderOut:nil];
+  }
+}
+
+// A text field of the page has the focus (or lost it). The panel takes the keys only for a text field, and hands them back when it ends.
+void wantKeys(bool typing) {
+  gKeysWanted = typing;
+  if (typing) {
+    if (![gPanel isKeyWindow]) {
+      [gPanel makeKeyWindow];
+      uiLog("helper", std::string("a text field has the focus: the panel is key: ") + ([gPanel isKeyWindow] ? "yes" : "no"));
+    }
+    if (NSView* v = pageView()) [gPanel makeFirstResponder:v];
+  } else if ([gPanel isKeyWindow]) {
+    writeLine("release-keys\n");
+  }
+}
+
+#ifdef OTOMANCER_GUI_TEST_HOOK
+// Test hook (plugin/tests/macos_window_test.mm). Compiled only into the test build of this helper (otomancer_ui_helper_gui_test): the one that
+// ships has none of it, which `plugin_no_gui_hook` checks. Where OTOMANCER_GUI_TEST names a file: about every 100 ms, what the panel and the
+// page are, written there (its own file, renamed into place), so that a test sees what a user would, with no interaction: whether the panel is
+// on the screen, key, where, whether WebKit thinks the page is visible and draws frames, and how many colours the window really shows
+// (a window that stays grey shows two). The hook only reads; nothing comes back from the file.
 // A control for the capture itself: a small window of this process with two colours in it, which must read as two.
 NSWindow* gControl = nil;
 int controlColours() {
