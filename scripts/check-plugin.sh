@@ -104,6 +104,10 @@ printf '%s\n' "$pv_output" | tail -n 1
 # redirected one, not the developer's %APPDATA%): a test that finds no editor passes too.
 case "$(uname -s)" in
   Darwin*)
+    # A host scans a bundle in a process of its own, as pluginval does when it is not told to stay in its own: the VST3 must load that way too
+    # (the spike's helper VST3 could not be added to Bitwig, #35).
+    "$tools/$pluginval_bin" --skip-gui-tests --strictness-level 5 "$assets/Otomancer.vst3" >/dev/null 2>&1 || { echo "check-plugin: pluginval could not load the VST3 in a process of its own" >&2; "$tools/$pluginval_bin" --skip-gui-tests --strictness-level 5 "$assets/Otomancer.vst3" >&2 || true; exit 1; }
+    echo "pluginval loaded the VST3 in a process of its own, as a scanner does"
     # pluginval passes with no editor at all: the Plugin's own log shows that its editor opened the window and the helper put its panel over it.
     for line in "helper started" "first frame" "shown (not key)"; do
       grep -q "$line" "$data_home/log/ui.log" 2>/dev/null || { echo "check-plugin: pluginval's editor tests left no \"$line\" in the window's log: no window was opened" >&2; cat "$data_home/log/ui.log" >&2 2>/dev/null; exit 1; }
