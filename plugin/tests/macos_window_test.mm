@@ -33,7 +33,7 @@ namespace {
 
 struct State {
   bool panelVisible = false, key = false, occlusionVisible = false, appActive = false;
-  int pid = 0, window = 0, hostWindow = 0, level = 0, colours = -1;
+  int pid = 0, window = 0, hostWindow = 0, level = 0, colours = -1, controlColours = -1;
   std::vector<int> order;
   int frame[4] = {0, 0, 0, 0};
   std::string visibility;
@@ -72,6 +72,7 @@ std::optional<State> readState() {
     s.hostWindow = static_cast<int>(v["hostWindow"].getWithDefault<int64_t>(0));
     s.level = static_cast<int>(v["level"].getWithDefault<int64_t>(0));
     s.colours = static_cast<int>(v["colours"].getWithDefault<int64_t>(-1));
+    s.controlColours = static_cast<int>(v["controlColours"].getWithDefault<int64_t>(-1));
     const auto order = v["order"];
     for (uint32_t i = 0; i < order.size(); ++i) s.order.push_back(static_cast<int>(order[i].getWithDefault<int64_t>(0)));
     const auto frame = v["frame"];
@@ -200,7 +201,23 @@ int main() {
     pump(h, 1.0, [] { return false; });
     const auto painted = readState();
     CHECK(painted->frames > framesBefore);  // and draws frames (it draws none for a page it takes to be hidden)
+    CHECK(painted->controlColours < 0 || painted->controlColours >= 2);  // the capture itself sees two colours in a window of two
     CHECK(painted->colours < 0 || painted->colours > 40);  // what the window shows is a page, not two greys
+    // What nudges a window that shows nothing: tried one at a time, read back, kept in the evidence (the checks above are the test).
+    if (painted->colours >= 0 && painted->colours <= 40) {
+      auto colours = [&](const char* what) {
+        pump(h, 2.0, [] { return false; });
+        const auto s = readState();
+        std::fprintf(stderr, "%s: colours %d\n%s\n", what, s ? s->colours : -2, s ? s->raw.c_str() : "");
+        gEvidence += std::string("after ") + what + ":\n" + (s ? s->raw : std::string("?")) + "\n\n";
+      };
+      [host setContentSize:NSMakeSize(961, 600)];
+      colours("the host view one point wider");
+      gui->hide(h.plugin());
+      pump(h, 0.5, [] { return false; });
+      gui->show(h.plugin());
+      colours("hide and show");
+    }
     if (painted->colours < 0) std::fprintf(stderr, "note: the panel's pixels could not be read in this session; the page's own account stands\n");
     std::fprintf(stderr, "after a second: %s\n", painted->raw.c_str());
     gEvidence += "a second later:\n" + painted->raw + "\n\n";

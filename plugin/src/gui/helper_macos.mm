@@ -156,12 +156,13 @@ void wantKeys(bool typing) {
 // page are, written there (its own file, renamed into place), so that a test sees what a user would, with no interaction: whether the panel is
 // on the screen, key, where, whether WebKit thinks the page is visible and draws frames, and how many colours the window really shows
 // (a window that stays grey shows two). The hook only reads; nothing comes back from the file.
-int distinctColours() {
+// How many colours the window `number` shows, as the system composes it (-1: it could not be captured), and the colour of its middle.
+int distinctColours(int number, std::string* middle) {
   using Create = CGImageRef (*)(CGRect, CGWindowListOption, CGWindowID, CGWindowImageOption);
   // Looked up, not called: the SDK of macOS 15 no longer declares it, and a program may still capture its own window with it.
   static Create create = reinterpret_cast<Create>(dlsym(RTLD_DEFAULT, "CGWindowListCreateImage"));
   if (!create) return -1;
-  CGImageRef image = create(CGRectNull, kCGWindowListOptionIncludingWindow, static_cast<CGWindowID>([gPanel windowNumber]), kCGWindowImageBoundsIgnoreFraming);
+  CGImageRef image = create(CGRectNull, kCGWindowListOptionIncludingWindow, static_cast<CGWindowID>(number), kCGWindowImageBoundsIgnoreFraming);
   if (!image) return -1;
   const size_t w = CGImageGetWidth(image), h = CGImageGetHeight(image);
   int count = 0;
@@ -177,6 +178,10 @@ int distinctColours() {
         colours.insert((static_cast<uint32_t>(p[0] >> 3) << 10) | (static_cast<uint32_t>(p[1] >> 3) << 5) | (p[2] >> 3));
       }
     count = static_cast<int>(colours.size());
+    if (middle) {
+      const uint8_t* m = &pixels[((h / 2) * w + w / 2) * 4];
+      *middle = std::to_string(w) + "x" + std::to_string(h) + " middle rgba " + std::to_string(m[0]) + "," + std::to_string(m[1]) + "," + std::to_string(m[2]) + "," + std::to_string(m[3]);
+    }
     CGContextRelease(context);
     CGColorSpaceRelease(space);
   }
@@ -184,11 +189,33 @@ int distinctColours() {
   return count;
 }
 
+// A control for the capture itself: a small window of this process with two colours in it, which must read as two.
+NSWindow* gControl = nil;
+int controlColours() {
+  if (!gControl) {
+    gControl = [[NSWindow alloc] initWithContentRect:NSMakeRect(0, 0, 80, 80) styleMask:NSWindowStyleMaskBorderless backing:NSBackingStoreBuffered defer:NO];
+    NSView* root = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 80, 80)];
+    [root setWantsLayer:YES];
+    [[root layer] setBackgroundColor:[[NSColor redColor] CGColor]];
+    NSView* inner = [[NSView alloc] initWithFrame:NSMakeRect(20, 20, 40, 40)];
+    [inner setWantsLayer:YES];
+    [[inner layer] setBackgroundColor:[[NSColor blueColor] CGColor]];
+    [root addSubview:inner];
+    [gControl setContentView:root];
+    [gControl setLevel:NSStatusWindowLevel];
+    [gControl orderFrontRegardless];
+  }
+  return distinctColours(static_cast<int>([gControl windowNumber]), nullptr);
+}
+
 void sampleState() {
   const char* file = std::getenv("OTOMANCER_GUI_TEST");
   if (!file || !*file || !gView) return;
   const std::string path = file;
   const NSRect f = [gPanel frame];
+  std::string middle;
+  const int colours = distinctColours(static_cast<int>([gPanel windowNumber]), &middle);
+  const int control = controlColours();
   std::string order = "[";
   for (int n : screenOrder()) order += std::to_string(n) + ",";
   if (order.size() > 1) order.pop_back();
@@ -199,7 +226,8 @@ void sampleState() {
                              ",\"level\":" + std::to_string(static_cast<int>([gPanel level])) + ",\"window\":" + std::to_string([gPanel windowNumber]) +
                              ",\"hostWindow\":" + std::to_string(gHostWindow) + ",\"frame\":[" + std::to_string(static_cast<int>(f.origin.x)) + "," +
                              std::to_string(static_cast<int>(f.origin.y)) + "," + std::to_string(static_cast<int>(f.size.width)) + "," +
-                             std::to_string(static_cast<int>(f.size.height)) + "],\"order\":" + order + ",\"colours\":" + std::to_string(distinctColours());
+                             std::to_string(static_cast<int>(f.size.height)) + "],\"order\":" + order + ",\"colours\":" + std::to_string(colours) +
+                             ",\"middle\":\"" + middle + "\",\"controlColours\":" + std::to_string(control);
   gView->evaluateJavascript(
       "JSON.stringify({visibility: document.visibilityState, frames: window.__otomancerFrames || 0, mounted: !!(document.getElementById('app') && "
       "document.getElementById('app').childElementCount), width: innerWidth, height: innerHeight})",
