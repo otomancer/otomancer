@@ -56,7 +56,7 @@ test('the instructions say where to copy, per OS, and name the OS-specific hurdl
   const expectations: Record<string, RegExp[]> = {
     linux: [/~\/\.clap/, /~\/\.vst3/, /libwebkit2gtk-4\.1/],
     windows: [/Common Files\\CLAP/, /Common Files\\VST3/, /SmartScreen/],
-    macos: [/Library\/Audio\/Plug-Ins\/CLAP/, /Library\/Audio\/Plug-Ins\/VST3/, /xattr -dr com\.apple\.quarantine/, /experimental/i],
+    macos: [/Library\/Audio\/Plug-Ins\/CLAP/, /Library\/Audio\/Plug-Ins\/VST3/, /xattr -dr com\.apple\.quarantine/, /experimental/i, /ad hoc/i, /not notarized/i],
   };
   for (const [os, patterns] of Object.entries(expectations)) {
     const { dir, out, r } = pack(os);

@@ -1,5 +1,5 @@
 // Packs the built Plugin for one OS: a folder with the .clap, the .vst3 and INSTALL.txt (where to copy them, and what
-// the OS says about an unsigned download, ADR 0006), as a .zip on Windows and a .tar.gz elsewhere. CI runs it on each
+// the OS says about a download that is not signed with an identity, ADR 0006), as a .zip on Windows and a .tar.gz elsewhere. CI runs it on each
 // OS after `pnpm build:plugin` and a release attaches the results.
 // usage: node scripts/package-plugin.ts [--os linux|macos|windows] [--assets dir] [--out dir] [--version x.y.z]
 import { spawnSync } from 'node:child_process';
@@ -43,8 +43,9 @@ window closes.
 Copy Otomancer.clap to ~/Library/Audio/Plug-Ins/CLAP and Otomancer.vst3 to ~/Library/Audio/Plug-Ins/VST3 (or the same
 folders under /Library), then rescan plugins in your Plugin host.
 
-The macOS build is experimental. Nothing is signed or notarized, so macOS puts a quarantine mark on the download and
-refuses to load the Plugin. Once the archive is extracted, clear it in Terminal:
+The macOS build is experimental. Both bundles are signed ad hoc (sealed as a whole, with no developer identity), not notarized,
+so macOS puts a quarantine mark on the download and refuses to load the Plugin, or calls it damaged. Once the archive is
+extracted, clear it in Terminal:
 
   xattr -dr com.apple.quarantine Otomancer.clap Otomancer.vst3
 `,
@@ -90,7 +91,8 @@ try {
   rmSync(archive, { force: true });
   let r;
   if (os !== 'windows') {
-    r = spawnSync('tar', ['-czf', archive, '-C', stage, folder], { stdio: 'inherit' });
+    // COPYFILE_DISABLE: macOS's tar would add ._ files for extended attributes, which are no part of a sealed bundle.
+    r = spawnSync('tar', ['-czf', archive, '-C', stage, folder], { stdio: 'inherit', env: { ...process.env, COPYFILE_DISABLE: '1' } });
   } else if (tar.includes('bsdtar')) {
     r = spawnSync(tarExe, ['-a', '-cf', archive, '-C', stage, folder], { stdio: 'inherit' });
   } else {

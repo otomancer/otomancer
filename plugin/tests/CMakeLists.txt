@@ -103,6 +103,12 @@ if(UNIX AND NOT APPLE)
   endif()
 endif()
 
+# macOS: the bundles are sealed as a whole (`codesign --verify --deep --strict`), and the check can tell a sealed bundle from one that is not.
+if(APPLE)
+  add_test(NAME plugin_macos_signature COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/check-macos-signature.sh ${CMAKE_BINARY_DIR}/assets)
+  set_tests_properties(plugin_macos_signature PROPERTIES TIMEOUT 120)
+endif()
+
 # Where the provider keys live: a keychain (a fake here) or a file only the user can read, with no window and no real keychain.
 add_executable(plugin_key_vault_test key_vault_test.cpp)
 target_include_directories(plugin_key_vault_test PRIVATE ${CORE_TESTS})
