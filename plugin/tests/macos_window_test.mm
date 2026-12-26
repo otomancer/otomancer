@@ -197,30 +197,22 @@ int main() {
     std::fprintf(stderr, "first state: %s\n", shown->raw.c_str());
     gEvidence += "the panel and the page as soon as the panel was on the screen and the page mounted (no click, no key, the host not activated):\n" + shown->raw + "\n\n";
     CHECK(until(h, 15, [](const State& s) { return s.visibility == "visible"; }));  // WebKit counts the page as visible
-    const int framesBefore = readState()->frames;
+    // The page draws: frames keep coming, and the window (as the system composes it) shows a page, not one colour. How long that takes,
+    // with nothing clicked, is what "grey until I touch it" is about: it must be seconds at most.
+    const auto startedAt = Clock::now();
+    const bool painted1 = until(h, 20, [](const State& s) { return s.colours < 0 || s.colours > 40; });
+    CHECK(painted1);
+    std::fprintf(stderr, "the window showed the page %.1f s after the panel was on the screen\n",
+                 std::chrono::duration<double>(Clock::now() - startedAt).count());
     pump(h, 1.0, [] { return false; });
     const auto painted = readState();
-    CHECK(painted->frames > framesBefore);  // and draws frames (it draws none for a page it takes to be hidden)
+    CHECK(painted.has_value());
+    if (!painted) return 1;
+    CHECK(painted->frames > shown->frames);  // WebKit draws frames (it draws none for a page it takes to be hidden)
     CHECK(painted->controlColours < 0 || painted->controlColours >= 2);  // the capture itself sees two colours in a window of two
-    CHECK(painted->colours < 0 || painted->colours > 40);  // what the window shows is a page, not two greys
-    // What nudges a window that shows nothing: tried one at a time, read back, kept in the evidence (the checks above are the test).
-    if (painted->colours >= 0 && painted->colours <= 40) {
-      auto colours = [&](const char* what) {
-        pump(h, 2.0, [] { return false; });
-        const auto s = readState();
-        std::fprintf(stderr, "%s: colours %d\n%s\n", what, s ? s->colours : -2, s ? s->raw.c_str() : "");
-        gEvidence += std::string("after ") + what + ":\n" + (s ? s->raw : std::string("?")) + "\n\n";
-      };
-      [host setContentSize:NSMakeSize(961, 600)];
-      colours("the host view one point wider");
-      gui->hide(h.plugin());
-      pump(h, 0.5, [] { return false; });
-      gui->show(h.plugin());
-      colours("hide and show");
-    }
     if (painted->colours < 0) std::fprintf(stderr, "note: the panel's pixels could not be read in this session; the page's own account stands\n");
-    std::fprintf(stderr, "after a second: %s\n", painted->raw.c_str());
-    gEvidence += "a second later:\n" + painted->raw + "\n\n";
+    std::fprintf(stderr, "after that: %s\n", painted->raw.c_str());
+    gEvidence += "after that:\n" + painted->raw + "\n\n";
 
     // 2. It did not take the keys when it appeared.
     CHECK(!painted->key);
@@ -274,6 +266,26 @@ int main() {
     if (again) pid = again->pid;
     gui->destroy(h.plugin());
     CHECK(pump(h, 5, [&] { return !processExists(pid); }));
+
+    // Open and close it again and again: each time the page must show within seconds, with no click (a window that stays grey is intermittent).
+    {
+      std::string times;
+      for (int i = 0; i < 8; ++i) {
+        fs::remove(gState, ignored);
+        open();
+        const auto t0 = Clock::now();
+        const bool ok = until(h, 30, [](const State& s) { return s.panelVisible && s.mounted && (s.colours < 0 || s.colours > 40); });
+        const double took = std::chrono::duration<double>(Clock::now() - t0).count();
+        CHECK(ok);
+        const auto s = readState();
+        times += std::to_string(took) + (s ? " s (frames " + std::to_string(s->frames) + ", colours " + std::to_string(s->colours) + ")" : std::string(" s")) + "\n";
+        pid = s ? s->pid : 0;
+        gui->destroy(h.plugin());
+        pump(h, 5, [&] { return !processExists(pid); });
+      }
+      std::fprintf(stderr, "seconds from opening to the page on the screen, eight times:\n%s", times.c_str());
+      gEvidence += "seconds from opening to the page on the screen, eight times:\n" + times + "\n";
+    }
 
     // The window's log says what happened, for the owner.
     std::ifstream logFile(root / "log" / "ui.log");
