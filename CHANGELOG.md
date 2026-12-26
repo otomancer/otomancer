@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased on the branch `ticket/35-macos-window` — the Plugin window on macOS (not in main before 1.3.0)
+
+- **macOS Plugin window** (`docs/plugin-window.md`, macOS): the web app's UI in a WKWebView in a helper process, in a borderless panel kept over the host's view; Apple Silicon, macOS 12 or later. Not tried in a real DAW: the owner's checklist is in `docs/release.md`. The panel is not hidden when the host is not the active application, never covers a dialog of the host, and takes the keys only while a text field has focus; the window logs to `~/Library/Logs/Otomancer/ui.log`.
+- **Signing:** the macOS bundles are sealed as a whole, ad hoc, and CI fails on an unsealed bundle (`codesign --verify --deep --strict`, also on the extracted archive). This is a commit of its own that can be cherry-picked to main (the released macOS build has the same flaw).
+- **Not established:** why the spike's window stayed grey in Bitwig, and why Bitwig could not add its helper VST3. Not yet on macOS: the Keychain (#36) and Reference images (#39).
+
 ## Unreleased — the Plugin window on Windows
 
 - **macOS bundles are signed as a whole.** The `.clap` and the `.vst3` are sealed ad hoc (`codesign --force --deep --sign -`, `scripts/sign-macos.sh`, the last step of the build): with only the linker's signature a bundle was not sealed, and the CLAP did not load in a spike (#34); the released macOS build has the same flaw. CI fails on an unsealed bundle (`scripts/check-macos-signature.sh`: `codesign --verify --deep --strict`, the seal itself, and a never-sealed bundle as the negative control), also on the archive after it is packed and extracted. Nothing is notarized: the download still carries the quarantine mark, and INSTALL.txt and the README give the `xattr` command.
