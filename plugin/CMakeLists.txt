@@ -74,6 +74,11 @@ else()
 endif()
 
 # Everything the plugin does, as a static library: the entry points, no export. The tests link it directly.
+# The channel to a helper process is shared by the two platforms whose window is one.
+if(UNIX)
+  list(APPEND WINDOW_BACKEND_SOURCE src/gui/helper_channel.cpp)
+endif()
+
 add_library(otomancer_plugin_impl STATIC src/instrument.cpp src/plugin.cpp src/ui_bridge.cpp src/gui/gui.cpp src/gui/window_size.cpp src/gui/window_message.cpp ${WINDOW_BACKEND_SOURCE} src/library_folder.cpp src/settings_file.cpp src/key_vault.cpp ${FACTORY_PRESETS_CPP})
 target_include_directories(otomancer_plugin_impl PUBLIC src src/gui ${CMAKE_CURRENT_SOURCE_DIR}/../core/src)
 target_include_directories(otomancer_plugin_impl SYSTEM PUBLIC ${choc_SOURCE_DIR})

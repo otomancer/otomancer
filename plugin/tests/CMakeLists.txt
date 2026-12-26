@@ -18,6 +18,15 @@ target_include_directories(plugin_window_controller_test PRIVATE ${CORE_TESTS})
 target_link_libraries(plugin_window_controller_test PRIVATE otomancer_plugin_impl)
 add_test(NAME plugin_window_controller_test COMMAND plugin_window_controller_test)
 
+# The channel to a window's helper process, on the two platforms whose window is one, against stand-in helpers.
+if(UNIX)
+  add_executable(plugin_helper_channel_test helper_channel_test.cpp)
+  target_include_directories(plugin_helper_channel_test PRIVATE ${CORE_TESTS})
+  target_link_libraries(plugin_helper_channel_test PRIVATE otomancer_plugin_impl)
+  add_test(NAME plugin_helper_channel_test COMMAND plugin_helper_channel_test)
+  set_tests_properties(plugin_helper_channel_test PROPERTIES TIMEOUT 60)
+endif()
+
 # Linux's backend of that seam against stand-in helpers (shell scripts): the end of the helper, a broken channel, the output limit.
 if(UNIX AND NOT APPLE)
   add_executable(plugin_helper_process_window_test helper_process_window_test.cpp)
