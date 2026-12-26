@@ -95,7 +95,7 @@ jobs:
           path: web/playwright-report/
           if-no-files-found: ignore
 
-  # The Plugin (ADR 0006): built, tested and validated on the three OSs, and packed per OS. Nothing is signed.
+  # The Plugin (ADR 0006): built, tested and validated on the three OSs, and packed per OS. Nothing is signed with an identity; the macOS bundles are sealed ad hoc.
   plugin:
     name: Plugin (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
@@ -181,6 +181,10 @@ jobs:
           version=""
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then version="--version ${GITHUB_REF_NAME#v}"; fi
           node scripts/package-plugin.ts $version
+      # macOS: the archive, extracted as a user would, still verifies as a whole (`codesign --verify --deep --strict`); fails on an unsealed bundle.
+      - name: Verify the signature of the packed archive, extracted (macOS)
+        if: matrix.name == 'macOS'
+        run: for a in build/plugin/archives/*.tar.gz; do bash scripts/check-macos-signature.sh --archive "$a"; done
       - uses: actions/upload-artifact@v4
         with:
           name: otomancer-plugin-${{ matrix.name }}
@@ -208,5 +212,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
-            --notes "Plugin archives (CLAP and VST3) for Linux, Windows and macOS. Nothing is signed; the macOS build is experimental. Install instructions are in each archive's INSTALL.txt and in the README. Release notes: CHANGELOG.md."
+            --notes "Plugin archives (CLAP and VST3) for Linux, Windows and macOS. The macOS bundles are signed ad hoc, nothing is signed with an identity or notarized; the macOS build is experimental. Install instructions are in each archive's INSTALL.txt and in the README. Release notes: CHANGELOG.md."
           gh release upload "$GITHUB_REF_NAME" archives/* --clobber

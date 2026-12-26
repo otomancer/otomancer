@@ -190,4 +190,15 @@ if(UNIX AND NOT APPLE)
     VERBATIM)
 endif()
 
+# macOS: both bundles are sealed as a whole, ad hoc, as the very last step of the build (scripts/sign-macos.sh): the linker signs only the
+# Mach-O it writes, and a bundle with that alone did not load as a CLAP (#34). Nothing may be added to a bundle after this target: a
+# POST_BUILD command of otomancer_clap or otomancer_vst3 runs before it, because it depends on them. `plugin_macos_signature` (tests/) checks it.
+if(APPLE)
+  add_custom_target(otomancer_sign_macos ALL
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/../scripts/sign-macos.sh ${CMAKE_BINARY_DIR}/assets/Otomancer.clap ${CMAKE_BINARY_DIR}/assets/Otomancer.vst3
+    COMMENT "Signing the macOS bundles (ad hoc, as a whole)"
+    VERBATIM)
+  add_dependencies(otomancer_sign_macos otomancer_clap otomancer_vst3)
+endif()
+
 add_subdirectory(tests)
