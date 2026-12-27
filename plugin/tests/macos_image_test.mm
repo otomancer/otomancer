@@ -187,6 +187,7 @@ std::string segmentsOf(const std::string& b) {
 // own, of structure only: the test lists them, and allows only the tags that say nothing about the photo.
 struct Carried {
   std::vector<int> exifTags, resources;
+  size_t iptcBytes = 0;  // the size of the IPTC resource (0x0404), which would hold a caption, a place or a name
 };
 Carried carriedBy(const std::string& b) {
   Carried c;
@@ -215,10 +216,12 @@ Carried carriedBy(const std::string& b) {
     if (marker == 0xED && b.compare(body, 14, std::string("Photoshop 3.0\0", 14)) == 0) {
       size_t p = body + 14;
       while (p + 12 <= end && b.compare(p, 4, "8BIM") == 0) {
-        c.resources.push_back(static_cast<int>(u8(p + 4) << 8 | u8(p + 5)));
+        const int id = static_cast<int>(u8(p + 4) << 8 | u8(p + 5));
+        c.resources.push_back(id);
         size_t skip = 1 + u8(p + 6);
         if (skip % 2) ++skip;
         const size_t size = u8(p + 6 + skip) << 24 | u8(p + 7 + skip) << 16 | u8(p + 8 + skip) << 8 | u8(p + 9 + skip);
+        if (id == 0x0404) c.iptcBytes += size;
         p += 6 + skip + 4 + size + (size & 1);
       }
     }
@@ -231,9 +234,10 @@ Carried carriedBy(const std::string& b) {
 bool onlyStructure(const Carried& c) {
   for (int tag : c.exifTags)
     if (tag != 0x8769 && tag != 0xA001 && tag != 0xA002 && tag != 0xA003 && tag != 0x0112 && tag != 0x011A && tag != 0x011B && tag != 0x0128) return false;
+  // The resolution, and the IPTC record (0x0404) with its digest (0x0425): the encoder writes them empty, and an IPTC record with anything in it is not.
   for (int id : c.resources)
-    if (id != 0x03ED) return false;  // the resolution
-  return true;
+    if (id != 0x03ED && id != 0x0404 && id != 0x0425) return false;
+  return c.iptcBytes == 0;
 }
 std::string listOf(const std::vector<int>& v) {
   std::string out = "[";
