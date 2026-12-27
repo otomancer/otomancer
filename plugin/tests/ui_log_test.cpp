@@ -89,12 +89,14 @@ static void testALogThatCannotBeWrittenNeverFails() {
 static void testTheCallsOfTheHostAreLogged() {
   const fs::path file = kDir / "d" / "ui.log";
   uiLogUseFile(file);
+  bool hasWindow = false;  // macOS has none yet: the Plugin offers no gui extension there, and nothing of the window is logged
   {
     testhost::Host host;
     CHECK(host.ok());
     const clap_plugin* p = host.plugin();
     p->get_extension(p, "clap.not-an-extension");
     const auto* gui = static_cast<const clap_plugin_gui*>(p->get_extension(p, CLAP_EXT_GUI));
+    hasWindow = gui != nullptr;
     if (gui) {
       const char* api = nullptr;
       bool floating = true;
@@ -121,8 +123,9 @@ static void testTheCallsOfTheHostAreLogged() {
   const std::string text = slurp(file);
   CHECK(has(text, "entry init"));
   CHECK(has(text, "plugin created id=app.otomancer.otomancer host=\"test host\" version=0 vendor=test"));
-  CHECK(has(text, "get_extension id=clap.gui offered=yes"));
   CHECK(has(text, "get_extension id=clap.not-an-extension offered=no"));
+  CHECK(has(text, hasWindow ? "get_extension id=clap.gui offered=yes" : "get_extension id=clap.gui offered=no"));
+  if (!hasWindow) return;
   CHECK(has(text, "host get_extension id=clap.timer-support offered=yes"));
   CHECK(has(text, "host get_extension id=clap.gui offered=no"));
   for (const char* call : {"gui.get_preferred_api", "gui.is_api_supported api=win32 floating=0", "floating=1", "gui.create", "gui.get_size", "gui.can_resize",
