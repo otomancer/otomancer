@@ -379,8 +379,7 @@ void runTestScript() {
 // ---- Commands from the test: `<file>.cmd`, one per line, run once and removed. What a person would do with the mouse and the keyboard, made
 // as events of this process and sent to its own windows (no accessibility permission, no other program's window involved).
 //   click TESTID                    a left click at the middle of the page's element that has data-testid TESTID
-//   key FLAGS KEYCODE CHARS         a key down and up (FLAGS: letters c = command, s = shift, - = none) to the window that is key, or to the dialog
-//   dialog-type PATH                in the open dialog: Cmd+Shift+G, the path, Return, Return
+//   key FLAGS KEYCODE CHARS         a key down and up (FLAGS: letters c = command, s = shift, - = none) to the panel
 //   dialog-give PATH                the dialog is cancelled and the page is given PATH as the chosen file (not through the dialog: the test says so)
 //   dialog-cancel                   the dialog's Cancel
 NSTimeInterval eventTime() { return [[NSProcessInfo processInfo] systemUptime]; }
@@ -407,18 +406,6 @@ void sendClick(double x, double y) {
   }
 }
 
-void typeIntoDialog(const std::string& path) {
-  sendKey(NSEventModifierFlagCommand | NSEventModifierFlagShift, 5, @"G");
-  const int step = 40;
-  for (size_t i = 0; i < path.size(); ++i) {
-    NSString* c = [NSString stringWithUTF8String:std::string(1, path[i]).c_str()];
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (900 + static_cast<int>(i) * step) * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ sendKey(0, 0, c); });
-  }
-  const int after = 900 + static_cast<int>(path.size()) * step;
-  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (after + 800) * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ sendKey(0, 36, @"\r"); });
-  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (after + 2000) * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ sendKey(0, 36, @"\r"); });
-}
-
 void runCommand(const std::string& line) {
   const size_t space = line.find(' ');
   const std::string verb = line.substr(0, space), rest = space == std::string::npos ? "" : line.substr(space + 1);
@@ -440,8 +427,6 @@ void runCommand(const std::string& line) {
       uiLog("helper", "test: key " + rest);
       sendKey(f, static_cast<unsigned short>(code), [NSString stringWithUTF8String:chars]);
     }
-  } else if (verb == "dialog-type" && gOpenPanel) {
-    typeIntoDialog(rest);
   } else if (verb == "dialog-give" && gOpenPanel) {
     gGiveURL = [NSURL fileURLWithPath:[NSString stringWithUTF8String:rest.c_str()]];
     [gOpenPanel cancel:nil];

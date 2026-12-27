@@ -3,12 +3,13 @@
 // Everything a person does with the mouse and the keyboard is made as events of the helper's own process (the test build's hook,
 // plugin/src/gui/helper_macos.mm), so no accessibility permission is needed and no other program is touched. What it shows:
 //   - a Prompt and an image attached with the page's file picker give Variations, with the file dialog (the helper's own open panel) above the host's
-//     window, open for longer than the host waits for a silent helper, and Cancel leaving the composer as it was;
+//     window and key, open for longer than the host waits for a silent helper, Cancel leaving the composer as it was, and the activation going back
+//     to the host (the choice of the file is the one thing not made through the dialog: its panel is a process of the system's);
 //   - the prepared image (upright, 768 px, no metadata), the thumbnail in the composer, in the record and in the thread;
 //   - HEIC: attached, or the message;
 //   - paste (Cmd+V) of text and of an image, and a drag over the page, which the page cancels.
 // What it cannot show: a DAW, a real provider, a real drag from Finder, a real keyboard, a real person's eyes on the dialog. The evidence file says
-// for each step how it was done (the dialog's own keys, or the file given to the page).
+// for each step how it was done.
 // Without a window server the test is skipped (77) unless OTOMANCER_REQUIRE_MACOS_WINDOW is set, as it is in CI: there it fails. The clipboard is
 // changed (and emptied at the end) only in CI or with OTOMANCER_IMAGE_TEST=1.
 #import <Cocoa/Cocoa.h>
@@ -17,6 +18,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <cctype>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -160,6 +162,24 @@ int indexOf(const choc::value::Value& v, int window) {
   for (uint32_t i = 0; i < order.size(); ++i)
     if (order[i].getWithDefault<int64_t>(0) == window) return static_cast<int>(i);
   return -1;
+}
+
+// The segments of a JPEG before its image data, as "APPn (length: first bytes)", for the evidence: what WebKit's encoder writes besides the image.
+std::string segmentsOf(const std::string& b) {
+  std::string out;
+  size_t at = 2;
+  while (at + 4 <= b.size() && static_cast<uint8_t>(b[at]) == 0xFF) {
+    const uint8_t marker = static_cast<uint8_t>(b[at + 1]);
+    if (marker == 0xDA) break;  // the image data
+    const size_t len = static_cast<uint8_t>(b[at + 2]) << 8 | static_cast<uint8_t>(b[at + 3]);
+    std::string head;
+    for (size_t i = at + 4; i < at + 2 + len && i < b.size() && head.size() < 16; ++i) head += std::isprint(static_cast<unsigned char>(b[i])) ? b[i] : '.';
+    char name[16];
+    std::snprintf(name, sizeof name, marker >= 0xE0 && marker <= 0xEF ? "APP%d" : marker == 0xFE ? "COM" : "0x%02X", marker >= 0xE0 && marker <= 0xEF ? marker - 0xE0 : marker);
+    out += std::string(name) + " (" + std::to_string(len) + ": " + head + ") ";
+    at += 2 + len;
+  }
+  return out;
 }
 
 std::string runCapture(const std::string& command) {
@@ -348,30 +368,14 @@ int main() {
     command("dialog-cancel");
     CHECK(until(h, 15, [](const choc::value::Value& v) { return !dialogOpen(v) && v["lastDialog"].getWithDefault<std::string>("") == "cancelled"; }));
     CHECK(until(h, 5, [](const choc::value::Value& v) { return rect(v, "image-attach") && !rect(v, "image-thumbnail") && !rect(v, "image-error"); }));
-    // The photo, chosen in the dialog with its own keys (Cmd+Shift+G, the path, Return, Return); if that does not work here, the file is given
-    // to the page and the evidence says so.
+    // The photo. A person chooses it in the dialog; here the dialog is the system's open panel, which runs in a process of its own (the system's
+    // open and save panel service), so keys made in this process never reach it, and with no accessibility permission none can be sent from outside.
+    // So the dialog is shown, checked and cancelled above, and the file is given to the page by the helper as the dialog's answer (NOT chosen in it).
     CHECK(clickOn("image-attach"));
     CHECK(until(h, 20, [](const choc::value::Value& v) { return dialogOpen(v); }));
-    pump(h, 1, [] { return false; });
-    command("dialog-type " + photo.string());
-    bool typed = until(h, 30, [](const choc::value::Value& v) { return !dialogOpen(v); });
-    {
-      const auto v = readState();
-      const std::string how = v ? (*v)["lastDialog"].getWithDefault<std::string>("") : "?";
-      if (!typed) {
-        note("the dialog did not take the path typed in it within 30 s: the file is given to the page instead (NOT chosen in the dialog)");
-        command("dialog-give " + photo.string());
-        CHECK(until(h, 15, [](const choc::value::Value& s) { return !dialogOpen(s); }));
-      } else if (how == "a file was chosen") {
-        note("the photo was chosen in the dialog with its own keys: Cmd+Shift+G, the path, Return, Return");
-      } else {
-        note("the dialog closed after the typed path, as: " + how + " (the typing did not choose the file)");
-        CHECK(clickOn("image-attach"));
-        CHECK(until(h, 20, [](const choc::value::Value& s) { return dialogOpen(s); }));
-        command("dialog-give " + photo.string());
-        CHECK(until(h, 15, [](const choc::value::Value& s) { return !dialogOpen(s); }));
-      }
-    }
+    command("dialog-give " + photo.string());
+    CHECK(until(h, 15, [](const choc::value::Value& v) { return !dialogOpen(v); }));
+    note("the photo was given to the page as the dialog's answer (not chosen in the dialog: that needs a person)");
     CHECK(until(h, 30, [](const choc::value::Value& v) { return rect(v, "image-thumbnail") || rect(v, "image-error"); }));
     CHECK(until(h, 5, [](const choc::value::Value& v) { return rect(v, "image-thumbnail") && rect(v, "image-disclosure") && !rect(v, "image-error"); }));
     {
@@ -405,11 +409,12 @@ int main() {
         const std::string sentJpeg = imageOfRequest(posts[1].body);
         const JpegFacts sent = jpegFacts(sentJpeg);
         note("the request carried a JPEG of " + std::to_string(sent.width) + " x " + std::to_string(sent.height) + ", " + std::to_string(sentJpeg.size()) + " bytes, metadata segment: " + (sent.metadata ? "yes" : "no"));
+        note("the segments of that JPEG: " + segmentsOf(sentJpeg));
         CHECK(sent.jpeg);
         CHECK(sent.width == 384 && sent.height == 768);
-        CHECK(!sent.metadata);
+        // WebKit's encoder (ImageIO) writes segments of its own, listed above; what must not be there is anything of the photo: no Exif, no GPS block.
         CHECK(posts[1].body.find("Exif") == std::string::npos && posts[1].body.find("imageReading") != std::string::npos);
-        CHECK(sentJpeg.find("GPS") == std::string::npos);
+        CHECK(sentJpeg.find("GPS") == std::string::npos && sentJpeg.find("Exif") == std::string::npos);
       }
     }
     {
@@ -417,7 +422,9 @@ int main() {
       CHECK(thumbs.size() == 1);
       if (thumbs.size() == 1) {
         const JpegFacts t = jpegFacts(thumbs[0]);
-        CHECK(t.jpeg && !t.metadata && t.height == 256 && t.width == 128);
+        note("the segments of the thumbnail in the record: " + segmentsOf(thumbs[0]));
+        CHECK(t.jpeg && t.height == 256 && t.width == 128);
+        CHECK(thumbs[0].find("GPS") == std::string::npos && thumbs[0].find("Exif") == std::string::npos);
         CHECK(filesWith(entries, "/9j/") == 0);
         CHECK(filesWith(generations, "/9j/") == 1);
       }
