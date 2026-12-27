@@ -2,7 +2,7 @@
 // through the Plugin's own entry points and a test host. No window is opened: the helper process has its own test.
 #include <cmath>
 #include <cstring>
-#if defined(__linux__)
+#if defined(__linux__) || defined(__APPLE__)
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -612,11 +612,22 @@ static void testAnUndoStackThatIsTooLargeOrNotTextIsRefused() {
   CHECK(std::string(ofType(h.uiBridge()->poll(), "state")[0]["undo"].getString()) == "kept");
 }
 
+#if defined(__linux__) || defined(__APPLE__)
+// Where the per-user folder is for this test: under a folder of its own, never the developer's. XDG_DATA_HOME on Linux, HOME on macOS
+// (~/Library/Application Support/Otomancer).
+namespace {
+const std::filesystem::path kDataHome = std::filesystem::temp_directory_path() / ("otomancer_window_test_" + std::to_string(getpid()));
+#if defined(__APPLE__)
+const std::filesystem::path kUserFolder = kDataHome / "Library" / "Application Support" / "Otomancer";
+#else
+const std::filesystem::path kUserFolder = kDataHome / "Otomancer";
+#endif
+}  // namespace
+
 #if defined(__linux__)
 // The window's size is remembered per machine, not per instance or project (docs/plugin-window.md, Size).
 namespace {
-const std::filesystem::path kDataHome = std::filesystem::temp_directory_path() / ("otomancer_window_test_" + std::to_string(getpid()));
-const std::filesystem::path kSizeFile = kDataHome / "Otomancer" / "window.json";
+const std::filesystem::path kSizeFile = kUserFolder / "window.json";
 
 struct Size {
   uint32_t w = 0, h = 0;
@@ -671,6 +682,7 @@ static void testADamagedSizeFileIsIgnored() {
   }
   std::filesystem::remove_all(kDataHome);
 }
+#endif  // __linux__: the window's size
 
 // The Library on disk, as the page reaches it (docs/library.md, Storage): requests from the window, answers and change notices.
 namespace {
@@ -701,7 +713,7 @@ bool noticed(Host& h) {
   }
   return false;
 }
-const std::filesystem::path kLibrary = std::filesystem::temp_directory_path() / ("otomancer_window_test_" + std::to_string(getpid())) / "Otomancer" / "Library";
+const std::filesystem::path kLibrary = kUserFolder / "Library";
 }  // namespace
 
 static void testTheWindowSavesAndReadsLibraryEntriesAsFilesInThePerUserFolder() {
@@ -833,7 +845,7 @@ static void testClosingTheWindowStopsWatchingTheLibrary() {
 // The settings (docs/plugin-midi.md): one file in the per-user folder, shared by every instance, with the MIDI learn bindings
 // applied by the native side whether or not a window is open.
 namespace {
-const std::filesystem::path kSettings = kDataHome / "Otomancer" / "settings.json";
+const std::filesystem::path kSettings = kUserFolder / "settings.json";
 std::string settingsLine(int id, const char* op, const std::string& rest = "") {
   return "{\"t\":\"settings\",\"op\":\"" + std::string(op) + "\",\"id\":" + std::to_string(id) + rest + "}";
 }
@@ -944,7 +956,7 @@ static void testADamagedOrForeignSettingsFileMeansTheDefaultsAndIsNeverFatal() {
 // The provider keys (docs/privacy.md, Plugin): kept by the native side, in the keychain or a private file. These tests never reach a real
 // keychain (OTOMANCER_KEYCHAIN=off, set in main), so the file is what is under test; the keychain is tested with a fake in key_vault_test.
 namespace {
-const std::filesystem::path kKeysFile = kDataHome / "Otomancer" / "keys.json";
+const std::filesystem::path kKeysFile = kUserFolder / "keys.json";
 std::string keysLine(int id, const char* op, const std::string& rest = "") {
   return "{\"t\":\"keys\",\"op\":\"" + std::string(op) + "\",\"id\":" + std::to_string(id) + rest + "}";
 }
@@ -1091,12 +1103,18 @@ static void testALearnedCCMovesTheHostParameterWithTheWindowClosed() {
 #endif
 
 int main() {
-#if defined(__linux__)
+#if defined(__linux__) || defined(__APPLE__)
+#if defined(__APPLE__)
+  setenv("HOME", kDataHome.c_str(), 1);  // never the developer's own
+#else
   setenv("XDG_DATA_HOME", kDataHome.c_str(), 1);  // never the developer's own
+#endif
   setenv("OTOMANCER_KEYCHAIN", "off", 1);         // nor the developer's keychain
+#if defined(__linux__)
   testTheWindowHasAMinimumSize();
   testTheWindowReopensAtTheLastSizeOnThisMachine();
   testADamagedSizeFileIsIgnored();
+#endif
   testTheWindowSavesAndReadsLibraryEntriesAsFilesInThePerUserFolder();
   testALibraryRequestThatCannotBeServedIsAnsweredAsFailed();
   testADamagedLibraryFileIsReportedAndTheRestStillLoads();
