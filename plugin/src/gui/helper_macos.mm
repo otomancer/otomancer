@@ -184,12 +184,22 @@ void finishDialog(NSOpenPanel* panel, NSArray<NSURL*>* urls, const std::string& 
   giveActivationBack();
 }
 
+// Whether the open dialog is no longer on the screen: the window says it is not visible, or the system's list of the screen's windows has no such window.
+bool dialogIsGone() {
+  if (!gOpenPanel) return false;
+  if (![gOpenPanel isVisible]) return true;
+  const int number = static_cast<int>([gOpenPanel windowNumber]);
+  for (int n : screenOrder())
+    if (n == number) return false;
+  return true;
+}
+
 // An open panel for the page's `<input type="file">` (the only one the app has: an image). Called on the main thread, and `done` is called once:
 // with the chosen files, or nil. A second request while one is open is refused at once; a panel that is not on the screen and never answered
 // (the system lost it) is given up on, and the page answered with nil, so that the attach button is never dead for the session.
 void chooseFile(void (^done)(NSArray<NSURL*>*)) {
   if (gOpenPanel) {
-    if (![gOpenPanel isVisible] && std::chrono::steady_clock::now() - gOpenedAt > std::chrono::seconds(2)) {
+    if (std::chrono::steady_clock::now() - gOpenedAt > std::chrono::seconds(2) && dialogIsGone()) {
       uiLog("helper", "the file dialog that was open is not on the screen and never answered: it is given up on");
       finishDialog(gOpenPanel, nil, "gone without an answer (not on the screen)");
     } else {
@@ -643,7 +653,7 @@ int main(int argc, char** argv) {
     [NSTimer scheduledTimerWithTimeInterval:0.2 repeats:YES block:^(NSTimer*) {
       // A dialog that is not on the screen and has not answered for two seconds is lost (the page cannot ask for another while WebKit waits for this
       // one): given up on, and the page answered with no file.
-      if (gOpenPanel && ![gOpenPanel isVisible] && std::chrono::steady_clock::now() - gOpenedAt > std::chrono::seconds(2)) {
+      if (gOpenPanel && std::chrono::steady_clock::now() - gOpenedAt > std::chrono::seconds(2) && dialogIsGone()) {
         uiLog("helper", "the file dialog is not on the screen and never answered: it is given up on");
         finishDialog(gOpenPanel, nil, "gone without an answer (not on the screen)");
       }

@@ -565,10 +565,14 @@ int main() {
       CHECK(until(h, 20, [](const choc::value::Value& v) { return dialogOpen(v); }));
       const int opened = static_cast<int>((*readState())["dialogsOpened"].getWithDefault<int64_t>(0));
       command("dialog-orphan");
-      pump(h, 3.5, [] { return false; });
+      // The helper notices within a few seconds that the dialog is not on the screen and answers the page; only then can the page ask again.
+      const bool given = until(h, 20, [](const choc::value::Value& v) { return !dialogOpen(v); });
+      const auto after = readState();
+      note(std::string("a dialog taken off the screen is given up on: ") + (given ? "yes" : "NO") + " (" + (after ? (*after)["lastDialog"].getWithDefault<std::string>("") : std::string("?")) + ")");
+      CHECK(given);
       CHECK(clickOn("image-attach"));
       const bool again = until(h, 20, [&](const choc::value::Value& v) { return dialogOpen(v) && v["dialogsOpened"].getWithDefault<int64_t>(0) > opened; });
-      note(std::string("after the first dialog left the screen unanswered, the attach button opens a new one: ") + (again ? "yes" : "NO"));
+      note(std::string("and the attach button then opens a new one: ") + (again ? "yes" : "NO"));
       CHECK(again);
       command("dialog-cancel");
       CHECK(until(h, 15, [](const choc::value::Value& v) { return !dialogOpen(v); }));
