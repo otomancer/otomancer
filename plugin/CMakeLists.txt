@@ -66,11 +66,11 @@ add_custom_command(
 # that holds the webview. Windows: a WebView2 webview in the host's own process. macOS has no window yet, and the Plugin does not offer
 # the gui extension there.
 if(UNIX AND NOT APPLE)
-  set(WINDOW_BACKEND_SOURCE src/gui/helper_process_window.cpp)
+  set(WINDOW_BACKEND_SOURCE src/gui/helper_process_window.cpp src/gui/main_thread_timer_none.cpp)
 elseif(WIN32)
-  set(WINDOW_BACKEND_SOURCE src/gui/webview2_window.cpp)
+  set(WINDOW_BACKEND_SOURCE src/gui/webview2_window.cpp src/gui/main_thread_timer_win32.cpp)
 else()
-  set(WINDOW_BACKEND_SOURCE src/gui/no_window.cpp)
+  set(WINDOW_BACKEND_SOURCE src/gui/no_window.cpp src/gui/main_thread_timer_none.cpp)
 endif()
 
 # Everything the plugin does, as a static library: the entry points, no export. The tests link it directly.

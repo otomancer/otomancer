@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iterator>
 #include <memory>
 #include <string>
@@ -14,6 +15,7 @@
 #include "gui_controller.h"
 #include "instrument.h"
 #include "library_folder.h"
+#include "main_thread_timer.h"
 #include "ui_bridge.h"
 #include "ui_log.h"
 #include "window_message.h"
@@ -45,6 +47,7 @@ struct Script {
   bool attachWorks = true;
   WindowSize lastSetSize{0, 0};
   double scale = 1.0;                    // the display's scale, as the platform reports it
+  std::function<void()> onPump;          // runs inside the next pumps: what a modal loop or a nested message loop does
   double scaleChange = 0;                // the next pump reports the display's scale as this (0: no change)
 };
 
@@ -74,6 +77,7 @@ class FakeBackend : public WindowBackend {
   void flush() override { ++s_.flushes; }
   WindowStatus pump(WindowEvents& events) override {
     ++s_.pumps;
+    if (s_.onPump) s_.onPump();
     for (const std::string& line : s_.pageSays) events.fromPage(line);
     s_.pageSays.clear();
     if (s_.scaleChange > 0) events.scaled(s_.scaleChange);
@@ -85,6 +89,40 @@ class FakeBackend : public WindowBackend {
 
  private:
   Script& s_;
+};
+
+// The platform's own timer, driven by the test: `tick` is what the platform's message loop would deliver.
+struct OwnTimerLog {
+  int starts = 0, stops = 0;
+  uint32_t period = 0;
+  bool works = true;
+  bool running = false;
+  std::function<void()> tick;
+  void fire() {  // a tick that arrives only while the timer runs, as a stopped one never delivers
+    if (running && tick) tick();
+  }
+};
+
+class FakeOwnTimer : public MainThreadTimer {
+ public:
+  explicit FakeOwnTimer(OwnTimerLog& log) : l_(log) {}
+  ~FakeOwnTimer() override { stop(); }
+  bool start(uint32_t periodMs, std::function<void()> tick) override {
+    if (!l_.works) return false;
+    ++l_.starts;
+    l_.period = periodMs;
+    l_.tick = std::move(tick);
+    l_.running = true;
+    return true;
+  }
+  void stop() override {
+    if (!l_.running) return;
+    ++l_.stops;
+    l_.running = false;
+  }
+
+ private:
+  OwnTimerLog& l_;
 };
 
 // A host with timer support, and what it was asked.
@@ -125,6 +163,7 @@ struct FakeHost {
 // The Instrument is large: a Rig lives on the heap (`std::make_unique<Rig>()`), never on the stack.
 struct Rig {
   Script script;
+  OwnTimerLog ownTimer;
   FakeHost host;
   Instrument instrument;
   int closedCalls = 0;  // UiBridge::closed asks the host to flush: that is how the test sees the instance told
@@ -134,9 +173,10 @@ struct Rig {
                     return hooks;
                   }()};
   std::unique_ptr<GuiController> gui;
-  explicit Rig(bool withBackend = true) {
+  explicit Rig(bool withBackend = true, bool withOwnTimer = false) {
     script.closedCalls = &closedCalls;
-    gui = std::make_unique<GuiController>(&host.host, &bridge, withBackend ? std::make_unique<FakeBackend>(script) : nullptr);
+    gui = std::make_unique<GuiController>(&host.host, &bridge, withBackend ? std::make_unique<FakeBackend>(script) : nullptr,
+                                          withOwnTimer ? std::make_unique<FakeOwnTimer>(ownTimer) : nullptr);
   }
   void open() {
     CHECK(gui->create("fake-api", false));
@@ -175,6 +215,123 @@ static void testWithoutTimerSupportThereIsNoWindow() {
   Rig& r = *rp;
   r.host.offersTimer = false;  // the instance and the window could not talk
   CHECK(!r.gui->create("fake-api", false));
+}
+
+// --- a host with no timer support (Bitwig on Windows): the platform's own timer drives the window ---
+
+static void testAHostWithNoTimerSupportStillGetsAWindowDrivenByTheOwnTimer() {
+  auto rp = std::make_unique<Rig>(true, true);
+  Rig& r = *rp;
+  r.host.offersTimer = false;
+  r.open();
+  CHECK(r.script.attaches == 1);
+  CHECK(r.host.registered == 0);  // nothing was asked of the host's timer
+  CHECK(r.ownTimer.starts == 1 && r.ownTimer.period == 16);
+  r.script.pageSays = {R"({"t":"hello"})"};
+  r.ownTimer.fire();  // a tick of the platform's, not the host's
+  CHECK(r.script.pumps == 1);
+  CHECK(!r.script.toPage.empty());  // the instance answered the page's hello
+  r.gui->destroy();
+  CHECK(r.ownTimer.stops == 1);
+  const int pumps = r.script.pumps;
+  r.ownTimer.fire();
+  CHECK(r.script.pumps == pumps);  // never a tick after destroy
+}
+
+static void testAHostWithNoTimerSupportAndNoOwnTimerStillHasNoWindow() {
+  auto rp = std::make_unique<Rig>();
+  Rig& r = *rp;
+  r.host.offersTimer = false;
+  CHECK(!r.gui->create("fake-api", false));
+}
+
+static void testTheHostsTimerIsUsedWhenTheHostOffersOne() {
+  auto rp = std::make_unique<Rig>(true, true);
+  Rig& r = *rp;
+  r.open();
+  CHECK(r.host.registered == 1);
+  CHECK(r.ownTimer.starts == 0);
+  r.gui->destroy();
+  CHECK(r.host.unregistered == 1);
+}
+
+static void testAHostTimerThatCannotBeRegisteredFallsBackToTheOwnTimer() {
+  auto rp = std::make_unique<Rig>(true, true);
+  Rig& r = *rp;
+  r.host.timer.register_timer = [](const clap_host*, uint32_t, clap_id*) { return false; };
+  r.open();
+  CHECK(r.ownTimer.starts == 1);
+  r.ownTimer.fire();
+  CHECK(r.script.pumps == 1);
+}
+
+static void testAnOwnTimerThatCannotStartFailsSetParentAndLeavesNoWindow() {
+  auto rp = std::make_unique<Rig>(true, true);
+  Rig& r = *rp;
+  r.host.offersTimer = false;
+  r.ownTimer.works = false;
+  CHECK(r.gui->create("fake-api", false));
+  const clap_window window{"fake-api", {}};
+  CHECK(!r.gui->setParent(&window));
+  CHECK(r.script.detaches >= 1);  // the window attached for it is closed again
+  CHECK(!r.gui->show());
+}
+
+static void testATickWhileATickIsRunningIsNotRunInsideIt() {
+  auto rp = std::make_unique<Rig>(true, true);
+  Rig& r = *rp;
+  r.host.offersTimer = false;
+  r.open();
+  r.script.onPump = [&] { r.ownTimer.fire(); };  // the webview pumps messages inside a tick: the next WM_TIMER arrives there
+  r.ownTimer.fire();
+  CHECK(r.script.pumps == 1);
+  r.script.onPump = nullptr;
+  r.ownTimer.fire();
+  CHECK(r.script.pumps == 2);  // and the guard is released afterwards
+}
+
+static void testTheWindowDestroyedInsideATickIsNotUsedAgainByThatTick() {
+  auto rp = std::make_unique<Rig>(true, true);
+  Rig& r = *rp;
+  r.host.offersTimer = false;
+  r.open();
+  bool once = true;
+  r.script.onPump = [&] {  // a modal loop in the tick lets the host destroy the window
+    if (once) once = false, r.gui->destroy();
+  };
+  r.script.pageSays = {R"({"t":"hello"})"};
+  r.ownTimer.fire();
+  CHECK(r.script.flushes == 0);  // nothing was sent to a window that was closed meanwhile
+  CHECK(r.ownTimer.stops == 1);
+}
+
+static void testSeveralInstancesEachHaveATimerOfTheirOwn() {
+  auto a = std::make_unique<Rig>(true, true);
+  auto b = std::make_unique<Rig>(true, true);
+  a->host.offersTimer = b->host.offersTimer = false;
+  a->open();
+  b->open();
+  a->ownTimer.fire();
+  CHECK(a->script.pumps == 1 && b->script.pumps == 0);
+  a->gui->destroy();
+  b->ownTimer.fire();
+  CHECK(b->script.pumps == 1);  // the other one goes on
+}
+
+static void testTheWindowThatWentAwayStopsTheOwnTimerAndAReopenedOneStartsItAgain() {
+  auto rp = std::make_unique<Rig>(true, true);
+  Rig& r = *rp;
+  r.host.offersTimer = false;
+  r.open();
+  r.script.status = WindowStatus::Gone;
+  r.ownTimer.fire();
+  CHECK(!r.ownTimer.running);
+  r.script.status = WindowStatus::Open;
+  const clap_window window{"fake-api", {}};
+  CHECK(r.gui->setParent(&window));
+  CHECK(r.ownTimer.running && r.ownTimer.starts == 2);
+  r.ownTimer.fire();
+  CHECK(r.script.pumps == 2);
 }
 
 static void testTheWindowOpensAtTheDefaultSizeAndTheTimerRuns() {
@@ -533,11 +690,45 @@ static void testTheLogFollowsEachStepAndNeverWhatThePageSaid() {
   uiLogUseFile(std::filesystem::path());
 }
 
+static void testTheLogSaysWhichTimerDrivesTheWindow() {
+  const std::filesystem::path file = kDataHome / "log-own-timer" / "ui.log";
+  uiLogUseFile(file);
+  {
+    auto rp = std::make_unique<Rig>(true, true);
+    Rig& r = *rp;
+    r.host.offersTimer = false;
+    r.open();
+    r.script.pageSays = {R"({"t":"hello"})"};
+    r.ownTimer.fire();
+    r.ownTimer.fire();
+    r.gui->destroy();
+  }
+  const std::string text = logText(file);
+  CHECK(text.find("timer: the host offers none, the Plugin's own timer drives the window period=16ms") != std::string::npos);
+  CHECK(text.find("timer: first tick source=own") != std::string::npos);
+  CHECK(countOf(text, "timer: first tick") == 1);
+  CHECK(text.find("timer: own timer stopped") != std::string::npos);
+  CHECK(text.find("page: first line sent to the page") != std::string::npos);  // the answer to the page's hello went out on the own timer's tick
+  CHECK(text.find("window closed (page messages=1, lines sent to the page=") != std::string::npos);
+  CHECK(text.find("refused: the host offers no timer support") == std::string::npos);
+  uiLogUseFile(std::filesystem::path());
+}
+
 int main() {
   useOwnDataFolder();
   testTheLogFollowsEachStepAndNeverWhatThePageSaid();
   testOnlyTheBackendsApiIsSupportedAndNeverFloating();
   testWithoutTimerSupportThereIsNoWindow();
+  testAHostWithNoTimerSupportStillGetsAWindowDrivenByTheOwnTimer();
+  testAHostWithNoTimerSupportAndNoOwnTimerStillHasNoWindow();
+  testTheHostsTimerIsUsedWhenTheHostOffersOne();
+  testAHostTimerThatCannotBeRegisteredFallsBackToTheOwnTimer();
+  testAnOwnTimerThatCannotStartFailsSetParentAndLeavesNoWindow();
+  testATickWhileATickIsRunningIsNotRunInsideIt();
+  testTheWindowDestroyedInsideATickIsNotUsedAgainByThatTick();
+  testSeveralInstancesEachHaveATimerOfTheirOwn();
+  testTheWindowThatWentAwayStopsTheOwnTimerAndAReopenedOneStartsItAgain();
+  testTheLogSaysWhichTimerDrivesTheWindow();
   testTheWindowOpensAtTheDefaultSizeAndTheTimerRuns();
   testAHelloFromThePageIsAnsweredWithTheStateOnTheNextTick();
   testATickOfAnotherTimerDoesNothing();

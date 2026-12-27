@@ -1,0 +1,25 @@
+// The Plugin's own timer, for a host that offers no `clap.timer-support` (Bitwig on Windows is one): the window and the instance still have to
+// talk, so the controller asks the platform for a timer that ticks on the thread that parents the window (docs/plugin-window.md, The timer).
+// The host's own timer is used whenever the host has one; this is only the fallback.
+#pragma once
+#include <cstdint>
+#include <functional>
+#include <memory>
+
+namespace otomancer {
+
+// One per instance's window, on the main thread only: `start`, `stop` and the ticks are all on the thread that called `start`, whose message
+// loop (the host's, the one that already runs the webview) delivers them.
+class MainThreadTimer {
+ public:
+  virtual ~MainThreadTimer() = default;
+  // Ticks every `periodMs` until `stop`, replacing a timer already running. False if the platform could not make one.
+  virtual bool start(uint32_t periodMs, std::function<void()> tick) = 0;
+  // After it returns, `tick` is never called again, even by a message already on its way. Harmless when nothing runs, and harmless from `tick`.
+  virtual void stop() = 0;
+};
+
+// The platform's timer, or nullptr where it has none (Linux: its window has no message loop of its own to deliver one; macOS: not made yet).
+std::unique_ptr<MainThreadTimer> makeMainThreadTimer();
+
+}  // namespace otomancer

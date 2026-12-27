@@ -15,8 +15,8 @@ namespace {
 constexpr uint32_t kTimerMs = 16;  // the window and the instance talk this often
 }  // namespace
 
-GuiController::GuiController(const clap_host* host, UiBridge* bridge, std::unique_ptr<WindowBackend> backend)
-    : host_(host), bridge_(bridge), backend_(std::move(backend)) {}
+GuiController::GuiController(const clap_host* host, UiBridge* bridge, std::unique_ptr<WindowBackend> backend, std::unique_ptr<MainThreadTimer> ownTimer)
+    : host_(host), bridge_(bridge), backend_(std::move(backend)), ownTimer_(std::move(ownTimer)) {}
 
 GuiController::~GuiController() { destroy(); }
 
@@ -35,24 +35,27 @@ bool GuiController::create(const char* api, bool floating) {
   css_ = loadWindowSize();
   size_ = toPhysical(css_, scale_);  // the Plugin host asks the size before it gives us a parent
   resized_ = false;
-  const bool ok = timers_ && timers_->register_timer;  // without a timer the instance and the window could not talk
+  // Without a tick the instance and the window could not talk: the host's timer if it has one, else the platform's own (Bitwig on Windows).
+  const bool hostTimer = timers_ && timers_->register_timer;
+  const bool ok = hostTimer || ownTimer_;
   uiLog("gui create: scale=%.2f size=%ux%u (physical) css=%ux%u -> %s", scale_, size_.width, size_.height, css_.width, css_.height,
-        ok ? "ok" : "refused: the host offers no timer support");
+        hostTimer ? "ok (the host's timer)" : ownTimer_ ? "ok (the host offers no timer support: the Plugin's own timer)" : "refused: the host offers no timer support and this platform has no timer of its own");
   return ok;
 }
 
 void GuiController::destroy() {
-  if (open_) backend_->pump(*this);  // a size the window reported since the last tick
+  if (open_ && !ticking_) backend_->pump(*this);  // a size the window reported since the last tick (inside a tick, that tick's own pump has it)
   if (resized_) saveWindowSize(css_);
   resized_ = false;
-  closeWindow();
-  if (timerId_ != CLAP_INVALID_ID && timers_ && timers_->unregister_timer) timers_->unregister_timer(host_, timerId_);
+  closeWindow();  // stops the Plugin's own timer
+  if (source_ == TickSource::Host && timers_ && timers_->unregister_timer) timers_->unregister_timer(host_, timerId_);
+  if (source_ == TickSource::Host) source_ = TickSource::None;
   timerId_ = CLAP_INVALID_ID;
 }
 
 bool GuiController::setParent(const clap_window* window) {
-  if (!window || !timers_) {
-    uiLog("gui set_parent refused: %s", !window ? "no window given" : "create did not run (or found no timer support)");
+  if (!window || !(timers_ || ownTimer_)) {
+    uiLog("gui set_parent refused: %s", !window ? "no window given" : "create did not run (or found no timer of any kind)");
     return false;
   }
   closeWindow();
@@ -63,12 +66,40 @@ bool GuiController::setParent(const clap_window* window) {
   open_ = true;
   firstTick_ = true;
   firstMessage_ = true;
-  if (timerId_ == CLAP_INVALID_ID) {
-    const bool registered = timers_->register_timer(host_, kTimerMs, &timerId_);
-    uiLog("host timer register_timer period=%ums -> %d id=%u", kTimerMs, registered ? 1 : 0, static_cast<unsigned>(timerId_));
-  } else {
-    uiLog("host timer already registered id=%u", static_cast<unsigned>(timerId_));
+  pageMessages_ = sentLines_ = 0;
+  if (!startTicks()) {
+    uiLog("gui set_parent refused: no timer could be started, so the window would be dead");
+    closeWindow();
+    return false;
   }
+  return true;
+}
+
+// The host's timer if it has one and registers it, else the platform's own, started here: on the thread that parents the window, whose message
+// loop already has to run for the webview.
+bool GuiController::startTicks() {
+  if (source_ == TickSource::Host) {
+    uiLog("host timer already registered id=%u", static_cast<unsigned>(timerId_));
+    return true;
+  }
+  if (source_ == TickSource::Own) return true;
+  if (timers_ && timers_->register_timer) {
+    clap_id id = CLAP_INVALID_ID;
+    const bool registered = timers_->register_timer(host_, kTimerMs, &id);
+    uiLog("host timer register_timer period=%ums -> %d id=%u", kTimerMs, registered ? 1 : 0, static_cast<unsigned>(id));
+    if (registered) {
+      timerId_ = id;
+      source_ = TickSource::Host;
+      return true;
+    }
+  }
+  if (!ownTimer_) return false;
+  uiLog("timer: %s, the Plugin's own timer drives the window period=%ums", timers_ && timers_->register_timer ? "the host's did not register" : "the host offers none", kTimerMs);
+  if (!ownTimer_->start(kTimerMs, [this] { tick(); })) {
+    uiLog("timer: the Plugin's own timer could not be started");
+    return false;
+  }
+  source_ = TickSource::Own;
   return true;
 }
 
@@ -96,23 +127,40 @@ void GuiController::adjustSize(uint32_t* w, uint32_t* h) const {
 }
 
 void GuiController::onTimer(clap_id id) {
-  if (id != timerId_ || !open_) return;
+  if (source_ != TickSource::Host || id != timerId_) return;
+  tick();
+}
+
+// One tick, from the host's timer or the Plugin's own. Not re-entered: the webview pumps messages, and a modal loop (an open file dialog)
+// keeps delivering timer messages inside this very call; a tick that arrives then is dropped, not run inside the one that is waiting.
+void GuiController::tick() {
+  if (!open_ || ticking_) return;
+  ticking_ = true;
+  struct Release {
+    bool& flag;
+    ~Release() { flag = false; }
+  } release{ticking_};
   if (firstTick_) {
     firstTick_ = false;
-    uiLog("timer: first tick id=%u", static_cast<unsigned>(id));
+    uiLog("timer: first tick source=%s id=%u", source_ == TickSource::Own ? "own" : "host", static_cast<unsigned>(timerId_));
   }
   const WindowStatus status = backend_->pump(*this);
+  if (!open_) return;  // the window was destroyed or replaced while the pump ran a nested message loop
   if (status == WindowStatus::Gone) {  // the window went away on its own: it stays empty
     uiLog("timer: the window went away on its own");
     closeWindow();
     return;
   }
   if (status == WindowStatus::Unreachable) return;  // dealt with at the end
-  for (const std::string& line : bridge_->poll()) backend_->toPage(line);
+  for (const std::string& line : bridge_->poll()) {
+    backend_->toPage(line);
+    if (++sentLines_ == 1) uiLog("page: first line sent to the page (%zu bytes)", line.size());
+  }
   backend_->flush();
 }
 
 void GuiController::fromPage(std::string_view line) {
+  ++pageMessages_;
   if (firstMessage_) {  // only that it came, and how long: what the page says is never logged
     firstMessage_ = false;
     uiLog("page: first message received (%zu bytes)", line.size());
@@ -138,9 +186,14 @@ void GuiController::scaled(double scale) {
 }
 
 void GuiController::closeWindow() {
-  if (open_) uiLog("window closed");
+  if (open_) uiLog("window closed (page messages=%zu, lines sent to the page=%zu)", pageMessages_, sentLines_);
   if (open_) bridge_->closed();
   open_ = false;
+  if (source_ == TickSource::Own) {  // nothing to tick for, and no timer of ours left behind
+    ownTimer_->stop();
+    source_ = TickSource::None;
+    uiLog("timer: own timer stopped");
+  }
   if (backend_) backend_->detach();
 }
 
@@ -248,7 +301,7 @@ const clap_plugin_timer_support* timerSupportExtension() { return windowAvailabl
 
 // A controller whenever the platform has windows, even if its backend cannot be made this time: it then says no to everything.
 GuiController* createGui(const clap_plugin*, const clap_host* host, UiBridge* bridge) {
-  return windowAvailable() ? new GuiController(host, bridge, makeWindowBackend()) : nullptr;
+  return windowAvailable() ? new GuiController(host, bridge, makeWindowBackend(), makeMainThreadTimer()) : nullptr;
 }
 void destroyGui(GuiController* g) { delete g; }
 
