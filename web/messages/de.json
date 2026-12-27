@@ -292,6 +292,7 @@
   "privacy_advice_body": "Lege einen eigenen Schlüssel mit Ausgabenlimit an, damit ein durchgesickerter Schlüssel wenig kostet.",
   "privacy_key_page": "Schlüsselseite und Limits von {provider}",
   "keys_save_failed": "Der Schlüssel konnte auf diesem Computer nicht gespeichert werden. Er funktioniert, bis dieses Fenster geschlossen wird.",
+  "keys_read_failed": "Die gespeicherten Schlüssel konnten nicht gelesen werden, daher werden keine angezeigt, und ein jetzt eingegebener Schlüssel wird nicht gespeichert. Schließe dieses Fenster und öffne es erneut; bleibt es so, vergiss die Schlüssel in den Einstellungen oder entferne sie im System-Schlüsselbund.",
   "disclosure_cloud_plugin": "Dein Schlüssel bleibt auf diesem Computer (im Schlüsselbund des Systems oder in einer Datei, die nur du lesen kannst) und wird nur an {provider} gesendet. Jede Generierung sendet {provider} deinen Prompt oder deine Anweisung und, bei einer Verfeinerung, den aktuellen Patch und deine früheren Prompts. Ein Referenzbild, falls du eines anhängst, wird als verkleinerte Kopie ohne Metadaten gesendet.",
   "providers_remember_off_hint_plugin": "Der Schlüssel wird gehalten, bis dieses Fenster geschlossen wird, und nicht auf diesem Computer gespeichert.",
   "privacy_title_plugin": "Was diesen Computer verlässt",

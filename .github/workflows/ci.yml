@@ -165,16 +165,53 @@ jobs:
         run: echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - name: Build the Plugin (CLAP and VST3), no -ffast-math
         run: pnpm build:plugin
+      # macOS: every Mach-O is arm64 only with minimum macOS 12.0, the bundles' plists parse and differ; prints what the bundles hold and how they are signed.
+      - name: Check the macOS binaries (arm64, macOS 12, bundle contents)
+        if: matrix.name == 'macOS'
+        run: bash scripts/check-macos-binaries.sh
+      # macOS: the window's test needs the runner's window server, and fails, not skips, without one.
+      - name: Require the macOS window test
+        if: matrix.name == 'macOS'
+        run: echo "OTOMANCER_REQUIRE_MACOS_WINDOW=1" >> "$GITHUB_ENV"
+      # macOS: the test of the real login Keychain (ticket #36) fails, not skips, without one. It uses a service name of its own, made here so
+      # that the step after the tests can remove it whatever happened (the test removes it too).
+      - name: Require the macOS Keychain test, under a service name of its own
+        if: matrix.name == 'macOS'
+        run: |
+          echo "OTOMANCER_REQUIRE_REAL_KEYCHAIN=1" >> "$GITHUB_ENV"
+          echo "OTOMANCER_TEST_KEYCHAIN_SERVICE=app.otomancer.test.keys-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
       - name: Plugin tests, parity render, clap-validator, pluginval
+        id: plugin-tests
         run: pnpm test:plugin
         env:
-          # Windows: where the Reference image test of the real WebView2 writes what it saw (evidence.json, screenshots).
-          OTOMANCER_EVIDENCE_DIR: ${{ github.workspace }}/webview2-image-evidence
+          # Windows: where the Reference image test of the real WebView2 writes what it saw (evidence.json, screenshots). macOS: what the window test saw.
+          OTOMANCER_EVIDENCE_DIR: ${{ github.workspace }}/window-evidence
+      # `pnpm test:plugin` stops at the first failing part; on macOS the validators' editor tests are still wanted when a test of the window failed.
+      - name: Validators on their own, after a failure (macOS)
+        if: always() && steps.plugin-tests.outcome == 'failure' && matrix.name == 'macOS'
+        run: bash scripts/check-plugin.sh
+      - name: What the Keychain test saw of another identity (macOS)
+        if: always() && matrix.name == 'macOS'
+        run: cat window-evidence/keychain.txt || echo "no keychain evidence was written"
+      - name: Remove the Keychain test's item, whatever happened (macOS)
+        if: always() && matrix.name == 'macOS'
+        run: |
+          # the system's tool, each call ended after 20 s: it may wait on a keychain dialog that nobody can answer on a runner
+          for s in "$OTOMANCER_TEST_KEYCHAIN_SERVICE" "$OTOMANCER_TEST_KEYCHAIN_SERVICE-narrow"; do
+            for i in 1 2 3 4 5; do perl -e 'alarm 20; exec @ARGV' security delete-generic-password -s "$s" >/dev/null 2>&1 || break; done
+          done
+          if perl -e 'alarm 20; exec @ARGV' security find-generic-password -s "$OTOMANCER_TEST_KEYCHAIN_SERVICE" >/dev/null 2>&1; then echo "the test's Keychain item is still there"; exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always() && matrix.name == 'Windows'
         with:
           name: webview2-image-evidence
-          path: webview2-image-evidence/*
+          path: window-evidence/*
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.name == 'macOS'
+        with:
+          name: macos-window-evidence
+          path: window-evidence/*
           if-no-files-found: warn
       - name: Pack the archive (the .clap, the .vst3 and the install instructions)
         run: |

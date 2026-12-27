@@ -19,6 +19,7 @@
 #include <process.h>
 static int processId() { return _getpid(); }
 #else
+#include <sys/wait.h>
 #include <unistd.h>
 static int processId() { return static_cast<int>(getpid()); }
 #endif
@@ -62,10 +63,55 @@ static void testALineHasTimeProcessExecutableThreadAndTheMessage() {
 static void testWithoutAFileNothingIsWrittenAndNothingFails() {
   uiLogUseFile(fs::path());
 #if !defined(_WIN32)
-  CHECK(uiLogFile().empty());  // only Windows has a default file
+  unsetenv("OTOMANCER_LOG_DIR");
+#if defined(__APPLE__)
+  setenv("HOME", (kDir / "home").c_str(), 1);  // never the developer's own
+  CHECK(uiLogFile() == kDir / "home" / "Library" / "Logs" / "Otomancer" / "ui.log");  // where macOS programs write their logs
+#else
+  CHECK(uiLogFile().empty());  // only Windows and macOS have a default file
+#endif
 #endif
   uiLog("goes nowhere %s", "x");
 }
+
+#if !defined(_WIN32)
+// The macOS window has two processes, the Plugin's (in the host) and its helper, and one log: the same mechanism, the same file, named by
+// `$OTOMANCER_LOG_DIR` (the tests', and what the helper is started with), rotated and kept free of personal folders by the same rules.
+static void testTheFolderNamedByTheEnvironmentHoldsTheOneLogOfBothPartsAndTheHelpersErrors() {
+  const fs::path dir = kDir / "env";
+  setenv("OTOMANCER_LOG_DIR", dir.c_str(), 1);
+  uiLogUseFile(fs::path());
+  CHECK(uiLogFile() == dir / "ui.log");
+  uiLogText("plugin", "attached\nsecond line of the same note");
+  uiLogText("helper", "started for host pid 7");
+  const std::string text = slurp(dir / "ui.log");
+  CHECK(has(text, " plugin attached second line of the same note\n"));
+  CHECK(has(text, " helper started for host pid 7\n"));
+  CHECK(has(text, "pid=" + std::to_string(processId())));
+  uiLogText("plugin", std::string(5000, 'x'));  // cut, as every line is: a message never fills the file
+  CHECK(slurp(dir / "ui.log").size() < text.size() + 2200);
+  // The rotation is the one rule of the log, `ui.1.log`: there is no second kind of old file.
+  for (int i = 0; i < 4000; ++i) uiLogText("helper", std::string(300, 'y') + std::to_string(i));
+  CHECK(fs::exists(dir / "ui.1.log") && !fs::exists(dir / "ui.log.1"));
+  CHECK(fs::file_size(dir / "ui.log") <= kUiLogMaxBytes + 3000);
+  CHECK(has(slurp(dir / "ui.log"), "3999"));
+  // The helper's standard error goes to a file of its own, emptied when it has grown past its limit.
+  const std::string err = uiHelperErrorFile();
+  CHECK(err == (dir / "ui-helper.err").string());
+  { std::ofstream(err) << std::string(kUiErrorMaxBytes + 10, 'e'); }
+  CHECK(uiHelperErrorFile() == err && fs::file_size(err) == 0);
+  { std::ofstream(err) << "kept"; }
+  CHECK(uiHelperErrorFile() == err && fs::file_size(err) == 4);
+  // Where the folder cannot be written to, nothing fails and the helper is offered no file.
+  const fs::path blocker = kDir / "env-blocker";
+  fs::create_directories(kDir);
+  { std::ofstream(blocker) << "a file, not a folder"; }
+  setenv("OTOMANCER_LOG_DIR", (blocker / "x").c_str(), 1);
+  uiLogText("plugin", "nowhere");
+  CHECK(uiHelperErrorFile().empty());
+  unsetenv("OTOMANCER_LOG_DIR");
+}
+#endif
 
 static void testAFullFileIsRotatedToTheOlderOneAndNothingIsLostAtOnce() {
   const fs::path file = kDir / "b" / "ui.log";
@@ -123,6 +169,57 @@ static void testAPersonalFolderIsNamedByItsVariableNotItsPath() {
   CHECK(has(text, "data folder %APPDATA%/Otomancer/WebView2 and module %USERPROFILE%/Downloads/Otomancer.clap"));
   CHECK(!has(text, "someone"));
 }
+
+#if !defined(_WIN32)
+// The executable is named in every line (macOS had "?"): the Plugin's own lines and the helper's are told apart by it.
+static void testTheExecutableIsNamedInEveryLine() {
+  const fs::path file = kDir / "exe" / "ui.log";
+  uiLogUseFile(file);
+  uiLog("who writes");
+  const std::string text = slurp(file);
+  CHECK(has(text, " exe="));
+  CHECK(!has(text, "exe=?"));
+}
+
+// A macOS host in a sandbox has a HOME inside a container, and the person's own folder (/Users/<name>) is still in the paths of the system's
+// answers: it is masked whatever HOME says.
+static void testAHomeFolderOfTheSystemIsMaskedWhateverHomeSays() {
+  const fs::path file = kDir / "home" / "ui.log";
+  uiLogUseFile(file);
+  setenv("HOME", (kDir / "Library" / "Containers" / "com.host" / "Data").c_str(), 1);
+  uiLog("module /Users/alice/Library/Audio/Plug-Ins/CLAP/Otomancer.clap and /Users/bob.smith, then /Users/");
+  const std::string text = slurp(file);
+  CHECK(has(text, "module ~/Library/Audio/Plug-Ins/CLAP/Otomancer.clap and ~, then /Users/"));
+  CHECK(!has(text, "alice") && !has(text, "bob"));
+}
+
+// The Plugin's process and its helper rotate the same file: a process that measured the file before the other renamed it must not rename the
+// fresh one over the older file, which would lose the history the older file holds.
+static void testProcessesRotatingTogetherNeverReplaceTheOlderFileWithAFreshOne() {
+  const fs::path file = kDir / "race" / "ui.log";
+  fs::create_directories(file.parent_path());
+  { std::ofstream(file) << std::string(kUiLogMaxBytes - 100, 'o'); }  // nearly full: every process is about to rotate it
+  pid_t children[4];
+  for (pid_t& child : children) {
+    child = fork();
+    if (child == 0) {
+      uiLogUseFile(file);
+      for (int i = 0; i < 1500; ++i) uiLog("%s", std::string(600, 'r').c_str());
+      _exit(0);
+    }
+  }
+  for (pid_t child : children) {
+    int status = 0;
+    waitpid(child, &status, 0);
+    CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 0);
+  }
+  const fs::path older = file.parent_path() / "ui.1.log";
+  std::error_code ec;
+  CHECK(fs::exists(older));
+  CHECK(fs::file_size(older, ec) > kUiLogMaxBytes / 2);  // a full file, not a fresh one renamed over it
+  CHECK(fs::file_size(file, ec) <= kUiLogMaxBytes + 1000);
+}
+#endif
 
 static void testALoggedOriginNeverHoldsWhatTheAddressCarries() {
   CHECK(uiLogOrigin("https://choc.localhost/index.html?key=sk-secret#frag") == "https://choc.localhost/");
@@ -192,7 +289,7 @@ static void testALogThatCannotBeWrittenNeverFails() {
 static void testTheCallsOfTheHostAreLogged() {
   const fs::path file = kDir / "d" / "ui.log";
   uiLogUseFile(file);
-  bool hasWindow = false;  // macOS has none yet: the Plugin offers no gui extension there, and nothing of the window is logged
+  bool hasWindow = false;  // a platform without a window offers no gui extension, and nothing of the window is logged
   {
     testhost::Host host;
     CHECK(host.ok());
@@ -235,7 +332,9 @@ static void testTheCallsOfTheHostAreLogged() {
                            "gui.get_resize_hints", "gui.adjust_size in=10x10", "gui.set_scale scale=1.5 -> 0", "gui.set_size 1000x700", "gui.set_transient",
                            "gui.set_parent window=null -> 0", "gui.show -> 0", "gui.hide -> 0", "gui.destroy"})
     CHECK(has(text, call));
-#if !defined(_WIN32)
+#if defined(__APPLE__)
+  CHECK(has(text, "gui.create api=cocoa floating=0 -> 1"));
+#elif !defined(_WIN32)
   CHECK(has(text, "gui.create api=x11 floating=0 -> 1"));
 #endif
 }
@@ -243,9 +342,17 @@ static void testTheCallsOfTheHostAreLogged() {
 int main() {
   testALineHasTimeProcessExecutableThreadAndTheMessage();
   testWithoutAFileNothingIsWrittenAndNothingFails();
+#if !defined(_WIN32)
+  testTheFolderNamedByTheEnvironmentHoldsTheOneLogOfBothPartsAndTheHelpersErrors();
+#endif
   testAFullFileIsRotatedToTheOlderOneAndNothingIsLostAtOnce();
   testALongMessageIsCutOnACharacterBoundary();
   testAPersonalFolderIsNamedByItsVariableNotItsPath();
+#if !defined(_WIN32)
+  testTheExecutableIsNamedInEveryLine();
+  testAHomeFolderOfTheSystemIsMaskedWhateverHomeSays();
+  testProcessesRotatingTogetherNeverReplaceTheOlderFileWithAFreshOne();
+#endif
   testALoggedOriginNeverHoldsWhatTheAddressCarries();
   testShorteningNeverCutsACharacterAndSaysItWasCut();
   testALineThatRepeatsDuringADragIsLoggedOnceWithTheCountOfTheOthers();

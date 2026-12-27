@@ -1,0 +1,491 @@
+// The Plugin's window on macOS, for real (docs/plugin-window.md, macOS): a Plugin host in this process opens the window the way a DAW does
+// (CLAP gui, a Cocoa parent view in an NSWindow of its own), and the helper process opens its panel over it. What is checked is what a user
+// sees, read from the helper's test hook, with no click, no key and no activation: the panel shows the page and not a grey window; it is not
+// the key window; it sits above the host's window and under a window of the host that is in front of it; it follows the host's view when the
+// host resizes it without a call; it hides and shows; and the helper is gone when the window is.
+// Without a window server the test is skipped (77) unless OTOMANCER_REQUIRE_MACOS_WINDOW is set, as it is in CI: there it fails.
+#import <Cocoa/Cocoa.h>
+
+#include <signal.h>
+#include <spawn.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <optional>
+#include <sstream>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "check.h"
+#include "choc/text/choc_JSON.h"
+#include "test_host.h"
+
+extern char** environ;
+using testhost::Host;
+using Clock = std::chrono::steady_clock;
+namespace fs = std::filesystem;
+
+namespace {
+
+struct State {
+  bool panelVisible = false, key = false, occlusionVisible = false, appActive = false;
+  int pid = 0, window = 0, hostWindow = 0, level = 0, colours = -1, controlColours = -1;
+  std::vector<int> order;
+  int frame[4] = {0, 0, 0, 0};
+  std::string visibility;
+  int frames = 0;
+  bool mounted = false;
+  std::string raw;
+};
+
+fs::path gState;
+Host* gOther = nullptr;  // a second instance, whose timer is fired too
+std::string gEvidence;  // what a person reading the CI log would want: the helper's own account at the steps that matter, and the log
+
+// Written where OTOMANCER_EVIDENCE_DIR says (CI keeps it), also when the test fails early.
+void writeEvidence() {
+  const char* dir = std::getenv("OTOMANCER_EVIDENCE_DIR");
+  if (!dir || !*dir || gEvidence.empty()) return;
+  std::error_code ignored;
+  fs::create_directories(dir, ignored);
+  std::ofstream(fs::path(dir) / "macos-window-evidence.txt") << gEvidence;
+}
+
+std::optional<State> readState() {
+  std::ifstream in(gState);
+  std::stringstream text;
+  text << in.rdbuf();
+  if (text.str().empty()) return std::nullopt;
+  try {
+    const choc::value::Value v = choc::json::parse(text.str());
+    State s;
+    s.raw = text.str();
+    s.panelVisible = v["panelVisible"].getWithDefault<bool>(false);
+    s.key = v["key"].getWithDefault<bool>(false);
+    s.occlusionVisible = v["occlusionVisible"].getWithDefault<bool>(false);
+    s.appActive = v["appActive"].getWithDefault<bool>(false);
+    s.pid = static_cast<int>(v["pid"].getWithDefault<int64_t>(0));
+    s.window = static_cast<int>(v["window"].getWithDefault<int64_t>(0));
+    s.hostWindow = static_cast<int>(v["hostWindow"].getWithDefault<int64_t>(0));
+    s.level = static_cast<int>(v["level"].getWithDefault<int64_t>(0));
+    s.colours = static_cast<int>(v["colours"].getWithDefault<int64_t>(-1));
+    s.controlColours = static_cast<int>(v["controlColours"].getWithDefault<int64_t>(-1));
+    const auto order = v["order"];
+    for (uint32_t i = 0; i < order.size(); ++i) s.order.push_back(static_cast<int>(order[i].getWithDefault<int64_t>(0)));
+    const auto frame = v["frame"];
+    for (uint32_t i = 0; i < 4 && i < frame.size(); ++i) s.frame[i] = static_cast<int>(frame[i].getWithDefault<int64_t>(0));
+    const auto page = v["page"];
+    if (page.isObject()) {
+      s.visibility = page["visibility"].getWithDefault<std::string>("");
+      s.frames = static_cast<int>(page["frames"].getWithDefault<int64_t>(0));
+      s.mounted = page["mounted"].getWithDefault<bool>(false);
+    }
+    return s;
+  } catch (...) {
+    return std::nullopt;
+  }
+}
+
+// The application's own events (windows, the webview's callbacks) and the instance's timer, until `done` or the time is up.
+bool pump(Host& h, double seconds, const std::function<bool()>& done) {
+  const auto until = Clock::now() + std::chrono::milliseconds(static_cast<int>(seconds * 1000));
+  auto lastTimer = Clock::now();
+  while (Clock::now() < until) {
+    NSEvent* e = [NSApp nextEventMatchingMask:NSEventMaskAny untilDate:[NSDate dateWithTimeIntervalSinceNow:0.01] inMode:NSDefaultRunLoopMode dequeue:YES];
+    if (e) [NSApp sendEvent:e];
+    if (Clock::now() - lastTimer >= std::chrono::milliseconds(16)) {
+      h.fireTimer();
+      if (gOther) gOther->fireTimer();
+      lastTimer = Clock::now();
+    }
+    if (done()) return true;
+  }
+  return done();
+}
+
+bool until(Host& h, double seconds, const std::function<bool(const State&)>& condition) {
+  return pump(h, seconds, [&] {
+    const auto s = readState();
+    return s && condition(*s);
+  });
+}
+
+// A script for the page, run by the test build of the helper (the page's own bindings, as the page calls them).
+void runScript(const std::string& script) { std::ofstream(gState.string() + ".js") << script; }
+
+int indexOf(const std::vector<int>& order, int window) {
+  for (size_t i = 0; i < order.size(); ++i)
+    if (order[i] == window) return static_cast<int>(i);
+  return -1;
+}
+
+NSWindow* makeWindow(NSRect frame) {
+  NSWindow* w = [[NSWindow alloc] initWithContentRect:frame
+                                            styleMask:NSWindowStyleMaskTitled | NSWindowStyleMaskResizable | NSWindowStyleMaskClosable
+                                              backing:NSBackingStoreBuffered
+                                                defer:NO];
+  [w setReleasedWhenClosed:NO];
+  return w;
+}
+
+bool processExists(int pid) { return pid > 0 && (kill(pid, 0) == 0 || errno == EPERM); }
+
+}  // namespace
+
+// The host that dies: opens a window, says which helper it started, and ends at once with no cleanup, as a host that crashes does.
+int hostThatDies(const char* stateFile, const char* pidFile) {
+  @autoreleasepool {
+    [NSApplication sharedApplication];
+    [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+    [NSApp finishLaunching];
+    gState = stateFile;
+    setenv("OTOMANCER_GUI_TEST", stateFile, 1);
+    Host h;
+    const clap_plugin_gui* gui = h.guiExt();
+    NSWindow* host = makeWindow(NSMakeRect(300, 300, 960, 600));
+    if (!gui || !gui->create(h.plugin(), CLAP_WINDOW_API_COCOA, false)) _exit(2);
+    clap_window parent = {};
+    parent.api = CLAP_WINDOW_API_COCOA;
+    parent.cocoa = (__bridge void*)[host contentView];
+    if (!gui->set_parent(h.plugin(), &parent)) _exit(3);
+    [host makeKeyAndOrderFront:nil];
+    gui->show(h.plugin());
+    if (!until(h, 60, [](const State& s) { return s.panelVisible; })) _exit(4);
+    std::ofstream(pidFile) << readState()->pid;
+  }
+  _exit(9);
+}
+
+int main(int argc, char** argv) {
+  if (argc == 4 && std::string(argv[1]) == "--die-after-open") return hostThatDies(argv[2], argv[3]);
+  const char* requireVar = std::getenv("OTOMANCER_REQUIRE_MACOS_WINDOW");
+  const bool required = requireVar && *requireVar;
+  if (!std::getenv("OTOMANCER_UI_HELPER")) {
+    std::fprintf(stderr, "macos_window_test: OTOMANCER_UI_HELPER is not set\n");
+    return 2;
+  }
+  @autoreleasepool {
+    [NSApplication sharedApplication];
+    [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+    [NSApp finishLaunching];  // not activated: a Plugin host may never be the active application
+    if ([[NSScreen screens] count] == 0) {
+      std::fprintf(stderr, "macos_window_test: no screen (no window server in this session)\n");
+      return required ? 1 : 77;
+    }
+
+    // Never the developer's own folders, log or remembered size: a folder of this test's own is HOME and the log's.
+    const fs::path root = fs::temp_directory_path() / ("otomancer_macos_window_test_" + std::to_string(getpid()));
+    std::error_code ignored;
+    fs::remove_all(root, ignored);
+    fs::create_directories(root / "home");
+    setenv("HOME", (root / "home").c_str(), 1);
+    setenv("OTOMANCER_LOG_DIR", (root / "log").c_str(), 1);
+    gState = root / "state.json";
+    std::atexit(writeEvidence);
+    setenv("OTOMANCER_GUI_TEST", gState.c_str(), 1);
+
+    Host h;
+    CHECK(h.ok());
+    const clap_plugin_gui* gui = h.guiExt();
+    CHECK(gui != nullptr);
+    if (!gui) return 1;
+    CHECK(gui->is_api_supported(h.plugin(), CLAP_WINDOW_API_COCOA, false));
+    CHECK(!gui->is_api_supported(h.plugin(), CLAP_WINDOW_API_COCOA, true));
+    CHECK(!gui->is_api_supported(h.plugin(), CLAP_WINDOW_API_X11, false));
+    const char* preferred = nullptr;
+    bool floating = true;
+    CHECK(gui->get_preferred_api(h.plugin(), &preferred, &floating) && std::string(preferred) == CLAP_WINDOW_API_COCOA && !floating);
+
+    NSWindow* host = makeWindow(NSMakeRect(300, 300, 960, 600));
+    auto openOn = [&](Host& hh, NSWindow* win) {
+      const clap_plugin_gui* g = hh.guiExt();
+      CHECK(g->create(hh.plugin(), CLAP_WINDOW_API_COCOA, false));
+      uint32_t w = 0, hgt = 0;
+      CHECK(g->get_size(hh.plugin(), &w, &hgt));
+      [win setContentSize:NSMakeSize(w, hgt)];
+      clap_window parent = {};
+      parent.api = CLAP_WINDOW_API_COCOA;
+      parent.cocoa = (__bridge void*)[win contentView];
+      CHECK(g->set_parent(hh.plugin(), &parent));
+      CHECK(hh.timerRegistered());
+      [win makeKeyAndOrderFront:nil];
+      CHECK(g->show(hh.plugin()));
+    };
+    auto open = [&]() { openOn(h, host); };
+    open();
+    std::fprintf(stderr, "the host application is active: %s\n", [NSApp isActive] ? "yes" : "no");
+
+    // 1. The panel is on the screen and shows the page, not a grey window, with nothing clicked and no key pressed.
+    CHECK(until(h, 60, [](const State& s) { return s.panelVisible; }));
+    CHECK(until(h, 60, [](const State& s) { return s.panelVisible && s.mounted; }));  // the page mounted its app
+    const auto shown = readState();
+    CHECK(shown.has_value());
+    if (!shown) return 1;
+    int pid = shown->pid;
+    std::fprintf(stderr, "first state: %s\n", shown->raw.c_str());
+    gEvidence += "the panel and the page as soon as the panel was on the screen and the page mounted (no click, no key, the host not activated):\n" + shown->raw + "\n\n";
+    CHECK(until(h, 15, [](const State& s) { return s.visibility == "visible"; }));  // WebKit counts the page as visible
+    // The page draws: frames keep coming, and the window (as the system composes it) shows a page, not one colour. How long that takes,
+    // with nothing clicked, is what "grey until I touch it" is about: it must be seconds at most.
+    const auto startedAt = Clock::now();
+    const bool painted1 = until(h, 20, [&](const State& s) { return required ? s.colours > 40 : (s.colours < 0 || s.colours > 40); });
+    CHECK(painted1);
+    std::fprintf(stderr, "the window showed the page %.1f s after the panel was on the screen\n",
+                 std::chrono::duration<double>(Clock::now() - startedAt).count());
+    pump(h, 1.0, [] { return false; });
+    const auto painted = readState();
+    CHECK(painted.has_value());
+    if (!painted) return 1;
+    CHECK(painted->frames > shown->frames);  // WebKit draws frames (it draws none for a page it takes to be hidden)
+    // The capture must work where it is required to (CI): a capture that cannot be read would pass the check below by not checking.
+    CHECK(!required || painted->controlColours >= 0);
+    CHECK(!required || painted->colours >= 0);
+    CHECK(painted->controlColours < 0 || painted->controlColours >= 2);  // the capture itself sees two colours in a window of two
+    if (painted->colours < 0) std::fprintf(stderr, "note: the panel's pixels could not be read in this session; the page's own account stands\n");
+    std::fprintf(stderr, "after that: %s\n", painted->raw.c_str());
+    gEvidence += "after that:\n" + painted->raw + "\n\n";
+
+    // 2. It did not take the keys when it appeared.
+    CHECK(!painted->key);
+
+    // 3. It is above the host's window, at its level, and a window of the host that is in front stays in front of it.
+    CHECK(painted->hostWindow == [host windowNumber]);
+    CHECK(painted->level == static_cast<int>([host level]));
+    {
+      const int panelAt = indexOf(painted->order, painted->window), hostAt = indexOf(painted->order, painted->hostWindow);
+      CHECK(panelAt >= 0 && hostAt >= 0 && panelAt < hostAt);
+    }
+    NSWindow* dialog = makeWindow(NSMakeRect(400, 400, 360, 220));  // over the host's view, as a "Save changes?" dialog is
+    [dialog makeKeyAndOrderFront:nil];
+    CHECK(until(h, 5, [&](const State& s) {
+      const int d = indexOf(s.order, static_cast<int>([dialog windowNumber])), p = indexOf(s.order, s.window), w = indexOf(s.order, s.hostWindow);
+      return d >= 0 && p >= 0 && w >= 0 && d < p && p < w;
+    }));
+    // The host's window is brought to the front over the panel: the panel is put back above it, within a moment.
+    [host orderFront:nil];
+    CHECK(until(h, 5, [](const State& s) {
+      const int p = indexOf(s.order, s.window), w = indexOf(s.order, s.hostWindow);
+      return p >= 0 && w >= 0 && p < w;
+    }));
+    [dialog orderOut:nil];
+
+    // 4. The host resizes its view and never calls set_size (Bitwig does): the panel follows, and the instance learns the size.
+    [host setContentSize:NSMakeSize(1000, 640)];
+    CHECK(until(h, 5, [](const State& s) { return s.frame[2] == 1000 && s.frame[3] == 640; }));
+    uint32_t w = 0, hgt = 0;
+    CHECK(pump(h, 5, [&] { return gui->get_size(h.plugin(), &w, &hgt) && w == 1000 && hgt == 640; }));
+
+    // 5. The host asks to hide it, and to show it again; and the host's window leaves the screen and comes back.
+    CHECK(gui->hide(h.plugin()));
+    CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
+    CHECK(gui->show(h.plugin()));
+    CHECK(until(h, 5, [](const State& s) { return s.panelVisible; }));
+    [host orderOut:nil];
+    CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
+    [host makeKeyAndOrderFront:nil];
+    CHECK(until(h, 5, [](const State& s) { return s.panelVisible; }));
+
+    // 6. Closing the window ends the helper; reopening starts a new one that shows the page again.
+    gui->destroy(h.plugin());
+    CHECK(pump(h, 5, [&] { return !processExists(pid); }));
+    [host orderOut:nil];
+    fs::remove(gState, ignored);
+    open();
+    CHECK(until(h, 60, [](const State& s) { return s.panelVisible && s.mounted && s.visibility == "visible"; }));
+    const auto again = readState();
+    CHECK(again && again->pid != pid);
+    if (again) pid = again->pid;
+    // The size the player left it at (the host resized the view, never calling set_size) is the size it opens at again.
+    CHECK(gui->get_size(h.plugin(), &w, &hgt) && w == 1000 && hgt == 640);
+    CHECK(again && again->frame[2] == 1000 && again->frame[3] == 640);
+
+    // The keys. The page asks for them when a text field takes the focus (its binding `otomancerKeyboard`, called here as the page calls it): the
+    // panel becomes the key window; when the field loses the focus, or the window is hidden or closed, it has them no more.
+    CHECK(!again->key);
+    runScript("window.otomancerKeyboard(true)");
+    CHECK(until(h, 10, [](const State& s) { return s.key; }));
+    pump(h, 0.5, [] { return false; });  // the Plugin hears that the panel has them
+    runScript("window.otomancerKeyboard(false)");
+    CHECK(until(h, 10, [](const State& s) { return !s.key; }));
+    runScript("window.otomancerKeyboard(true)");
+    CHECK(until(h, 10, [](const State& s) { return s.key; }));
+    pump(h, 0.5, [] { return false; });
+    CHECK(gui->hide(h.plugin()));  // hidden while it has them
+    CHECK(until(h, 10, [](const State& s) { return !s.key && !s.panelVisible; }));
+    CHECK(gui->show(h.plugin()));
+    CHECK(until(h, 10, [](const State& s) { return s.panelVisible && !s.key; }));  // and it does not take them back by itself
+    runScript("window.otomancerKeyboard(true)");
+    CHECK(until(h, 10, [](const State& s) { return s.key; }));
+    pump(h, 0.5, [] { return false; });
+    gui->destroy(h.plugin());  // closed while it has them
+    CHECK(pump(h, 5, [&] { return !processExists(pid); }));
+
+    // Open and close it again and again: each time the page must show within seconds, with no click (a window that stays grey is intermittent).
+    {
+      std::string times;
+      for (int i = 0; i < 8; ++i) {
+        fs::remove(gState, ignored);
+        open();
+        const auto t0 = Clock::now();
+        const bool ok = until(h, 30, [&](const State& s) { return s.panelVisible && s.mounted && (required ? s.colours > 40 : (s.colours < 0 || s.colours > 40)); });
+        const double took = std::chrono::duration<double>(Clock::now() - t0).count();
+        CHECK(ok);
+        const auto s = readState();
+        times += std::to_string(took) + (s ? " s (frames " + std::to_string(s->frames) + ", colours " + std::to_string(s->colours) + ")" : std::string(" s")) + "\n";
+        pid = s ? s->pid : 0;
+        gui->destroy(h.plugin());
+        pump(h, 5, [&] { return !processExists(pid); });
+      }
+      std::fprintf(stderr, "seconds from opening to the page on the screen, eight times:\n%s", times.c_str());
+      gEvidence += "seconds from opening to the page on the screen, eight times:\n" + times + "\n";
+    }
+
+    // Two instances, each with a helper of its own: closing one leaves the other drawing.
+    {
+      const fs::path stateA = root / "a.json", stateB = root / "b.json";
+      Host second;
+      gOther = &second;
+      NSWindow* hostB = makeWindow(NSMakeRect(1100, 300, 960, 600));
+      gState = stateA;
+      setenv("OTOMANCER_GUI_TEST", stateA.c_str(), 1);
+      open();
+      gState = stateB;
+      setenv("OTOMANCER_GUI_TEST", stateB.c_str(), 1);
+      openOn(second, hostB);
+      gState = stateA;
+      CHECK(until(h, 60, [](const State& s) { return s.panelVisible && s.mounted; }));
+      const int pidA = readState() ? readState()->pid : 0;
+      gState = stateB;
+      CHECK(until(h, 60, [](const State& s) { return s.panelVisible && s.mounted; }));
+      const int pidB = readState() ? readState()->pid : 0;
+      CHECK(pidA > 0 && pidB > 0 && pidA != pidB);
+      gui->destroy(h.plugin());
+      CHECK(pump(h, 5, [&] { return !processExists(pidA); }));
+      const int framesB = readState()->frames;
+      CHECK(pump(h, 5, [&] { const auto b = readState(); return b && b->panelVisible && b->frames > framesB && processExists(pidB); }));
+      second.guiExt()->destroy(second.plugin());
+      CHECK(pump(h, 5, [&] { return !processExists(pidB); }));
+      gOther = nullptr;
+      [hostB orderOut:nil];
+      gState = root / "state.json";
+      setenv("OTOMANCER_GUI_TEST", gState.c_str(), 1);
+    }
+
+    // A host that offers no `clap.timer-support` (Bitwig on Windows is one; whether Bitwig on macOS is, nobody knows) gets a window all the same:
+    // the Plugin's own timer, on the main run loop, drives it. Nothing here fires a timer (the Host registered none, so `fireTimer` does nothing):
+    // the panel, the page, the size the host gave its view, hide and show and the end of the helper all come from the Plugin's own ticks.
+    {
+      const fs::path stateD = root / "d.json";
+      gState = stateD;
+      setenv("OTOMANCER_GUI_TEST", stateD.c_str(), 1);
+      Host bare;
+      bare.offerTimerSupport(false);
+      const clap_plugin_gui* g = bare.guiExt();
+      NSWindow* hostD = makeWindow(NSMakeRect(300, 300, 960, 600));
+      CHECK(g->create(bare.plugin(), CLAP_WINDOW_API_COCOA, false));
+      uint32_t bw = 0, bh = 0;
+      CHECK(g->get_size(bare.plugin(), &bw, &bh));
+      [hostD setContentSize:NSMakeSize(bw, bh)];
+      clap_window parentD = {};
+      parentD.api = CLAP_WINDOW_API_COCOA;
+      parentD.cocoa = (__bridge void*)[hostD contentView];
+      CHECK(g->set_parent(bare.plugin(), &parentD));
+      CHECK(!bare.timerRegistered());  // the Plugin asked the host for none it does not have
+      [hostD makeKeyAndOrderFront:nil];
+      CHECK(g->show(bare.plugin()));
+      CHECK(until(bare, 60, [](const State& s) { return s.panelVisible && s.mounted && s.visibility == "visible"; }));
+      const int pidD = readState() ? readState()->pid : 0;
+      CHECK(pidD > 0);
+      [hostD setContentSize:NSMakeSize(1000, 640)];  // the host resizes its view and says nothing: only a tick finds out
+      CHECK(until(bare, 5, [](const State& s) { return s.frame[2] == 1000 && s.frame[3] == 640; }));
+      CHECK(pump(bare, 5, [&] { uint32_t a = 0, b = 0; return g->get_size(bare.plugin(), &a, &b) && a == 1000 && b == 640; }));
+      CHECK(g->hide(bare.plugin()));
+      CHECK(until(bare, 5, [](const State& s) { return !s.panelVisible; }));
+      CHECK(g->show(bare.plugin()));
+      CHECK(until(bare, 5, [](const State& s) { return s.panelVisible; }));
+      g->destroy(bare.plugin());
+      CHECK(pump(bare, 5, [&] { return !processExists(pidD); }));
+      pump(bare, 0.3, [] { return false; });  // no tick comes into the instance that is gone
+      [hostD orderOut:nil];
+      gState = root / "state.json";
+      setenv("OTOMANCER_GUI_TEST", gState.c_str(), 1);
+    }
+
+    // The host dies with no cleanup (a crash): the helper it started does not outlive it.
+    {
+      const fs::path stateC = root / "c.json", pidFile = root / "c.pid";
+      const std::string self = argv[0], stateArg = stateC.string(), pidArg = pidFile.string();
+      char* args[] = {const_cast<char*>(self.c_str()), const_cast<char*>("--die-after-open"), const_cast<char*>(stateArg.c_str()), const_cast<char*>(pidArg.c_str()), nullptr};
+      pid_t child = 0;
+      CHECK(posix_spawn(&child, self.c_str(), nullptr, nullptr, args, environ) == 0);
+      int status = 0;
+      waitpid(child, &status, 0);
+      CHECK(WIFEXITED(status) && WEXITSTATUS(status) == 9);  // it ended on purpose, after opening
+      std::ifstream in(pidFile);
+      int orphan = 0;
+      in >> orphan;
+      CHECK(orphan > 0);
+      CHECK(pump(h, 15, [&] { return !processExists(orphan); }));
+    }
+
+    // A helper that is stuck (its main thread blocked, as it would be by a bug in WebKit or a dialog nobody can answer) is ended by the Plugin,
+    // and the window is empty: a frozen panel does not stay over the DAW. (A helper with a file dialog open still answers: macos_image_test.mm
+    // holds the dialog open for longer than the limit.)
+    {
+      setenv("OTOMANCER_HELPER_HANG_SECONDS", "5", 1);
+      setenv("OTOMANCER_GUI_TEST_HANG_AFTER_MS", "2000", 1);
+      fs::remove(gState, ignored);
+      open();
+      CHECK(until(h, 60, [](const State& s) { return s.panelVisible; }));
+      const int stuck = readState() ? readState()->pid : 0;
+      CHECK(pump(h, 40, [&] { return !processExists(stuck); }));
+      std::ifstream l(root / "log" / "ui.log");
+      std::stringstream t;
+      t << l.rdbuf();
+      CHECK(t.str().find("it is stuck, and is ended") != std::string::npos);
+      gui->destroy(h.plugin());
+      unsetenv("OTOMANCER_HELPER_HANG_SECONDS");
+      unsetenv("OTOMANCER_GUI_TEST_HANG_AFTER_MS");
+    }
+
+    // The window's log says what happened, for the owner.
+    std::ifstream logFile(root / "log" / "ui.log");
+    std::stringstream log;
+    log << logFile.rdbuf();
+    CHECK(log.str().find("helper started") != std::string::npos);
+    // The log answers whether a host offers timers and which timer drove the window (the owner's question about Bitwig on macOS).
+    CHECK(log.str().find("host get_extension id=clap.timer-support offered=yes") != std::string::npos);
+    CHECK(log.str().find("host get_extension id=clap.timer-support offered=no") != std::string::npos);
+    CHECK(log.str().find("host timer register_timer period=16ms -> 1") != std::string::npos);
+    CHECK(log.str().find("timer: the host offers none, the Plugin's own timer drives the window period=16ms") != std::string::npos);
+    CHECK(log.str().find("own timer: started period=16ms") != std::string::npos);
+    CHECK(log.str().find("timer: first tick source=own") != std::string::npos);
+    CHECK(log.str().find("timer: own timer stopped") != std::string::npos);
+    CHECK(log.str().find("own timer: stopped") != std::string::npos);
+    CHECK(log.str().find("first frame") != std::string::npos);
+    CHECK(log.str().find("shown (not key)") != std::string::npos);
+    CHECK(log.str().find("a text field has the focus: the panel is key: yes") != std::string::npos);
+    CHECK(log.str().find("keys given back to the host window (a text field lost the focus)") != std::string::npos);
+    CHECK(log.str().find("keys given back to the host window (the window was hidden)") != std::string::npos);
+    CHECK(log.str().find("keys given back to the host window (the window closed)") != std::string::npos);
+    CHECK(log.str().find("1.2 s after the show: page {\"visibility\":\"visible\",\"frames\":") != std::string::npos);
+    CHECK(log.str().find("4.2 s after the show: page {\"visibility\":\"visible\"") != std::string::npos);
+    CHECK(log.str().find("webview is in the panel") != std::string::npos && log.str().find("webview is NOT in the panel") == std::string::npos);
+    std::fprintf(stderr, "---- ui.log ----\n%s\n", log.str().c_str());
+    gEvidence += "ui.log:\n" + log.str();
+    fs::remove_all(root, ignored);
+  }
+  if (g_failures) {
+    std::fprintf(stderr, "%d check(s) failed\n", g_failures);
+    return 1;
+  }
+  std::puts("macos window test passed");
+  return 0;
+}

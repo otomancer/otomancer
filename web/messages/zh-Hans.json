@@ -292,6 +292,7 @@
   "privacy_advice_body": "创建一个设有消费上限的专用密钥，这样密钥泄露也损失不大。",
   "privacy_key_page": "{provider} 密钥页面和限额",
   "keys_save_failed": "无法将密钥保存到这台电脑。在关闭此窗口之前仍可使用。",
+  "keys_read_failed": "无法读取已保存的密钥，因此不显示任何密钥，现在输入的密钥也不会被保存。请关闭并重新打开此窗口；若仍然如此，请在设置中清除密钥，或在系统钥匙串中删除它们。",
   "disclosure_cloud_plugin": "你的密钥保存在这台电脑上（系统钥匙串，或只有你能读取的文件），只会发送给 {provider}。每次生成都会向 {provider} 发送你的提示词或指令；精修时还会发送当前音色和你之前的提示词。如果你附加了参考图片，会发送去除元数据后的缩小副本。",
   "providers_remember_off_hint_plugin": "密钥仅在此窗口关闭前保留，不会保存到这台电脑。",
   "privacy_title_plugin": "哪些内容会离开这台电脑",

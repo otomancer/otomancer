@@ -28,6 +28,13 @@
 #else
 #include <unistd.h>
 #endif
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>
+#endif
+#if !defined(_WIN32)
+#include <fcntl.h>
+#include <sys/file.h>
+#endif
 
 namespace otomancer {
 
@@ -107,6 +114,11 @@ std::string executableName() {
     return std::string(name.begin(), name.end());
 #elif defined(__linux__)
     return fs::read_symlink("/proc/self/exe").filename().string();
+#elif defined(__APPLE__)
+    char path[4096] = {};
+    uint32_t size = sizeof path;
+    if (_NSGetExecutablePath(path, &size) != 0) return "?";
+    return fs::path(path).filename().string();
 #else
     return "?";
 #endif
@@ -163,6 +175,26 @@ void nameThePersonalFolders(std::string& message) {
   }
 }
 
+// The person's own folder of the system, whatever HOME says (a host in a sandbox has a HOME inside a container, and the paths the system gives
+// back still hold `/Users/<name>`): `/Users/<name>` becomes `~`. A bare `/Users/` stays.
+void maskUsersFolders(std::string& message) {
+#if !defined(_WIN32)
+  static const std::string prefix = "/Users/";
+  for (size_t at = 0; (at = message.find(prefix, at)) != std::string::npos;) {
+    size_t end = at + prefix.size();
+    while (end < message.size() && message[end] != '/' && message[end] != ' ' && message[end] != '"' && message[end] != '\'' && message[end] != ',' && message[end] != ')') ++end;
+    if (end == at + prefix.size()) {
+      at = end;
+      continue;
+    }
+    message.replace(at, end - at, "~");
+    ++at;
+  }
+#else
+  (void)message;
+#endif
+}
+
 // What a line of the format is: one line, whole UTF-8, no personal folder.
 std::string formatted(const char* format, va_list args) {
   char message[kLongestLine];
@@ -174,6 +206,7 @@ std::string formatted(const char* format, va_list args) {
   for (char& c : text)
     if (c == '\n' || c == '\r' || c == '\t') c = ' ';
   nameThePersonalFolders(text);
+  maskUsersFolders(text);
   return text;
 }
 
@@ -183,6 +216,13 @@ fs::path currentFile() {
   const fs::path folder = userDataFolder();
   return folder.empty() ? fs::path() : folder / "Logs" / "ui.log";
 #else
+  // `$OTOMANCER_LOG_DIR` (an absolute folder: the tests', and the helper process's, which is given the same environment) names the folder.
+  if (const char* dir = std::getenv("OTOMANCER_LOG_DIR"); dir && dir[0] == '/') return fs::path(dir) / "ui.log";
+#if defined(__APPLE__)
+  // Where macOS programs write their logs and Console.app shows them (and no folder that asks the player a question for the host).
+  const char* home = std::getenv("HOME");
+  if (home && home[0] == '/') return fs::path(home) / "Library" / "Logs" / "Otomancer" / "ui.log";
+#endif
   return {};
 #endif
 }
@@ -209,6 +249,32 @@ void uiLogUseFile(const fs::path& file) {
 
 namespace {
 
+// The file is full: it becomes the older file (the one before it is dropped), and a new one starts. Two processes write this file (the Plugin's
+// and, on macOS, its helper's), so the rotation is made under a lock on a file beside the log (POSIX; Windows has one process that writes it),
+// and the size is measured again under it: a process that measured before the other one rotated finds a fresh small file and leaves it alone,
+// where it would have renamed the fresh file over the older one and lost the history in it.
+void rotateIfFull(const fs::path& file) {
+  std::error_code error;
+#if !defined(_WIN32)
+  const fs::path lockFile = file.parent_path() / (file.stem().string() + ".lock");
+  const int lockFd = ::open(lockFile.c_str(), O_CREAT | O_RDWR | O_CLOEXEC, 0600);
+  if (lockFd >= 0) ::flock(lockFd, LOCK_EX);
+  struct Unlock {
+    int fd;
+    ~Unlock() {
+      if (fd >= 0) ::close(fd);  // closing releases the lock
+    }
+  } unlock{lockFd};
+#endif
+  const uintmax_t size = fs::file_size(file, error);
+  if (error || size <= kUiLogMaxBytes) return;
+  fs::path older = file;
+  older.replace_filename(file.stem().string() + ".1" + file.extension().string());
+  fs::remove(older, error);
+  fs::rename(file, older, error);
+  if (error) fs::remove(file, error);  // it cannot be kept: the log still must not grow without bound
+}
+
 // Under the lock. The lines other threads kept, in the order they happened, then `line`.
 void writeLocked(const std::string& line) {
   const fs::path file = currentFile();
@@ -228,14 +294,7 @@ void writeLocked(const std::string& line) {
   std::stable_sort(kept.begin(), kept.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
   std::error_code error;
   fs::create_directories(file.parent_path(), error);
-  const uintmax_t size = fs::file_size(file, error);
-  if (!error && size > kUiLogMaxBytes) {  // full: it becomes the older file (the one before it is dropped), and a new one starts
-    fs::path older = file;
-    older.replace_filename(file.stem().string() + ".1" + file.extension().string());
-    fs::remove(older, error);
-    fs::rename(file, older, error);
-    if (error) fs::remove(file, error);  // it cannot be kept: the log still must not grow without bound
-  }
+  rotateIfFull(file);
   std::ofstream out(file, std::ios::binary | std::ios::app);
   if (!out) return;
   for (const auto& k : kept) out << k.second;
@@ -259,6 +318,24 @@ void uiLog(const char* format, ...) noexcept {
     va_end(args);
     if (format) write(message);
   } catch (...) {  // the log is never a reason for the Plugin to fail
+  }
+}
+
+void uiLogText(const char* part, const std::string& text) noexcept { uiLog("%s %s", part ? part : "?", text.c_str()); }
+
+std::string uiHelperErrorFile() {
+  try {
+    const fs::path log = uiLogFile();
+    if (log.empty()) return {};
+    std::error_code ec;
+    fs::create_directories(log.parent_path(), ec);
+    const fs::path file = log.parent_path() / "ui-helper.err";
+    const uintmax_t size = fs::file_size(file, ec);
+    if (!ec && size > kUiErrorMaxBytes) fs::resize_file(file, 0, ec);
+    std::ofstream out(file, std::ios::binary | std::ios::app);  // writable, or not offered
+    return out ? file.string() : std::string();
+  } catch (...) {
+    return {};
   }
 }
 

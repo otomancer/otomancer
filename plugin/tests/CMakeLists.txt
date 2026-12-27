@@ -24,6 +24,21 @@ target_include_directories(plugin_window_controller_test PRIVATE ${CORE_TESTS})
 target_link_libraries(plugin_window_controller_test PRIVATE otomancer_plugin_impl)
 add_test(NAME plugin_window_controller_test COMMAND plugin_window_controller_test)
 
+# The macOS window's pure decisions (the panel's frame lines, when it is hidden, when it is put back above the host's window): every OS.
+add_executable(plugin_panel_protocol_test panel_protocol_test.cpp)
+target_include_directories(plugin_panel_protocol_test PRIVATE ${CORE_TESTS})
+target_link_libraries(plugin_panel_protocol_test PRIVATE otomancer_plugin_impl)
+add_test(NAME plugin_panel_protocol_test COMMAND plugin_panel_protocol_test)
+
+# The channel to a window's helper process, on the two platforms whose window is one, against stand-in helpers.
+if(UNIX)
+  add_executable(plugin_helper_channel_test helper_channel_test.cpp)
+  target_include_directories(plugin_helper_channel_test PRIVATE ${CORE_TESTS})
+  target_link_libraries(plugin_helper_channel_test PRIVATE otomancer_plugin_impl)
+  add_test(NAME plugin_helper_channel_test COMMAND plugin_helper_channel_test)
+  set_tests_properties(plugin_helper_channel_test PROPERTIES TIMEOUT 60)
+endif()
+
 # Linux's backend of that seam against stand-in helpers (shell scripts): the end of the helper, a broken channel, the output limit.
 if(UNIX AND NOT APPLE)
   add_executable(plugin_helper_process_window_test helper_process_window_test.cpp)
@@ -48,6 +63,43 @@ if(WIN32)
   target_link_libraries(plugin_webview2_image_test PRIVATE otomancer_plugin_impl)
   add_test(NAME plugin_webview2_image_test COMMAND plugin_webview2_image_test)
   set_tests_properties(plugin_webview2_image_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)
+endif()
+
+# macOS: the window for real, in a Plugin host in this process (an NSWindow of the test's own) with the helper's panel over it; the helper is
+# the test build's, which has the hook that tells what the panel and the page are. Skipped (77) only where there is no window server and
+# OTOMANCER_REQUIRE_MACOS_WINDOW is not set: CI sets it, so there it cannot pass by not running.
+if(APPLE)
+  add_executable(plugin_macos_window_test macos_window_test.mm)
+  target_include_directories(plugin_macos_window_test PRIVATE ${CORE_TESTS})
+  target_compile_options(plugin_macos_window_test PRIVATE -fobjc-arc -Wno-deprecated-declarations -Wno-pedantic)
+  target_link_libraries(plugin_macos_window_test PRIVATE otomancer_plugin_impl "-framework Cocoa")
+  add_dependencies(plugin_macos_window_test otomancer_ui_helper_gui_test)
+  add_test(NAME plugin_macos_window_test COMMAND plugin_macos_window_test)
+  set_tests_properties(plugin_macos_window_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600
+    ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper_gui_test>;OTOMANCER_KEYCHAIN=off")
+  # The Plugin's own timer (for a host with no timer support) through its seam, on the main run loop: no window server needed.
+  add_executable(plugin_macos_main_thread_timer_test macos_main_thread_timer_test.cpp)
+  target_include_directories(plugin_macos_main_thread_timer_test PRIVATE ${CORE_TESTS})
+  target_link_libraries(plugin_macos_main_thread_timer_test PRIVATE otomancer_plugin_impl)
+  add_test(NAME plugin_macos_main_thread_timer_test COMMAND plugin_macos_main_thread_timer_test)
+  set_tests_properties(plugin_macos_main_thread_timer_test PROPERTIES TIMEOUT 120)
+  # A Reference image in that window (ticket #39): the same helper and host, a stand-in provider on loopback, the helper's file dialog and Cmd+V.
+  add_executable(plugin_macos_image_test macos_image_test.mm)
+  target_include_directories(plugin_macos_image_test PRIVATE ${CORE_TESTS})
+  target_compile_options(plugin_macos_image_test PRIVATE -fobjc-arc -Wno-deprecated-declarations -Wno-pedantic)
+  target_link_libraries(plugin_macos_image_test PRIVATE otomancer_plugin_impl "-framework Cocoa")
+  add_dependencies(plugin_macos_image_test otomancer_ui_helper_gui_test)
+  add_test(NAME plugin_macos_image_test COMMAND plugin_macos_image_test)
+  set_tests_properties(plugin_macos_image_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 900
+    ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper_gui_test>;OTOMANCER_KEYCHAIN=off")
+  # What ships has no hook (the test build's helper is the control of the search), and the Plugin itself links no WebKit: only the helper does.
+  add_test(NAME plugin_no_gui_hook COMMAND ${CMAKE_COMMAND}
+    "-DSHIPPED=${CMAKE_BINARY_DIR}/assets/Otomancer.clap/Contents/MacOS/Otomancer;${CMAKE_BINARY_DIR}/assets/Otomancer.clap/Contents/Helpers/otomancer-ui-helper;${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/MacOS/Otomancer;${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/Helpers/otomancer-ui-helper;$<TARGET_FILE:otomancer_ui_helper>"
+    "-DHOOKED=$<TARGET_FILE:otomancer_ui_helper_gui_test>" -P ${CMAKE_CURRENT_SOURCE_DIR}/no_gui_hook.cmake)
+  foreach(bundle "Otomancer.clap" "Otomancer.vst3")
+    add_test(NAME plugin_no_webkit_${bundle} COMMAND otool -L ${CMAKE_BINARY_DIR}/assets/${bundle}/Contents/MacOS/Otomancer)
+    set_tests_properties(plugin_no_webkit_${bundle} PROPERTIES FAIL_REGULAR_EXPRESSION "WebKit")
+  endforeach()
 endif()
 
 # The Library on disk: plain files in a folder shared by every instance (ADR 0004), with no window.
@@ -122,6 +174,16 @@ target_link_libraries(plugin_key_vault_test PRIVATE otomancer_plugin_impl)
 add_test(NAME plugin_key_vault_test COMMAND plugin_key_vault_test)
 set_tests_properties(plugin_key_vault_test PROPERTIES ENVIRONMENT "OTOMANCER_KEYCHAIN=off")
 
+# macOS: the real login Keychain, and other identities (ad hoc copies of the test) reading what this one saved. Runs only where asked (CI sets
+# OTOMANCER_REQUIRE_REAL_KEYCHAIN, and there it fails instead of skipping); a service name of its own, removed at the end.
+if(APPLE)
+  add_executable(plugin_macos_keychain_test macos_keychain_test.cpp)
+  target_include_directories(plugin_macos_keychain_test PRIVATE ${CORE_TESTS})
+  target_link_libraries(plugin_macos_keychain_test PRIVATE otomancer_plugin_impl)
+  add_test(NAME plugin_macos_keychain_test COMMAND plugin_macos_keychain_test)
+  set_tests_properties(plugin_macos_keychain_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300 ENVIRONMENT "OTOMANCER_KEYCHAIN=real")
+endif()
+
 # The keys object over a store of small blobs (Windows' Credential Manager), with a store in memory: every platform.
 add_executable(plugin_key_chunks_test key_chunks_test.cpp)
 target_include_directories(plugin_key_chunks_test PRIVATE ${CORE_TESTS})
@@ -143,6 +205,10 @@ function(otomancer_keychain_off_for_all_tests)
     get_test_property(${t} ENVIRONMENT t_env)
     if(NOT t_env MATCHES "OTOMANCER_KEYCHAIN=")
       set_property(TEST ${t} APPEND PROPERTY ENVIRONMENT "OTOMANCER_KEYCHAIN=off")
+    endif()
+    # On macOS the Plugin's log has a default place in the user's ~/Library/Logs: no test writes there, each is given a folder of the build's.
+    if(APPLE AND NOT t_env MATCHES "OTOMANCER_LOG_DIR=")
+      set_property(TEST ${t} APPEND PROPERTY ENVIRONMENT "OTOMANCER_LOG_DIR=${CMAKE_CURRENT_BINARY_DIR}/ui-log")
     endif()
   endforeach()
 endfunction()

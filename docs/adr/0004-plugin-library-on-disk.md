@@ -11,5 +11,5 @@ The Plugin's UI is the web app in an embedded webview, but its Library is not ke
 ## Consequences
 
 - The Library can be backed up and inspected as plain files, and could later be offered to the Plugin host's preset browser.
-- Settings (a JSON file) live in the same per-user folder. API keys go to the OS keychain, with a file readable only by the user as the Linux fallback when no keyring runs.
+- Settings (a JSON file) live in the same per-user folder. API keys go to the OS keychain (libsecret, Credential Manager, the login Keychain on macOS), with a file readable only by the user as the fallback where no usable keychain runs (Linux without a keyring, macOS where the Keychain cannot be used); never a fallback after a keychain that was there and refused, and none on Windows.
 - The layout, the bridge messages and how changes reach the other instances are in [Plugin window, Library](../plugin-window.md#library). Within one process the instances are told by the same watch of the folder as across processes, not by a separate direct call: one mechanism, no case where a second Plugin host is told differently from a second instance.

@@ -44,10 +44,14 @@ Copy Otomancer.clap to ~/Library/Audio/Plug-Ins/CLAP and Otomancer.vst3 to ~/Lib
 folders under /Library), then rescan plugins in your Plugin host.
 
 The macOS build is experimental. Both bundles are signed ad hoc (sealed as a whole, with no developer identity), not notarized,
-so macOS puts a quarantine mark on the download and refuses to load the Plugin, or calls it damaged. Once the archive is
-extracted, clear it in Terminal:
+so macOS puts a quarantine mark on the download and refuses to load the Plugin, or says it is "damaged". Once the archive is
+extracted, and before you copy the files, clear the mark in Terminal, in the folder that holds them:
 
   xattr -dr com.apple.quarantine Otomancer.clap Otomancer.vst3
+
+The Plugin's window is a panel of a helper program (otomancer-ui-helper, inside each bundle) that is kept over the Plugin
+host's window; it needs macOS 12 or later on Apple Silicon. If the window does not open or stays grey, the Plugin's log is
+~/Library/Logs/Otomancer/ui.log: send it with the report.
 `,
 };
 
