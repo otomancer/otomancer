@@ -22,7 +22,15 @@ while IFS= read -r b; do bundles+=("$b"); done < <(find "$folder" -maxdepth 2 \(
 
 status=0
 for b in "${bundles[@]}"; do
-  if out=$(codesign --verify --deep --strict --verbose=2 "$b" 2>&1); then
+  # The seal itself, not only a verification that passes: a bundle that was never sealed (its executable has the linker's signature and
+  # nothing else) must not get through on a verifier that is lenient about it.
+  if [ ! -f "$b/Contents/_CodeSignature/CodeResources" ]; then
+    echo "check-macos-signature: $b has no Contents/_CodeSignature/CodeResources: it is not sealed" >&2
+    status=1
+  elif ! codesign -dvv "$b" 2>&1 | grep -q "Sealed Resources version"; then
+    echo "check-macos-signature: $b has no \"Sealed Resources\" in its signature: it is not sealed" >&2
+    status=1
+  elif out=$(codesign --verify --deep --strict --verbose=2 "$b" 2>&1); then
     echo "sealed: $b"
   else
     echo "check-macos-signature: $b is not sealed as a whole:" >&2
@@ -32,17 +40,26 @@ for b in "${bundles[@]}"; do
 done
 [ $status -eq 0 ] || exit 1
 
-# The negative control, on copies in the scratch folder.
+# The negative controls, on copies in the scratch folder. First a bundle that was never sealed: its executables have the linker's kind of
+# signature (ad hoc, on the file alone) and there is no seal, which is what a bundle built without the signing step is.
 control="$work/control"
 mkdir -p "$control"
-cp -R "${bundles[0]}" "$control/unsealed.bundle"
-rm -rf "$control/unsealed.bundle/Contents/_CodeSignature"
-if codesign --verify --deep --strict "$control/unsealed.bundle" >/dev/null 2>&1; then
-  echo "check-macos-signature: a bundle without its seal passes the verification: the check does not discriminate" >&2; exit 1
+cp -R "${bundles[0]}" "$control/never-sealed.bundle"
+rm -rf "$control/never-sealed.bundle/Contents/_CodeSignature"
+while IFS= read -r exe; do
+  codesign --remove-signature "$exe" >/dev/null 2>&1 || true
+  codesign --force --sign - "$exe" >/dev/null 2>&1 || true
+done < <(find "$control/never-sealed.bundle/Contents" -type f -perm -u+x \( -path '*/MacOS/*' -o -path '*/Helpers/*' \))
+if codesign --verify --deep --strict "$control/never-sealed.bundle" >/dev/null 2>&1; then
+  echo "check-macos-signature: a bundle that was never sealed passes the verification: the check does not discriminate" >&2; exit 1
 fi
+if codesign -dvv "$control/never-sealed.bundle" 2>&1 | grep -q "Sealed Resources version"; then
+  echo "check-macos-signature: a bundle that was never sealed shows sealed resources: the check does not discriminate" >&2; exit 1
+fi
+# Then a sealed bundle changed afterwards.
 cp -R "${bundles[0]}" "$control/changed.bundle"
 echo "<!-- changed after sealing -->" >> "$control/changed.bundle/Contents/Info.plist"
 if codesign --verify --deep --strict "$control/changed.bundle" >/dev/null 2>&1; then
   echo "check-macos-signature: a bundle changed after sealing passes the verification: the check does not discriminate" >&2; exit 1
 fi
-echo "negative control: an unsealed and a changed bundle both fail, as they must"
+echo "negative control: a never-sealed and a changed bundle both fail, as they must"
