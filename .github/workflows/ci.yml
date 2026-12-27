@@ -197,7 +197,9 @@ jobs:
         if: always() && matrix.name == 'macOS'
         run: |
           # the system's tool, each call ended after 20 s: it may wait on a keychain dialog that nobody can answer on a runner
-          for i in 1 2 3 4 5; do perl -e 'alarm 20; exec @ARGV' security delete-generic-password -s "$OTOMANCER_TEST_KEYCHAIN_SERVICE" >/dev/null 2>&1 || break; done
+          for s in "$OTOMANCER_TEST_KEYCHAIN_SERVICE" "$OTOMANCER_TEST_KEYCHAIN_SERVICE-narrow"; do
+            for i in 1 2 3 4 5; do perl -e 'alarm 20; exec @ARGV' security delete-generic-password -s "$s" >/dev/null 2>&1 || break; done
+          done
           if perl -e 'alarm 20; exec @ARGV' security find-generic-password -s "$OTOMANCER_TEST_KEYCHAIN_SERVICE" >/dev/null 2>&1; then echo "the test's Keychain item is still there"; exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always() && matrix.name == 'Windows'

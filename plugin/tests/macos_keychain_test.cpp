@@ -65,7 +65,10 @@ void deleteItem(const std::string& service) {
   }
 }
 void cleanup() {
-  if (!g_service.empty()) deleteItem(g_service);
+  if (!g_service.empty()) {
+    deleteItem(g_service);
+    deleteItem(g_service + "-narrow");
+  }
 }
 
 std::string slurp(const fs::path& file) {
@@ -240,8 +243,10 @@ int main(int argc, char** argv) {
   // "no keys" for an answer, and never put keys in a file instead. If the system lets this program read it, that is fine too.
   {
     int status = 0;
-    run(security("add-generic-password -s " + shq(g_service) + " -a keys -w 'someone-elses-secret'"), &status);
+    const std::string narrow = g_service + "-narrow";  // an item of its own: the first ones may be blocked by now
+    run(security("add-generic-password -s " + shq(narrow) + " -a keys -w 'someone-elses-secret'"), &status);
     CHECK(status == 0);
+    ::setenv("OTOMANCER_KEYCHAIN_NAME", narrow.c_str(), 1);
     ::setenv("OTOMANCER_KEYCHAIN_DEADLINE_MS", "4000", 1);
     KeyVault vault(otomancer::openOsKeychain(), file, KeyVault::Options{true});
     const auto start = std::chrono::steady_clock::now();
