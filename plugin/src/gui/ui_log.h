@@ -18,6 +18,7 @@ namespace otomancer {
 
 inline constexpr size_t kUiLogLimit = 256u << 10;
 inline constexpr size_t kUiLogLine = 600;
+inline constexpr size_t kUiErrorLimit = 64u << 10;
 
 inline std::filesystem::path uiLogFolder() {
   if (const char* dir = std::getenv("OTOMANCER_LOG_DIR"); dir && dir[0] == '/') return dir;
@@ -48,6 +49,22 @@ inline void uiLog(const char* part, std::string text) {
                  static_cast<int>(getpid()), part, text.c_str());
     std::fclose(f);
   }
+}
+
+// Where the helper's standard error goes (a crash report, a dyld message): `ui-helper.err` beside the log, emptied when it passes 64 KiB. Empty
+// when that folder cannot be written to: the helper then starts anyway, with its standard error going nowhere.
+inline std::string uiHelperErrorFile() {
+  const std::filesystem::path folder = uiLogFolder();
+  if (folder.empty()) return {};
+  std::error_code ec;
+  std::filesystem::create_directories(folder, ec);
+  const std::filesystem::path file = folder / "ui-helper.err";
+  const auto size = std::filesystem::file_size(file, ec);
+  if (!ec && size > kUiErrorLimit) std::filesystem::resize_file(file, 0, ec);
+  FILE* f = std::fopen(file.c_str(), "ab");  // writable, or not offered
+  if (!f) return {};
+  std::fclose(f);
+  return file.string();
 }
 
 }  // namespace otomancer

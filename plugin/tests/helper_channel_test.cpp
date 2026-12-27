@@ -115,7 +115,29 @@ static void testTheHelperGetsItsArgumentsAndOnlyItsOwnDescriptors() {
 #endif
 }
 
+// Beside the module, except in a macOS bundle, where the helper is in Contents/Helpers (not among the bundle's executables).
+static void testWhereTheHelperIs() {
+  CHECK(helperBeside("/home/u/.clap/Otomancer.clap") == "/home/u/.clap/otomancer-ui-helper");
+  CHECK(helperBeside("/home/u/.vst3/Otomancer.vst3/Contents/x86_64-linux/Otomancer.so") ==
+        "/home/u/.vst3/Otomancer.vst3/Contents/x86_64-linux/otomancer-ui-helper");
+  CHECK(helperBeside("/Library/Audio/Plug-Ins/CLAP/Otomancer.clap/Contents/MacOS/Otomancer") ==
+        "/Library/Audio/Plug-Ins/CLAP/Otomancer.clap/Contents/Helpers/otomancer-ui-helper");
+  CHECK(helperBeside("/a/Contents/MacOS/b/Otomancer") == "/a/Contents/MacOS/b/otomancer-ui-helper");  // only the bundle's own folder
+}
+
+// A helper that ignores the end of input is killed, and `stop` returns: it is never waited for without limit.
+static void testAHelperThatDoesNotEndIsKilledAndStopReturns() {
+  HelperChannel channel;
+  CHECK(channel.start(helper("trap '' TERM HUP\nwhile true; do sleep 1; done"), {}));
+  sleepMs(200);
+  const auto t0 = std::chrono::steady_clock::now();
+  channel.stop();
+  CHECK(std::chrono::steady_clock::now() - t0 < std::chrono::seconds(4));
+}
+
 int main() {
+  testWhereTheHelperIs();
+  testAHelperThatDoesNotEndIsKilledAndStopReturns();
   testWhatTheHelperSaidBeforeItDiedIsNotLost();
   testABrokenChannelWithALiveHelperIsUnreachableNotGone();
   testTooMuchUnreadOutputClosesTheChannelAtFlush();

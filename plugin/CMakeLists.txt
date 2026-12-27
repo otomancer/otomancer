@@ -204,7 +204,8 @@ if(UNIX AND NOT APPLE)
 endif()
 
 # macOS: the window's helper process, `otomancer-ui-helper`, holds the webview and the panel (src/gui/helper_macos.mm). It goes inside both
-# bundles, beside the Plugin's own executable (Contents/MacOS), so that a bundle is all there is to copy; the signing target below seals them
+# bundles, in Contents/Helpers (where a bundle keeps its helper programs, and not among the executables of Contents/MacOS that a host's scanner may look at),
+# so that a bundle is all there is to copy; the signing target below seals them
 # after that. The gui test's own helper has the test hook (OTOMANCER_GUI_TEST_HOOK), in a folder of its own: nothing that ships has it.
 if(APPLE)
   function(otomancer_macos_helper target output_dir hook)
@@ -223,7 +224,8 @@ if(APPLE)
   foreach(format clap vst3)
     add_dependencies(otomancer_${format} otomancer_ui_helper)
     add_custom_command(TARGET otomancer_${format} POST_BUILD
-      COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:otomancer_ui_helper> $<TARGET_FILE_DIR:otomancer_${format}>/otomancer-ui-helper
+      COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:otomancer_${format}>/../Helpers
+      COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:otomancer_ui_helper> $<TARGET_FILE_DIR:otomancer_${format}>/../Helpers/otomancer-ui-helper
       VERBATIM)
   endforeach()
 endif()

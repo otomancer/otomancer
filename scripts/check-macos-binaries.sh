@@ -29,7 +29,9 @@ for bundle in "$assets"/Otomancer.clap "$assets"/Otomancer.vst3; do
   exe=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$plist")
   [ -x "$bundle/Contents/MacOS/$exe" ] || { echo "check-macos-binaries: $bundle has no executable $exe" >&2; status=1; }
   ids+=("$id")
-  echo "$bundle: identifier $id, executable $exe, contents of Contents/MacOS: $(ls "$bundle/Contents/MacOS" | tr '\n' ' ')"
+  echo "$bundle: identifier $id, executable $exe, contents of Contents/MacOS: $(ls "$bundle/Contents/MacOS" | tr '\n' ' ') and of Contents/Helpers: $(ls "$bundle/Contents/Helpers" | tr '\n' ' ')"
+  [ -x "$bundle/Contents/Helpers/otomancer-ui-helper" ] || { echo "check-macos-binaries: $bundle has no Contents/Helpers/otomancer-ui-helper" >&2; status=1; }
+  [ "$(ls "$bundle/Contents/MacOS")" = "$exe" ] || { echo "check-macos-binaries: Contents/MacOS of $bundle holds more than $exe" >&2; status=1; }
   codesign -dvv "$bundle" 2>&1 | grep -E 'Identifier|Signature|Sealed|flags|Format' | sed 's/^/  codesign: /' || true
 done
 [ "${ids[0]}" != "${ids[1]}" ] || { echo "check-macos-binaries: both bundles have the identifier ${ids[0]}" >&2; status=1; }

@@ -28,8 +28,15 @@ std::string helperPath() {
   if (const char* over = std::getenv("OTOMANCER_UI_HELPER")) return over;
   Dl_info info{};
   if (!dladdr(reinterpret_cast<const void*>(&helperPath), &info) || !info.dli_fname) return "otomancer-ui-helper";
-  const std::string module = info.dli_fname;
-  return module.substr(0, module.find_last_of('/') + 1) + "otomancer-ui-helper";
+  return helperBeside(info.dli_fname);
+}
+
+std::string helperBeside(const std::string& module) {
+  const std::string directory = module.substr(0, module.find_last_of('/') + 1);
+  const std::string macos = "/Contents/MacOS/";
+  if (directory.size() >= macos.size() && directory.compare(directory.size() - macos.size(), macos.size(), macos) == 0)
+    return directory.substr(0, directory.size() - macos.size()) + "/Contents/Helpers/otomancer-ui-helper";
+  return directory + "otomancer-ui-helper";
 }
 
 bool HelperChannel::start(const std::string& path, const std::vector<std::string>& args, const char* errorFile) {
@@ -42,13 +49,23 @@ bool HelperChannel::start(const std::string& path, const std::vector<std::string
   posix_spawn_file_actions_adddup2(&actions, fds[1], 1);
   posix_spawnattr_t attr;
   posix_spawnattr_init(&attr);
+  // The Plugin host's thread may block signals (an audio or a UI thread often does), and what a thread blocks, a child inherits: start the
+  // helper with none blocked and the default action for the one it ignores itself.
+  sigset_t none, ignored;
+  sigemptyset(&none);
+  sigemptyset(&ignored);
+  sigaddset(&ignored, SIGPIPE);
+  posix_spawnattr_setsigmask(&attr, &none);
+  posix_spawnattr_setsigdefault(&attr, &ignored);
+  short flags = POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF;
 #ifdef POSIX_SPAWN_CLOEXEC_DEFAULT
   // macOS: the helper inherits only what is named here, not the Plugin host's other descriptors; so its standard error is named too.
-  posix_spawnattr_setflags(&attr, POSIX_SPAWN_CLOEXEC_DEFAULT);
+  flags |= POSIX_SPAWN_CLOEXEC_DEFAULT;
   posix_spawn_file_actions_addopen(&actions, 2, errorFile ? errorFile : "/dev/null", O_WRONLY | O_APPEND | O_CREAT, 0644);
 #else
   if (errorFile) posix_spawn_file_actions_addopen(&actions, 2, errorFile, O_WRONLY | O_APPEND | O_CREAT, 0644);
 #endif
+  posix_spawnattr_setflags(&attr, flags);
   std::vector<char*> argv{const_cast<char*>(path.c_str())};
   for (const std::string& a : args) argv.push_back(const_cast<char*>(a.c_str()));
   argv.push_back(nullptr);
@@ -85,7 +102,10 @@ void HelperChannel::stop() {
     usleep(10000);
   }
   kill(child_, SIGKILL);
-  waitpid(child_, nullptr, 0);
+  for (int i = 0; i < 100; ++i) {  // killed: it is gone at once unless it is stuck in the kernel, which is not waited for
+    if (waitpid(child_, nullptr, WNOHANG) != 0) break;
+    usleep(10000);
+  }
   child_ = -1;
 }
 

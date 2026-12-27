@@ -80,7 +80,7 @@ if(APPLE)
     ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper_gui_test>;OTOMANCER_KEYCHAIN=off")
   # What ships has no hook (the test build's helper is the control of the search), and the Plugin itself links no WebKit: only the helper does.
   add_test(NAME plugin_no_gui_hook COMMAND ${CMAKE_COMMAND}
-    "-DSHIPPED=${CMAKE_BINARY_DIR}/assets/Otomancer.clap/Contents/MacOS/Otomancer;${CMAKE_BINARY_DIR}/assets/Otomancer.clap/Contents/MacOS/otomancer-ui-helper;${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/MacOS/Otomancer;${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/MacOS/otomancer-ui-helper;$<TARGET_FILE:otomancer_ui_helper>"
+    "-DSHIPPED=${CMAKE_BINARY_DIR}/assets/Otomancer.clap/Contents/MacOS/Otomancer;${CMAKE_BINARY_DIR}/assets/Otomancer.clap/Contents/Helpers/otomancer-ui-helper;${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/MacOS/Otomancer;${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/Helpers/otomancer-ui-helper;$<TARGET_FILE:otomancer_ui_helper>"
     "-DHOOKED=$<TARGET_FILE:otomancer_ui_helper_gui_test>" -P ${CMAKE_CURRENT_SOURCE_DIR}/no_gui_hook.cmake)
   foreach(bundle "Otomancer.clap" "Otomancer.vst3")
     add_test(NAME plugin_no_webkit_${bundle} COMMAND otool -L ${CMAKE_BINARY_DIR}/assets/${bundle}/Contents/MacOS/Otomancer)

@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <string>
@@ -35,14 +36,10 @@ class MacWindow final : public WindowBackend {
     detach();
     if (!window || std::strcmp(window->api, CLAP_WINDOW_API_COCOA) != 0 || !window->cocoa) return false;
     view_ = (__bridge NSView*)window->cocoa;
-    const std::string log = uiLogFolder().empty() ? std::string() : (uiLogFolder() / "ui-helper.err").string();
-    if (!uiLogFolder().empty()) {
-      std::error_code ec;
-      std::filesystem::create_directories(uiLogFolder(), ec);
-    }
+    const std::string errorFile = uiHelperErrorFile();  // empty where the folder cannot be written to: the helper starts all the same
     const bool started =
         channel_.start(helperPath(), {"--host-pid", std::to_string(getpid()), "--size", std::to_string(size.width), std::to_string(size.height)},
-                       log.empty() ? nullptr : log.c_str());
+                       errorFile.empty() ? nullptr : errorFile.c_str());
     uiLog("plugin", started ? "helper started for a window of " + std::to_string(size.width) + "x" + std::to_string(size.height) + " in host pid " +
                                   std::to_string(getpid())
                             : "the helper could not be started: " + helperPath());
@@ -56,11 +53,15 @@ class MacWindow final : public WindowBackend {
     shown_ = Shown::Unknown;
     hiddenReason_ = "?";
     seenSize_ = {0, 0};
+    keysHeld_ = false;
+    lastHeard_ = Clock::now();
+    hangLimit_ = hangSeconds();
     return true;
   }
 
   void detach() override {
     if (channel_.reachable()) uiLog("plugin", "window closed");
+    giveBackKeys("the window closed");
     channel_.stop();
     view_ = nil;
   }
@@ -71,6 +72,7 @@ class MacWindow final : public WindowBackend {
     return channel_.reachable();
   }
   bool hide() override {
+    giveBackKeys("the window was hidden");
     wanted_ = false;
     shown_ = Shown::Hidden;
     return channel_.command("hide\n");
@@ -82,7 +84,18 @@ class MacWindow final : public WindowBackend {
   void flush() override { channel_.flush(); }
 
   WindowStatus pump(WindowEvents& events) override {
-    const WindowStatus status = channel_.pump([&](std::string_view line) { fromHelper(events, line); });
+    const WindowStatus status = channel_.pump([&](std::string_view line) {
+      lastHeard_ = Clock::now();
+      fromHelper(events, line);
+    });
+    // A helper that says nothing, not even its heartbeat (one a second, from a timer that runs in the modal loops of a dialog too), for a
+    // long time is stuck: a frozen panel must not stay over the DAW. It is ended, and the window is empty, as it is when a helper dies.
+    if (status == WindowStatus::Open && Clock::now() - lastHeard_ > std::chrono::seconds(hangLimit_)) {
+      uiLog("plugin", "the helper said nothing for " + std::to_string(hangLimit_) + " s: it is stuck, and is ended");
+      giveBackKeys("the helper is stuck");
+      channel_.stop();
+      return WindowStatus::Gone;
+    }
     if (status == WindowStatus::Open && view_) follow(events);
     if (status == WindowStatus::Gone) uiLog("plugin", "the helper ended on its own");
     return status;
@@ -94,14 +107,29 @@ class MacWindow final : public WindowBackend {
   void fromHelper(WindowEvents& events, std::string_view line) {
     if (!line.empty() && line.front() == '{') {
       events.fromPage(line);
+    } else if (line == "keys 1") {
+      keysHeld_ = true;
     } else if (line == "release-keys") {
       // A text field lost the focus and the panel has the keys: they go back to the host's window, which only this process can ask.
-      NSWindow* w = [view_ window];
-      if (w && ![w isKeyWindow]) {
-        [w makeKeyWindow];
-        uiLog("plugin", std::string("keys given back to the host window: ") + ([w isKeyWindow] ? "yes" : "no, the host window did not take them"));
-      }
-    }
+      giveBackKeys("a text field lost the focus");
+    }  // "alive" is the heartbeat: hearing it is all it is for
+  }
+
+  // The keys go back to the host's window when the panel had them and is hidden, closed or gone.
+  void giveBackKeys(const char* why) {
+    if (!keysHeld_) return;
+    keysHeld_ = false;
+    NSWindow* w = [view_ window];
+    if (!w) return;
+    [w makeKeyWindow];
+    uiLog("plugin", std::string("keys given back to the host window (") + why + "): " + ([w isKeyWindow] ? "yes" : "no, the host window did not take them"));
+  }
+
+  // How long a helper may be silent: 20 s, or OTOMANCER_HELPER_HANG_SECONDS (tests), from 1 to 600.
+  static int hangSeconds() {
+    const char* value = std::getenv("OTOMANCER_HELPER_HANG_SECONDS");
+    const int n = value ? std::atoi(value) : 0;
+    return n >= 1 && n <= 600 ? n : 20;
   }
 
   // The host's view on the screen, every tick. Bitwig resizes its window without calling set_size, so the view's own size is what is reported.
@@ -162,6 +190,9 @@ class MacWindow final : public WindowBackend {
   std::string lastFrame_;
   Clock::time_point lastSent_{};
   WindowSize seenSize_{0, 0};
+  bool keysHeld_ = false;  // the panel has the keys (a text field has the focus)
+  Clock::time_point lastHeard_{};
+  int hangLimit_ = 20;
 };
 
 }  // namespace

@@ -2,7 +2,7 @@
 
 ## Unreleased on the branch `ticket/35-macos-window` — the Plugin window on macOS (not in main before 1.3.0)
 
-- **macOS Plugin window** (`docs/plugin-window.md`, macOS): the web app's UI in a WKWebView in a helper process, in a borderless panel kept over the host's view; Apple Silicon, macOS 12 or later. Not tried in a real DAW: the owner's checklist is in `docs/release.md`. The panel is not hidden when the host is not the active application, never covers a dialog of the host, and takes the keys only while a text field has focus; the window logs to `~/Library/Logs/Otomancer/ui.log`.
+- **macOS Plugin window** (`docs/plugin-window.md`, macOS): the web app's UI in a WKWebView in a helper process, in a borderless panel kept over the host's view; Apple Silicon, macOS 12 or later. Not tried in a real DAW: the owner's checklist is in `docs/release.md`. The panel is not hidden when the host is not the active application, is meant to stay under a dialog of the host (a window of the host in front of it stays in front: tested with a window of the test's own, not with a DAW's dialogs), and takes the keys only while a text field has focus; the window logs to `~/Library/Logs/Otomancer/ui.log`.
 - **Signing:** the macOS bundles are sealed as a whole, ad hoc, and CI fails on an unsealed bundle (`codesign --verify --deep --strict`, also on the extracted archive). This is a commit of its own that can be cherry-picked to main (the released macOS build has the same flaw).
 - **Not established:** why the spike's window stayed grey in Bitwig, and why Bitwig could not add its helper VST3. Not yet on macOS: the Keychain (#36) and Reference images (#39).
 

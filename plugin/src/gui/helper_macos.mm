@@ -52,6 +52,7 @@ std::unique_ptr<choc::ui::WebView> gView;
 int gHostWindow = 0;
 bool gWanted = false;  // the Plugin asked for "show"
 bool gPlaced = false;  // a frame has arrived
+pid_t gHostPid = 0;
 
 NSView* pageView() { return gView ? (__bridge NSView*)gView->getViewHandle() : nil; }
 
@@ -138,6 +139,11 @@ void apply(const std::string& line) {
     if (first && gPlaced) {
       uiLog("helper", "shown (not key)");
       startFrameCount();
+#ifdef OTOMANCER_GUI_TEST_HOOK
+      // Test hook: where OTOMANCER_GUI_TEST_HANG_AFTER_MS is set, the main thread blocks that long after the first show, as a stuck helper does.
+      if (const char* hang = std::getenv("OTOMANCER_GUI_TEST_HANG_AFTER_MS"))
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, std::atoi(hang) * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ sleep(120); });
+#endif
       dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1200 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ report("1.2 s"); });
       dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3000 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ startFrameCount(); });
       dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 4200 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ report("4.2 s"); });
@@ -145,7 +151,11 @@ void apply(const std::string& line) {
   } else if (line == "hide") {
     if (gWanted) uiLog("helper", "hidden");
     gWanted = false;
+    // Hidden, the panel has no business with the keys: it stops being one that may take them, and if it has them they go back.
+    gKeysWanted = false;
+    const bool hadKeys = [gPanel isKeyWindow];
     [gPanel orderOut:nil];
+    if (hadKeys) writeLine("release-keys\n");
   }
 }
 
@@ -156,6 +166,7 @@ void wantKeys(bool typing) {
     if (![gPanel isKeyWindow]) {
       [gPanel makeKeyWindow];
       uiLog("helper", std::string("a text field has the focus: the panel is key: ") + ([gPanel isKeyWindow] ? "yes" : "no"));
+      if ([gPanel isKeyWindow]) writeLine("keys 1\n");  // so that the Plugin gives them back if it hides or closes the window meanwhile
     }
     if (NSView* v = pageView()) [gPanel makeFirstResponder:v];
   } else if ([gPanel isKeyWindow]) {
@@ -221,6 +232,23 @@ int controlColours() {
   return distinctColours(static_cast<int>([gControl windowNumber]), nullptr);
 }
 
+// A script for the page, from the test: the file OTOMANCER_GUI_TEST names with ".js" added, run once and removed (the test calls the page's own
+// bindings with it, as the page does when a text field takes the focus).
+void runTestScript() {
+  const char* file = std::getenv("OTOMANCER_GUI_TEST");
+  if (!file || !*file || !gView) return;
+  const std::string path = std::string(file) + ".js";
+  if (FILE* in = std::fopen(path.c_str(), "rb")) {
+    std::string script;
+    char buffer[4096];
+    size_t n;
+    while ((n = std::fread(buffer, 1, sizeof buffer, in)) > 0) script.append(buffer, n);
+    std::fclose(in);
+    std::remove(path.c_str());
+    gView->evaluateJavascript(script);
+  }
+}
+
 void sampleState() {
   const char* file = std::getenv("OTOMANCER_GUI_TEST");
   if (!file || !*file || !gView) return;
@@ -262,7 +290,7 @@ void sampleState() {
 
 int main(int argc, char** argv) {
   signal(SIGPIPE, SIG_IGN);
-  pid_t hostPid = 0;
+  pid_t& hostPid = gHostPid;
   int width = 960, height = 600;
   for (int i = 1; i < argc; ++i) {
     if (!std::strcmp(argv[i], "--host-pid") && i + 1 < argc) hostPid = static_cast<pid_t>(std::atoi(argv[++i]));
@@ -344,13 +372,23 @@ int main(int argc, char** argv) {
     static id activity = [[NSProcessInfo processInfo] beginActivityWithOptions:NSActivityUserInitiated reason:@"Otomancer window"];
     (void)activity;
 
-    // The panel is put back above the host's window when that one was brought to the front: ten times a second is quick enough to not be seen.
-    [NSTimer scheduledTimerWithTimeInterval:0.1 repeats:YES block:^(NSTimer*) {
+    // The panel is put back above the host's window when that one was brought to the front: five times a second is quick enough, and the
+    // screen's window list is not asked for more often than that.
+    [NSTimer scheduledTimerWithTimeInterval:0.2 repeats:YES block:^(NSTimer*) {
       if (!gPlaced || !gWanted || gHostWindow == 0) return;
       if (![gPanel isVisible] || otomancer::panel::panelNeedsReorder(screenOrder(), gHostWindow, static_cast<int>([gPanel windowNumber]))) orderAboveHost();
     }];
+    // The heartbeat: once a second, from the main thread, in every run loop mode (a dialog's modal loop included, which is not a hang). The Plugin
+    // ends a helper that has been silent for long.
+    NSTimer* beat = [NSTimer timerWithTimeInterval:1.0 repeats:YES block:^(NSTimer*) { writeLine("alive\n"); }];
+    [[NSRunLoop mainRunLoop] addTimer:beat forMode:NSRunLoopCommonModes];
+    // A second way to know that the Plugin host is gone, besides the end of input: the host's process does not exist any more.
+    NSTimer* watch = [NSTimer timerWithTimeInterval:1.0 repeats:YES block:^(NSTimer*) {
+      if (gHostPid > 0 && kill(gHostPid, 0) != 0 && errno == ESRCH) quit("the host process is gone");
+    }];
+    [[NSRunLoop mainRunLoop] addTimer:watch forMode:NSRunLoopCommonModes];
 #ifdef OTOMANCER_GUI_TEST_HOOK
-    [NSTimer scheduledTimerWithTimeInterval:0.1 repeats:YES block:^(NSTimer*) { sampleState(); }];
+    [NSTimer scheduledTimerWithTimeInterval:0.1 repeats:YES block:^(NSTimer*) { sampleState(); runTestScript(); }];
 #endif
     [app run];
   }

@@ -174,13 +174,14 @@ jobs:
         if: matrix.name == 'macOS'
         run: echo "OTOMANCER_REQUIRE_MACOS_WINDOW=1" >> "$GITHUB_ENV"
       - name: Plugin tests, parity render, clap-validator, pluginval
+        id: plugin-tests
         run: pnpm test:plugin
         env:
           # Windows: where the Reference image test of the real WebView2 writes what it saw (evidence.json, screenshots). macOS: what the window test saw.
           OTOMANCER_EVIDENCE_DIR: ${{ github.workspace }}/window-evidence
       # `pnpm test:plugin` stops at the first failing part; on macOS the validators' editor tests are still wanted when a test of the window failed.
       - name: Validators on their own, after a failure (macOS)
-        if: failure() && matrix.name == 'macOS'
+        if: always() && steps.plugin-tests.outcome == 'failure' && matrix.name == 'macOS'
         run: bash scripts/check-plugin.sh
       - uses: actions/upload-artifact@v4
         if: always() && matrix.name == 'Windows'

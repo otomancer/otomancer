@@ -15,6 +15,9 @@ namespace otomancer {
 // The helper process is the executable `otomancer-ui-helper` next to the module that holds this code, unless OTOMANCER_UI_HELPER names
 // another (tests).
 std::string helperPath();
+// Where the helper is for a module at `module`: beside it, except in a macOS bundle (`.../Contents/MacOS/<name>`), where it is in
+// `.../Contents/Helpers`, the place a bundle keeps its helper programs (a scanner that looks at every file of Contents/MacOS does not see it).
+std::string helperBeside(const std::string& module);
 
 class HelperChannel {
  public:
@@ -23,7 +26,9 @@ class HelperChannel {
   // Starts `path` with `args` (after argv[0]); the helper's standard input and output are the channel. `errorFile`, when it is not null, is
   // where its standard error is appended to (on macOS a crash report or a dyld message would otherwise be lost). False if it did not start.
   bool start(const std::string& path, const std::vector<std::string>& args, const char* errorFile = nullptr);
-  // Closes the channel (end of input makes the helper quit) and waits for the helper, a second at most: then it is killed. Harmless when idle.
+  // Closes the channel (end of input makes the helper quit) and waits for the helper, a second at most: then it is killed, and waited for
+  // another second at most (a process that does not die is left, never waited for without limit on the Plugin host's main thread).
+  // Harmless when idle.
   void stop();
   bool reachable() const { return socket_ >= 0; }
 
