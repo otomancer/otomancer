@@ -135,6 +135,28 @@ NSWindow* makeWindow(NSRect frame) {
   return w;
 }
 
+// A window of another process (docs/plugin-window.md, macOS: a program in front of the host's window): this program, started again with
+// `--cover X Y W H`, opens a borderless window there at the floating level and keeps it until it is ended (by its pid, by the test).
+int coverProcess(char** argv) {
+  @autoreleasepool {
+    [NSApplication sharedApplication];
+    [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
+    [NSApp finishLaunching];
+    NSWindow* w = [[NSWindow alloc] initWithContentRect:NSMakeRect(std::atoi(argv[2]), std::atoi(argv[3]), std::atoi(argv[4]), std::atoi(argv[5]))
+                                              styleMask:NSWindowStyleMaskBorderless
+                                                backing:NSBackingStoreBuffered
+                                                  defer:NO];
+    [w setReleasedWhenClosed:NO];
+    [w setBackgroundColor:[NSColor redColor]];
+    [w setLevel:NSFloatingWindowLevel];
+    [w orderFrontRegardless];
+    for (;;) {
+      NSEvent* e = [NSApp nextEventMatchingMask:NSEventMaskAny untilDate:[NSDate dateWithTimeIntervalSinceNow:0.05] inMode:NSDefaultRunLoopMode dequeue:YES];
+      if (e) [NSApp sendEvent:e];
+    }
+  }
+}
+
 bool processExists(int pid) { return pid > 0 && (kill(pid, 0) == 0 || errno == EPERM); }
 
 }  // namespace
@@ -164,6 +186,7 @@ int hostThatDies(const char* stateFile, const char* pidFile) {
 }
 
 int main(int argc, char** argv) {
+  if (argc == 6 && std::string(argv[1]) == "--cover") return coverProcess(argv);
   if (argc == 4 && std::string(argv[1]) == "--die-after-open") return hostThatDies(argv[2], argv[3]);
   const char* requireVar = std::getenv("OTOMANCER_REQUIRE_MACOS_WINDOW");
   const bool required = requireVar && *requireVar;
@@ -291,6 +314,68 @@ int main(int argc, char** argv) {
     CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
     [host makeKeyAndOrderFront:nil];
     CHECK(until(h, 5, [](const State& s) { return s.panelVisible; }));
+
+    // 5b. Switching to another program and back (Bitwig on a real Mac: the owner's window stayed grey). The host's window is a floating one in a
+    // program that is not the active application; it leaves the screen and comes back, and another program's window covers it and goes away.
+    // Each time the panel must be on the screen and not occluded, the page visible and drawing frames, and the window showing a page.
+    {
+      [host setLevel:NSFloatingWindowLevel];
+      CHECK(until(h, 5, [](const State& s) { return s.level == static_cast<int>(NSFloatingWindowLevel); }));
+      auto drawing = [&](const std::string& when) {
+        const bool up = until(h, 20, [](const State& s) { return s.panelVisible && s.occlusionVisible && s.visibility == "visible"; });
+        const auto before = readState();
+        pump(h, 1.0, [] { return false; });
+        const auto after = readState();
+        const bool ok = up && before && after && after->frames > before->frames + 5 && (!required || after->colours > 40) && (after->colours < 0 || after->colours > 40);
+        std::fprintf(stderr, "5b %s: %s -> %s\n", when.c_str(), ok ? "drawing" : "NOT DRAWING", after ? after->raw.c_str() : "no state");
+        gEvidence += "5b " + when + (ok ? ": drawing\n" : ": NOT DRAWING\n") + (after ? after->raw : std::string()) + "\n\n";
+        return ok;
+      };
+      CHECK(drawing("floating host, before"));
+      for (int round = 1; round <= 3; ++round) {
+        [host orderOut:nil];  // Bitwig's floating window leaves the screen when the user goes to another program
+        CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
+        pump(h, 0.5, [] { return false; });
+        [host orderFront:nil];  // and comes back; this program is still not the active application
+        CHECK(until(h, 5, [](const State& s) { return s.panelVisible; }));
+        CHECK(drawing("floating host, back from the screen, round " + std::to_string(round)));
+      }
+      // Another program's window over the whole host window, then gone.
+      const NSRect hf = [host frame];
+      const std::string self = argv[0], xs = std::to_string(static_cast<int>(hf.origin.x) - 40), ys = std::to_string(static_cast<int>(hf.origin.y) - 40),
+                        ws = std::to_string(static_cast<int>(hf.size.width) + 80), hs = std::to_string(static_cast<int>(hf.size.height) + 80);
+      char* args[] = {const_cast<char*>(self.c_str()), const_cast<char*>("--cover"), const_cast<char*>(xs.c_str()), const_cast<char*>(ys.c_str()),
+                      const_cast<char*>(ws.c_str()), const_cast<char*>(hs.c_str()), nullptr};
+      pid_t cover = 0;
+      CHECK(posix_spawn(&cover, self.c_str(), nullptr, nullptr, args, environ) == 0);
+      const bool covered = until(h, 15, [](const State& s) { return s.panelVisible && !s.occlusionVisible; });
+      std::fprintf(stderr, "5b another program's window over the host: panel occluded: %s\n", covered ? "yes" : "no");
+      gEvidence += std::string("5b another program's window over the host: panel occluded: ") + (covered ? "yes" : "no") + "\n";
+      CHECK(covered);
+      // It stays under that window: nothing fights for the screen (the recovery of a panel that is stuck does not apply to a covered one).
+      pump(h, 2.0, [] { return false; });
+      {
+        const auto s = readState();
+        CHECK(s && !s->occlusionVisible);
+      }
+      kill(cover, SIGTERM);
+      int coverStatus = 0;
+      waitpid(cover, &coverStatus, 0);
+      CHECK(drawing("after the other program's window went away"));
+      // The host leaves the screen and comes back while the other program's window is there, which goes away after.
+      pid_t cover2 = 0;
+      CHECK(posix_spawn(&cover2, self.c_str(), nullptr, nullptr, args, environ) == 0);
+      CHECK(until(h, 15, [](const State& s) { return s.panelVisible && !s.occlusionVisible; }));
+      [host orderOut:nil];
+      CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
+      [host orderFront:nil];
+      CHECK(until(h, 5, [](const State& s) { return s.panelVisible; }));
+      kill(cover2, SIGTERM);
+      waitpid(cover2, &coverStatus, 0);
+      CHECK(drawing("host back while covered, then uncovered"));
+      [host setLevel:NSNormalWindowLevel];
+      pump(h, 1.0, [] { return false; });
+    }
 
     // 6. Closing the window ends the helper; reopening starts a new one that shows the page again.
     gui->destroy(h.plugin());
