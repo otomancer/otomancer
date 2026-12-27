@@ -555,6 +555,14 @@ int main(int argc, char** argv) {
     CHECK(log.str().find("timer: own timer stopped") != std::string::npos);
     CHECK(log.str().find("own timer: stopped") != std::string::npos);
     CHECK(log.str().find("first frame") != std::string::npos);
+    // What the owner's next log shows if the window is grey after switching back: each occlusion change of the panel, and the order of the
+    // windows around the host's and the panel's on each show (numbers, owner process and layer only).
+    CHECK(log.str().find("helper on the show: host window ") != std::string::npos);
+    CHECK(log.str().find("front to back (window/pid/layer, H host, P panel):") != std::string::npos);
+    CHECK(log.str().find("helper panel occlusion: occluded (wanted=1 key=0): host window ") != std::string::npos);
+    CHECK(log.str().find("helper panel occlusion: visible (wanted=1 key=0): host window ") != std::string::npos);
+    CHECK(log.str().find("panel occluded and covered by windows in front of it: left alone") != std::string::npos);
+    CHECK(log.str().find("with nothing over it: recovery") == std::string::npos);  // nothing here is stuck: no recovery was needed
     CHECK(log.str().find("shown (not key)") != std::string::npos);
     CHECK(log.str().find("a text field has the focus: the panel is key: yes") != std::string::npos);
     CHECK(log.str().find("keys given back to the host window (a text field lost the focus)") != std::string::npos);

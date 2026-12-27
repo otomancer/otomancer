@@ -56,6 +56,27 @@ static void testThePanelIsPutBackAboveTheHostWindowOnlyWhenItIsBelow() {
   CHECK(!panelNeedsReorder({}, 5, 7));
 }
 
+static void testAPanelIsCoveredOnlyWhenWindowsInFrontHideAllOfIt() {
+  const Rect panel{100, 100, 800, 600};
+  CHECK(!isCoveredBy(panel, {}));
+  CHECK(isCoveredBy(panel, {{0, 0, 2000, 2000}}));             // another program's window over all of it
+  CHECK(isCoveredBy(panel, {{0, 0, 500, 2000}, {500, 0, 1500, 2000}}));  // two windows side by side
+  CHECK(!isCoveredBy(panel, {{0, 0, 500, 2000}}));             // half of it shows
+  CHECK(!isCoveredBy(panel, {{150, 150, 700, 500}}));          // a frame of it shows
+  CHECK(!isCoveredBy(panel, {{2000, 0, 100, 100}}));           // a window elsewhere
+  CHECK(!isCoveredBy({0, 0, 0, 0}, {{0, 0, 2000, 2000}}));
+}
+
+static void testARecoveryIsTriedLateAndSeldom() {
+  CHECK(!shouldTryRecovery(100, 100000, 0));   // occluded a moment: the host is reordering its windows
+  CHECK(shouldTryRecovery(700, 100000, 0));
+  CHECK(!shouldTryRecovery(1500, 500, 1));     // tried half a second ago
+  CHECK(shouldTryRecovery(1800, 1000, 1));
+  CHECK(shouldTryRecovery(3000, 1000, 2));
+  CHECK(!shouldTryRecovery(9000, 3000, 3));    // three were made: now one in ten seconds, not a busy reordering
+  CHECK(shouldTryRecovery(20000, 10000, 3));
+}
+
 static void testTheActivationGoesBackToWhoHadItAndNeverPullsTheUserBack() {
   const int helper = 50, host = 10, other = 20, third = 30;
   // The host had it (Reaper): it goes back to the host.
@@ -80,6 +101,8 @@ int main() {
   testAFrameLineRoundTripsAndNothingElseIsAFrame();
   testThePanelIsHiddenOnlyForReasonsOfTheHostWindow();
   testThePanelIsPutBackAboveTheHostWindowOnlyWhenItIsBelow();
+  testAPanelIsCoveredOnlyWhenWindowsInFrontHideAllOfIt();
+  testARecoveryIsTriedLateAndSeldom();
   if (g_failures) {
     std::fprintf(stderr, "%d check(s) failed\n", g_failures);
     return 1;

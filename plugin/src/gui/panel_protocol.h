@@ -42,6 +42,21 @@ const char* hiddenBecause(const HostWindowState& state);
 // not covered. False when the host's window is not on the screen: there is nothing to be above.
 bool panelNeedsReorder(const std::vector<int>& frontToBack, int hostWindow, int panelWindow);
 
+// A rectangle on the screen, in any one coordinate system (the caller uses one for all of them).
+struct Rect {
+  double x, y, width, height;
+};
+// Whether `rect` is hidden by the rectangles in `above` (the windows in front of it): every point of a 16 x 16 grid over it is inside one of them.
+// A panel that the system calls occluded while this says no is not under anything the user could name: it is stuck, and is put back (docs/
+// plugin-window.md, macOS, Switching to another program and back). A grid, not an exact union: an uncovered sliver may be missed, and then
+// the panel is taken for covered, which only means no recovery is tried.
+bool isCoveredBy(const Rect& rect, const std::vector<Rect>& above);
+
+// The recovery of a panel that stays occluded with nothing over it. `occludedMs` is how long it has been occluded without a break, `sinceLastMs`
+// how long ago the last attempt was (a large number: none yet), `attempts` how many were made in this stretch. The attempts are spaced
+// (one a second, then one every ten seconds once `maxQuick` were made), so that a panel that cannot be helped is not reordered busily.
+bool shouldTryRecovery(long occludedMs, long sinceLastMs, int attempts);
+
 // The helper's file dialog and the activation (docs/plugin-window.md, Images on macOS). `front` is the pid of the frontmost application, the
 // helper counted as such when it is the active one; `previous` the one that was frontmost when the dialog opened (0: unknown).
 // Whether the helper should go on asking for the activation: only while the user is still where the dialog was opened from.

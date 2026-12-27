@@ -71,6 +71,30 @@ bool panelNeedsReorder(const std::vector<int>& frontToBack, int hostWindow, int 
   return panel == frontToBack.end() || panel > host;
 }
 
+bool isCoveredBy(const Rect& rect, const std::vector<Rect>& above) {
+  if (rect.width <= 0 || rect.height <= 0) return false;
+  constexpr int kGrid = 16;
+  for (int i = 0; i < kGrid; ++i) {
+    for (int j = 0; j < kGrid; ++j) {
+      const double px = rect.x + rect.width * (i + 0.5) / kGrid, py = rect.y + rect.height * (j + 0.5) / kGrid;
+      bool inside = false;
+      for (const Rect& r : above)
+        if (px >= r.x && px < r.x + r.width && py >= r.y && py < r.y + r.height) {
+          inside = true;
+          break;
+        }
+      if (!inside) return false;
+    }
+  }
+  return true;
+}
+
+bool shouldTryRecovery(long occludedMs, long sinceLastMs, int attempts) {
+  if (occludedMs < 600) return false;  // an occlusion that comes and goes with the host's own reordering is not stuck
+  if (attempts < 3) return sinceLastMs >= 1000;
+  return sinceLastMs >= 10000;
+}
+
 bool shouldRetryActivation(int front, int helper, int previous) { return previous > 0 && front != helper && front == previous; }
 
 int activationHandback(int front, int helper, int previous, int host) {
