@@ -303,6 +303,13 @@ int main() {
     note("[2] the file dialog");
     openSheet();
     CHECK(until(h, 20, [](const choc::value::Value& v) { return rect(v, "image-attach"); }));
+    // A DAW is the active application when its user clicks in a plug-in's window: the test's host is made one, as far as the session lets it, so
+    // that what the dialog does with the activation (taking it, giving it back) is what a person would see.
+    [NSApp activateIgnoringOtherApps:YES];
+    [host makeKeyAndOrderFront:nil];
+    pump(h, 3, [] { return [NSApp isActive]; });
+    const bool hostActive = [NSApp isActive];
+    note(std::string("the host (this test) is the active application before the dialog: ") + (hostActive ? "yes" : "no, the session did not let it be: the dialog's keys and the activation are not checked"));
     const auto hostLevel = static_cast<int>([host level]);
     const int hostWindow = static_cast<int>([host windowNumber]);
     CHECK(clickOn("image-attach"));
@@ -321,8 +328,10 @@ int main() {
       CHECK(dialogAt >= 0 && hostAt >= 0 && dialogAt < hostAt);
       // It takes the keys, which is what lets a person type a path in it.
       const bool key = until(h, 10, [](const choc::value::Value& s) { return s["dialog"].isObject() && s["dialog"]["key"].getWithDefault<bool>(false); });
-      note(std::string("the dialog is the key window: ") + (key ? "yes" : "no"));
-      CHECK(key);
+      const auto after = readState();
+      note(std::string("the dialog is the key window: ") + (key ? "yes" : "no") + "; the helper is the active application: " +
+           (after && (*after)["appActive"].getWithDefault<bool>(false) ? "yes" : "no"));
+      if (hostActive) CHECK(key);
     }
     // Open for longer than the Plugin waits for a silent helper (3 s here): the helper goes on answering, and the Plugin does not end it.
     {
@@ -373,9 +382,15 @@ int main() {
         CHECK(redAbove(*p));  // upright: the left (red) half of the photo, turned by its Exif orientation, is on top
       }
     }
-    // The activation is back where it was: the dialog is gone, and a window of the host is where it was.
+    // The activation is back where it was: the dialog is gone, and the host is the active application again.
     CHECK(until(h, 5, [](const choc::value::Value& v) { return !dialogOpen(v); }));
-    if (g_failures) return bail();
+    {
+      const bool back = pump(h, 10, [] { return [NSApp isActive]; });
+      note(std::string("after the dialog the host is the active application: ") + (back ? "yes" : "no"));
+      if (hostActive) CHECK(back);
+    }
+    CHECK(rect(*readState(), "image-thumbnail"));
+    if (!rect(*readState(), "image-thumbnail")) return bail();
 
     // 3. An image alone gives a Variation; what was sent is the prepared copy, with no metadata; the record has the thumbnail.
     note("[3] an image alone");
@@ -421,7 +436,6 @@ int main() {
     CHECK(clickOn("view-perform"));
     // No key, and no original or prepared copy of the image, in anything the Plugin or the webview wrote under the folder of this test.
     CHECK(filesWith(entries, kKey) == 0 && filesWith(generations, kKey) == 0);
-    if (g_failures) return bail();
 
     // 4. HEIC. A real one, made by the system on this machine, which the system itself reads; and the one the Windows test uses, which no decoder checked.
     note("[4] HEIC");
@@ -464,7 +478,6 @@ int main() {
       if (realHeic && file == heic && !attached) note("note: a HEIC the system wrote was not read by this webview");
     }
     removeImage();
-    if (g_failures) return bail();
 
     // 5. Paste. First text, then an image; the clipboard is the test's own for the time (CI, or OTOMANCER_IMAGE_TEST=1).
     note("[5] paste");
