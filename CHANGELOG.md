@@ -1,15 +1,25 @@
 # Changelog
 
-## Unreleased — the Plugin window on Windows
+## 1.3.0 — the Plugin window on Windows
 
-- **macOS bundles are signed as a whole.** The `.clap` and the `.vst3` are sealed ad hoc (`codesign --force --deep --sign -`, `scripts/sign-macos.sh`, the last step of the build): with only the linker's signature a bundle was not sealed, and the CLAP did not load in a spike (#34); the released macOS build has the same flaw. CI fails on an unsealed bundle (`scripts/check-macos-signature.sh`: `codesign --verify --deep --strict`, the seal itself, and a never-sealed bundle as the negative control), also on the archive after it is packed and extracted. Nothing is notarized: the download still carries the quarantine mark, and INSTALL.txt and the README give the `xattr` command.
-- **Windows Plugin window** (`docs/plugin-window.md`, Windows): the web app's UI in a WebView2 webview in the host's process, with Perform, Generate (the editor and undo) and Morph with Capture. It needs the WebView2 runtime. CI builds it and runs pluginval's editor tests on windows-2022.
-- **Not yet on Windows:** a remembered window size, the DAW's keys and focus, and a message for a missing runtime (#32); Credential Manager for provider keys, and the Library and settings reaching other instances at once (#33). Until then a key typed on Windows is not saved to disk.
-- **Reference image on Windows** (#37): the file picker (Windows' own dialog), the preparation, the thumbnail, HEIC's message and paste work in the real WebView2 on CI; paste is offered there, drag and drop is not (`docs/plugin-window.md`, Images on Windows).
-- **Fix, local endpoints in the Windows window:** an older WebView2 runtime (Chromium 131) threw on `targetAddressSpace: 'loopback'` before any request, so Ollama, LM Studio and custom loopback endpoints failed with "could not be reached". The option is now sent only to a browser that accepts it.
-- **Diagnostic log on Windows** (`docs/plugin-window.md`, Diagnostic log): `%APPDATA%\Otomancer\Logs\ui.log` always records the host's calls to the Plugin's window, which timer drives it, and the WebView2 steps, so that a window that does not appear in a host can be followed (attach it to a bug report); never page messages, keys or prompts; two files of 1 MB at most (`ui.log` and `ui.1.log`), the user's folders written as `%USERPROFILE%` and `%APPDATA%`, and described in `docs/privacy.md`.
-- **Fix, the window did not open in Bitwig on Windows:** Bitwig 6.1.10 offers no `clap.timer-support`, and the Plugin refused to create a window without it, so the window button only turned orange. On Windows the Plugin now drives the window with a timer of its own on the host's main thread when the host has none, and uses the host's when it has one (`docs/plugin-window.md`, The timer). Linux and macOS still need the host's timer. Found with the diagnostic log; the fix is tested with a host that offers no timers (on CI), and not yet tried by hand in Bitwig.
-- Not tried by hand in a Windows host yet.
+The Plugin has its window on Windows too. There is still none on macOS.
+
+- **Windows Plugin window** (`docs/plugin-window.md`, Windows): the web app's UI in a WebView2 webview in the host's process: Perform, Generate with the editor and undo, Morph with Capture, the Library shared by every instance, per-machine settings and MIDI bindings, a remembered window size, and Generation with your own provider key. It needs the WebView2 runtime; without it the Plugin plays and the window says what to install.
+- **Keys on Windows** are kept in Credential Manager, never in a file.
+- **Reference image on Windows:** the file picker (Windows' own dialog) and paste; drag and drop is not offered.
+- **Hosts without timers:** Bitwig 6.1.10 on Windows offers no `clap.timer-support`; the Plugin then drives its window with a timer of its own. Linux and macOS still need the host's.
+- **Diagnostic log on Windows:** `%APPDATA%\Otomancer\Logs\ui.log` records the host's calls to the window and the WebView2 steps, never page messages, keys or prompts (`docs/privacy.md`). Attach it to a bug report.
+- **Fix, local endpoints in the Windows window:** an older WebView2 runtime (Chromium 131) threw on `targetAddressSpace: 'loopback'` before any request, so Ollama, LM Studio and custom loopback endpoints failed with "could not be reached".
+- **macOS bundles are signed as a whole** (ad hoc, `scripts/sign-macos.sh`): the 1.2.0 bundles were not sealed. They are still not notarized, so the `xattr` command of INSTALL.txt is still needed.
+- **In Bitwig** a Plugin installed as both CLAP and VST3 may show only as CLAP.
+
+### Checked by hand
+
+The owner, on Windows, in Reaper and Bitwig: the window opens (CLAP and VST3; in Bitwig the VST3 was seen with the CLAP removed), a key is saved and found again after restarting the DAW, a Generation and a Refinement run, the keyboard goes to the Prompt while it has focus and to the DAW otherwise, and the Library is shared between the two hosts. The provider used was not recorded.
+
+### Not tested
+
+On Windows: a Reference image in a DAW (file picker and paste), a drag onto the window, a local runtime, display scaling across two monitors, a machine without the WebView2 runtime, and opening a project saved by 1.2.0. Each provider one by one. The browser checks of the web app were not repeated. macOS was not tried.
 
 ## 1.2.0 — Reference image
 
