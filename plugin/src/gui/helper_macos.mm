@@ -166,11 +166,16 @@ void wantKeys(bool typing) {
     if (![gPanel isKeyWindow]) {
       [gPanel makeKeyWindow];
       uiLog("helper", std::string("a text field has the focus: the panel is key: ") + ([gPanel isKeyWindow] ? "yes" : "no"));
-      if ([gPanel isKeyWindow]) writeLine("keys 1\n");  // so that the Plugin gives them back if it hides or closes the window meanwhile
     }
+    if ([gPanel isKeyWindow]) writeLine("keys 1\n");  // so that the Plugin gives them back if it hides or closes the window meanwhile
     if (NSView* v = pageView()) [gPanel makeFirstResponder:v];
   } else if ([gPanel isKeyWindow]) {
+    // The Plugin gives the keys to the host's window, but a host that is not the active application (a plug-in process of its own) may not take
+    // them, and a window does not resign by being asked: taking the panel off the screen and putting it back, now that it may not be key,
+    // is what makes it let go.
     writeLine("release-keys\n");
+    [gPanel orderOut:nil];
+    orderAboveHost();
   }
 }
 
