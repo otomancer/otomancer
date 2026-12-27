@@ -180,7 +180,7 @@ class MacKeychain : public Keychain {
       secret.assign(reinterpret_cast<const char*>(CFDataGetBytePtr(data)), static_cast<size_t>(CFDataGetLength(data)));
       return Status::Found;
     }
-    if (status == errSecItemNotFound) return Status::Missing;
+    if (status == errSecItemNotFound) return exists() ? Status::Blocked : Status::Missing;
     return denied(status) ? Status::Blocked : Status::Unavailable;
   }
   bool store(const std::string& secret) override { return save(secret) == Outcome::Saved; }
@@ -209,6 +209,17 @@ class MacKeychain : public Keychain {
 
  private:
   explicit MacKeychain(std::string service) : service_(std::move(service)) {}
+  // Whether the item is there, asked without its data (which a program that is not on its access list may not have): a runner's other
+  // program was told "not found" for an item that was there, and "no keys" is not an answer to give for keys that exist.
+  bool exists() const {
+    Cf<CFMutableDictionaryRef> query(base());
+    CFDictionarySetValue(query, kSecReturnAttributes, kCFBooleanTrue);
+    CFDictionarySetValue(query, kSecMatchLimit, kSecMatchLimitOne);
+    CFTypeRef found = nullptr;
+    const OSStatus status = SecItemCopyMatching(query, &found);
+    Cf<CFTypeRef> hold(found);
+    return status != errSecItemNotFound;  // found, or anything else than "not there": do not claim there is nothing
+  }
   // The user said no to the keychain's dialog, or the answer is "authentication failed": not "no keychain".
   static bool denied(OSStatus status) { return status == errSecUserCanceled || status == errSecAuthFailed; }
   CFMutableDictionaryRef base() const {
