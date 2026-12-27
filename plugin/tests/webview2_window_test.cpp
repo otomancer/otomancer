@@ -9,6 +9,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <functional>
 #include <memory>
 #include <string>
@@ -18,6 +20,7 @@
 #include "instrument.h"
 #include "library_folder.h"
 #include "ui_bridge.h"
+#include "ui_log.h"
 #include "webview2_window.h"
 
 using namespace otomancer;
@@ -380,6 +383,26 @@ static void testTheFocusGivenToTheWebViewsWindowIsNotPassedOnToWebView2UnlessATe
   if (focus != view) return notChecked("this session does not let the test set the focus");
 }
 
+// The diagnostic log (ui.log, in the test's own per-user folder): the steps of a window that comes up, with no page content in it.
+static void testTheLogFollowsTheWindowFromCreationToDetach() {
+  const fs::path file = kDataHome / "Otomancer" / "Logs" / "ui.log";
+  CHECK(uiLogFile() == file);  // the default on Windows: %APPDATA%\Otomancer\Logs\ui.log
+  std::error_code ignored;
+  fs::remove(file, ignored);
+  {
+    auto s = makeSession();
+    CHECK(openAndSettle(*s));
+    CHECK(!s->lines.empty());
+    s->backend->detach();
+  }
+  std::ifstream in(file, std::ios::binary);
+  const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  for (const char* step : {"webview2 attach:", "webview2 runtime check: installed=1", "webview2 user data folder:", "webview2 loadedOK=1", "webview2 webviewIsReady:",
+                           "webview2 attached", "webview2 first pump:", "webview2 first message from the page:", "webview2 detach:", "hwnd=", "valid=1 visible=", "client="})
+    CHECK(text.find(step) != std::string::npos);
+  CHECK(text.find("\"t\":") == std::string::npos && text.find("hello") == std::string::npos);  // the page's lines are never in it
+}
+
 int main() {
   _putenv_s("APPDATA", kDataHome.string().c_str());  // never the developer's own
   _putenv_s("OTOMANCER_KEYCHAIN", "off");
@@ -398,6 +421,7 @@ int main() {
   testThePageStartsAsksTheInstanceForItsStateAndGetsTheAnswers();
   testTheWebViewFollowsTheSizeTheHostSetsAndTheSizeTheHostChangedByItself();
   testClosingAndReopeningTheWindowStartsTheSamePageAgain();
+  testTheLogFollowsTheWindowFromCreationToDetach();
   testALibraryChangeAnotherInstanceMakesIsToldToTheOpenPage();
   testAWindowClosedDuringAGenerationShowsTheTurnAsInterruptedWhenItOpensAgain();
   testTwoInstancesHaveWindowsOfTheirOwn();

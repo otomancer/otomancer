@@ -45,6 +45,8 @@ class GuiController final : private WindowEvents {
   double scale_ = 1.0;
   WindowSize css_ = kDefaultWindowSize;  // the size the player chose, in CSS pixels: what is remembered (a scale change does not change it)
   bool resized_ = false;
+  bool firstTick_ = true;     // the log says the first tick of a window, not every one
+  bool firstMessage_ = true;  // ... and the first message of its page
   bool open_ = false;  // a window is attached and has not gone away
 };
 

@@ -4,6 +4,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <memory>
 #include <string>
 #include <vector>
@@ -13,6 +15,7 @@
 #include "instrument.h"
 #include "library_folder.h"
 #include "ui_bridge.h"
+#include "ui_log.h"
 #include "window_message.h"
 
 #if defined(_WIN32)
@@ -482,8 +485,57 @@ static void testARuntimeThatCannotStartIsNotSaidToBeMissing() {
   CHECK(unknown.find("did not start") != std::string::npos && unknown.find("version") == std::string::npos);
 }
 
+static std::string logText(const std::filesystem::path& file) {
+  std::ifstream in(file, std::ios::binary);
+  return std::string(std::istreambuf_iterator<char>(in), {});
+}
+static size_t countOf(const std::string& text, const std::string& part) {
+  size_t n = 0;
+  for (size_t at = text.find(part); at != std::string::npos; at = text.find(part, at + part.size())) ++n;
+  return n;
+}
+
+// The diagnostic log (ui.log): each step between the host's click and the window, the early returns included, the first tick once, and never
+// what the page said.
+static void testTheLogFollowsEachStepAndNeverWhatThePageSaid() {
+  const std::filesystem::path file = kDataHome / "log-test" / "ui.log";
+  uiLogUseFile(file);
+  {
+    auto rp = std::make_unique<Rig>();
+    Rig& r = *rp;
+    r.open();
+    r.script.pageSays = {R"({"t":"keys","secret":"sk-SECRET-PROMPT-TEXT"})"};
+    for (int i = 0; i < 5; ++i) r.gui->onTimer(5);
+    r.gui->show();
+    r.gui->destroy();
+  }
+  {
+    auto rp = std::make_unique<Rig>();
+    Rig& r = *rp;
+    r.host.offersTimer = false;
+    CHECK(!r.gui->create("fake-api", false));
+    const clap_window window{"fake-api", {}};
+    CHECK(!r.gui->setParent(&window));  // the host never got a window out of create
+    CHECK(!r.gui->show());
+    CHECK(!r.gui->create("x11", true));
+  }
+  const std::string text = logText(file);
+  CHECK(countOf(text, "timer: first tick") == 1);  // five ticks, one line
+  CHECK(countOf(text, "page: first message received") == 1);
+  CHECK(text.find("SECRET") == std::string::npos && text.find("keys") == std::string::npos);
+  CHECK(text.find("host timer register_timer period=16ms -> 1 id=5") != std::string::npos);
+  CHECK(text.find("host get_extension id=clap.timer-support offered=no") != std::string::npos);
+  CHECK(text.find("gui create: scale=1.00 size=960x600") != std::string::npos);
+  CHECK(text.find("refused: the host offers no timer support") != std::string::npos);
+  CHECK(text.find("gui set_parent refused: create did not run") != std::string::npos);
+  CHECK(text.find("gui show: no window is open") != std::string::npos);
+  CHECK(text.find("gui create refused: api x11 floating=1") != std::string::npos);
+  uiLogUseFile(std::filesystem::path());
+}
+
 int main() {
   useOwnDataFolder();
+  testTheLogFollowsEachStepAndNeverWhatThePageSaid();
   testOnlyTheBackendsApiIsSupportedAndNeverFloating();
   testWithoutTimerSupportThereIsNoWindow();
   testTheWindowOpensAtTheDefaultSizeAndTheTimerRuns();

@@ -12,6 +12,12 @@ target_include_directories(plugin_window_test PRIVATE ${CORE_TESTS})
 target_link_libraries(plugin_window_test PRIVATE otomancer_plugin_impl)
 add_test(NAME plugin_window_test COMMAND plugin_window_test)
 
+# The diagnostic log of the window (ui.log): its lines, its bound, and what the CLAP entry points write into it.
+add_executable(plugin_ui_log_test ui_log_test.cpp)
+target_include_directories(plugin_ui_log_test PRIVATE ${CORE_TESTS})
+target_link_libraries(plugin_ui_log_test PRIVATE otomancer_plugin_impl)
+add_test(NAME plugin_ui_log_test COMMAND plugin_ui_log_test)
+
 # What every platform's window shares: the controller between the CLAP extensions, the bridge and a platform's backend (a fake here).
 add_executable(plugin_window_controller_test window_controller_test.cpp)
 target_include_directories(plugin_window_controller_test PRIVATE ${CORE_TESTS})

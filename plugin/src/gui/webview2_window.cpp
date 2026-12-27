@@ -9,6 +9,9 @@
 #include <objbase.h>
 #include <shellapi.h>
 
+#include <algorithm>
+#include <atomic>
+#include <cstdio>
 #include <cstring>
 #include <thread>
 #include <cwchar>
@@ -21,6 +24,7 @@
 #include "choc/text/choc_JSON.h"
 #include "library_folder.h"  // userDataFolder
 #include "ui_assets.h"
+#include "ui_log.h"
 #include "window_message.h"
 
 namespace otomancer {
@@ -36,6 +40,52 @@ std::string narrow(const wchar_t* text) {
   return s;
 }
 
+// --- the diagnostic log (ui_log.h): handles, rectangles and visibility, never what the page says ---
+
+const char* apartmentName() {
+  APTTYPE type = APTTYPE_CURRENT;
+  APTTYPEQUALIFIER qualifier = APTTYPEQUALIFIER_NONE;
+  if (FAILED(CoGetApartmentType(&type, &qualifier))) return "none (COM not initialised on this thread)";
+  switch (type) {
+    case APTTYPE_STA: return "STA";
+    case APTTYPE_MTA: return "MTA";
+    case APTTYPE_NA: return "NA";
+    case APTTYPE_MAINSTA: return "main STA";
+    default: return "other";
+  }
+}
+
+// "<name> hwnd=0x.. valid=1 visible=1 style=0x.. screen=(l,t,r,b) client=WxH parent=0x.. thread=N process=N" for a window, or why there is none.
+std::string windowText(const char* name, HWND w) {
+  char text[400];
+  if (!w) {
+    std::snprintf(text, sizeof text, "%s hwnd=null", name);
+    return text;
+  }
+  if (!IsWindow(w)) {
+    std::snprintf(text, sizeof text, "%s hwnd=%p valid=0", name, static_cast<void*>(w));
+    return text;
+  }
+  RECT screen{}, client{};
+  GetWindowRect(w, &screen);
+  GetClientRect(w, &client);
+  DWORD process = 0;
+  const DWORD thread = GetWindowThreadProcessId(w, &process);
+  std::snprintf(text, sizeof text, "%s hwnd=%p valid=1 visible=%d style=0x%lx screen=(%ld,%ld,%ld,%ld) client=%ldx%ld parent=%p thread=%lu process=%lu", name,
+                static_cast<void*>(w), IsWindowVisible(w) ? 1 : 0, static_cast<unsigned long>(GetWindowLongPtrW(w, GWL_STYLE)), screen.left, screen.top,
+                screen.right, screen.bottom, client.right - client.left, client.bottom - client.top, static_cast<void*>(GetParent(w)), static_cast<unsigned long>(thread),
+                static_cast<unsigned long>(process));
+  return text;
+}
+
+// A request's address cut after the host name: the log says where a navigation went, not what it asked.
+std::string originOf(const std::string& uri) {
+  size_t slashes = 0, at = 0;
+  for (; at < uri.size() && slashes < 3; ++at)
+    if (uri[at] == '/') ++slashes;
+  return uri.substr(0, std::min<size_t>(at, 80));
+}
+
 // Sets a variable of the process for as long as the object lives. WebView2's loader reads WEBVIEW2_USER_DATA_FOLDER when the webview is
 // made (choc has no option for the folder: it names it after the host's executable), so it is set around that call and the host's own
 // environment is left as it was.
@@ -49,6 +99,7 @@ class ScopedEnvironment {
     }
     active_ = SetEnvironmentVariableW(name, value.c_str()) != FALSE;
   }
+  bool set() const { return active_; }
   ~ScopedEnvironment() {
     if (active_) SetEnvironmentVariableW(name_, nullptr);
   }
@@ -250,19 +301,32 @@ class WebView2Window final : public WindowBackend {
 
   bool attach(const clap_window* window, WindowSize size) override {
     detach();
-    if (!window || !window->win32 || std::strcmp(window->api, CLAP_WINDOW_API_WIN32) != 0) return false;
+    if (!window || !window->win32 || !window->api || std::strcmp(window->api, CLAP_WINDOW_API_WIN32) != 0) {
+      uiLog("webview2 attach refused: the host's window is %s", !window ? "null" : !window->api ? "of no api" : !window->win32 ? "a null handle" : "not a win32 window");
+      return false;
+    }
     const HWND parent = static_cast<HWND>(window->win32);
-    if (!IsWindow(parent)) return false;
+    uiLog("webview2 attach: size=%ux%u thread_apartment=%s %s", size.width, size.height, apartmentName(), windowText("parent", parent).c_str());
+    if (!IsWindow(parent)) {
+      uiLog("webview2 attach refused: the host's handle is not a window");
+      return false;
+    }
     keepThisModuleLoaded();  // the message window's procedure is in this module too
     parent_ = parent;
     size_ = parentSize_ = size;
     attachedAt_ = GetTickCount64();
-    if (!runtimeInstalled_()) return showMessage(WebView2Problem::NotInstalled);  // the Plugin plays on, and the window says what to install
+    const bool installed = runtimeInstalled_();
+    wchar_t overrideFolder[8] = {};
+    uiLog("webview2 runtime check: installed=%d version=\"%s\" WEBVIEW2_BROWSER_EXECUTABLE_FOLDER=%s", installed ? 1 : 0, webview2RuntimeVersion().c_str(),
+          GetEnvironmentVariableW(L"WEBVIEW2_BROWSER_EXECUTABLE_FOLDER", overrideFolder, 8) != 0 ? "set" : "not set");
+    if (!installed) return showMessage(WebView2Problem::NotInstalled);  // the Plugin plays on, and the window says what to install
 
     choc::ui::WebView::Options options;
     options.fetchResource = [](const std::string& path) -> std::optional<choc::ui::WebView::Options::Resource> {
       const std::string clean = path.substr(0, path.find_first_of("?#"));
       const UiAsset* asset = uiAsset(clean.c_str());
+      static std::atomic<int> logged{0};
+      if (logged.fetch_add(1) < 40 || !asset) uiLog("webview2 resource requested path=%s -> %s", clean.substr(0, 120).c_str(), asset ? "found" : "not found");
       if (!asset) return std::nullopt;
       return choc::ui::WebView::Options::Resource(std::string_view(reinterpret_cast<const char*>(asset->data), asset->size), asset->mime);
     };
@@ -270,15 +334,23 @@ class WebView2Window final : public WindowBackend {
     // be navigated away from the page that holds the player's work.
     options.shouldAllowRequest = [this](const choc::ui::WebView::Options::Request& request) {
       const bool fromThePlayer = request.type == choc::ui::WebView::Options::Request::Type::newWindow || request.isMainFrame;
+      static std::atomic<int> logged{0};
+      if (logged.fetch_add(1) < 10) uiLog("webview2 request refused: %s main_frame=%d to=%s", fromThePlayer ? "from the player" : "sub-request", request.isMainFrame ? 1 : 0, originOf(request.uri).c_str());
       if (fromThePlayer && request.uri.rfind("https://", 0) == 0 && links_.size() < 4) links_.push_back(request.uri);
       return false;
     };
     // `bind` needs the webview ready (choc's WebView2 is made asynchronously), and the page has to find the binding when it starts: the
     // page is loaded again once the bindings exist, so that the first document has them whatever the order of the two was.
     options.webviewIsReady = [this](choc::ui::WebView& v) {
+      uiLog("webview2 webviewIsReady: %llu ms after attach, apartment=%s, view_ %s, %s", static_cast<unsigned long long>(GetTickCount64() - attachedAt_), apartmentName(),
+            view_ ? "set" : "not yet set", windowText("child", hwnd_).c_str());
       v.bind("otomancerSend", [this](const choc::value::ValueView& args) -> choc::value::Value {
         if (args.size() == 1 && args[0].isString()) {
           const std::string_view line = args[0].getString();
+          if (!firstMessageLogged_) {  // that it came and its size; what the page says is never logged
+            firstMessageLogged_ = true;
+            uiLog("webview2 first message from the page: %zu bytes, %s", line.size(), !line.empty() && line.front() == '{' ? "accepted" : "dropped (not an object)");
+          }
           if (!line.empty() && line.front() == '{' && line.size() <= kMaxLine && queuedBytes_ <= kMaxLine) {  // only the page's messages
             fromPage_.emplace_back(line);
             queuedBytes_ += line.size();
@@ -303,10 +375,18 @@ class WebView2Window final : public WindowBackend {
     const std::filesystem::path folder = userDataFolder();
     {
       ScopedEnvironment dataFolder(L"WEBVIEW2_USER_DATA_FOLDER", folder.empty() ? std::wstring() : (folder / "WebView2").wstring());
+      std::error_code ignored;
+      uiLog("webview2 user data folder: %s (WEBVIEW2_USER_DATA_FOLDER %s for this call; the folder %s)", folder.empty() ? "(none: no APPDATA)" : narrow((folder / "WebView2").c_str()).c_str(),
+            dataFolder.set() ? "set by the Plugin" : "already set by the host or the player, theirs stands",
+            !folder.empty() && std::filesystem::exists(folder / "WebView2", ignored) ? "exists" : "does not exist yet");
+      SetLastError(0);
       view_ = std::make_unique<choc::ui::WebView>(options);
+      uiLog("webview2 creation: choc WebView made, last_error=%lu (choc reports no HRESULT of the environment or the controller)", static_cast<unsigned long>(GetLastError()));
     }
+    uiLog("webview2 loadedOK=%d apartment_after=%s", view_->loadedOK() ? 1 : 0, apartmentName());
     if (!view_->loadedOK()) return showMessage(WebView2Problem::DidNotStart);
     hwnd_ = static_cast<HWND>(view_->getViewHandle());
+    uiLog("webview2 %s", windowText("child before parenting", hwnd_).c_str());
     if (!hwnd_) return showMessage(WebView2Problem::DidNotStart);
     {
       const WNDPROC current = reinterpret_cast<WNDPROC>(GetWindowLongPtrW(hwnd_, GWLP_WNDPROC));
@@ -322,6 +402,7 @@ class WebView2Window final : public WindowBackend {
     SetParent(hwnd_, parent_);
     SetWindowPos(hwnd_, nullptr, 0, 0, static_cast<int>(size.width), static_cast<int>(size.height), SWP_NOZORDER | SWP_FRAMECHANGED | SWP_SHOWWINDOW);
     parentSize_ = clientSizeOfParent().value_or(size);
+    uiLog("webview2 attached (the page is made asynchronously: ready=%d): %s; %s", ready_ ? 1 : 0, windowText("child", hwnd_).c_str(), windowText("parent", parent_).c_str());
     return true;
   }
 
@@ -332,11 +413,13 @@ class WebView2Window final : public WindowBackend {
 
   void detach() override {
     // The view's window goes with it; its callbacks (which point here) go with the view.
+    if (hwnd_ || view_) uiLog("webview2 detach: ready=%d %s", ready_ ? 1 : 0, windowText("child", hwnd_).c_str());
     if (hwnd_ && view_) RemovePropW(hwnd_, kTypingProperty);
     view_.reset();
     if (messageWindow_ && IsWindow(messageWindow_)) DestroyWindow(messageWindow_);
     messageWindow_ = nullptr;
     lastScale_ = 0;
+    firstPumpLogged_ = notReadyLogged_ = firstMessageLogged_ = false;
     hwnd_ = nullptr;
     parent_ = nullptr;
     ready_ = false;
@@ -350,20 +433,32 @@ class WebView2Window final : public WindowBackend {
   }
 
   bool show() override {
-    if (!hwnd_) return false;
+    if (!hwnd_) {
+      uiLog("webview2 show: no window");
+      return false;
+    }
     ShowWindow(hwnd_, SW_SHOWNA);
+    uiLog("webview2 show: %s", windowText("child", hwnd_).c_str());
     return true;
   }
   bool hide() override {
-    if (!hwnd_) return false;
+    if (!hwnd_) {
+      uiLog("webview2 hide: no window");
+      return false;
+    }
     typing_ = false;
     giveFocusBack();
     ShowWindow(hwnd_, SW_HIDE);
+    uiLog("webview2 hide: %s", windowText("child", hwnd_).c_str());
     return true;
   }
   bool setSize(WindowSize size) override {
-    if (!hwnd_) return false;
+    if (!hwnd_) {
+      uiLog("webview2 set_size %ux%u: no window", size.width, size.height);
+      return false;
+    }
     size_ = size;
+    uiLog("webview2 set_size %ux%u", size.width, size.height);
     SetWindowPos(hwnd_, nullptr, 0, 0, static_cast<int>(size.width), static_cast<int>(size.height), SWP_NOZORDER | SWP_NOACTIVATE);
     // The host's window is what the host says it is now: its next change is a change, this one is not.
     parentSize_ = clientSizeOfParent().value_or(parentSize_);
@@ -392,12 +487,25 @@ class WebView2Window final : public WindowBackend {
 
   WindowStatus pump(WindowEvents& events) override {
     if (!hwnd_) return WindowStatus::Unreachable;
+    if (!firstPumpLogged_) {
+      firstPumpLogged_ = true;
+      uiLog("webview2 first pump: %llu ms after attach, ready=%d, %s; %s", static_cast<unsigned long long>(GetTickCount64() - attachedAt_), ready_ ? 1 : 0,
+            windowText("child", hwnd_).c_str(), windowText("parent", parent_).c_str());
+    }
+    if (!notReadyLogged_ && view_ && !ready_ && GetTickCount64() - attachedAt_ > 3000) {
+      notReadyLogged_ = true;
+      uiLog("webview2 the page is not ready 3 s after attach (the message loop of this thread must deliver WebView2's callbacks): apartment=%s %s", apartmentName(),
+            windowText("child", hwnd_).c_str());
+    }
     std::vector<std::string> lines;
     lines.swap(fromPage_);  // first: what the page wrote before it went is still its last word
     queuedBytes_ = 0;
     for (const std::string& line : lines) events.fromPage(line);
     if (!hwnd_) return WindowStatus::Unreachable;  // the instance closed the window while it was told
-    if (!IsWindow(hwnd_) || !IsWindow(parent_)) return WindowStatus::Gone;  // the host destroyed its window under us
+    if (!IsWindow(hwnd_) || !IsWindow(parent_)) {
+      uiLog("webview2 gone: child valid=%d parent valid=%d", IsWindow(hwnd_) ? 1 : 0, IsWindow(parent_) ? 1 : 0);
+      return WindowStatus::Gone;
+    }  // the host destroyed its window under us
     if (const double now = scaleOfWindow(parent_); now > 0 && now != lastScale_) {  // the first tick says it too: the system's scale was only a guess
       lastScale_ = now;
       events.scaled(now);
@@ -427,6 +535,8 @@ class WebView2Window final : public WindowBackend {
  private:
   // Replaces the page, if there is one, with the message: the window is still the host's child, of the size it had, and says what to do.
   bool showMessage(WebView2Problem problem) {
+    uiLog("webview2 failure message shown: %s (ready=%d, %llu ms after attach)", problem == WebView2Problem::NotInstalled ? "the runtime is not installed" : "the runtime did not start",
+          ready_ ? 1 : 0, static_cast<unsigned long long>(GetTickCount64() - attachedAt_));
     const bool hadFocus = view_ && focusIsInView();  // destroying the window the focus is in leaves it nowhere
     if (hwnd_ && view_) RemovePropW(hwnd_, kTypingProperty);
     view_.reset();
@@ -440,6 +550,7 @@ class WebView2Window final : public WindowBackend {
     const std::string text = webview2Message(problem, problem == WebView2Problem::DidNotStart ? webview2RuntimeVersion() : std::string());
     const double now = scaleOfWindow(parent_);
     messageWindow_ = createMessageWindow(parent_, size_, text, webview2DownloadUrl(), now > 0 ? now : scaleOfSystem());
+    uiLog("webview2 message window: %s", messageWindow_ ? windowText("message", messageWindow_).c_str() : "could not be made");
     if (!messageWindow_) {
       hwnd_ = nullptr;
       parent_ = nullptr;
@@ -499,6 +610,7 @@ class WebView2Window final : public WindowBackend {
   WindowSize size_{0, 0};        // the webview's size
   WindowSize parentSize_{0, 0};  // the host's window as last seen
   bool ready_ = false;
+  bool firstPumpLogged_ = false, notReadyLogged_ = false, firstMessageLogged_ = false;  // the log says each once per window
   bool typing_ = false;
   bool unreachable_ = false;
   std::vector<std::string> fromPage_;  // what the page wrote since the last pump
