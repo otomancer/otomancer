@@ -155,6 +155,15 @@ NSWindow* makeWindow(NSRect frame) {
   return w;
 }
 
+// The clipboard is the test's own only while nothing else has written to it: cleared at the end if its change count is still the one this test left.
+int gClipboardCount = -1;
+void clipboardWritten() { gClipboardCount = static_cast<int>([[NSPasteboard generalPasteboard] changeCount]); }
+void clearClipboardIfOurs() {
+  NSPasteboard* pb = [NSPasteboard generalPasteboard];
+  if (gClipboardCount >= 0 && static_cast<int>([pb changeCount]) == gClipboardCount) [pb clearContents];
+  gClipboardCount = -1;
+}
+
 bool processExists(int pid) { return pid > 0 && (kill(pid, 0) == 0 || errno == EPERM); }
 
 int indexOf(const choc::value::Value& v, int window) {
@@ -182,61 +191,82 @@ std::string segmentsOf(const std::string& b) {
   return out;
 }
 
-// What a JPEG carries besides the image, read from its segments: the tags of its Exif block (IFD0 and the Exif IFD it points to) and the resource
-// ids of its Photoshop block. A re-encoding from pixels carries nothing of the photo, but WebKit's encoder on macOS (ImageIO) writes blocks of its
-// own, of structure only: the test lists them, and allows only the tags that say nothing about the photo.
+// What a JPEG carries besides the image, read from its segments, strictly: a re-encoding from pixels carries nothing of the photo, but WebKit's
+// encoder on macOS (ImageIO) writes blocks of its own, of structure only. Every segment marker must be one of an allow-list (JFIF, Exif, a
+// Photoshop block, and the frame's own tables); a comment, an XMP packet, an ICC profile or any other APPn is not allowed; each allowed block is
+// parsed to its end, and a parse that stops early or runs out of bounds is a failure, not a pass.
 struct Carried {
   std::vector<int> exifTags, resources;
-  size_t iptcBytes = 0;  // the size of the IPTC resource (0x0404), which would hold a caption, a place or a name
+  size_t iptcBytes = 0;     // the size of the IPTC resource (0x0404), which would hold a caption, a place or a name
+  std::string problem;      // the first thing that was not allowed or did not parse; empty if all was
 };
 Carried carriedBy(const std::string& b) {
   Carried c;
+  auto fail = [&](const std::string& why) { if (c.problem.empty()) c.problem = why; };
   auto u8 = [&](size_t i) -> uint32_t { return i < b.size() ? static_cast<uint8_t>(b[i]) : 0; };
+  if (b.size() < 4 || u8(0) != 0xFF || u8(1) != 0xD8) { fail("not a JPEG"); return c; }
   size_t at = 2;
+  bool reachedData = false;
   while (at + 4 <= b.size() && u8(at) == 0xFF) {
     const uint32_t marker = u8(at + 1);
-    if (marker == 0xDA) break;
+    if (marker == 0xDA) { reachedData = true; break; }
     const size_t len = u8(at + 2) << 8 | u8(at + 3), body = at + 4, end = at + 2 + len;
-    if (marker == 0xE1 && b.compare(body, 6, std::string("Exif\0\0", 6)) == 0) {
-      const size_t t = body + 6;
-      const bool big = u8(t) == 'M';
-      auto r16 = [&](size_t o) { return big ? u8(t + o) << 8 | u8(t + o + 1) : u8(t + o + 1) << 8 | u8(t + o); };
-      auto r32 = [&](size_t o) { return big ? r16(o) << 16 | r16(o + 2) : r16(o + 2) << 16 | r16(o); };
-      std::function<void(size_t, int)> ifd = [&](size_t off, int depth) {
-        if (depth > 2 || t + off + 2 > end) return;
-        const size_t n = r16(off);
-        for (size_t i = 0; i < n && t + off + 2 + 12 * (i + 1) <= end; ++i) {
-          const int tag = static_cast<int>(r16(off + 2 + 12 * i));
-          c.exifTags.push_back(tag);
-          if (tag == 0x8769 || tag == 0x8825) ifd(r32(off + 2 + 12 * i + 8), depth + 1);
-        }
-      };
-      ifd(r32(4), 0);
-    }
-    if (marker == 0xED && b.compare(body, 14, std::string("Photoshop 3.0\0", 14)) == 0) {
-      size_t p = body + 14;
-      while (p + 12 <= end && b.compare(p, 4, "8BIM") == 0) {
-        const int id = static_cast<int>(u8(p + 4) << 8 | u8(p + 5));
-        c.resources.push_back(id);
-        size_t skip = 1 + u8(p + 6);
-        if (skip % 2) ++skip;
-        const size_t size = u8(p + 6 + skip) << 24 | u8(p + 7 + skip) << 16 | u8(p + 8 + skip) << 8 | u8(p + 9 + skip);
-        if (id == 0x0404) c.iptcBytes += size;
-        p += 6 + skip + 4 + size + (size & 1);
+    char name[16];
+    std::snprintf(name, sizeof name, "marker 0x%02X", marker);
+    if (len < 2 || end > b.size()) { fail(std::string(name) + " runs past the end of the file"); break; }
+    if (marker == 0xE0) {
+      if (b.compare(body, 5, std::string("JFIF\0", 5)) != 0) fail("an APP0 that is not JFIF");
+    } else if (marker == 0xE1) {
+      if (b.compare(body, 6, std::string("Exif\0\0", 6)) != 0) { fail("an APP1 that is not Exif (XMP?)"); }
+      else {
+        const size_t t = body + 6;
+        const bool big = u8(t) == 'M';
+        auto r16 = [&](size_t o) { return big ? u8(t + o) << 8 | u8(t + o + 1) : u8(t + o + 1) << 8 | u8(t + o); };
+        auto r32 = [&](size_t o) { return big ? r16(o) << 16 | r16(o + 2) : r16(o + 2) << 16 | r16(o); };
+        std::function<void(size_t, int)> ifd = [&](size_t off, int depth) {
+          if (depth > 2 || t + off + 2 > end) { fail("an Exif IFD out of bounds"); return; }
+          const size_t n = r16(off);
+          if (t + off + 2 + 12 * n > end) { fail("an Exif IFD longer than its block"); return; }
+          for (size_t i = 0; i < n; ++i) {
+            const int tag = static_cast<int>(r16(off + 2 + 12 * i));
+            c.exifTags.push_back(tag);
+            if (tag == 0x8769) ifd(r32(off + 2 + 12 * i + 8), depth + 1);
+          }
+        };
+        ifd(r32(4), 0);
       }
+    } else if (marker == 0xED) {
+      if (b.compare(body, 14, std::string("Photoshop 3.0\0", 14)) != 0) { fail("an APP13 that is not Photoshop's"); }
+      else {
+        size_t p = body + 14;
+        while (p + 12 <= end && b.compare(p, 4, "8BIM") == 0) {
+          const int id = static_cast<int>(u8(p + 4) << 8 | u8(p + 5));
+          c.resources.push_back(id);
+          size_t skip = 1 + u8(p + 6);
+          if (skip % 2) ++skip;
+          const size_t size = u8(p + 6 + skip) << 24 | u8(p + 7 + skip) << 16 | u8(p + 8 + skip) << 8 | u8(p + 9 + skip);
+          if (id == 0x0404) c.iptcBytes += size;
+          p += 6 + skip + 4 + size + (size & 1);
+        }
+        if (p != end) fail("the Photoshop block was not read to its end");
+      }
+    } else if (marker != 0xC0 && marker != 0xC4 && marker != 0xDB && marker != 0xDD) {
+      fail(std::string(name) + " is not one the encoder is allowed to write (a comment, XMP, ICC or an unknown APPn)");
     }
-    at += 2 + len;
+    at = end;
   }
+  if (!reachedData) fail("the segments did not end in the image data");
   return c;
 }
 
-// Whether those are only what says nothing about the photo: no GPS block (tag 0x8825) and none of the tags that name a camera, a time or a place.
+// Whether those are only what says nothing about the photo: everything parsed, the Exif block holds just its pointer, the colour space and the pixel
+// size, and the Photoshop block just an empty IPTC record and its digest.
 bool onlyStructure(const Carried& c) {
+  if (!c.problem.empty()) return false;
   for (int tag : c.exifTags)
-    if (tag != 0x8769 && tag != 0xA001 && tag != 0xA002 && tag != 0xA003 && tag != 0x0112 && tag != 0x011A && tag != 0x011B && tag != 0x0128) return false;
-  // The resolution, and the IPTC record (0x0404) with its digest (0x0425): the encoder writes them empty, and an IPTC record with anything in it is not.
+    if (tag != 0x8769 && tag != 0xA001 && tag != 0xA002 && tag != 0xA003) return false;
   for (int id : c.resources)
-    if (id != 0x03ED && id != 0x0404 && id != 0x0425) return false;
+    if (id != 0x0404 && id != 0x0425) return false;
   return c.iptcBytes == 0;
 }
 std::string listOf(const std::vector<int>& v) {
@@ -265,7 +295,11 @@ int main() {
   const char* requireVar = std::getenv("OTOMANCER_REQUIRE_MACOS_WINDOW");
   const bool required = requireVar && *requireVar;
   const char* imageVar = std::getenv("OTOMANCER_IMAGE_TEST");
-  const bool clipboardAllowed = required || (imageVar && *imageVar);
+  // The test opens windows, takes the activation from whatever program has it and changes the clipboard: only in CI, or when asked for.
+  if (!required && !(imageVar && *imageVar)) {
+    std::fprintf(stderr, "macos_image_test: skipped: it opens windows, takes the focus and uses the clipboard; set OTOMANCER_IMAGE_TEST=1 to run it\n");
+    return 77;
+  }
   if (!std::getenv("OTOMANCER_UI_HELPER")) {
     std::fprintf(stderr, "macos_image_test: OTOMANCER_UI_HELPER is not set\n");
     return 2;
@@ -292,6 +326,7 @@ int main() {
     setenv("OTOMANCER_HELPER_HANG_SECONDS", "3", 1);  // a helper silent for 3 s is ended: a dialog open for longer must not be taken for one
     gState = root / "state.json";
     std::atexit(writeEvidence);
+    std::atexit(clearClipboardIfOurs);
     setenv("OTOMANCER_GUI_TEST", gState.c_str(), 1);
     const fs::path folder = root / "home" / "Library" / "Application Support" / "Otomancer";
     fs::create_directories(folder);
@@ -346,7 +381,7 @@ int main() {
     auto bail = [&] {
       note("stopping at the first failure; the checks that follow depend on it");
       gui->destroy(h.plugin());
-      if (clipboardAllowed) [[NSPasteboard generalPasteboard] clearContents];
+      clearClipboardIfOurs();
       fs::remove_all(root, ignored);
       return g_failures ? 1 : 0;
     };
@@ -463,6 +498,83 @@ int main() {
     CHECK(rect(*readState(), "image-thumbnail"));
     if (!rect(*readState(), "image-thumbnail")) return bail();
 
+    // 2b. The host is not the active application (Bitwig keeps its plug-ins in a process that is not): the program that is, here Finder, has the
+    // activation when the dialog opens, and has it again when the dialog closes; and a user who goes to another program meanwhile is not pulled back.
+    note("[2b] the activation when the host is not the active application");
+    {
+      NSRunningApplication* finder = [[NSRunningApplication runningApplicationsWithBundleIdentifier:@"com.apple.finder"] firstObject];
+      auto frontPid = [] { return static_cast<int>([[[NSWorkspace sharedWorkspace] frontmostApplication] processIdentifier]); };
+      auto makeFront = [&](NSRunningApplication* app) {
+        if (@available(macOS 14.0, *)) [NSApp yieldActivationToApplication:app];
+        [app activateWithOptions:0];
+        return pump(h, 8, [&] { return frontPid() == static_cast<int>([app processIdentifier]); });
+      };
+      const bool finderFront = finder && makeFront(finder);
+      note(std::string("Finder is the frontmost application: ") + (finderFront ? "yes" : "NO (the session did not let it be)"));
+      CHECK(finderFront);
+      if (finderFront) {
+        const int finderPid = static_cast<int>([finder processIdentifier]);
+        CHECK(clickOn("image-attach"));
+        CHECK(until(h, 20, [](const choc::value::Value& v) { return dialogOpen(v); }));
+        const auto open = readState();
+        note("the dialog opened with Finder in front: " + (open ? choc::json::toString((*open)["dialog"]) : std::string("?")) + ", helper active: " +
+             (open && (*open)["appActive"].getWithDefault<bool>(false) ? "yes" : "no"));
+        CHECK(open && (*open)["dialog"]["previousPid"].getWithDefault<int64_t>(0) == finderPid);
+        CHECK(open && (*open)["dialog"]["visible"].getWithDefault<bool>(false));
+        pump(h, 3, [] { return false; });
+        const auto during = readState();
+        const bool helperHadIt = during && (*during)["appActive"].getWithDefault<bool>(false);
+        note(std::string("during the dialog the helper is the active application: ") + (helperHadIt ? "yes" : "no (the host is not active and cannot yield it)"));
+        command("dialog-cancel");
+        CHECK(until(h, 15, [](const choc::value::Value& v) { return !dialogOpen(v); }));
+        pump(h, 3, [] { return false; });
+        note("after the dialog the frontmost application is " + std::string(frontPid() == finderPid ? "Finder again" : "NOT Finder") + (helperHadIt ? " (the helper had it and gave it back)" : ""));
+        CHECK(frontPid() == finderPid);
+        // The user goes to the test's own program (another program than the one the dialog came from) while the dialog is open: it stays there.
+        CHECK(clickOn("image-attach"));
+        CHECK(until(h, 20, [](const choc::value::Value& v) { return dialogOpen(v); }));
+        const bool moved = makeFront([NSRunningApplication currentApplication]);
+        command("dialog-cancel");
+        CHECK(until(h, 15, [](const choc::value::Value& v) { return !dialogOpen(v); }));
+        pump(h, 3, [] { return false; });
+        note(std::string("the user went to another program while the dialog was open (") + (moved ? "done" : "NOT done") + "): after it closed the frontmost application is " +
+             (frontPid() == static_cast<int>(getpid()) ? "that program (not pulled back)" : "NOT that program"));
+        CHECK(moved && frontPid() == static_cast<int>(getpid()));
+      }
+    }
+
+    // 2c. The window is hidden (the host closes the editor, another Space, a modal of the host) with the dialog open: the dialog is cancelled and
+    // does not float alone; shown again, the window gets a dialog again.
+    note("[2c] hiding the window with the dialog open");
+    {
+      CHECK(clickOn("image-attach"));
+      CHECK(until(h, 20, [](const choc::value::Value& v) { return dialogOpen(v); }));
+      CHECK(gui->hide(h.plugin()));
+      CHECK(until(h, 15, [](const choc::value::Value& v) { return !dialogOpen(v) && !v["panelVisible"].getWithDefault<bool>(true); }));
+      const auto after = readState();
+      note("after hide: the dialog is gone (" + (after ? (*after)["lastDialog"].getWithDefault<std::string>("") : std::string("?")) + ") and the panel is hidden");
+      CHECK(after && (*after)["lastDialog"].getWithDefault<std::string>("") == "cancelled");
+      CHECK(gui->show(h.plugin()));
+      CHECK(until(h, 15, [](const choc::value::Value& v) { return v["panelVisible"].getWithDefault<bool>(false) && rect(v, "image-attach"); }));
+    }
+
+    // 2d. A dialog that left the screen and never answered (the system lost it): the next click is not refused for ever.
+    note("[2d] a dialog the system lost");
+    {
+      CHECK(clickOn("image-attach"));
+      CHECK(until(h, 20, [](const choc::value::Value& v) { return dialogOpen(v); }));
+      const int opened = static_cast<int>((*readState())["dialogsOpened"].getWithDefault<int64_t>(0));
+      command("dialog-orphan");
+      pump(h, 3.5, [] { return false; });
+      CHECK(clickOn("image-attach"));
+      const bool again = until(h, 20, [&](const choc::value::Value& v) { return dialogOpen(v) && v["dialogsOpened"].getWithDefault<int64_t>(0) > opened; });
+      note(std::string("after the first dialog left the screen unanswered, the attach button opens a new one: ") + (again ? "yes" : "NO"));
+      CHECK(again);
+      command("dialog-cancel");
+      CHECK(until(h, 15, [](const choc::value::Value& v) { return !dialogOpen(v); }));
+    }
+    CHECK(until(h, 10, [](const choc::value::Value& v) { return rect(v, "image-thumbnail"); }));  // the image attached in 2 is still there
+
     // 3. An image alone gives a Variation; what was sent is the prepared copy, with no metadata; the record has the thumbnail.
     note("[3] an image alone");
     setPrompt("");
@@ -483,7 +595,7 @@ int main() {
         CHECK(posts[1].body.find("imageReading") != std::string::npos);
         {
           const Carried c = carriedBy(sentJpeg);
-          note("what it carries: Exif tags " + listOf(c.exifTags) + ", Photoshop resources " + listOf(c.resources));
+          note("what it carries: Exif tags " + listOf(c.exifTags) + ", Photoshop resources " + listOf(c.resources) + (c.problem.empty() ? "" : "; PROBLEM: " + c.problem));
           CHECK(sentJpeg.find("GPS") == std::string::npos && onlyStructure(c));
         }
       }
@@ -536,7 +648,8 @@ int main() {
       }
     };
     std::vector<std::pair<std::string, fs::path>> heics;
-    if (realHeic) heics.push_back({"a HEIC made by the system", heic});
+    if (realHeic) heics.push_back({"a HEIC made by the system (sips), read back by the system", heic});
+    else note("no real HEIC could be made on this machine: only the hand-written file is tried");
     fs::copy_file(mine / "tiny.heic", root / "home" / "tiny.heic");
     heics.push_back({"tests/fixtures/tiny.heic (hand-written boxes, never checked by a decoder)", root / "home" / "tiny.heic"});
     for (const auto& [what, file] : heics) {
@@ -552,16 +665,15 @@ int main() {
       }
       note(what + ": " + (attached ? "attached (the webview read it)" : message ? "message: \"" + text + "\"" : "neither a thumbnail nor a message"));
       CHECK(attached || (message && text == "This browser cannot read that file as an image."));
-      // a real HEIC from the system is what a phone's photo is: the webview is expected to read it, and the evidence says if it did not
-      if (realHeic && file == heic && !attached) note("note: a HEIC the system wrote was not read by this webview");
+      // A HEIC the system wrote and read back is a real one: the webview, which uses the system's decoder, must read it. The hand-written one is
+      // only said to attach or give the message.
+      if (file == heic) CHECK(attached);
     }
     removeImage();
 
-    // 5. Paste. First text, then an image; the clipboard is the test's own for the time (CI, or OTOMANCER_IMAGE_TEST=1).
+    // 5. Paste. First text, then an image; the clipboard is the test's own for the time.
     note("[5] paste");
-    if (!clipboardAllowed) {
-      note("not run: the clipboard is changed only in CI or with OTOMANCER_IMAGE_TEST=1");
-    } else {
+    {
       openSheet();
       setPrompt("");
       // What the page's paste event is given, for the evidence.
@@ -572,6 +684,7 @@ int main() {
       NSPasteboard* pb = [NSPasteboard generalPasteboard];
       [pb clearContents];
       [pb setString:@"pasted words" forType:NSPasteboardTypeString];
+      clipboardWritten();
       command("key c 9 v");
       bool text = false;
       for (int i = 0; i < 20 && !text; ++i) {
@@ -581,12 +694,46 @@ int main() {
       }
       note(std::string("Cmd+V with text on the clipboard puts it in the Prompt: ") + (text ? "yes" : "NO"));
       CHECK(text);
+      // The other editing keys of the Edit menu, on that text: Cmd+A selects all, Cmd+C copies (the clipboard is first given other text, so that a
+      // copy is seen), Cmd+X cuts, Cmd+Z undoes the cut.
+      auto promptValue = [&]() {
+        const auto r = ask(h, "return { value: document.querySelector('[data-testid=\"prompt-composer\"]').value };");
+        return r ? std::string((*r)["value"].getWithDefault<std::string>("")) : std::string("?");
+      };
+      auto clipboardText = [&]() { NSString* t = [pb stringForType:NSPasteboardTypeString]; return t ? std::string([t UTF8String]) : std::string(); };
+      auto waitFor = [&](const std::function<bool()>& ok) {
+        for (int i = 0; i < 20 && !ok(); ++i) pump(h, 0.5, [&] { return ok(); });
+        return ok();
+      };
+      command("key c 0 a");
+      pump(h, 1, [] { return false; });
+      [pb clearContents];
+      [pb setString:@"something else" forType:NSPasteboardTypeString];
+      clipboardWritten();
+      command("key c 8 c");
+      const bool copied = waitFor([&] { return clipboardText() == "pasted words"; });
+      clipboardWritten();
+      note(std::string("Cmd+A then Cmd+C copies the Prompt's text to the clipboard: ") + (copied ? "yes" : "NO"));
+      CHECK(copied);
+      [pb clearContents];
+      [pb setString:@"something else" forType:NSPasteboardTypeString];
+      clipboardWritten();
+      command("key c 7 x");
+      const bool cut = waitFor([&] { return promptValue().empty() && clipboardText() == "pasted words"; });
+      clipboardWritten();
+      note(std::string("Cmd+X cuts it (the Prompt empty, the text on the clipboard): ") + (cut ? "yes" : "NO"));
+      CHECK(cut);
+      command("key c 6 z");
+      const bool undone = waitFor([&] { return promptValue() == "pasted words"; });
+      note(std::string("Cmd+Z puts it back: ") + (undone ? "yes" : "NO"));
+      CHECK(undone);
       setPrompt("");
       // The image: a PNG on the clipboard, as a screenshot leaves it.
       NSData* png = [NSData dataWithContentsOfFile:[NSString stringWithUTF8String:redOverBlue.c_str()]];
       CHECK(png != nil);
       [pb clearContents];
       [pb setData:png forType:NSPasteboardTypePNG];
+      clipboardWritten();
       CHECK(clickOn("prompt-composer"));
       command("key c 9 v");
       const bool attached = until(h, 30, [](const choc::value::Value& v) { return rect(v, "image-thumbnail"); });
@@ -601,6 +748,7 @@ int main() {
         removeImage();
       }
       [pb clearContents];
+      clipboardWritten();
     }
 
     // 6. Drops are cancelled. A real drag from Finder cannot be made here, so this claims only what it does: a dragover of the page, with files, is cancelled
@@ -631,7 +779,7 @@ int main() {
     }
     gui->destroy(h.plugin());
     CHECK(pump(h, 10, [&] { return !processExists(pid); }));
-    if (clipboardAllowed) [[NSPasteboard generalPasteboard] clearContents];
+    clearClipboardIfOurs();
     fs::remove_all(root, ignored);
     failuresAtExit = g_failures;
   }

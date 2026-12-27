@@ -129,7 +129,10 @@ void report(const char* when) {
 // ---- The file picker -------------------------------------------------------------------------------------------------------------------------
 
 NSOpenPanel* gOpenPanel = nil;       // the dialog that is open, if one is
-bool gHostWasActive = false;         // the Plugin host was the active application when it opened
+void (^gOpenDone)(NSArray<NSURL*>*) = nil;  // the page's completion handler for it, until it is called (once)
+std::chrono::steady_clock::time_point gOpenedAt;
+pid_t gPreviousPid = 0;              // the application that was frontmost when it opened (the Plugin host, or another: Bitwig keeps plug-ins in a process that is not)
+bool gHostWasActive = false;         // ... and it was the Plugin host
 int gDialogsOpened = 0;
 std::string gLastDialog = "none";    // what became of the last one, for the log and the test hook
 #ifdef OTOMANCER_GUI_TEST_HOOK
@@ -141,25 +144,59 @@ void activateHelper() {
   else [NSApp activateIgnoringOtherApps:YES];
 }
 
-// The activation goes back to the host when the dialog was opened from a host that was the active application: the DAW keeps the keyboard.
+pid_t frontmostPid() {
+  if ([NSApp isActive]) return getpid();
+  NSRunningApplication* front = [[NSWorkspace sharedWorkspace] frontmostApplication];
+  return front ? [front processIdentifier] : 0;
+}
+
+// The activation goes back to the application that had it when the dialog opened (the Plugin host, if that cannot be found), but only if this
+// program still has it: a user who switched to another program meanwhile is not pulled back.
 void giveActivationBack() {
-  NSRunningApplication* host = gHostPid > 0 ? [NSRunningApplication runningApplicationWithProcessIdentifier:gHostPid] : nil;
-  if (!gHostWasActive || !host) return;
+  const pid_t target = otomancer::panel::activationHandback(frontmostPid(), getpid(), gPreviousPid, gHostPid);
+  if (target <= 0) {
+    uiLog("helper", "the dialog is closed and the activation stays where the user put it");
+    return;
+  }
+  NSRunningApplication* app = [NSRunningApplication runningApplicationWithProcessIdentifier:target];
+  if (!app && gHostPid > 0) app = [NSRunningApplication runningApplicationWithProcessIdentifier:gHostPid];  // the one it came from is gone
+  if (!app) return;
+  uiLog("helper", "the activation goes back to pid " + std::to_string([app processIdentifier]));
   if (@available(macOS 14.0, *)) {
-    [NSApp yieldActivationToApplication:host];
-    [host activateWithOptions:0];
+    [NSApp yieldActivationToApplication:app];
+    [app activateWithOptions:0];
   } else {
-    [host activateWithOptions:NSApplicationActivateIgnoringOtherApps];
+    [app activateWithOptions:NSApplicationActivateIgnoringOtherApps];
   }
 }
 
+// The dialog is over, however: the page is answered once, the Plugin told, the activation given back. An answer from a panel that was given up on
+// (`panel` is not the open one) is ignored.
+void finishDialog(NSOpenPanel* panel, NSArray<NSURL*>* urls, const std::string& how) {
+  if (panel != gOpenPanel) return;
+  gOpenPanel = nil;
+  auto done = gOpenDone;
+  gOpenDone = nil;
+  gLastDialog = how;
+  uiLog("helper", "the file dialog is closed: " + how);
+  if (done) done(urls.count ? urls : nil);
+  writeLine("dialog 0\n");
+  giveActivationBack();
+}
+
 // An open panel for the page's `<input type="file">` (the only one the app has: an image). Called on the main thread, and `done` is called once:
-// with the chosen files, or nil. A second request while one is open is refused at once.
+// with the chosen files, or nil. A second request while one is open is refused at once; a panel that is not on the screen and never answered
+// (the system lost it) is given up on, and the page answered with nil, so that the attach button is never dead for the session.
 void chooseFile(void (^done)(NSArray<NSURL*>*)) {
   if (gOpenPanel) {
-    uiLog("helper", "a file dialog is already open: the second request is refused");
-    done(nil);
-    return;
+    if (![gOpenPanel isVisible] && std::chrono::steady_clock::now() - gOpenedAt > std::chrono::seconds(2)) {
+      uiLog("helper", "the file dialog that was open is not on the screen and never answered: it is given up on");
+      finishDialog(gOpenPanel, nil, "gone without an answer (not on the screen)");
+    } else {
+      uiLog("helper", "a file dialog is already open: the second request is refused");
+      done(nil);
+      return;
+    }
   }
   NSOpenPanel* panel = [NSOpenPanel openPanel];
   [panel setAllowsMultipleSelection:NO];
@@ -169,11 +206,14 @@ void chooseFile(void (^done)(NSArray<NSURL*>*)) {
   [panel setHidesOnDeactivate:NO];
   // Above the host's window, whatever level it has, as a dialog is.
   [panel setLevel:std::max(static_cast<NSInteger>([gPanel level]), static_cast<NSInteger>(NSModalPanelWindowLevel))];
-  NSRunningApplication* host = gHostPid > 0 ? [NSRunningApplication runningApplicationWithProcessIdentifier:gHostPid] : nil;
-  gHostWasActive = host && [host isActive];
+  const pid_t front = frontmostPid();
+  gPreviousPid = front == getpid() ? 0 : front;
+  gHostWasActive = gPreviousPid > 0 && gPreviousPid == gHostPid;
   gOpenPanel = panel;
+  gOpenDone = done;
+  gOpenedAt = std::chrono::steady_clock::now();
   ++gDialogsOpened;
-  uiLog("helper", "a file dialog is opened (the host is " + std::string(gHostWasActive ? "" : "not ") + "the active application)");
+  uiLog("helper", "a file dialog is opened (frontmost application: pid " + std::to_string(gPreviousPid) + (gHostWasActive ? ", the host" : ", not the host") + ")");
   writeLine("dialog 1\n");  // the Plugin host yields the activation to this program (macOS 14 and later ask for it)
   activateHelper();
   [panel beginWithCompletionHandler:^(NSModalResponse response) {
@@ -186,20 +226,16 @@ void chooseFile(void (^done)(NSArray<NSURL*>*)) {
       how = "a file was given to the page by the test, not chosen in the dialog";
     }
 #endif
-    gOpenPanel = nil;
-    gLastDialog = how;
-    uiLog("helper", "the file dialog is closed: " + how);
-    done(urls.count ? urls : nil);
-    writeLine("dialog 0\n");
-    giveActivationBack();
+    finishDialog(panel, urls, how);
   }];
-  // Activation can be refused the first time (macOS 14 and later give it only to a program the active one yielded to): asked again a few times.
+  // Activation can be refused the first time (macOS 14 and later give it only to a program the active one yielded to): asked again a few times,
+  // as long as the user has not gone to some other program.
   for (int i = 1; i <= 8; ++i)
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, i * 250 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
-      if (gOpenPanel == panel && ![NSApp isActive]) {
-        activateHelper();
-        [panel makeKeyAndOrderFront:nil];
-      }
+      if (gOpenPanel != panel || [NSApp isActive]) return;
+      if (!otomancer::panel::shouldRetryActivation(frontmostPid(), getpid(), gPreviousPid)) return;
+      activateHelper();
+      [panel makeKeyAndOrderFront:nil];
     });
 }
 
@@ -275,6 +311,11 @@ void apply(const std::string& line) {
     gWanted = false;
     // Hidden, the panel has no business with the keys: it stops being one that may take them, and if it has them they go back.
     gKeysWanted = false;
+    // The window is hidden (closed, another Space, a modal of the host): a dialog for it does not stay on the screen alone.
+    if (gOpenPanel) {
+      uiLog("helper", "hidden with a file dialog open: the dialog is cancelled");
+      [gOpenPanel cancel:nil];
+    }
     const bool hadKeys = [gPanel isKeyWindow];
     [gPanel orderOut:nil];
     if (hadKeys) writeLine("release-keys\n");
@@ -382,6 +423,7 @@ void runTestScript() {
 //   key FLAGS KEYCODE CHARS         a key down and up (FLAGS: letters c = command, s = shift, - = none) to the panel
 //   dialog-give PATH                the dialog is cancelled and the page is given PATH as the chosen file (not through the dialog: the test says so)
 //   dialog-cancel                   the dialog's Cancel
+//   dialog-orphan                   the dialog is taken off the screen (a panel the system lost)
 NSTimeInterval eventTime() { return [[NSProcessInfo processInfo] systemUptime]; }
 
 int targetWindow() { return gOpenPanel ? static_cast<int>([gOpenPanel windowNumber]) : static_cast<int>([gPanel windowNumber]); }
@@ -430,6 +472,8 @@ void runCommand(const std::string& line) {
   } else if (verb == "dialog-give" && gOpenPanel) {
     gGiveURL = [NSURL fileURLWithPath:[NSString stringWithUTF8String:rest.c_str()]];
     [gOpenPanel cancel:nil];
+  } else if (verb == "dialog-orphan" && gOpenPanel) {
+    [gOpenPanel orderOut:nil];  // the panel leaves the screen; whether the system still answers for it is not known: the helper must cope either way
   } else if (verb == "dialog-cancel" && gOpenPanel) {
     [gOpenPanel cancel:nil];
   }
@@ -461,7 +505,7 @@ std::string dialogState() {
   const NSRect f = [gOpenPanel frame];
   return std::string("{\"window\":") + std::to_string([gOpenPanel windowNumber]) + ",\"visible\":" + ([gOpenPanel isVisible] ? "true" : "false") +
          ",\"key\":" + ([gOpenPanel isKeyWindow] ? "true" : "false") + ",\"level\":" + std::to_string(static_cast<int>([gOpenPanel level])) +
-         ",\"hostWasActive\":" + (gHostWasActive ? "true" : "false") + ",\"frame\":[" + std::to_string(static_cast<int>(f.origin.x)) + "," +
+         ",\"hostWasActive\":" + (gHostWasActive ? "true" : "false") + ",\"previousPid\":" + std::to_string(gPreviousPid) + ",\"frame\":[" + std::to_string(static_cast<int>(f.origin.x)) + "," +
          std::to_string(static_cast<int>(f.origin.y)) + "," + std::to_string(static_cast<int>(f.size.width)) + "," + std::to_string(static_cast<int>(f.size.height)) + "]}";
 }
 

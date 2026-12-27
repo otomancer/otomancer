@@ -71,4 +71,12 @@ bool panelNeedsReorder(const std::vector<int>& frontToBack, int hostWindow, int 
   return panel == frontToBack.end() || panel > host;
 }
 
+bool shouldRetryActivation(int front, int helper, int previous) { return previous > 0 && front != helper && front == previous; }
+
+int activationHandback(int front, int helper, int previous, int host) {
+  if (front != helper) return 0;
+  if (previous > 0 && previous != helper) return previous;
+  return host > 0 ? host : 0;
+}
+
 }  // namespace otomancer::panel

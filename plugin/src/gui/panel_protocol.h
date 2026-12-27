@@ -42,4 +42,12 @@ const char* hiddenBecause(const HostWindowState& state);
 // not covered. False when the host's window is not on the screen: there is nothing to be above.
 bool panelNeedsReorder(const std::vector<int>& frontToBack, int hostWindow, int panelWindow);
 
+// The helper's file dialog and the activation (docs/plugin-window.md, Images on macOS). `front` is the pid of the frontmost application, the
+// helper counted as such when it is the active one; `previous` the one that was frontmost when the dialog opened (0: unknown).
+// Whether the helper should go on asking for the activation: only while the user is still where the dialog was opened from.
+bool shouldRetryActivation(int front, int helper, int previous);
+// Who gets the activation when the dialog closes: nobody (0) if the helper no longer has it (the user went elsewhere, and is not pulled back);
+// otherwise the application it was taken from, or the Plugin host when that is not known.
+int activationHandback(int front, int helper, int previous, int host);
+
 }  // namespace otomancer::panel

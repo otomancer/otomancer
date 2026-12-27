@@ -56,7 +56,27 @@ static void testThePanelIsPutBackAboveTheHostWindowOnlyWhenItIsBelow() {
   CHECK(!panelNeedsReorder({}, 5, 7));
 }
 
+static void testTheActivationGoesBackToWhoHadItAndNeverPullsTheUserBack() {
+  const int helper = 50, host = 10, other = 20, third = 30;
+  // The host had it (Reaper): it goes back to the host.
+  CHECK(activationHandback(helper, helper, host, host) == host);
+  // Another program had it (Bitwig keeps plug-ins in a process that is not the active one): it goes back to that program, not to the host.
+  CHECK(activationHandback(helper, helper, other, host) == other);
+  // Not known who had it: the host.
+  CHECK(activationHandback(helper, helper, 0, host) == host);
+  CHECK(activationHandback(helper, helper, 0, 0) == 0);
+  // The user went to another program while the dialog was open: nobody is pulled back.
+  CHECK(activationHandback(third, helper, other, host) == 0);
+  CHECK(activationHandback(host, helper, other, host) == 0);
+  // The helper keeps asking for the activation only while the user is where the dialog came from.
+  CHECK(shouldRetryActivation(other, helper, other));
+  CHECK(!shouldRetryActivation(third, helper, other));    // the user switched to a third program
+  CHECK(!shouldRetryActivation(helper, helper, other));   // it has it already
+  CHECK(!shouldRetryActivation(other, helper, 0));        // unknown: no pulling
+}
+
 int main() {
+  testTheActivationGoesBackToWhoHadItAndNeverPullsTheUserBack();
   testAFrameLineRoundTripsAndNothingElseIsAFrame();
   testThePanelIsHiddenOnlyForReasonsOfTheHostWindow();
   testThePanelIsPutBackAboveTheHostWindowOnlyWhenItIsBelow();
