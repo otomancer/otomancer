@@ -2,6 +2,7 @@
 
 ## Unreleased — the Plugin window on Windows
 
+- **macOS bundles are signed as a whole.** The `.clap` and the `.vst3` are sealed ad hoc (`codesign --force --deep --sign -`, `scripts/sign-macos.sh`, the last step of the build): with only the linker's signature a bundle was not sealed, and the CLAP did not load in a spike (#34); the released macOS build has the same flaw. CI fails on an unsealed bundle (`scripts/check-macos-signature.sh`: `codesign --verify --deep --strict`, the seal itself, and a never-sealed bundle as the negative control), also on the archive after it is packed and extracted. Nothing is notarized: the download still carries the quarantine mark, and INSTALL.txt and the README give the `xattr` command.
 - **Windows Plugin window** (`docs/plugin-window.md`, Windows): the web app's UI in a WebView2 webview in the host's process, with Perform, Generate (the editor and undo) and Morph with Capture. It needs the WebView2 runtime. CI builds it and runs pluginval's editor tests on windows-2022.
 - **Not yet on Windows:** a remembered window size, the DAW's keys and focus, and a message for a missing runtime (#32); Credential Manager for provider keys, and the Library and settings reaching other instances at once (#33). Until then a key typed on Windows is not saved to disk.
 - **Reference image on Windows** (#37): the file picker (Windows' own dialog), the preparation, the thumbnail, HEIC's message and paste work in the real WebView2 on CI; paste is offered there, drag and drop is not (`docs/plugin-window.md`, Images on Windows).
