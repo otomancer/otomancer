@@ -4,17 +4,24 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
+#include <condition_variable>
 #include <cwchar>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <mutex>
 #include <sstream>
 #include <system_error>
+#include <thread>
 
 #include "library_folder.h"  // userDataFolder
 
-#if defined(__linux__)
+#if defined(__linux__) || defined(__APPLE__)
 #include <dlfcn.h>
+#endif
+#if defined(__APPLE__)
+#include <CoreFoundation/CoreFoundation.h>
+#include <Security/Security.h>
 #endif
 #if defined(_WIN32)
 #define NOMINMAX
@@ -125,6 +132,120 @@ class LibsecretKeychain : public Keychain {
 #endif
 
 
+#if defined(__APPLE__)
+// The login Keychain, through the legacy (file based) keychain that an unsigned program can use: the data protection keychain, which
+// `kSecUseDataProtectionKeychain` would ask for, answers -34018 to a program with no entitlement (the spike, #34). One generic
+// password item, service "app.otomancer.otomancer.keys" (OTOMANCER_KEYCHAIN_NAME replaces it, so that a test never touches the player's
+// own), account "keys".
+//
+// Whose item it is: the process that makes these calls is the Plugin host's (Reaper, Bitwig), not the Plugin. An item is created with an
+// access list that any application may use, so that another DAW, another build of the Plugin (an ad hoc signature is a different identity
+// with every build) and the Plugin after an upgrade read it with no dialog. The price is that any program of the same user can read it
+// too, which is what a file only the user can read allows as well. An item made by anything else, with a narrower list, asks the user
+// (a dialog nobody may answer in time): the bounded keychain below gives up on that after its deadline.
+template <class T>
+struct Cf {
+  T ref = nullptr;
+  Cf() = default;
+  explicit Cf(T r) : ref(r) {}
+  Cf(const Cf&) = delete;
+  Cf& operator=(const Cf&) = delete;
+  ~Cf() {
+    if (ref) CFRelease(ref);
+  }
+  operator T() const { return ref; }
+};
+
+class MacKeychain : public Keychain {
+ public:
+  // A name that is set and cannot be used (empty, too long) is no name: null, never the real one.
+  static std::unique_ptr<MacKeychain> open() {
+    std::string service = "app.otomancer.otomancer.keys";
+    if (const char* name = std::getenv("OTOMANCER_KEYCHAIN_NAME")) {
+      if (name[0] == '\0' || std::strlen(name) > 200) return nullptr;
+      service = name;
+    }
+    return std::unique_ptr<MacKeychain>(new MacKeychain(std::move(service)));
+  }
+  Status lookup(std::string& secret) override {
+    Cf<CFMutableDictionaryRef> query(base());
+    CFDictionarySetValue(query, kSecReturnData, kCFBooleanTrue);
+    CFDictionarySetValue(query, kSecMatchLimit, kSecMatchLimitOne);
+    CFTypeRef found = nullptr;
+    const OSStatus status = SecItemCopyMatching(query, &found);
+    Cf<CFTypeRef> hold(found);
+    if (status == errSecSuccess) {
+      if (!found || CFGetTypeID(found) != CFDataGetTypeID()) return Status::Unavailable;
+      const CFDataRef data = static_cast<CFDataRef>(found);
+      secret.assign(reinterpret_cast<const char*>(CFDataGetBytePtr(data)), static_cast<size_t>(CFDataGetLength(data)));
+      return Status::Found;
+    }
+    if (status == errSecItemNotFound) return Status::Missing;
+    return denied(status) ? Status::Blocked : Status::Unavailable;
+  }
+  bool store(const std::string& secret) override { return save(secret) == Outcome::Saved; }
+  Outcome save(const std::string& secret) override {
+    Cf<CFDataRef> data(CFDataCreate(kCFAllocatorDefault, reinterpret_cast<const UInt8*>(secret.data()), static_cast<CFIndex>(secret.size())));
+    if (!data) return Outcome::Unavailable;
+    Cf<CFMutableDictionaryRef> add(base());
+    CFDictionarySetValue(add, kSecValueData, data);
+    Cf<CFStringRef> label(CFStringCreateWithCString(kCFAllocatorDefault, "Otomancer provider keys", kCFStringEncodingUTF8));
+    CFDictionarySetValue(add, kSecAttrLabel, label);
+    Cf<SecAccessRef> access(anyApplication());
+    if (access) CFDictionarySetValue(add, kSecAttrAccess, access);
+    OSStatus status = SecItemAdd(add, nullptr);
+    if (status == errSecDuplicateItem) {
+      Cf<CFMutableDictionaryRef> query(base());
+      Cf<CFMutableDictionaryRef> change(CFDictionaryCreateMutable(kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks));
+      CFDictionarySetValue(change, kSecValueData, data);
+      status = SecItemUpdate(query, change);
+    }
+    if (status == errSecSuccess) return Outcome::Saved;
+    return denied(status) ? Outcome::Refused : Outcome::Unavailable;
+  }
+  bool clear() override {
+    Cf<CFMutableDictionaryRef> query(base());
+    const OSStatus status = SecItemDelete(query);
+    return status == errSecSuccess || status == errSecItemNotFound;
+  }
+
+ private:
+  explicit MacKeychain(std::string service) : service_(std::move(service)) {}
+  // The user said no to the keychain's dialog, or could not be asked and the answer is "authentication failed": not "no keychain".
+  static bool denied(OSStatus status) { return status == errSecUserCanceled || status == errSecAuthFailed; }
+  CFMutableDictionaryRef base() const {
+    CFMutableDictionaryRef query = CFDictionaryCreateMutable(kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    CFDictionarySetValue(query, kSecClass, kSecClassGenericPassword);
+    CFStringRef service = CFStringCreateWithCString(kCFAllocatorDefault, service_.c_str(), kCFStringEncodingUTF8);
+    CFDictionarySetValue(query, kSecAttrService, service);
+    CFRelease(service);
+    CFDictionarySetValue(query, kSecAttrAccount, CFSTR("keys"));
+    return query;
+  }
+  // An access object whose every entry trusts any application (an application list of NULL). Null if it could not be made: the item
+  // then gets the default one, which trusts the process that made it.
+  static SecAccessRef anyApplication() {
+    SecAccessRef access = nullptr;
+    if (SecAccessCreate(CFSTR("Otomancer provider keys"), nullptr, &access) != errSecSuccess || !access) return nullptr;
+    CFArrayRef acls = nullptr;
+    if (SecAccessCopyACLList(access, &acls) == errSecSuccess && acls) {
+      for (CFIndex i = 0; i < CFArrayGetCount(acls); ++i) {
+        SecACLRef acl = static_cast<SecACLRef>(const_cast<void*>(CFArrayGetValueAtIndex(acls, i)));
+        CFArrayRef apps = nullptr;
+        CFStringRef description = nullptr;
+        SecKeychainPromptSelector selector = 0;
+        if (SecACLCopyContents(acl, &apps, &description, &selector) == errSecSuccess) SecACLSetContents(acl, nullptr, description, 0);
+        if (apps) CFRelease(apps);
+        if (description) CFRelease(description);
+      }
+      CFRelease(acls);
+    }
+    return access;
+  }
+  std::string service_;
+};
+#endif
+
 #if defined(_WIN32)
 // Windows' Credential Manager: generic credentials of the user, named "<name>/<index>" (the name is "Otomancer/keys"), one blob each.
 // They are kept for this machine (CRED_PERSIST_LOCAL_MACHINE): found again after a restart, and not roamed with the profile.
@@ -200,6 +321,97 @@ std::string checksumOf(const std::string& text) {
   std::snprintf(buffer, sizeof buffer, "%016llx", static_cast<unsigned long long>(h));
   return buffer;
 }
+
+// Keeps the module the code is in loaded for good, so that a call still running on a thread of its own when the host unloads the Plugin
+// does not return into unmapped code.
+void keepModuleLoaded() {
+#if defined(_WIN32)
+  HMODULE ignored = nullptr;
+  GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, reinterpret_cast<LPCWSTR>(&keepModuleLoaded), &ignored);
+#elif defined(__linux__) || defined(__APPLE__)
+  Dl_info info;
+  if (::dladdr(reinterpret_cast<void*>(&keepModuleLoaded), &info) && info.dli_fname) ::dlopen(info.dli_fname, RTLD_NOLOAD | RTLD_NODELETE | RTLD_LAZY);
+#endif
+}
+
+// One call at a time, on a thread of its own, waited for until the deadline. The state outlives the keychain, so that a call still
+// running when this is destroyed finishes into something that exists.
+class BoundedKeychain : public Keychain {
+ public:
+  BoundedKeychain(std::unique_ptr<Keychain> inner, std::chrono::milliseconds deadline) : state_(std::make_shared<State>(std::move(inner))), deadline_(deadline) {}
+  Status lookup(std::string& secret) override {
+    Result r;
+    if (!run([](Keychain& k, Result& out) { out.status = k.lookup(out.text); }, r)) return Status::Blocked;
+    if (r.status == Status::Found) secret = std::move(r.text);
+    return r.status;
+  }
+  bool store(const std::string& secret) override { return save(secret) == Outcome::Saved; }
+  Outcome save(const std::string& secret) override {
+    Result r;
+    return run([secret](Keychain& k, Result& out) { out.outcome = k.save(secret); }, r) ? r.outcome : Outcome::Refused;
+  }
+  bool clear() override {
+    Result r;
+    return run([](Keychain& k, Result& out) { out.flag = k.clear(); }, r) && r.flag;
+  }
+
+ private:
+  struct Result {
+    Status status = Status::Blocked;
+    Outcome outcome = Outcome::Refused;
+    bool flag = false;
+    std::string text;
+  };
+  struct State {
+    explicit State(std::unique_ptr<Keychain> k) : inner(std::move(k)) {}
+    std::unique_ptr<Keychain> inner;
+    std::mutex mutex;
+    std::condition_variable done;
+    bool busy = false;      // a call is outstanding, also one that the waiting side has given up on
+    bool finished = false;  // the call being waited for has returned
+    bool gaveUp = false;    // the waiting side no longer waits: the call's thread clears `busy` itself
+    Result result;
+  };
+  // true: the call answered in time and `out` has its result.
+  template <class Work>
+  bool run(Work work, Result& out) {
+    const std::shared_ptr<State> state = state_;
+    {
+      std::lock_guard<std::mutex> lock(state->mutex);
+      if (state->busy) return false;  // an earlier call still waits on the keychain: no second one behind it
+      state->busy = true;
+      state->finished = false;
+      state->gaveUp = false;
+    }
+    try {
+      std::thread([state, work] {
+        Result r;
+        work(*state->inner, r);
+        std::lock_guard<std::mutex> lock(state->mutex);
+        state->result = std::move(r);
+        state->finished = true;
+        if (state->gaveUp) state->busy = false;
+        state->done.notify_all();
+      }).detach();
+    } catch (...) {
+      std::lock_guard<std::mutex> lock(state->mutex);
+      state->busy = false;
+      return false;
+    }
+    std::unique_lock<std::mutex> lock(state->mutex);
+    if (state->done.wait_for(lock, deadline_, [&] { return state->finished; })) {
+      out = std::move(state->result);
+      state->busy = false;
+      return true;
+    }
+    state->gaveUp = true;
+    lock.unlock();
+    keepModuleLoaded();
+    return false;
+  }
+  std::shared_ptr<State> state_;
+  std::chrono::milliseconds deadline_;
+};
 
 class ChunkedKeychain : public Keychain {
  public:
@@ -293,6 +505,10 @@ class ChunkedKeychain : public Keychain {
 
 std::unique_ptr<Keychain> makeChunkedKeychain(std::unique_ptr<BlobStore> store) { return std::make_unique<ChunkedKeychain>(std::move(store)); }
 
+std::unique_ptr<Keychain> makeBoundedKeychain(std::unique_ptr<Keychain> inner, std::chrono::milliseconds deadline) {
+  return std::make_unique<BoundedKeychain>(std::move(inner), deadline);
+}
+
 std::unique_ptr<Keychain> openOsKeychain() {
   const char* off = std::getenv("OTOMANCER_KEYCHAIN");
   if (off && std::strcmp(off, "off") == 0) return nullptr;
@@ -302,11 +518,18 @@ std::unique_ptr<Keychain> openOsKeychain() {
   auto blobs = CredentialBlobs::open();
   return blobs ? makeChunkedKeychain(std::move(blobs)) : nullptr;
 #else
-  return nullptr;  // the macOS Keychain comes with its window
+  auto keychain = MacKeychain::open();
+  if (!keychain) return nullptr;
+  // A dialog that nobody answers must not hold the window, the keys' thread or a saving instance for ever. OTOMANCER_KEYCHAIN_DEADLINE_MS
+  // is for tests.
+  long ms = 10000;
+  if (const char* set = std::getenv("OTOMANCER_KEYCHAIN_DEADLINE_MS")) ms = std::strtol(set, nullptr, 10) > 0 ? std::strtol(set, nullptr, 10) : ms;
+  return makeBoundedKeychain(std::move(keychain), std::chrono::milliseconds(ms));
 #endif
 }
 
-KeyVault::KeyVault(std::unique_ptr<Keychain> keychain, fs::path file) : keychain_(std::move(keychain)), file_(std::move(file)) {}
+KeyVault::KeyVault(std::unique_ptr<Keychain> keychain, fs::path file) : KeyVault(std::move(keychain), std::move(file), Options{}) {}
+KeyVault::KeyVault(std::unique_ptr<Keychain> keychain, fs::path file, Options options) : keychain_(std::move(keychain)), file_(std::move(file)), options_(options) {}
 
 KeyVault KeyVault::openDefault() {
 #if defined(_WIN32)
@@ -315,7 +538,11 @@ KeyVault KeyVault::openDefault() {
   return KeyVault(openOsKeychain(), fs::path());
 #else
   const fs::path folder = userDataFolder();
+#if defined(__APPLE__)
+  return KeyVault(openOsKeychain(), folder.empty() ? fs::path() : folder / "keys.json", Options{true});  // keys.json of the build before the Keychain
+#else
   return KeyVault(openOsKeychain(), folder.empty() ? fs::path() : folder / "keys.json");
+#endif
 #endif
 }
 
@@ -332,16 +559,24 @@ KeyVault::Reading KeyVault::read() {
     r.ok = true;
     r.text = text.str();
     r.where = Where::File;
+    // The keychain takes the keys over, and the file goes only once it has given back the very same text; any other outcome leaves
+    // the file as it is, and is what is read.
+    if (options_.migrateFile && keychain_ && keychain_->save(r.text) == Keychain::Outcome::Saved) {
+      std::string back;
+      if (keychain_->lookup(back) == Keychain::Status::Found && back == r.text && fs::remove(file_, ec)) r.where = Where::Keychain;
+    }
     return r;
   }
   if (keychain_) {
     std::string secret;
-    if (keychain_->lookup(secret) == Keychain::Status::Found) {
+    const Keychain::Status status = keychain_->lookup(secret);
+    if (status == Keychain::Status::Found) {
       r.ok = true;
       r.text = std::move(secret);
       r.where = Where::Keychain;
       return r;
     }
+    if (status == Keychain::Status::Blocked) return r;  // the keys may well be there: not "no keys", so that nothing is saved over them
   }
   r.ok = true;  // no keys yet (or no place that could hold them)
   return r;
@@ -390,13 +625,17 @@ bool KeyVault::writeFile(const std::string& text) {
 
 KeyVault::Reading KeyVault::write(const std::string& text) {
   Reading r;
-  if (keychain_ && keychain_->store(text)) {
-    std::error_code ec;
-    if (!file_.empty()) fs::remove(file_, ec);  // the plain file must not outlive the move into the keychain
-    r.ok = true;
-    r.text = text;
-    r.where = Where::Keychain;
-    return r;
+  if (keychain_) {
+    const Keychain::Outcome outcome = keychain_->save(text);
+    if (outcome == Keychain::Outcome::Saved) {
+      std::error_code ec;
+      if (!file_.empty()) fs::remove(file_, ec);  // the plain file must not outlive the move into the keychain
+      r.ok = true;
+      r.text = text;
+      r.where = Where::Keychain;
+      return r;
+    }
+    if (outcome == Keychain::Outcome::Refused) return r;  // there is a keychain and it said no: not a reason to write the keys in plain text
   }
   if (writeFile(text)) {
     if (keychain_) keychain_->clear();  // best effort: an older secret that stays is overruled by this newer file when read

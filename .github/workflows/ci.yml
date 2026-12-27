@@ -173,6 +173,13 @@ jobs:
       - name: Require the macOS window test
         if: matrix.name == 'macOS'
         run: echo "OTOMANCER_REQUIRE_MACOS_WINDOW=1" >> "$GITHUB_ENV"
+      # macOS: the test of the real login Keychain (ticket #36) fails, not skips, without one. It uses a service name of its own, made here so
+      # that the step after the tests can remove it whatever happened (the test removes it too).
+      - name: Require the macOS Keychain test, under a service name of its own
+        if: matrix.name == 'macOS'
+        run: |
+          echo "OTOMANCER_REQUIRE_REAL_KEYCHAIN=1" >> "$GITHUB_ENV"
+          echo "OTOMANCER_TEST_KEYCHAIN_SERVICE=app.otomancer.test.keys-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
       - name: Plugin tests, parity render, clap-validator, pluginval
         id: plugin-tests
         run: pnpm test:plugin
@@ -183,6 +190,11 @@ jobs:
       - name: Validators on their own, after a failure (macOS)
         if: always() && steps.plugin-tests.outcome == 'failure' && matrix.name == 'macOS'
         run: bash scripts/check-plugin.sh
+      - name: Remove the Keychain test's item, whatever happened (macOS)
+        if: always() && matrix.name == 'macOS'
+        run: |
+          for i in 1 2 3 4 5; do security delete-generic-password -s "$OTOMANCER_TEST_KEYCHAIN_SERVICE" >/dev/null 2>&1 || break; done
+          if security find-generic-password -s "$OTOMANCER_TEST_KEYCHAIN_SERVICE" >/dev/null 2>&1; then echo "the test's Keychain item is still there"; exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always() && matrix.name == 'Windows'
         with:

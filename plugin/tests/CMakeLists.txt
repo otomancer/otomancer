@@ -160,6 +160,16 @@ target_link_libraries(plugin_key_vault_test PRIVATE otomancer_plugin_impl)
 add_test(NAME plugin_key_vault_test COMMAND plugin_key_vault_test)
 set_tests_properties(plugin_key_vault_test PROPERTIES ENVIRONMENT "OTOMANCER_KEYCHAIN=off")
 
+# macOS: the real login Keychain, and other identities (ad hoc copies of the test) reading what this one saved. Runs only where asked (CI sets
+# OTOMANCER_REQUIRE_REAL_KEYCHAIN, and there it fails instead of skipping); a service name of its own, removed at the end.
+if(APPLE)
+  add_executable(plugin_macos_keychain_test macos_keychain_test.cpp)
+  target_include_directories(plugin_macos_keychain_test PRIVATE ${CORE_TESTS})
+  target_link_libraries(plugin_macos_keychain_test PRIVATE otomancer_plugin_impl)
+  add_test(NAME plugin_macos_keychain_test COMMAND plugin_macos_keychain_test)
+  set_tests_properties(plugin_macos_keychain_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300 ENVIRONMENT "OTOMANCER_KEYCHAIN=real")
+endif()
+
 # The keys object over a store of small blobs (Windows' Credential Manager), with a store in memory: every platform.
 add_executable(plugin_key_chunks_test key_chunks_test.cpp)
 target_include_directories(plugin_key_chunks_test PRIVATE ${CORE_TESTS})
