@@ -190,15 +190,12 @@ jobs:
       - name: Validators on their own, after a failure (macOS)
         if: always() && steps.plugin-tests.outcome == 'failure' && matrix.name == 'macOS'
         run: bash scripts/check-plugin.sh
-      - name: Keychain access list probe (experiment, never fails the build) (macOS)
-        if: always() && matrix.name == 'macOS'
-        continue-on-error: true
-        run: build/plugin/tests/plugin_macos_keychain_test --probe
       - name: Remove the Keychain test's item, whatever happened (macOS)
         if: always() && matrix.name == 'macOS'
         run: |
-          for i in 1 2 3 4 5; do security delete-generic-password -s "$OTOMANCER_TEST_KEYCHAIN_SERVICE" >/dev/null 2>&1 || break; done
-          if security find-generic-password -s "$OTOMANCER_TEST_KEYCHAIN_SERVICE" >/dev/null 2>&1; then echo "the test's Keychain item is still there"; exit 1; fi
+          # the system's tool, each call ended after 20 s: it may wait on a keychain dialog that nobody can answer on a runner
+          for i in 1 2 3 4 5; do perl -e 'alarm 20; exec @ARGV' security delete-generic-password -s "$OTOMANCER_TEST_KEYCHAIN_SERVICE" >/dev/null 2>&1 || break; done
+          if perl -e 'alarm 20; exec @ARGV' security find-generic-password -s "$OTOMANCER_TEST_KEYCHAIN_SERVICE" >/dev/null 2>&1; then echo "the test's Keychain item is still there"; exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always() && matrix.name == 'Windows'
         with:

@@ -138,11 +138,11 @@ class LibsecretKeychain : public Keychain {
 // password item, service "app.otomancer.otomancer.keys" (OTOMANCER_KEYCHAIN_NAME replaces it, so that a test never touches the player's
 // own), account "keys".
 //
-// Whose item it is: the process that makes these calls is the Plugin host's (Reaper, Bitwig), not the Plugin. An item is created with an
-// access list that any application may use, so that another DAW, another build of the Plugin (an ad hoc signature is a different identity
-// with every build) and the Plugin after an upgrade read it with no dialog. The price is that any program of the same user can read it
-// too, which is what a file only the user can read allows as well. An item made by anything else, with a narrower list, asks the user
-// (a dialog nobody may answer in time): the bounded keychain below gives up on that after its deadline.
+// Whose item it is: the process that makes these calls is the Plugin host's (Reaper, Bitwig), not the Plugin, and the item is made with
+// the default access list, which trusts the process that made it. So a new build of the Plugin, which has another ad hoc identity but
+// runs in the same host, reads the item with no dialog; another DAW does not: macOS asks the user (a dialog that "Always Allow" answers
+// for good), and a call that waits on it is given up on by the bounded keychain below. An access list that trusts any application, made
+// when the item is created, was tried on a macOS runner and did not let another program read it without a dialog.
 template <class T>
 struct Cf {
   T ref = nullptr;
@@ -155,20 +155,6 @@ struct Cf {
   }
   operator T() const { return ref; }
 };
-
-// Diagnostics for the tests (OTOMANCER_KEYCHAIN_DEBUG): what a call returned, and the access list an item is made with.
-bool keychainDebug() {
-  static const bool on = std::getenv("OTOMANCER_KEYCHAIN_DEBUG") != nullptr;
-  return on;
-}
-void say(const char* what, OSStatus status) {
-  if (keychainDebug()) std::fprintf(stderr, "keychain[%d]: %s -> OSStatus %d\n", static_cast<int>(::getpid()), what, static_cast<int>(status));
-}
-std::string textOf(CFStringRef s) {
-  if (!s) return "(none)";
-  char buffer[512];
-  return CFStringGetCString(s, buffer, sizeof buffer, kCFStringEncodingUTF8) ? buffer : "(unreadable)";
-}
 
 class MacKeychain : public Keychain {
  public:
@@ -185,10 +171,8 @@ class MacKeychain : public Keychain {
     Cf<CFMutableDictionaryRef> query(base());
     CFDictionarySetValue(query, kSecReturnData, kCFBooleanTrue);
     CFDictionarySetValue(query, kSecMatchLimit, kSecMatchLimitOne);
-    if (std::getenv("OTOMANCER_KEYCHAIN_NOUI")) CFDictionarySetValue(query, kSecUseAuthenticationUI, kSecUseAuthenticationUIFail);  // tests: no dialog
     CFTypeRef found = nullptr;
     const OSStatus status = SecItemCopyMatching(query, &found);
-    say("lookup", status);
     Cf<CFTypeRef> hold(found);
     if (status == errSecSuccess) {
       if (!found || CFGetTypeID(found) != CFDataGetTypeID()) return Status::Unavailable;
@@ -207,17 +191,12 @@ class MacKeychain : public Keychain {
     CFDictionarySetValue(add, kSecValueData, data);
     Cf<CFStringRef> label(CFStringCreateWithCString(kCFAllocatorDefault, "Otomancer provider keys", kCFStringEncodingUTF8));
     CFDictionarySetValue(add, kSecAttrLabel, label);
-    Cf<SecAccessRef> access(anyApplication());
-    if (access) CFDictionarySetValue(add, kSecAttrAccess, access);
     OSStatus status = SecItemAdd(add, nullptr);
-    say("add", status);
-    if (status == errSecSuccess) reshapeAccess();
     if (status == errSecDuplicateItem) {
       Cf<CFMutableDictionaryRef> query(base());
       Cf<CFMutableDictionaryRef> change(CFDictionaryCreateMutable(kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks));
       CFDictionarySetValue(change, kSecValueData, data);
       status = SecItemUpdate(query, change);
-      say("update", status);
     }
     if (status == errSecSuccess) return Outcome::Saved;
     return denied(status) ? Outcome::Refused : Outcome::Unavailable;
@@ -225,13 +204,12 @@ class MacKeychain : public Keychain {
   bool clear() override {
     Cf<CFMutableDictionaryRef> query(base());
     const OSStatus status = SecItemDelete(query);
-    say("delete", status);
     return status == errSecSuccess || status == errSecItemNotFound;
   }
 
  private:
   explicit MacKeychain(std::string service) : service_(std::move(service)) {}
-  // The user said no to the keychain's dialog, or could not be asked and the answer is "authentication failed": not "no keychain".
+  // The user said no to the keychain's dialog, or the answer is "authentication failed": not "no keychain".
   static bool denied(OSStatus status) { return status == errSecUserCanceled || status == errSecAuthFailed; }
   CFMutableDictionaryRef base() const {
     CFMutableDictionaryRef query = CFDictionaryCreateMutable(kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
@@ -241,77 +219,6 @@ class MacKeychain : public Keychain {
     CFRelease(service);
     CFDictionarySetValue(query, kSecAttrAccount, CFSTR("keys"));
     return query;
-  }
-  // An experiment of the tests (OTOMANCER_KEYCHAIN_ACL 3 and 4): the access list the system made for the item, shown, and with 3 opened.
-  void reshapeAccess() const {
-    const char* v = std::getenv("OTOMANCER_KEYCHAIN_ACL");
-    const int variant = v ? std::atoi(v) : 1;
-    if (variant < 3) return;
-    Cf<CFMutableDictionaryRef> query(base());
-    CFDictionarySetValue(query, kSecReturnRef, kCFBooleanTrue);
-    CFDictionarySetValue(query, kSecMatchLimit, kSecMatchLimitOne);
-    CFTypeRef found = nullptr;
-    say("find the item's reference", SecItemCopyMatching(query, &found));
-    Cf<CFTypeRef> hold(found);
-    if (!found) return;
-    SecAccessRef access = nullptr;
-    OSStatus got = SecKeychainItemCopyAccess(static_cast<SecKeychainItemRef>(const_cast<void*>(found)), &access);
-    say("copy the item's access", got);
-    Cf<SecAccessRef> holdAccess(access);
-    if (got != errSecSuccess || !access) return;
-    CFArrayRef acls = nullptr;
-    if (SecAccessCopyACLList(access, &acls) != errSecSuccess || !acls) return;
-    for (CFIndex i = 0; i < CFArrayGetCount(acls); ++i) {
-      SecACLRef acl = static_cast<SecACLRef>(const_cast<void*>(CFArrayGetValueAtIndex(acls, i)));
-      CFArrayRef apps = nullptr;
-      CFStringRef description = nullptr;
-      SecKeychainPromptSelector selector = 0;
-      const OSStatus c = SecACLCopyContents(acl, &apps, &description, &selector);
-      CFArrayRef auths = SecACLCopyAuthorizations(acl);
-      std::string list;
-      for (CFIndex j = 0; auths && j < CFArrayGetCount(auths); ++j) list += textOf(static_cast<CFStringRef>(CFArrayGetValueAtIndex(auths, j))) + " ";
-      std::fprintf(stderr, "keychain item acl %ld: contents %d, apps %ld, selector %u, authorizations: %s, description: %.300s\n", static_cast<long>(i), static_cast<int>(c),
-                   apps ? static_cast<long>(CFArrayGetCount(apps)) : -1L, static_cast<unsigned>(selector), list.c_str(), textOf(description).c_str());
-      const bool partition = list.find("PartitionID") != std::string::npos;
-      if (variant == 3 && c == errSecSuccess && !partition) say("open the item's acl", SecACLSetContents(acl, nullptr, description, 0));
-      if (auths) CFRelease(auths);
-      if (apps) CFRelease(apps);
-      if (description) CFRelease(description);
-    }
-    CFRelease(acls);
-    if (variant == 3) say("set the item's access", SecKeychainItemSetAccess(static_cast<SecKeychainItemRef>(const_cast<void*>(found)), access));
-  }
-  // An access object whose every entry trusts any application (an application list of NULL). Null if it could not be made: the item
-  // then gets the default one, which trusts the process that made it.
-  static SecAccessRef anyApplication() {
-    const char* v = std::getenv("OTOMANCER_KEYCHAIN_ACL");  // an experiment of the tests: which way of making the access list
-    const int variant = v ? std::atoi(v) : 1;
-    if (variant == 0) return nullptr;  // the default one
-    SecAccessRef access = nullptr;
-    if (SecAccessCreate(CFSTR("Otomancer provider keys"), nullptr, &access) != errSecSuccess || !access) return nullptr;
-    CFArrayRef acls = nullptr;
-    if (SecAccessCopyACLList(access, &acls) == errSecSuccess && acls) {
-      for (CFIndex i = 0; i < CFArrayGetCount(acls); ++i) {
-        SecACLRef acl = static_cast<SecACLRef>(const_cast<void*>(CFArrayGetValueAtIndex(acls, i)));
-        CFArrayRef apps = nullptr;
-        CFStringRef description = nullptr;
-        SecKeychainPromptSelector selector = 0;
-        const OSStatus got = SecACLCopyContents(acl, &apps, &description, &selector);
-        if (keychainDebug()) {
-          CFArrayRef auths = SecACLCopyAuthorizations(acl);
-          std::string list;
-          for (CFIndex j = 0; auths && j < CFArrayGetCount(auths); ++j) list += textOf(static_cast<CFStringRef>(CFArrayGetValueAtIndex(auths, j))) + " ";
-          std::fprintf(stderr, "keychain acl %ld: contents %d, apps %ld, description '%s', selector %u, authorizations: %s\n", static_cast<long>(i), static_cast<int>(got),
-                       apps ? static_cast<long>(CFArrayGetCount(apps)) : -1L, textOf(description).c_str(), static_cast<unsigned>(selector), list.c_str());
-          if (auths) CFRelease(auths);
-        }
-        if (variant == 1 && got == errSecSuccess) say("set acl", SecACLSetContents(acl, nullptr, description, 0));
-        if (apps) CFRelease(apps);
-        if (description) CFRelease(description);
-      }
-      CFRelease(acls);
-    }
-    return access;
   }
   std::string service_;
 };
