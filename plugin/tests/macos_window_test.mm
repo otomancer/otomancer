@@ -558,6 +558,7 @@ int main(int argc, char** argv) {
     // What the owner's next log shows if the window is grey after switching back: each occlusion change of the panel, and the order of the
     // windows around the host's and the panel's on each show (numbers, owner process and layer only).
     CHECK(log.str().find("helper on the show: host window ") != std::string::npos);
+    CHECK(log.str().find("helper 300 ms after the show: host window ") != std::string::npos);
     CHECK(log.str().find("front to back (window/pid/layer, H host, P panel):") != std::string::npos);
     CHECK(log.str().find("helper panel occlusion: occluded (wanted=1 key=0): host window ") != std::string::npos);
     CHECK(log.str().find("helper panel occlusion: visible (wanted=1 key=0): host window ") != std::string::npos);

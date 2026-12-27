@@ -197,16 +197,14 @@ void recoverIfStuck() {
   const auto windows = screenWindows();
   const int panelNumber = static_cast<int>([gPanel windowNumber]);
   bool hostOn = false;
-  std::vector<otomancer::panel::Rect> above;
-  bool panelReached = false;
+  for (const ScreenWindow& w : windows) hostOn = hostOn || w.number == gHostWindow;
+  std::vector<otomancer::panel::Rect> above;  // the windows in front of the panel (all of them when the panel is not on the screen)
   for (const ScreenWindow& w : windows) {
-    if (w.number == gHostWindow) hostOn = true;
-    if (w.number == panelNumber) { panelReached = true; break; }
+    if (w.number == panelNumber) break;
     // The host's own windows in front of the panel do not count as a user's cover: the panel is meant to be above the host's view, and a host
     // window over it (Bitwig brings its floating window forward after the panel was ordered) is just what a stuck panel looks like.
     if (w.pid != static_cast<int>(getpid()) && w.pid != static_cast<int>(gHostPid) && w.alpha > 0.05) above.push_back(w.bounds);
   }
-  (void)panelReached;
   if (!hostOn) return;  // the host's window is not on the screen: nothing to be above, and the panel is covered by the lack of it
   if (otomancer::panel::isCoveredBy(panelBoundsOnScreen(), above)) {
     if (!gCoveredLogged) { gCoveredLogged = true; logOrder("panel occluded and covered by windows in front of it: left alone"); }
@@ -439,6 +437,7 @@ void apply(const std::string& line) {
     if (first && gPlaced) {
       uiLogText("helper", "shown (not key)");
       logOrder("on the show");
+      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 300 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ if (gWanted) logOrder("300 ms after the show"); });
       startFrameCount();
 #ifdef OTOMANCER_GUI_TEST_HOOK
       // Test hook: where OTOMANCER_GUI_TEST_HANG_AFTER_MS is set, the main thread blocks that long after the first show, as a stuck helper does.
