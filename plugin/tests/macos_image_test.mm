@@ -182,6 +182,69 @@ std::string segmentsOf(const std::string& b) {
   return out;
 }
 
+// What a JPEG carries besides the image, read from its segments: the tags of its Exif block (IFD0 and the Exif IFD it points to) and the resource
+// ids of its Photoshop block. A re-encoding from pixels carries nothing of the photo, but WebKit's encoder on macOS (ImageIO) writes blocks of its
+// own, of structure only: the test lists them, and allows only the tags that say nothing about the photo.
+struct Carried {
+  std::vector<int> exifTags, resources;
+};
+Carried carriedBy(const std::string& b) {
+  Carried c;
+  auto u8 = [&](size_t i) -> uint32_t { return i < b.size() ? static_cast<uint8_t>(b[i]) : 0; };
+  size_t at = 2;
+  while (at + 4 <= b.size() && u8(at) == 0xFF) {
+    const uint32_t marker = u8(at + 1);
+    if (marker == 0xDA) break;
+    const size_t len = u8(at + 2) << 8 | u8(at + 3), body = at + 4, end = at + 2 + len;
+    if (marker == 0xE1 && b.compare(body, 6, std::string("Exif\0\0", 6)) == 0) {
+      const size_t t = body + 6;
+      const bool big = u8(t) == 'M';
+      auto r16 = [&](size_t o) { return big ? u8(t + o) << 8 | u8(t + o + 1) : u8(t + o + 1) << 8 | u8(t + o); };
+      auto r32 = [&](size_t o) { return big ? r16(o) << 16 | r16(o + 2) : r16(o + 2) << 16 | r16(o); };
+      std::function<void(size_t, int)> ifd = [&](size_t off, int depth) {
+        if (depth > 2 || t + off + 2 > end) return;
+        const size_t n = r16(off);
+        for (size_t i = 0; i < n && t + off + 2 + 12 * (i + 1) <= end; ++i) {
+          const int tag = static_cast<int>(r16(off + 2 + 12 * i));
+          c.exifTags.push_back(tag);
+          if (tag == 0x8769 || tag == 0x8825) ifd(r32(off + 2 + 12 * i + 8), depth + 1);
+        }
+      };
+      ifd(r32(4), 0);
+    }
+    if (marker == 0xED && b.compare(body, 14, std::string("Photoshop 3.0\0", 14)) == 0) {
+      size_t p = body + 14;
+      while (p + 12 <= end && b.compare(p, 4, "8BIM") == 0) {
+        c.resources.push_back(static_cast<int>(u8(p + 4) << 8 | u8(p + 5)));
+        size_t skip = 1 + u8(p + 6);
+        if (skip % 2) ++skip;
+        const size_t size = u8(p + 6 + skip) << 24 | u8(p + 7 + skip) << 16 | u8(p + 8 + skip) << 8 | u8(p + 9 + skip);
+        p += 6 + skip + 4 + size + (size & 1);
+      }
+    }
+    at += 2 + len;
+  }
+  return c;
+}
+
+// Whether those are only what says nothing about the photo: no GPS block (tag 0x8825) and none of the tags that name a camera, a time or a place.
+bool onlyStructure(const Carried& c) {
+  for (int tag : c.exifTags)
+    if (tag != 0x8769 && tag != 0xA001 && tag != 0xA002 && tag != 0xA003 && tag != 0x0112 && tag != 0x011A && tag != 0x011B && tag != 0x0128) return false;
+  for (int id : c.resources)
+    if (id != 0x03ED) return false;  // the resolution
+  return true;
+}
+std::string listOf(const std::vector<int>& v) {
+  std::string out = "[";
+  char buffer[16];
+  for (int x : v) {
+    std::snprintf(buffer, sizeof buffer, " 0x%04X", x);
+    out += buffer;
+  }
+  return out + " ]";
+}
+
 std::string runCapture(const std::string& command) {
   std::string out;
   if (FILE* p = popen((command + " 2>&1").c_str(), "r")) {
@@ -412,9 +475,13 @@ int main() {
         note("the segments of that JPEG: " + segmentsOf(sentJpeg));
         CHECK(sent.jpeg);
         CHECK(sent.width == 384 && sent.height == 768);
-        // WebKit's encoder (ImageIO) writes segments of its own, listed above; what must not be there is anything of the photo: no Exif, no GPS block.
-        CHECK(posts[1].body.find("Exif") == std::string::npos && posts[1].body.find("imageReading") != std::string::npos);
-        CHECK(sentJpeg.find("GPS") == std::string::npos && sentJpeg.find("Exif") == std::string::npos);
+        // WebKit's encoder (ImageIO) writes segments of its own, listed above; what must not be there is anything of the photo: no GPS block, no camera, time or place.
+        CHECK(posts[1].body.find("imageReading") != std::string::npos);
+        {
+          const Carried c = carriedBy(sentJpeg);
+          note("what it carries: Exif tags " + listOf(c.exifTags) + ", Photoshop resources " + listOf(c.resources));
+          CHECK(sentJpeg.find("GPS") == std::string::npos && onlyStructure(c));
+        }
       }
     }
     {
@@ -424,7 +491,7 @@ int main() {
         const JpegFacts t = jpegFacts(thumbs[0]);
         note("the segments of the thumbnail in the record: " + segmentsOf(thumbs[0]));
         CHECK(t.jpeg && t.height == 256 && t.width == 128);
-        CHECK(thumbs[0].find("GPS") == std::string::npos && thumbs[0].find("Exif") == std::string::npos);
+        CHECK(thumbs[0].find("GPS") == std::string::npos && onlyStructure(carriedBy(thumbs[0])));
         CHECK(filesWith(entries, "/9j/") == 0);
         CHECK(filesWith(generations, "/9j/") == 1);
       }
