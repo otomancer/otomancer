@@ -98,6 +98,8 @@ class Host {
 
   // Timer support, as a host that drives the window's messages: `fireTimer` is one tick of the timer the Plugin registered.
   const clap_plugin_gui* guiExt() const { return static_cast<const clap_plugin_gui*>(plugin_->get_extension(plugin_, CLAP_EXT_GUI)); }
+  // Hosts that offer no `clap.timer-support` (Bitwig on Windows): the Plugin asks when its window is created, so this can be set after the Plugin is.
+  void offerTimerSupport(bool offered) { timerOffered_ = offered; }
   bool timerRegistered() const { return timerId_ != CLAP_INVALID_ID; }
   uint32_t timerPeriod() const { return timerPeriod_; }
   void fireTimer() {
@@ -248,7 +250,7 @@ class Host {
     const Host* self = static_cast<const Host*>(h->host_data);
     if (!std::strcmp(id, CLAP_EXT_PRESET_LOAD)) return &self->hostPresetLoad_;
     if (!std::strcmp(id, CLAP_EXT_STATE)) return &self->hostState_;
-    if (!std::strcmp(id, CLAP_EXT_TIMER_SUPPORT)) return &self->hostTimer_;
+    if (!std::strcmp(id, CLAP_EXT_TIMER_SUPPORT)) return self->timerOffered_ ? &self->hostTimer_ : nullptr;
     return self->paramsRescan_ && !std::strcmp(id, CLAP_EXT_PARAMS) ? &self->hostParams_ : nullptr;
   }
   static uint32_t size(const clap_input_events* l) { return static_cast<Host*>(l->ctx)->queued_; }
@@ -274,6 +276,7 @@ class Host {
   int dirtyMarks_ = 0;
   clap_host_preset_load hostPresetLoad_ = {presetOnError, presetLoaded};
   clap_host_timer_support hostTimer_ = {registerTimer, unregisterTimer};
+  bool timerOffered_ = true;
   clap_id timerId_ = CLAP_INVALID_ID;
   uint32_t timerPeriod_ = 0;
   int presetsLoaded_ = 0, presetErrors_ = 0, flushRequests_ = 0;

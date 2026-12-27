@@ -12,6 +12,12 @@ target_include_directories(plugin_window_test PRIVATE ${CORE_TESTS})
 target_link_libraries(plugin_window_test PRIVATE otomancer_plugin_impl)
 add_test(NAME plugin_window_test COMMAND plugin_window_test)
 
+# The diagnostic log of the window (ui.log): its lines, its bound, and what the CLAP entry points write into it.
+add_executable(plugin_ui_log_test ui_log_test.cpp)
+target_include_directories(plugin_ui_log_test PRIVATE ${CORE_TESTS})
+target_link_libraries(plugin_ui_log_test PRIVATE otomancer_plugin_impl)
+add_test(NAME plugin_ui_log_test COMMAND plugin_ui_log_test)
+
 # What every platform's window shares: the controller between the CLAP extensions, the bridge and a platform's backend (a fake here).
 add_executable(plugin_window_controller_test window_controller_test.cpp)
 target_include_directories(plugin_window_controller_test PRIVATE ${CORE_TESTS})
@@ -23,13 +29,6 @@ add_executable(plugin_panel_protocol_test panel_protocol_test.cpp)
 target_include_directories(plugin_panel_protocol_test PRIVATE ${CORE_TESTS})
 target_link_libraries(plugin_panel_protocol_test PRIVATE otomancer_plugin_impl)
 add_test(NAME plugin_panel_protocol_test COMMAND plugin_panel_protocol_test)
-
-# The window's log: bounded, one line each, in a folder a test can name.
-if(UNIX)
-  add_executable(plugin_ui_log_test ui_log_test.cpp)
-  target_include_directories(plugin_ui_log_test PRIVATE ${CORE_TESTS} ${CMAKE_CURRENT_SOURCE_DIR}/../src/gui)
-  add_test(NAME plugin_ui_log_test COMMAND plugin_ui_log_test)
-endif()
 
 # The channel to a window's helper process, on the two platforms whose window is one, against stand-in helpers.
 if(UNIX)
@@ -200,6 +199,10 @@ function(otomancer_keychain_off_for_all_tests)
     get_test_property(${t} ENVIRONMENT t_env)
     if(NOT t_env MATCHES "OTOMANCER_KEYCHAIN=")
       set_property(TEST ${t} APPEND PROPERTY ENVIRONMENT "OTOMANCER_KEYCHAIN=off")
+    endif()
+    # On macOS the Plugin's log has a default place in the user's ~/Library/Logs: no test writes there, each is given a folder of the build's.
+    if(APPLE AND NOT t_env MATCHES "OTOMANCER_LOG_DIR=")
+      set_property(TEST ${t} APPEND PROPERTY ENVIRONMENT "OTOMANCER_LOG_DIR=${CMAKE_CURRENT_BINARY_DIR}/ui-log")
     endif()
   endforeach()
 endfunction()

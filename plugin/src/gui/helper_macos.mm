@@ -42,7 +42,7 @@
 #include "ui_assets.h"
 #include "ui_log.h"
 
-using otomancer::uiLog;
+using otomancer::uiLogText;
 
 // Whether the panel may be the key window: only while a text field of the page has the focus.
 static bool gKeysWanted = false;
@@ -75,7 +75,7 @@ void writeLine(const std::string& line) {
 }
 
 void quit(const char* why) {
-  uiLog("helper", std::string("ending (") + why + ")");
+  uiLogText("helper", std::string("ending (") + why + ")");
   if (gPanel) [gPanel orderOut:nil];
   gView.reset();
   std::exit(0);
@@ -118,7 +118,7 @@ void report(const char* when) {
                             [when](const std::string&, const choc::value::ValueView& result) {
     NSView* page = pageView();
     const NSRect content = [[gPanel contentView] bounds], view = page ? [page frame] : NSZeroRect;
-    uiLog("helper", std::string(when) + " after the show: page " + (result.isString() ? std::string(result.getString()) : std::string("?")) +
+    uiLogText("helper", std::string(when) + " after the show: page " + (result.isString() ? std::string(result.getString()) : std::string("?")) +
                         ", panel visible=" + ([gPanel isVisible] ? "1" : "0") + " occluded=" + (([gPanel occlusionState] & NSWindowOcclusionStateVisible) ? "0" : "1") +
                         " key=" + ([gPanel isKeyWindow] ? "1" : "0") + ", webview " + std::to_string(static_cast<int>(view.size.width)) + "x" +
                         std::to_string(static_cast<int>(view.size.height)) + " in panel content " + std::to_string(static_cast<int>(content.size.width)) + "x" +
@@ -156,13 +156,13 @@ pid_t frontmostPid() {
 void giveActivationBack() {
   const pid_t target = otomancer::panel::activationHandback(frontmostPid(), getpid(), gPreviousPid, gHostPid);
   if (target <= 0) {
-    uiLog("helper", "the dialog is closed and the activation stays where the user put it");
+    uiLogText("helper", "the dialog is closed and the activation stays where the user put it");
     return;
   }
   NSRunningApplication* app = [NSRunningApplication runningApplicationWithProcessIdentifier:target];
   if (!app && gHostPid > 0) app = [NSRunningApplication runningApplicationWithProcessIdentifier:gHostPid];  // the one it came from is gone
   if (!app) return;
-  uiLog("helper", "the activation goes back to pid " + std::to_string([app processIdentifier]));
+  uiLogText("helper", "the activation goes back to pid " + std::to_string([app processIdentifier]));
   if (@available(macOS 14.0, *)) {
     [NSApp yieldActivationToApplication:app];
     [app activateWithOptions:0];
@@ -182,7 +182,7 @@ void finishDialog(NSOpenPanel* panel, NSArray<NSURL*>* urls, const std::string& 
   auto done = gOpenDone;
   gOpenDone = nil;
   gLastDialog = how;
-  uiLog("helper", "the file dialog is closed: " + how);
+  uiLogText("helper", "the file dialog is closed: " + how);
   if (done) done(urls.count ? urls : nil);
   writeLine("dialog 0\n");
   giveActivationBack();
@@ -207,10 +207,10 @@ bool dialogIsGone() {
 void chooseFile(void (^done)(NSArray<NSURL*>*)) {
   if (gOpenPanel) {
     if (std::chrono::steady_clock::now() - gOpenedAt > std::chrono::seconds(2) && dialogIsGone()) {
-      uiLog("helper", "the file dialog that was open is not on the screen and never answered: it is given up on");
+      uiLogText("helper", "the file dialog that was open is not on the screen and never answered: it is given up on");
       finishDialog(gOpenPanel, nil, "gone without an answer (not on the screen)");
     } else {
-      uiLog("helper", "a file dialog is already open: the second request is refused");
+      uiLogText("helper", "a file dialog is already open: the second request is refused");
       done(nil);
       return;
     }
@@ -230,7 +230,7 @@ void chooseFile(void (^done)(NSArray<NSURL*>*)) {
   gOpenDone = done;
   gOpenedAt = std::chrono::steady_clock::now();
   ++gDialogsOpened;
-  uiLog("helper", "a file dialog is opened (frontmost application: pid " + std::to_string(gPreviousPid) + (gHostWasActive ? ", the host" : ", not the host") + ")");
+  uiLogText("helper", "a file dialog is opened (frontmost application: pid " + std::to_string(gPreviousPid) + (gHostWasActive ? ", the host" : ", not the host") + ")");
   writeLine("dialog 1\n");  // the Plugin host yields the activation to this program (macOS 14 and later ask for it)
   activateHelper();
   [panel beginWithCompletionHandler:^(NSModalResponse response) {
@@ -260,7 +260,7 @@ void chooseFile(void (^done)(NSArray<NSURL*>*)) {
 void installFilePicker() {
   id delegate = [static_cast<WKWebView*>(pageView()) UIDelegate];
   if (!delegate) {
-    uiLog("helper", "the webview has no UI delegate: its own file dialog stays");
+    uiLogText("helper", "the webview has no UI delegate: its own file dialog stays");
     return;
   }
   const SEL select = @selector(webView:runOpenPanelWithParameters:initiatedByFrame:completionHandler:);
@@ -302,7 +302,7 @@ void apply(const std::string& line) {
     const NSRect rect = NSMakeRect(frame->x, frame->y, frame->width, frame->height);
     if (!NSEqualRects(rect, [gPanel frame])) [gPanel setFrame:rect display:YES];
     if (static_cast<int>([gPanel level]) != frame->level) [gPanel setLevel:frame->level];
-    if (!gPlaced) uiLog("helper", "first frame " + std::to_string(frame->x) + "," + std::to_string(frame->y) + " " + std::to_string(frame->width) + "x" +
+    if (!gPlaced) uiLogText("helper", "first frame " + std::to_string(frame->x) + "," + std::to_string(frame->y) + " " + std::to_string(frame->width) + "x" +
                                       std::to_string(frame->height) + " over host window " + std::to_string(frame->window) + ", level " + std::to_string(frame->level));
     gPlaced = true;
     gHostWindow = frame->window;
@@ -312,7 +312,7 @@ void apply(const std::string& line) {
     gWanted = true;
     orderAboveHost();  // shown, not made key: the keys stay with the Plugin host
     if (first && gPlaced) {
-      uiLog("helper", "shown (not key)");
+      uiLogText("helper", "shown (not key)");
       startFrameCount();
 #ifdef OTOMANCER_GUI_TEST_HOOK
       // Test hook: where OTOMANCER_GUI_TEST_HANG_AFTER_MS is set, the main thread blocks that long after the first show, as a stuck helper does.
@@ -324,13 +324,13 @@ void apply(const std::string& line) {
       dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 4200 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ report("4.2 s"); });
     }
   } else if (line == "hide") {
-    if (gWanted) uiLog("helper", "hidden");
+    if (gWanted) uiLogText("helper", "hidden");
     gWanted = false;
     // Hidden, the panel has no business with the keys: it stops being one that may take them, and if it has them they go back.
     gKeysWanted = false;
     // The window is hidden (closed, another Space, a modal of the host): a dialog for it does not stay on the screen alone.
     if (gOpenPanel) {
-      uiLog("helper", "hidden with a file dialog open: the dialog is cancelled");
+      uiLogText("helper", "hidden with a file dialog open: the dialog is cancelled");
       [gOpenPanel cancel:nil];
     }
     const bool hadKeys = [gPanel isKeyWindow];
@@ -345,7 +345,7 @@ void wantKeys(bool typing) {
   if (typing) {
     if (![gPanel isKeyWindow]) {
       [gPanel makeKeyWindow];
-      uiLog("helper", std::string("a text field has the focus: the panel is key: ") + ([gPanel isKeyWindow] ? "yes" : "no"));
+      uiLogText("helper", std::string("a text field has the focus: the panel is key: ") + ([gPanel isKeyWindow] ? "yes" : "no"));
     }
     if ([gPanel isKeyWindow]) writeLine("keys 1\n");  // so that the Plugin gives them back if it hides or closes the window meanwhile
     if (NSView* v = pageView()) [gPanel makeFirstResponder:v];
@@ -471,9 +471,9 @@ void runCommand(const std::string& line) {
   if (verb == "click" && gView) {
     gView->evaluateJavascript("(() => { const e = document.querySelector('[data-testid=\"" + rest + "\"]'); if (!e) return null; const r = e.getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()",
                               [rest](const std::string&, const choc::value::ValueView& result) {
-      if (!result.isString()) { uiLog("helper", "test: click " + rest + ": no such element"); return; }
+      if (!result.isString()) { uiLogText("helper", "test: click " + rest + ": no such element"); return; }
       const auto point = choc::json::parse(std::string(result.getString()));
-      uiLog("helper", "test: click " + rest);
+      uiLogText("helper", "test: click " + rest);
       sendClick(point[0].getWithDefault<double>(0), point[1].getWithDefault<double>(0));
     });
   } else if (verb == "key") {
@@ -483,7 +483,7 @@ void runCommand(const std::string& line) {
       NSEventModifierFlags f = 0;
       if (std::strchr(flags, 'c')) f |= NSEventModifierFlagCommand;
       if (std::strchr(flags, 's')) f |= NSEventModifierFlagShift;
-      uiLog("helper", "test: key " + rest);
+      uiLogText("helper", "test: key " + rest);
       sendKey(f, static_cast<unsigned short>(code), [NSString stringWithUTF8String:chars]);
     }
   } else if (verb == "dialog-give" && gOpenPanel) {
@@ -581,7 +581,7 @@ int main(int argc, char** argv) {
     else if (!std::strcmp(argv[i], "--size") && i + 2 < argc) { width = std::atoi(argv[i + 1]); height = std::atoi(argv[i + 2]); i += 2; }
   }
   @autoreleasepool {
-    uiLog("helper", "started for host pid " + std::to_string(hostPid));
+    uiLogText("helper", "started for host pid " + std::to_string(hostPid));
     NSApplication* app = [NSApplication sharedApplication];
     [app setActivationPolicy:NSApplicationActivationPolicyAccessory];  // no Dock icon, no menu bar
 
@@ -595,7 +595,7 @@ int main(int argc, char** argv) {
     };
     gView = std::make_unique<choc::ui::WebView>(options);
     if (!gView->loadedOK() || !pageView()) {
-      uiLog("helper", "the webview did not come up");
+      uiLogText("helper", "the webview did not come up");
       return 3;
     }
     gView->bind("otomancerSend", [](const choc::value::ValueView& args) -> choc::value::Value {
@@ -665,7 +665,7 @@ int main(int argc, char** argv) {
       // A dialog that is not on the screen and has not answered for two seconds is lost (the page cannot ask for another while WebKit waits for this
       // one): given up on, and the page answered with no file.
       if (gOpenPanel && std::chrono::steady_clock::now() - gOpenedAt > std::chrono::seconds(2) && dialogIsGone()) {
-        uiLog("helper", "the file dialog is not on the screen and never answered: it is given up on");
+        uiLogText("helper", "the file dialog is not on the screen and never answered: it is given up on");
         finishDialog(gOpenPanel, nil, "gone without an answer (not on the screen)");
       }
       if (!gPlaced || !gWanted || gHostWindow == 0) return;

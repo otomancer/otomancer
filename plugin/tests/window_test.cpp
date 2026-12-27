@@ -1100,6 +1100,22 @@ static void testALearnedCCMovesTheHostParameterWithTheWindowClosed() {
   for (const OutEvent& e : h.sent()) moves += e.type == CLAP_EVENT_PARAM_VALUE && e.id == 3;
   CHECK(moves == 2);  // the DAW hears it, so it records it
 }
+// Through the CLAP entry points, for a host that has no `clap.timer-support`: Linux has no timer of its own to drive the window (every host
+// there that has one offers timers), so `create` says no; Windows, which has one, is in webview2_window_test with a real window.
+#if defined(__linux__)
+static void testAHostWithNoTimerSupportGetsNoWindowWhereThePlatformHasNoTimerOfItsOwn() {
+  Host h;
+  h.offerTimerSupport(false);
+  const clap_plugin_gui* gui = h.guiExt();
+  CHECK(gui != nullptr);
+  const char* api = nullptr;
+  bool floating = true;
+  CHECK(gui->get_preferred_api(h.plugin(), &api, &floating) && api);
+  CHECK(!gui->create(h.plugin(), api, false));
+  CHECK(!h.timerRegistered());  // nothing was asked of a timer the host does not have
+}
+#endif
+
 #endif
 
 int main() {
@@ -1111,6 +1127,7 @@ int main() {
 #endif
   setenv("OTOMANCER_KEYCHAIN", "off", 1);         // nor the developer's keychain
 #if defined(__linux__)
+  testAHostWithNoTimerSupportGetsNoWindowWhereThePlatformHasNoTimerOfItsOwn();
   testTheWindowHasAMinimumSize();
   testTheWindowReopensAtTheLastSizeOnThisMachine();
   testADamagedSizeFileIsIgnored();

@@ -40,7 +40,7 @@ class MacWindow final : public WindowBackend {
     const bool started =
         channel_.start(helperPath(), {"--host-pid", std::to_string(getpid()), "--size", std::to_string(size.width), std::to_string(size.height)},
                        errorFile.empty() ? nullptr : errorFile.c_str());
-    uiLog("plugin", started ? "helper started for a window of " + std::to_string(size.width) + "x" + std::to_string(size.height) + " in host pid " +
+    uiLogText("plugin", started ? "helper started for a window of " + std::to_string(size.width) + "x" + std::to_string(size.height) + " in host pid " +
                                   std::to_string(getpid())
                             : "the helper could not be started: " + helperPath());
     if (!started) {
@@ -60,7 +60,7 @@ class MacWindow final : public WindowBackend {
   }
 
   void detach() override {
-    if (channel_.reachable()) uiLog("plugin", "window closed");
+    if (channel_.reachable()) uiLogText("plugin", "window closed");
     giveBackKeys("the window closed");
     channel_.stop();
     view_ = nil;
@@ -91,13 +91,13 @@ class MacWindow final : public WindowBackend {
     // A helper that says nothing, not even its heartbeat (one a second, from a timer that runs in the modal loops of a dialog too), for a
     // long time is stuck: a frozen panel must not stay over the DAW. It is ended, and the window is empty, as it is when a helper dies.
     if (status == WindowStatus::Open && Clock::now() - lastHeard_ > std::chrono::seconds(hangLimit_)) {
-      uiLog("plugin", "the helper said nothing for " + std::to_string(hangLimit_) + " s: it is stuck, and is ended");
+      uiLogText("plugin", "the helper said nothing for " + std::to_string(hangLimit_) + " s: it is stuck, and is ended");
       giveBackKeys("the helper is stuck");
       channel_.stop();
       return WindowStatus::Gone;
     }
     if (status == WindowStatus::Open && view_) follow(events);
-    if (status == WindowStatus::Gone) uiLog("plugin", "the helper ended on its own");
+    if (status == WindowStatus::Gone) uiLogText("plugin", "the helper ended on its own");
     return status;
   }
 
@@ -112,13 +112,13 @@ class MacWindow final : public WindowBackend {
     } else if (line == "dialog 1") {
       // The helper opens a file dialog (the page's file picker) and needs to be the active application for it to take the keyboard. From macOS 14
       // only the active application may hand activation over, and this is the Plugin host's process: it yields to the helper.
-      uiLog("plugin", "the helper opened a file dialog");
+      uiLogText("plugin", "the helper opened a file dialog");
       if (@available(macOS 14.0, *)) {
         NSRunningApplication* helper = channel_.pid() > 0 ? [NSRunningApplication runningApplicationWithProcessIdentifier:channel_.pid()] : nil;
         if (helper) [NSApp yieldActivationToApplication:helper];
       }
     } else if (line == "dialog 0") {
-      uiLog("plugin", "the helper's file dialog is closed");
+      uiLogText("plugin", "the helper's file dialog is closed");
     } else if (line == "release-keys") {
       // A text field lost the focus and the panel has the keys: they go back to the host's window, which only this process can ask.
       giveBackKeys("a text field lost the focus");
@@ -132,7 +132,7 @@ class MacWindow final : public WindowBackend {
     NSWindow* w = [view_ window];
     if (!w) return;
     [w makeKeyWindow];
-    uiLog("plugin", std::string("keys given back to the host window (") + why + "): " + ([w isKeyWindow] ? "yes" : "no, the host window did not take them"));
+    uiLogText("plugin", std::string("keys given back to the host window (") + why + "): " + ([w isKeyWindow] ? "yes" : "no, the host window did not take them"));
   }
 
   // How long a helper may be silent: 20 s, or OTOMANCER_HELPER_HANG_SECONDS (tests), from 1 to 600.
@@ -164,7 +164,7 @@ class MacWindow final : public WindowBackend {
     if (reason.empty() && !wanted_) reason = "the host has not asked to show it";
     if (reason != hiddenReason_) {
       hiddenReason_ = reason;
-      uiLog("plugin", reason.empty() ? "panel: shown" : "panel: hidden because " + reason);
+      uiLogText("plugin", reason.empty() ? "panel: shown" : "panel: hidden because " + reason);
     }
     if (!reason.empty()) {
       if (shown_ != Shown::Hidden) {

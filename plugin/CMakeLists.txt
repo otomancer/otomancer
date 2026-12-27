@@ -68,12 +68,12 @@ add_custom_command(
 # that holds the webview. Windows: a WebView2 webview in the host's own process. macOS: a helper process too, whose borderless panel is kept
 # over the host's view.
 if(UNIX AND NOT APPLE)
-  set(WINDOW_BACKEND_SOURCE src/gui/helper_process_window.cpp)
+  set(WINDOW_BACKEND_SOURCE src/gui/helper_process_window.cpp src/gui/main_thread_timer_none.cpp)
 elseif(WIN32)
-  set(WINDOW_BACKEND_SOURCE src/gui/webview2_window.cpp)
+  set(WINDOW_BACKEND_SOURCE src/gui/webview2_window.cpp src/gui/main_thread_timer_win32.cpp)
 else()
   # macOS: the window is a panel in a helper process, kept over the host's view (src/gui/macos_window.mm, helper_macos.mm).
-  set(WINDOW_BACKEND_SOURCE src/gui/macos_window.mm)
+  set(WINDOW_BACKEND_SOURCE src/gui/macos_window.mm src/gui/main_thread_timer_macos.mm)
 endif()
 
 # Everything the plugin does, as a static library: the entry points, no export. The tests link it directly.
@@ -82,7 +82,7 @@ if(UNIX)
   list(APPEND WINDOW_BACKEND_SOURCE src/gui/helper_channel.cpp)
 endif()
 
-add_library(otomancer_plugin_impl STATIC src/instrument.cpp src/plugin.cpp src/ui_bridge.cpp src/gui/gui.cpp src/gui/window_size.cpp src/gui/window_message.cpp src/gui/panel_protocol.cpp ${WINDOW_BACKEND_SOURCE} src/library_folder.cpp src/settings_file.cpp src/key_vault.cpp ${FACTORY_PRESETS_CPP})
+add_library(otomancer_plugin_impl STATIC src/instrument.cpp src/plugin.cpp src/ui_bridge.cpp src/gui/gui.cpp src/gui/window_size.cpp src/gui/window_message.cpp src/gui/panel_protocol.cpp ${WINDOW_BACKEND_SOURCE} src/ui_log.cpp src/library_folder.cpp src/settings_file.cpp src/key_vault.cpp ${FACTORY_PRESETS_CPP})
 target_include_directories(otomancer_plugin_impl PUBLIC src src/gui ${CMAKE_CURRENT_SOURCE_DIR}/../core/src)
 target_include_directories(otomancer_plugin_impl SYSTEM PUBLIC ${choc_SOURCE_DIR})
 find_package(Threads REQUIRED)  # the settings file is watched for another process's changes (src/settings_file.cpp)
@@ -211,8 +211,8 @@ endif()
 # after that. The gui test's own helper has the test hook (OTOMANCER_GUI_TEST_HOOK), in a folder of its own: nothing that ships has it.
 if(APPLE)
   function(otomancer_macos_helper target output_dir hook)
-    add_executable(${target} src/gui/helper_macos.mm src/gui/panel_protocol.cpp)
-    target_include_directories(${target} PRIVATE src/gui)
+    add_executable(${target} src/gui/helper_macos.mm src/gui/panel_protocol.cpp src/ui_log.cpp)
+    target_include_directories(${target} PRIVATE src src/gui)
     target_include_directories(${target} SYSTEM PRIVATE ${choc_SOURCE_DIR})
     target_link_libraries(${target} PRIVATE otomancer_ui_assets_lib "-framework AppKit" "-framework WebKit" "-framework UniformTypeIdentifiers" "-framework Foundation" "-framework CoreGraphics")
     target_compile_options(${target} PRIVATE -fobjc-arc -Wall -Wextra -Wno-deprecated-declarations)

@@ -3,6 +3,7 @@
 
 #include "factory_presets.h"
 #include "gui/gui.h"
+#include "ui_log.h"
 
 #include <algorithm>
 #include <cmath>
@@ -334,11 +335,13 @@ bool init(const clap_plugin* p) {
   Plugin* s = self(p);
   if (s->host && s->host->get_extension)
     s->hostParams = static_cast<const clap_host_params*>(s->host->get_extension(s->host, CLAP_EXT_PARAMS));
+  uiLog("plugin init: host get_extension id=%s offered=%s", CLAP_EXT_PARAMS, s->hostParams ? "yes" : "no");
   return true;
 }
 
 void destroy(const clap_plugin* p) {
   Plugin* s = self(p);
+  uiLog("plugin destroy");
   destroyGui(s->gui);
   delete s->bridge;
   delete s->instrument;
@@ -347,7 +350,9 @@ void destroy(const clap_plugin* p) {
 
 bool activate(const clap_plugin* p, double sampleRate, uint32_t, uint32_t) {
   Plugin* s = self(p);
-  if (!s->instrument->activate(sampleRate)) return false;
+  const bool activated = s->instrument->activate(sampleRate);
+  uiLog("plugin activate sample_rate=%.0f -> %d", sampleRate, activated ? 1 : 0);
+  if (!activated) return false;
   s->sampleRate = sampleRate;
   s->beat = 0.0;
   s->clock = 0;
@@ -357,7 +362,10 @@ bool activate(const clap_plugin* p, double sampleRate, uint32_t, uint32_t) {
   return true;
 }
 
-void deactivate(const clap_plugin* p) { self(p)->active = false; }
+void deactivate(const clap_plugin* p) {
+  uiLog("plugin deactivate");
+  self(p)->active = false;
+}
 
 bool startProcessing(const clap_plugin*) { return true; }
 void stopProcessing(const clap_plugin*) {}
@@ -443,14 +451,26 @@ clap_process_status process(const clap_plugin* p, const clap_process* proc) {
 }
 
 const void* getExtension(const clap_plugin*, const char* id) {
-  if (!std::strcmp(id, CLAP_EXT_AUDIO_PORTS)) return &kAudioPorts;
-  if (!std::strcmp(id, CLAP_EXT_NOTE_PORTS)) return &kNotePorts;
-  if (!std::strcmp(id, CLAP_EXT_PARAMS)) return &kParams;
-  if (!std::strcmp(id, CLAP_EXT_STATE)) return &kState;
-  if (!std::strcmp(id, CLAP_EXT_GUI)) return guiExtension();
-  if (!std::strcmp(id, CLAP_EXT_TIMER_SUPPORT)) return timerSupportExtension();
-  if (!std::strcmp(id, CLAP_EXT_PRESET_LOAD) || !std::strcmp(id, CLAP_EXT_PRESET_LOAD_COMPAT)) return &kPresetLoad;
-  return nullptr;
+  const void* found = nullptr;
+  if (!id) {
+    found = nullptr;
+  } else if (!std::strcmp(id, CLAP_EXT_AUDIO_PORTS)) {
+    found = &kAudioPorts;
+  } else if (!std::strcmp(id, CLAP_EXT_NOTE_PORTS)) {
+    found = &kNotePorts;
+  } else if (!std::strcmp(id, CLAP_EXT_PARAMS)) {
+    found = &kParams;
+  } else if (!std::strcmp(id, CLAP_EXT_STATE)) {
+    found = &kState;
+  } else if (!std::strcmp(id, CLAP_EXT_GUI)) {
+    found = guiExtension();
+  } else if (!std::strcmp(id, CLAP_EXT_TIMER_SUPPORT)) {
+    found = timerSupportExtension();
+  } else if (!std::strcmp(id, CLAP_EXT_PRESET_LOAD) || !std::strcmp(id, CLAP_EXT_PRESET_LOAD_COMPAT)) {
+    found = &kPresetLoad;
+  }
+  uiLogFromAnyThread("get_extension id=%s offered=%s", id ? id : "(null)", found ? "yes" : "no");  // thread-safe in CLAP: any thread, the audio thread too
+  return found;
 }
 
 void onMainThread(const clap_plugin*) {}
@@ -482,8 +502,16 @@ const clap_plugin* createPlugin(const clap_host* host) {
 uint32_t factoryCount(const clap_plugin_factory*) { return 1; }
 const clap_plugin_descriptor* factoryDescriptor(const clap_plugin_factory*, uint32_t index) { return index == 0 ? &kDescriptor : nullptr; }
 const clap_plugin* factoryCreate(const clap_plugin_factory*, const clap_host* host, const char* id) {
-  if (!host || !id || std::strcmp(id, kPluginId) != 0) return nullptr;
-  if (!clap_version_is_compatible(host->clap_version)) return nullptr;
+  if (!host || !id || std::strcmp(id, kPluginId) != 0) {
+    uiLog("create_plugin refused: id=%s host=%s", id ? id : "(null)", host ? "given" : "null");
+    return nullptr;
+  }
+  if (!clap_version_is_compatible(host->clap_version)) {
+    uiLog("create_plugin refused: host clap version %u.%u.%u is not compatible", host->clap_version.major, host->clap_version.minor, host->clap_version.revision);
+    return nullptr;
+  }
+  uiLog("plugin created id=%s host=\"%s\" version=%s vendor=%s clap=%u.%u.%u", id, host->name ? host->name : "", host->version ? host->version : "",
+        host->vendor ? host->vendor : "", host->clap_version.major, host->clap_version.minor, host->clap_version.revision);
   return createPlugin(host);
 }
 const clap_plugin_factory kFactory = {factoryCount, factoryDescriptor, factoryCreate};
@@ -526,9 +554,13 @@ Instrument* instrumentOf(const clap_plugin* plugin) {
 }  // namespace otomancer
 
 extern "C" {
-bool otomancer_entry_init(const char*) { return true; }
-void otomancer_entry_deinit(void) {}
+bool otomancer_entry_init(const char* path) {
+  otomancer::uiLog("entry init path=\"%s\" version=%s", path ? path : "", OTOMANCER_VERSION);
+  return true;
+}
+void otomancer_entry_deinit(void) { otomancer::uiLog("entry deinit"); }
 const void* otomancer_entry_get_factory(const char* factoryId) {
+  otomancer::uiLog("entry get_factory id=%s", factoryId ? factoryId : "(null)");
   if (!factoryId) return nullptr;
   if (!std::strcmp(factoryId, CLAP_PLUGIN_FACTORY_ID)) return &otomancer::kFactory;
   if (!std::strcmp(factoryId, CLAP_PRESET_DISCOVERY_FACTORY_ID) || !std::strcmp(factoryId, CLAP_PRESET_DISCOVERY_FACTORY_ID_COMPAT)) return &otomancer::kDiscoveryFactory;

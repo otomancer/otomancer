@@ -9,6 +9,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <functional>
 #include <memory>
 #include <string>
@@ -17,7 +19,9 @@
 #include "check.h"
 #include "instrument.h"
 #include "library_folder.h"
+#include "test_host.h"
 #include "ui_bridge.h"
+#include "ui_log.h"
 #include "webview2_window.h"
 
 using namespace otomancer;
@@ -380,6 +384,116 @@ static void testTheFocusGivenToTheWebViewsWindowIsNotPassedOnToWebView2UnlessATe
   if (focus != view) return notChecked("this session does not let the test set the focus");
 }
 
+// The diagnostic log (ui.log, in the test's own per-user folder): the steps of a window that comes up, with no page content in it.
+static void testTheLogFollowsTheWindowFromCreationToDetach() {
+  const fs::path file = kDataHome / "Otomancer" / "Logs" / "ui.log";
+  CHECK(uiLogFile() == file);  // the default on Windows: %APPDATA%\Otomancer\Logs\ui.log
+  std::error_code ignored;
+  fs::remove(file, ignored);
+  {
+    auto s = makeSession();
+    CHECK(openAndSettle(*s));
+    CHECK(!s->lines.empty());
+    s->backend->detach();
+  }
+  std::ifstream in(file, std::ios::binary);
+  const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  for (const char* step : {"webview2 attach:", "webview2 runtime check: installed=1", "webview2 user data folder:", "webview2 loadedOK=1", "webview2 webviewIsReady:",
+                           "webview2 attached", "webview2 first pump:", "webview2 first message from the page:", "webview2 detach:", "hwnd=", "valid=1 visible=", "client="})
+    CHECK(text.find(step) != std::string::npos);
+  CHECK(text.find("\"t\":") == std::string::npos && text.find("hello") == std::string::npos);  // the page's lines are never in it
+}
+
+// --- a host with no `clap.timer-support`, as Bitwig 6.1.10 on Windows: the Plugin's own timer must drive the window ---
+
+std::string uiLogText() {
+  std::ifstream in(kDataHome / "Otomancer" / "Logs" / "ui.log", std::ios::binary);
+  return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+}
+
+size_t countOf(const std::string& text, const std::string& part) {
+  size_t n = 0;
+  for (size_t at = text.find(part); at != std::string::npos; at = text.find(part, at + part.size())) ++n;
+  return n;
+}
+
+// The message-only windows of the Plugin's own timers that exist now.
+int ownTimerWindows() {
+  int n = 0;
+  for (HWND w = FindWindowExW(HWND_MESSAGE, nullptr, L"OtomancerTimer", nullptr); w; w = FindWindowExW(HWND_MESSAGE, w, L"OtomancerTimer", nullptr)) ++n;
+  return n;
+}
+
+// One instance as a host with no timer support drives it: only the CLAP gui calls and the thread's message loop. The test never fires a tick
+// itself, so a page that talks is a page that the Plugin's own timer carried.
+struct TimerlessInstance {
+  testhost::Host host;
+  HWND parent = nullptr;
+  bool open = false;
+  TimerlessInstance() { host.offerTimerSupport(false); }
+  bool openWindow() {
+    const clap_plugin* p = host.plugin();
+    const clap_plugin_gui* gui = host.guiExt();
+    if (!gui || !gui->create(p, CLAP_WINDOW_API_WIN32, false)) return false;
+    parent = makeParent(960, 600);
+    clap_window window{};
+    window.api = CLAP_WINDOW_API_WIN32;
+    window.win32 = parent;
+    open = gui->set_parent(p, &window);
+    if (open) gui->show(p);
+    return open;
+  }
+  void closeWindow() {
+    if (open) host.guiExt()->destroy(host.plugin());
+    open = false;
+    if (parent) DestroyWindow(parent);
+    parent = nullptr;
+  }
+  ~TimerlessInstance() { closeWindow(); }
+};
+
+static void testAHostWithNoTimerSupportStillGetsAWindowThatTalksToTheInstance() {
+  fs::remove(kDataHome / "Otomancer" / "Logs" / "ui.log");
+  {
+    TimerlessInstance a;
+    CHECK(ownTimerWindows() == 0);
+    CHECK(a.openWindow());  // before the fix: gui.create -> 0, "the host offers no timer support"
+    CHECK(!a.host.timerRegistered());  // the host has none, and was asked for none
+    CHECK(ownTimerWindows() == 1);
+    // The page says hello, the instance answers on a tick, the page goes on to ask for its settings, keys and Library: all carried by the
+    // Plugin's own timer on this thread's message loop.
+    CHECK(runUntil({}, [] { return uiLogText().find("page: first line sent to the page") != std::string::npos; }, kLoadMs));
+    runUntil({}, [] { return false; }, 3000);
+    a.closeWindow();
+    CHECK(ownTimerWindows() == 0);  // killed with the window: nothing left to fire into a destroyed instance
+  }
+  const std::string text = uiLogText();
+  CHECK(text.find("host get_extension id=clap.timer-support offered=no") != std::string::npos);
+  CHECK(text.find("timer: the host offers none, the Plugin's own timer drives the window period=16ms") != std::string::npos);
+  CHECK(text.find("timer: first tick source=own") != std::string::npos);
+  CHECK(text.find("own timer: started") != std::string::npos && text.find("own timer: stopped") != std::string::npos);
+  CHECK(text.find("refused") == std::string::npos);
+  unsigned long messages = 0;
+  const size_t at = text.find("window closed (page messages=");
+  CHECK(at != std::string::npos);
+  if (at != std::string::npos) std::sscanf(text.c_str() + at, "window closed (page messages=%lu", &messages);
+  CHECK(messages >= 4);  // hello, settings, keys and library: the page got the instance's answer and went on
+}
+
+static void testSeveralInstancesWithNoTimerSupportEachHaveTheirOwnTimerAndOneClosingLeavesTheOthers() {
+  fs::remove(kDataHome / "Otomancer" / "Logs" / "ui.log");
+  TimerlessInstance a, b;
+  CHECK(a.openWindow() && b.openWindow());
+  CHECK(ownTimerWindows() == 2);
+  CHECK(runUntil({}, [] { return countOf(uiLogText(), "page: first line sent to the page") == 2; }, kLoadMs));
+  a.closeWindow();
+  CHECK(ownTimerWindows() == 1);
+  runUntil({}, [] { return false; }, 1500);  // the message loop goes on for the one that is left
+  CHECK(b.open && ownTimerWindows() == 1);
+  b.closeWindow();
+  CHECK(ownTimerWindows() == 0);
+}
+
 int main() {
   _putenv_s("APPDATA", kDataHome.string().c_str());  // never the developer's own
   _putenv_s("OTOMANCER_KEYCHAIN", "off");
@@ -398,6 +512,7 @@ int main() {
   testThePageStartsAsksTheInstanceForItsStateAndGetsTheAnswers();
   testTheWebViewFollowsTheSizeTheHostSetsAndTheSizeTheHostChangedByItself();
   testClosingAndReopeningTheWindowStartsTheSamePageAgain();
+  testTheLogFollowsTheWindowFromCreationToDetach();
   testALibraryChangeAnotherInstanceMakesIsToldToTheOpenPage();
   testAWindowClosedDuringAGenerationShowsTheTurnAsInterruptedWhenItOpensAgain();
   testTwoInstancesHaveWindowsOfTheirOwn();
@@ -405,6 +520,8 @@ int main() {
   testAClickInThePageGivesTheKeyboardBackToTheHostWindow();
   testTheFocusGivenToTheWebViewsWindowIsNotPassedOnToWebView2UnlessATextFieldWantsIt();
   testARuntimeThatCannotStartShowsAMessageAndNeverBlocksOrCrashesTheHost();
+  testAHostWithNoTimerSupportStillGetsAWindowThatTalksToTheInstance();
+  testSeveralInstancesWithNoTimerSupportEachHaveTheirOwnTimerAndOneClosingLeavesTheOthers();
   std::error_code ignored;
   fs::remove_all(kDataHome, ignored);
   if (g_failures) {
