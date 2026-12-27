@@ -200,7 +200,7 @@ int main() {
     // The page draws: frames keep coming, and the window (as the system composes it) shows a page, not one colour. How long that takes,
     // with nothing clicked, is what "grey until I touch it" is about: it must be seconds at most.
     const auto startedAt = Clock::now();
-    const bool painted1 = until(h, 20, [](const State& s) { return s.colours < 0 || s.colours > 40; });
+    const bool painted1 = until(h, 20, [&](const State& s) { return required ? s.colours > 40 : (s.colours < 0 || s.colours > 40); });
     CHECK(painted1);
     std::fprintf(stderr, "the window showed the page %.1f s after the panel was on the screen\n",
                  std::chrono::duration<double>(Clock::now() - startedAt).count());
@@ -209,6 +209,9 @@ int main() {
     CHECK(painted.has_value());
     if (!painted) return 1;
     CHECK(painted->frames > shown->frames);  // WebKit draws frames (it draws none for a page it takes to be hidden)
+    // The capture must work where it is required to (CI): a capture that cannot be read would pass the check below by not checking.
+    CHECK(!required || painted->controlColours >= 0);
+    CHECK(!required || painted->colours >= 0);
     CHECK(painted->controlColours < 0 || painted->controlColours >= 2);  // the capture itself sees two colours in a window of two
     if (painted->colours < 0) std::fprintf(stderr, "note: the panel's pixels could not be read in this session; the page's own account stands\n");
     std::fprintf(stderr, "after that: %s\n", painted->raw.c_str());
@@ -274,7 +277,7 @@ int main() {
         fs::remove(gState, ignored);
         open();
         const auto t0 = Clock::now();
-        const bool ok = until(h, 30, [](const State& s) { return s.panelVisible && s.mounted && (s.colours < 0 || s.colours > 40); });
+        const bool ok = until(h, 30, [&](const State& s) { return s.panelVisible && s.mounted && (required ? s.colours > 40 : (s.colours < 0 || s.colours > 40)); });
         const double took = std::chrono::duration<double>(Clock::now() - t0).count();
         CHECK(ok);
         const auto s = readState();
@@ -294,8 +297,9 @@ int main() {
     CHECK(log.str().find("helper started") != std::string::npos);
     CHECK(log.str().find("first frame") != std::string::npos);
     CHECK(log.str().find("shown (not key)") != std::string::npos);
-    CHECK(log.str().find("one second after the show: page visibilityState=visible") != std::string::npos);
-    CHECK(log.str().find("four seconds after the show: page visibilityState=visible") != std::string::npos);
+    CHECK(log.str().find("1.2 s after the show: page {\"visibility\":\"visible\",\"frames\":") != std::string::npos);
+    CHECK(log.str().find("4.2 s after the show: page {\"visibility\":\"visible\"") != std::string::npos);
+    CHECK(log.str().find("webview is in the panel") != std::string::npos && log.str().find("webview is NOT in the panel") == std::string::npos);
     std::fprintf(stderr, "---- ui.log ----\n%s\n", log.str().c_str());
     gEvidence += "ui.log:\n" + log.str();
     fs::remove_all(root, ignored);

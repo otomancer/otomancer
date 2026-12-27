@@ -27,6 +27,7 @@ The procedure of the v1 release (ticket 35), for the next one. Nothing here chan
      - the window follows the DAW's window when it is moved, resized (Bitwig resizes without a call), minimised, covered by another program's window, and after Cmd+Tab and back, and on another Space;
      - the space bar starts and stops the DAW's transport after a click on a knob, and after a click in the Prompt it types a space; clicking a knob again gives the space bar back to the DAW; Cmd+Z, Cmd+C, Cmd+V, Cmd+A in the Prompt act on the text; the window does not take the focus away from the DAW when it opens;
      - a dialog of the DAW ("Save changes?", a file chooser) opens above the window, not behind it;
+     - on a Retina display and on a second monitor of another scale, and with the DAW's window full screen: the panel is exactly over the plugin's view, follows it when it is dragged to the other monitor, and shows over the full-screen Space (the frame arithmetic is in points and was never tried on either);
      - two instances in two windows at once; closing one leaves the other; closing the project with the window open; and afterwards `pgrep -fl otomancer-ui-helper` prints nothing (that command only reads the process list);
      - Bitwig with the plug-in in a process of its own: the window opens, and the space bar and the dialogs are as above (the helper does not need the host to be the active application, but the keys then depend on what Bitwig does with them: write what happened).
    List the results (and what was not tried) in the release notes.
