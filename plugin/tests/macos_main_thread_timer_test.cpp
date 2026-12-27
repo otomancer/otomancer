@@ -203,9 +203,26 @@ void testStoppingFromAnotherThreadIsSafeAndFinal() {
   CHECK(ticks == at);
 }
 
+// A thread that is not the main one has no run loop that runs, so a timer started there would tick never and leave a dead window: it is refused
+// (and the controller then refuses `set_parent` and logs why).
+void testAStartOffTheMainThreadIsRefused() {
+  auto timer = makeMainThreadTimer();
+  if (!timer) {
+    CHECK(false);
+    return;
+  }
+  bool started = true;
+  int ticks = 0;
+  std::thread([&] { started = timer->start(5, [&] { ++ticks; }); }).join();
+  CHECK(!started);
+  runFor(0.1);
+  CHECK(ticks == 0);
+}
+
 }  // namespace
 
 int main() {
+  testAStartOffTheMainThreadIsRefused();
   testThereIsATimerAndItTicksOnTheMainThreadsRunLoop();
   testItTicksInAnyCommonModeAndNotInOthers();
   testAfterStopNoTickComesAndTheTicksFunctionIsLetGo();

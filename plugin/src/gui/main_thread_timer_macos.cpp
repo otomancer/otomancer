@@ -65,6 +65,12 @@ class MacTimer final : public MainThreadTimer {
 
   bool start(uint32_t periodMs, std::function<void()> tick) override {
     stop();
+    // CLAP calls the gui on the host's main thread. Any other thread's run loop is not run, so a timer made there would never tick: a window
+    // that is silently dead. It is refused, so that `set_parent` fails and the log says why.
+    if (!pthread_main_np()) {
+      uiLog("own timer: not started, this is not the main thread (a run loop that is not run would never tick)");
+      return false;
+    }
     CFRunLoopRef loop = CFRunLoopGetCurrent();
     if (!loop || periodMs == 0) {
       uiLog("own timer: no run loop on this thread, or a period of 0");
@@ -85,8 +91,7 @@ class MacTimer final : public MainThreadTimer {
     CFRunLoopAddTimer(loop, timer, kCFRunLoopCommonModes);
     core_ = std::move(core);
     timer_ = timer;
-    uiLog("own timer: started period=%ums CFRunLoopTimer in the common modes of the %s run loop (thread %s)", periodMs,
-          loop == CFRunLoopGetMain() ? "main" : "current", pthread_main_np() ? "main" : "not the main one");
+    uiLog("own timer: started period=%ums CFRunLoopTimer in the common modes of the main run loop", periodMs);
     return true;
   }
 
