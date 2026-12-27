@@ -179,6 +179,7 @@ jobs:
         if: matrix.name == 'macOS'
         run: |
           echo "OTOMANCER_REQUIRE_REAL_KEYCHAIN=1" >> "$GITHUB_ENV"
+          echo "OTOMANCER_KEYCHAIN_PROBE=1" >> "$GITHUB_ENV"
           echo "OTOMANCER_TEST_KEYCHAIN_SERVICE=app.otomancer.test.keys-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
       - name: Plugin tests, parity render, clap-validator, pluginval
         id: plugin-tests

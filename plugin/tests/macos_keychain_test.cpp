@@ -136,6 +136,26 @@ int main(int argc, char** argv) {
   fs::create_directories(dir);
   const std::string self = argv[0][0] == '/' ? argv[0] : (fs::current_path() / argv[0]).string();
 
+  // What each way of making the item's access list gives to a program of another identity (experiment, printed and not asserted).
+  if (std::getenv("OTOMANCER_KEYCHAIN_PROBE")) {
+    const std::string probePeer = makePeer(dir, self, "peer-probe");
+    ::setenv("OTOMANCER_KEYCHAIN_DEBUG", "1", 1);
+    for (int variant = 0; variant < 3; ++variant) {
+      ::setenv("OTOMANCER_KEYCHAIN_ACL", std::to_string(variant).c_str(), 1);
+      ::setenv("OTOMANCER_KEYCHAIN_NAME", (g_service + "-v" + std::to_string(variant)).c_str(), 1);
+      auto probeChain = otomancer::openOsKeychain();
+      std::printf("probe variant %d: save %d\n", variant, probeChain ? static_cast<int>(probeChain->save("probe-secret")) : -1);
+      std::printf("probe variant %d: another identity reads: %s\n", variant, ask(probePeer, "read").c_str());
+      std::printf("probe variant %d: another identity writes: %s\n", variant, ask(probePeer, "write", "probe-2").c_str());
+      std::string back;
+      std::printf("probe variant %d: the maker reads afterwards: %d\n", variant, probeChain ? static_cast<int>(probeChain->lookup(back)) : -1);
+      if (probeChain) probeChain->clear();
+    }
+    ::unsetenv("OTOMANCER_KEYCHAIN_DEBUG");
+    ::unsetenv("OTOMANCER_KEYCHAIN_ACL");
+    ::setenv("OTOMANCER_KEYCHAIN_NAME", g_service.c_str(), 1);
+  }
+
   auto chain = otomancer::openOsKeychain();
   if (!chain) {
     std::fprintf(stderr, "no keychain: the macOS Keychain could not be opened%s\n", required ? "" : " (not CI: nothing was tested)");
