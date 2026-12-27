@@ -137,6 +137,7 @@ int gDialogsOpened = 0;
 std::string gLastDialog = "none";    // what became of the last one, for the log and the test hook
 #ifdef OTOMANCER_GUI_TEST_HOOK
 NSURL* gGiveURL = nil;               // test hook: the file to hand to the page in place of what the dialog chose (the dialog is cancelled)
+bool gPretendLost = false;           // test hook: the open dialog is taken to be gone from the screen (orderOut does not take a remote panel off it)
 #endif
 
 void activateHelper() {
@@ -175,6 +176,9 @@ void giveActivationBack() {
 void finishDialog(NSOpenPanel* panel, NSArray<NSURL*>* urls, const std::string& how) {
   if (panel != gOpenPanel) return;
   gOpenPanel = nil;
+#ifdef OTOMANCER_GUI_TEST_HOOK
+  gPretendLost = false;
+#endif
   auto done = gOpenDone;
   gOpenDone = nil;
   gLastDialog = how;
@@ -187,6 +191,9 @@ void finishDialog(NSOpenPanel* panel, NSArray<NSURL*>* urls, const std::string& 
 // Whether the open dialog is no longer on the screen: the window says it is not visible, or the system's list of the screen's windows has no such window.
 bool dialogIsGone() {
   if (!gOpenPanel) return false;
+#ifdef OTOMANCER_GUI_TEST_HOOK
+  if (gPretendLost) return true;
+#endif
   if (![gOpenPanel isVisible]) return true;
   const int number = static_cast<int>([gOpenPanel windowNumber]);
   for (int n : screenOrder())
@@ -433,7 +440,7 @@ void runTestScript() {
 //   key FLAGS KEYCODE CHARS         a key down and up (FLAGS: letters c = command, s = shift, - = none) to the panel
 //   dialog-give PATH                the dialog is cancelled and the page is given PATH as the chosen file (not through the dialog: the test says so)
 //   dialog-cancel                   the dialog's Cancel
-//   dialog-orphan                   the dialog is taken off the screen (a panel the system lost)
+//   dialog-orphan                   the dialog is taken to be lost (a panel the system dropped); the real one is cancelled 6 s later
 NSTimeInterval eventTime() { return [[NSProcessInfo processInfo] systemUptime]; }
 
 int targetWindow() { return gOpenPanel ? static_cast<int>([gOpenPanel windowNumber]) : static_cast<int>([gPanel windowNumber]); }
@@ -483,7 +490,11 @@ void runCommand(const std::string& line) {
     gGiveURL = [NSURL fileURLWithPath:[NSString stringWithUTF8String:rest.c_str()]];
     [gOpenPanel cancel:nil];
   } else if (verb == "dialog-orphan" && gOpenPanel) {
-    [gOpenPanel orderOut:nil];  // the panel leaves the screen; whether the system still answers for it is not known: the helper must cope either way
+    // The helper takes the dialog to be lost (it has no way to make the system lose a panel). The real panel stays on the screen and is cancelled
+    // six seconds later: its late answer must be ignored, and must not close the dialog that was opened meanwhile.
+    gPretendLost = true;
+    NSOpenPanel* lost = gOpenPanel;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 6000 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ [lost cancel:nil]; });
   } else if (verb == "dialog-cancel" && gOpenPanel) {
     [gOpenPanel cancel:nil];
   }

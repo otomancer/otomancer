@@ -558,7 +558,8 @@ int main() {
       CHECK(until(h, 15, [](const choc::value::Value& v) { return v["panelVisible"].getWithDefault<bool>(false) && rect(v, "image-attach"); }));
     }
 
-    // 2d. A dialog that left the screen and never answered (the system lost it): the next click is not refused for ever.
+    // 2d. A dialog that left the screen and never answered (the system lost it): the next click is not refused for ever. (The test cannot make the system lose
+    // a panel; the hook has the helper take it to be lost, and the real panel is cancelled late.)
     note("[2d] a dialog the system lost");
     {
       CHECK(clickOn("image-attach"));
@@ -568,12 +569,17 @@ int main() {
       // The helper notices within a few seconds that the dialog is not on the screen and answers the page; only then can the page ask again.
       const bool given = until(h, 20, [](const choc::value::Value& v) { return !dialogOpen(v); });
       const auto after = readState();
-      note(std::string("a dialog taken off the screen is given up on: ") + (given ? "yes" : "NO") + " (" + (after ? (*after)["lastDialog"].getWithDefault<std::string>("") : std::string("?")) + ")");
+      note(std::string("a dialog the helper takes to be lost is given up on: ") + (given ? "yes" : "NO") + " (" + (after ? (*after)["lastDialog"].getWithDefault<std::string>("") : std::string("?")) + ")");
       CHECK(given);
       CHECK(clickOn("image-attach"));
       const bool again = until(h, 20, [&](const choc::value::Value& v) { return dialogOpen(v) && v["dialogsOpened"].getWithDefault<int64_t>(0) > opened; });
       note(std::string("and the attach button then opens a new one: ") + (again ? "yes" : "NO"));
       CHECK(again);
+      // The lost panel's own answer comes later (the hook cancels it six seconds after): it must not close the dialog that is open now.
+      pump(h, 8, [] { return false; });
+      const bool stillOpen = until(h, 5, [](const choc::value::Value& v) { return dialogOpen(v); });
+      note(std::string("the late answer of the lost dialog did not close the new one: ") + (stillOpen ? "yes" : "NO"));
+      CHECK(stillOpen);
       command("dialog-cancel");
       CHECK(until(h, 15, [](const choc::value::Value& v) { return !dialogOpen(v); }));
     }
