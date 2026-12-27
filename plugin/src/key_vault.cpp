@@ -210,6 +210,7 @@ class MacKeychain : public Keychain {
     if (access) CFDictionarySetValue(add, kSecAttrAccess, access);
     OSStatus status = SecItemAdd(add, nullptr);
     say("add", status);
+    if (status == errSecSuccess) reshapeAccess();
     if (status == errSecDuplicateItem) {
       Cf<CFMutableDictionaryRef> query(base());
       Cf<CFMutableDictionaryRef> change(CFDictionaryCreateMutable(kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks));
@@ -239,6 +240,45 @@ class MacKeychain : public Keychain {
     CFRelease(service);
     CFDictionarySetValue(query, kSecAttrAccount, CFSTR("keys"));
     return query;
+  }
+  // An experiment of the tests (OTOMANCER_KEYCHAIN_ACL 3 and 4): the access list the system made for the item, shown, and with 3 opened.
+  void reshapeAccess() const {
+    const char* v = std::getenv("OTOMANCER_KEYCHAIN_ACL");
+    const int variant = v ? std::atoi(v) : 1;
+    if (variant < 3) return;
+    Cf<CFMutableDictionaryRef> query(base());
+    CFDictionarySetValue(query, kSecReturnRef, kCFBooleanTrue);
+    CFDictionarySetValue(query, kSecMatchLimit, kSecMatchLimitOne);
+    CFTypeRef found = nullptr;
+    say("find the item's reference", SecItemCopyMatching(query, &found));
+    Cf<CFTypeRef> hold(found);
+    if (!found) return;
+    SecAccessRef access = nullptr;
+    OSStatus got = SecKeychainItemCopyAccess(static_cast<SecKeychainItemRef>(const_cast<void*>(found)), &access);
+    say("copy the item's access", got);
+    Cf<SecAccessRef> holdAccess(access);
+    if (got != errSecSuccess || !access) return;
+    CFArrayRef acls = nullptr;
+    if (SecAccessCopyACLList(access, &acls) != errSecSuccess || !acls) return;
+    for (CFIndex i = 0; i < CFArrayGetCount(acls); ++i) {
+      SecACLRef acl = static_cast<SecACLRef>(const_cast<void*>(CFArrayGetValueAtIndex(acls, i)));
+      CFArrayRef apps = nullptr;
+      CFStringRef description = nullptr;
+      SecKeychainPromptSelector selector = 0;
+      const OSStatus c = SecACLCopyContents(acl, &apps, &description, &selector);
+      CFArrayRef auths = SecACLCopyAuthorizations(acl);
+      std::string list;
+      for (CFIndex j = 0; auths && j < CFArrayGetCount(auths); ++j) list += textOf(static_cast<CFStringRef>(CFArrayGetValueAtIndex(auths, j))) + " ";
+      std::fprintf(stderr, "keychain item acl %ld: contents %d, apps %ld, selector %u, authorizations: %s, description: %.300s\n", static_cast<long>(i), static_cast<int>(c),
+                   apps ? static_cast<long>(CFArrayGetCount(apps)) : -1L, static_cast<unsigned>(selector), list.c_str(), textOf(description).c_str());
+      const bool partition = list.find("PartitionID") != std::string::npos;
+      if (variant == 3 && c == errSecSuccess && !partition) say("open the item's acl", SecACLSetContents(acl, nullptr, description, 0));
+      if (auths) CFRelease(auths);
+      if (apps) CFRelease(apps);
+      if (description) CFRelease(description);
+    }
+    CFRelease(acls);
+    if (variant == 3) say("set the item's access", SecKeychainItemSetAccess(static_cast<SecKeychainItemRef>(const_cast<void*>(found)), access));
   }
   // An access object whose every entry trusts any application (an application list of NULL). Null if it could not be made: the item
   // then gets the default one, which trusts the process that made it.

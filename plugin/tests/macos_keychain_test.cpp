@@ -107,7 +107,7 @@ std::string makePeer(const fs::path& dir, const std::string& self, const std::st
   return copy.string();
 }
 std::string ask(const std::string& peerPath, const std::string& op, const std::string& text = "") {
-  return run("OTOMANCER_KEYCHAIN_DEADLINE_MS=8000 " + shq(peerPath) + " --peer " + op + " " + shq(text));
+  return run("OTOMANCER_KEYCHAIN_DEADLINE_MS=5000 " + shq(peerPath) + " --peer " + op + " " + shq(text));
 }
 }  // namespace
 
@@ -135,12 +135,13 @@ int main(int argc, char** argv) {
   fs::remove_all(dir);
   fs::create_directories(dir);
   const std::string self = argv[0][0] == '/' ? argv[0] : (fs::current_path() / argv[0]).string();
-
-  // What each way of making the item's access list gives to a program of another identity (experiment, printed and not asserted).
-  if (std::getenv("OTOMANCER_KEYCHAIN_PROBE")) {
+  if (argc >= 2 && std::strcmp(argv[1], "--probe") == 0) {
+    // An experiment, run by hand or by a CI step of its own and never asserted: what each way of making the item's access list gives to
+    // a program of another identity. It runs apart from the test because a dialog nobody answers can block the keychain for what follows.
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
     const std::string probePeer = makePeer(dir, self, "peer-probe");
     ::setenv("OTOMANCER_KEYCHAIN_DEBUG", "1", 1);
-    for (int variant = 0; variant < 3; ++variant) {
+    for (int variant = 0; variant < 5; ++variant) {
       ::setenv("OTOMANCER_KEYCHAIN_ACL", std::to_string(variant).c_str(), 1);
       ::setenv("OTOMANCER_KEYCHAIN_NAME", (g_service + "-v" + std::to_string(variant)).c_str(), 1);
       auto probeChain = otomancer::openOsKeychain();
@@ -148,12 +149,11 @@ int main(int argc, char** argv) {
       std::printf("probe variant %d: another identity reads: %s\n", variant, ask(probePeer, "read").c_str());
       std::printf("probe variant %d: another identity writes: %s\n", variant, ask(probePeer, "write", "probe-2").c_str());
       std::string back;
-      std::printf("probe variant %d: the maker reads afterwards: %d\n", variant, probeChain ? static_cast<int>(probeChain->lookup(back)) : -1);
-      if (probeChain) probeChain->clear();
+      std::printf("probe variant %d: the maker reads afterwards: %d (0 found, 1 missing, 2 unavailable, 3 blocked)\n", variant, probeChain ? static_cast<int>(probeChain->lookup(back)) : -1);
+      std::printf("probe variant %d: the maker clears: %d\n", variant, probeChain ? static_cast<int>(probeChain->clear()) : -1);
     }
-    ::unsetenv("OTOMANCER_KEYCHAIN_DEBUG");
-    ::unsetenv("OTOMANCER_KEYCHAIN_ACL");
-    ::setenv("OTOMANCER_KEYCHAIN_NAME", g_service.c_str(), 1);
+    fs::remove_all(dir);
+    return 0;
   }
 
   auto chain = otomancer::openOsKeychain();

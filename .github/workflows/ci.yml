@@ -179,7 +179,6 @@ jobs:
         if: matrix.name == 'macOS'
         run: |
           echo "OTOMANCER_REQUIRE_REAL_KEYCHAIN=1" >> "$GITHUB_ENV"
-          echo "OTOMANCER_KEYCHAIN_PROBE=1" >> "$GITHUB_ENV"
           echo "OTOMANCER_TEST_KEYCHAIN_SERVICE=app.otomancer.test.keys-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_ENV"
       - name: Plugin tests, parity render, clap-validator, pluginval
         id: plugin-tests
@@ -191,6 +190,10 @@ jobs:
       - name: Validators on their own, after a failure (macOS)
         if: always() && steps.plugin-tests.outcome == 'failure' && matrix.name == 'macOS'
         run: bash scripts/check-plugin.sh
+      - name: Keychain access list probe (experiment, never fails the build) (macOS)
+        if: always() && matrix.name == 'macOS'
+        continue-on-error: true
+        run: build/plugin/tests/plugin_macos_keychain_test --probe
       - name: Remove the Keychain test's item, whatever happened (macOS)
         if: always() && matrix.name == 'macOS'
         run: |
