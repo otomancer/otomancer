@@ -45,18 +45,18 @@ std::string run(const std::string& command, int* status = nullptr) {
   while (!out.empty() && (out.back() == '\n' || out.back() == '\r')) out.pop_back();
   return out;
 }
-std::string quoted(const std::string& s) { return "'" + s + "'"; }
+std::string shq(const std::string& s) { return "'" + s + "'"; }
 
 // The independent view: the `security` tool, asked about our test service only.
 bool itemExists(const std::string& service) {
   int status = 0;
-  run("security find-generic-password -s " + quoted(service), &status);
+  run("security find-generic-password -s " + shq(service), &status);
   return status == 0;
 }
 void deleteItem(const std::string& service) {
   for (int i = 0; i < 5; ++i) {
     int status = 0;
-    run("security delete-generic-password -s " + quoted(service), &status);
+    run("security delete-generic-password -s " + shq(service), &status);
     if (status != 0) return;  // none left
   }
 }
@@ -101,13 +101,13 @@ std::string makePeer(const fs::path& dir, const std::string& self, const std::st
   const fs::path copy = dir / name;
   fs::copy_file(self, copy, fs::copy_options::overwrite_existing);
   int status = 0;
-  const std::string out = run("codesign --force --sign - --identifier " + quoted("app.otomancer.test." + name) + " " + quoted(copy.string()), &status);
+  const std::string out = run("codesign --force --sign - --identifier " + shq("app.otomancer.test." + name) + " " + shq(copy.string()), &status);
   if (status != 0) std::fprintf(stderr, "codesign of the peer failed: %s\n", out.c_str());
   CHECK(status == 0);
   return copy.string();
 }
 std::string ask(const std::string& peerPath, const std::string& op, const std::string& text = "") {
-  return run("OTOMANCER_KEYCHAIN_DEADLINE_MS=8000 " + quoted(peerPath) + " --peer " + op + " " + quoted(text));
+  return run("OTOMANCER_KEYCHAIN_DEADLINE_MS=8000 " + shq(peerPath) + " --peer " + op + " " + shq(text));
 }
 }  // namespace
 
@@ -201,7 +201,7 @@ int main(int argc, char** argv) {
   // "no keys" for an answer, and never put keys in a file instead. If the system lets this program read it, that is fine too.
   {
     int status = 0;
-    run("security add-generic-password -s " + quoted(g_service) + " -a keys -w 'someone-elses-secret'", &status);
+    run("security add-generic-password -s " + shq(g_service) + " -a keys -w 'someone-elses-secret'", &status);
     CHECK(status == 0);
     ::setenv("OTOMANCER_KEYCHAIN_DEADLINE_MS", "4000", 1);
     KeyVault vault(otomancer::openOsKeychain(), file, KeyVault::Options{true});
