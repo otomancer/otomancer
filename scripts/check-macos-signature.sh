@@ -46,9 +46,12 @@ control="$work/control"
 mkdir -p "$control"
 cp -R "${bundles[0]}" "$control/never-sealed.bundle"
 rm -rf "$control/never-sealed.bundle/Contents/_CodeSignature"
+# Each executable is signed apart from the bundle (codesign on a bundle's main executable would seal the bundle) and put back.
 while IFS= read -r exe; do
-  codesign --remove-signature "$exe" >/dev/null 2>&1 || true
-  codesign --force --sign - "$exe" >/dev/null 2>&1 || true
+  cp "$exe" "$control/lone-executable"
+  codesign --remove-signature "$control/lone-executable" >/dev/null 2>&1 || true
+  codesign --force --sign - "$control/lone-executable" >/dev/null 2>&1 || true
+  cp "$control/lone-executable" "$exe"
 done < <(find "$control/never-sealed.bundle/Contents" -type f -perm -u+x \( -path '*/MacOS/*' -o -path '*/Helpers/*' \))
 if codesign --verify --deep --strict "$control/never-sealed.bundle" >/dev/null 2>&1; then
   echo "check-macos-signature: a bundle that was never sealed passes the verification: the check does not discriminate" >&2; exit 1
