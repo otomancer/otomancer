@@ -498,49 +498,49 @@ int main() {
     CHECK(rect(*readState(), "image-thumbnail"));
     if (!rect(*readState(), "image-thumbnail")) return bail();
 
-    // 2b. The host is not the active application (Bitwig keeps its plug-ins in a process that is not): the program that is, here Finder, has the
-    // activation when the dialog opens, and has it again when the dialog closes; and a user who goes to another program meanwhile is not pulled back.
-    note("[2b] the activation when the host is not the active application");
+    // 2b. The activation. First: the user goes to another program (Finder) while the dialog is open: when it closes, nobody is pulled back. Then: the
+    // host is not the active application (Bitwig keeps its plug-ins in a process that is not), Finder is, and has the activation after the dialog.
+    note("[2b] the activation: the user goes elsewhere; the host is not the active application");
     {
       NSRunningApplication* finder = [[NSRunningApplication runningApplicationsWithBundleIdentifier:@"com.apple.finder"] firstObject];
+      CHECK(finder != nil);
+      if (!finder) return bail();
+      const int finderPid = static_cast<int>([finder processIdentifier]);
       auto frontPid = [] { return static_cast<int>([[[NSWorkspace sharedWorkspace] frontmostApplication] processIdentifier]); };
-      auto makeFront = [&](NSRunningApplication* app) {
-        if (@available(macOS 14.0, *)) [NSApp yieldActivationToApplication:app];
-        [app activateWithOptions:0];
-        return pump(h, 8, [&] { return frontPid() == static_cast<int>([app processIdentifier]); });
-      };
-      const bool finderFront = finder && makeFront(finder);
-      note(std::string("Finder is the frontmost application: ") + (finderFront ? "yes" : "NO (the session did not let it be)"));
-      CHECK(finderFront);
-      if (finderFront) {
-        const int finderPid = static_cast<int>([finder processIdentifier]);
+      if (hostActive) {
         CHECK(clickOn("image-attach"));
         CHECK(until(h, 20, [](const choc::value::Value& v) { return dialogOpen(v); }));
-        const auto open = readState();
-        note("the dialog opened with Finder in front: " + (open ? choc::json::toString((*open)["dialog"]) : std::string("?")) + ", helper active: " +
-             (open && (*open)["appActive"].getWithDefault<bool>(false) ? "yes" : "no"));
-        CHECK(open && (*open)["dialog"]["previousPid"].getWithDefault<int64_t>(0) == finderPid);
-        CHECK(open && (*open)["dialog"]["visible"].getWithDefault<bool>(false));
-        pump(h, 3, [] { return false; });
-        const auto during = readState();
-        const bool helperHadIt = during && (*during)["appActive"].getWithDefault<bool>(false);
-        note(std::string("during the dialog the helper is the active application: ") + (helperHadIt ? "yes" : "no (the host is not active and cannot yield it)"));
+        const bool helperActive = until(h, 10, [](const choc::value::Value& v) { return v["appActive"].getWithDefault<bool>(false); });
+        CHECK(helperActive);
+        runCapture("open -a Finder");  // what a user switching to another program does (LaunchServices; Finder is running already)
+        const bool moved = pump(h, 10, [&] { return frontPid() == finderPid; });
+        note(std::string("the user went to Finder while the dialog was open: ") + (moved ? "done" : "NOT done"));
+        CHECK(moved);
         command("dialog-cancel");
         CHECK(until(h, 15, [](const choc::value::Value& v) { return !dialogOpen(v); }));
         pump(h, 3, [] { return false; });
-        note("after the dialog the frontmost application is " + std::string(frontPid() == finderPid ? "Finder again" : "NOT Finder") + (helperHadIt ? " (the helper had it and gave it back)" : ""));
+        note(std::string("after the dialog closed the frontmost application is ") + (frontPid() == finderPid ? "still Finder (nobody was pulled back)" : "NOT Finder: the helper pulled the user back"));
         CHECK(frontPid() == finderPid);
-        // The user goes to the test's own program (another program than the one the dialog came from) while the dialog is open: it stays there.
-        CHECK(clickOn("image-attach"));
-        CHECK(until(h, 20, [](const choc::value::Value& v) { return dialogOpen(v); }));
-        const bool moved = makeFront([NSRunningApplication currentApplication]);
-        command("dialog-cancel");
-        CHECK(until(h, 15, [](const choc::value::Value& v) { return !dialogOpen(v); }));
-        pump(h, 3, [] { return false; });
-        note(std::string("the user went to another program while the dialog was open (") + (moved ? "done" : "NOT done") + "): after it closed the frontmost application is " +
-             (frontPid() == static_cast<int>(getpid()) ? "that program (not pulled back)" : "NOT that program"));
-        CHECK(moved && frontPid() == static_cast<int>(getpid()));
       }
+      // Finder is in front now, and the host is not the active application.
+      CHECK(frontPid() == finderPid);
+      CHECK(clickOn("image-attach"));
+      CHECK(until(h, 20, [](const choc::value::Value& v) { return dialogOpen(v); }));
+      const auto open = readState();
+      note("the dialog opened with Finder in front: " + (open ? choc::json::toString((*open)["dialog"]) : std::string("?")) + ", helper active: " +
+           (open && (*open)["appActive"].getWithDefault<bool>(false) ? "yes" : "no"));
+      CHECK(open && (*open)["dialog"]["previousPid"].getWithDefault<int64_t>(0) == finderPid);
+      CHECK(open && (*open)["dialog"]["visible"].getWithDefault<bool>(false));
+      pump(h, 3, [] { return false; });
+      const auto during = readState();
+      const bool helperHadIt = during && (*during)["appActive"].getWithDefault<bool>(false);
+      const bool key = during && dialogOpen(*during) && (*during)["dialog"]["key"].getWithDefault<bool>(false);
+      note(std::string("during the dialog the helper is the active application: ") + (helperHadIt ? "yes" : "no (the host is not active and cannot yield it)") + "; the dialog is key: " + (key ? "yes" : "no"));
+      command("dialog-cancel");
+      CHECK(until(h, 15, [](const choc::value::Value& v) { return !dialogOpen(v); }));
+      pump(h, 3, [] { return false; });
+      note("after the dialog the frontmost application is " + std::string(frontPid() == finderPid ? "Finder again" : "NOT Finder") + (helperHadIt ? " (the helper had it and gave it back)" : ""));
+      CHECK(frontPid() == finderPid);
     }
 
     // 2c. The window is hidden (the host closes the editor, another Space, a modal of the host) with the dialog open: the dialog is cancelled and
@@ -695,7 +695,7 @@ int main() {
       note(std::string("Cmd+V with text on the clipboard puts it in the Prompt: ") + (text ? "yes" : "NO"));
       CHECK(text);
       // The other editing keys of the Edit menu, on that text: Cmd+A selects all, Cmd+C copies (the clipboard is first given other text, so that a
-      // copy is seen), Cmd+X cuts, Cmd+Z undoes the cut.
+      // copy is seen), and Cmd+X cuts. (Cmd+Z is not tested: the Prompt is a bound field whose value the page rewrites on every input, which is the page's own undo history, not the menu's.)
       auto promptValue = [&]() {
         const auto r = ask(h, "return { value: document.querySelector('[data-testid=\"prompt-composer\"]').value };");
         return r ? std::string((*r)["value"].getWithDefault<std::string>("")) : std::string("?");
@@ -723,10 +723,6 @@ int main() {
       clipboardWritten();
       note(std::string("Cmd+X cuts it (the Prompt empty, the text on the clipboard): ") + (cut ? "yes" : "NO"));
       CHECK(cut);
-      command("key c 6 z");
-      const bool undone = waitFor([&] { return promptValue() == "pasted words"; });
-      note(std::string("Cmd+Z puts it back: ") + (undone ? "yes" : "NO"));
-      CHECK(undone);
       setPrompt("");
       // The image: a PNG on the clipboard, as a screenshot leaves it.
       NSData* png = [NSData dataWithContentsOfFile:[NSString stringWithUTF8String:redOverBlue.c_str()]];

@@ -641,6 +641,12 @@ int main(int argc, char** argv) {
     // The panel is put back above the host's window when that one was brought to the front: five times a second is quick enough, and the
     // screen's window list is not asked for more often than that.
     [NSTimer scheduledTimerWithTimeInterval:0.2 repeats:YES block:^(NSTimer*) {
+      // A dialog that is not on the screen and has not answered for two seconds is lost (the page cannot ask for another while WebKit waits for this
+      // one): given up on, and the page answered with no file.
+      if (gOpenPanel && ![gOpenPanel isVisible] && std::chrono::steady_clock::now() - gOpenedAt > std::chrono::seconds(2)) {
+        uiLog("helper", "the file dialog is not on the screen and never answered: it is given up on");
+        finishDialog(gOpenPanel, nil, "gone without an answer (not on the screen)");
+      }
       if (!gPlaced || !gWanted || gHostWindow == 0) return;
       if (![gPanel isVisible] || otomancer::panel::panelNeedsReorder(screenOrder(), gHostWindow, static_cast<int>([gPanel windowNumber]))) orderAboveHost();
     }];
