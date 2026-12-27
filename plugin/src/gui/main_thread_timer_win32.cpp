@@ -85,7 +85,7 @@ class Win32Timer final : public MainThreadTimer {
   void fire(HWND window) {
     if (window != window_) return;
     const std::function<void()> tick = tick_;  // a copy: `tick` may stop this timer, or start another
-    if (tick) tick();
+    if (tick) tick();  // the tick may delete whatever owns this timer: nothing of `this` is touched after it
   }
 
  private:

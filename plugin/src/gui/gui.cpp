@@ -24,7 +24,7 @@ bool GuiController::isApiSupported(const char* api, bool floating) const { retur
 
 bool GuiController::create(const char* api, bool floating) {
   if (!isApiSupported(api, floating)) {
-    uiLog("gui create refused: api %s floating=%d is not supported (this window is %s, embedded only)", api ? api : "(null)", floating ? 1 : 0, backend_ ? backend_->api() : "(no backend)");
+    uiLogLimited("gui create refused", "gui create refused: api %s floating=%d is not supported (this window is %s, embedded only)", api ? api : "(null)", floating ? 1 : 0, backend_ ? backend_->api() : "(no backend)");
     return false;
   }
   timers_ = static_cast<const clap_host_timer_support*>(host_ && host_->get_extension ? host_->get_extension(host_, CLAP_EXT_TIMER_SUPPORT) : nullptr);
@@ -43,6 +43,16 @@ bool GuiController::create(const char* api, bool floating) {
   return ok;
 }
 
+void GuiController::retire() {
+  destroy();
+  if (ticking_) {
+    retired_ = true;
+    bridge_ = nullptr;  // the instance goes with the Plugin: nothing of it is used by what is left of that tick
+    return;
+  }
+  delete this;
+}
+
 void GuiController::destroy() {
   if (open_ && !ticking_) backend_->pump(*this);  // a size the window reported since the last tick (inside a tick, that tick's own pump has it)
   if (resized_) saveWindowSize(css_);
@@ -55,12 +65,12 @@ void GuiController::destroy() {
 
 bool GuiController::setParent(const clap_window* window) {
   if (!window || !(timers_ || ownTimer_)) {
-    uiLog("gui set_parent refused: %s", !window ? "no window given" : "create did not run (or found no timer of any kind)");
+    uiLogLimited("gui set_parent refused", "gui set_parent refused: %s", !window ? "no window given" : "create did not run (or found no timer of any kind)");
     return false;
   }
   closeWindow();
   if (!backend_ || !backend_->attach(window, size_)) {
-    uiLog("gui set_parent refused: %s", backend_ ? "the backend could not attach" : "no backend");
+    uiLogLimited("gui set_parent refused", "gui set_parent refused: %s", backend_ ? "the backend could not attach" : "no backend");
     return false;
   }
   open_ = true;
@@ -68,7 +78,7 @@ bool GuiController::setParent(const clap_window* window) {
   firstMessage_ = true;
   pageMessages_ = sentLines_ = 0;
   if (!startTicks()) {
-    uiLog("gui set_parent refused: no timer could be started, so the window would be dead");
+    uiLogLimited("gui set_parent refused", "gui set_parent refused: no timer could be started, so the window would be dead");
     closeWindow();
     return false;
   }
@@ -104,18 +114,18 @@ bool GuiController::startTicks() {
 }
 
 bool GuiController::show() {
-  if (!open_) uiLog("gui show: no window is open (set_parent did not succeed)");
+  if (!open_) uiLogLimited("gui show no window", "gui show: no window is open (set_parent did not succeed)");
   return open_ && backend_->show();
 }
 bool GuiController::hide() {
-  if (!open_) uiLog("gui hide: no window is open (set_parent did not succeed)");
+  if (!open_) uiLogLimited("gui hide no window", "gui hide: no window is open (set_parent did not succeed)");
   return open_ && backend_->hide();
 }
 
 bool GuiController::setSize(uint32_t w, uint32_t h) {
   resized({w, h});
   if (open_) backend_->setSize({w, h});
-  else uiLog("gui set_size: no window is open yet, size kept");
+  else uiLogLimited("gui set_size no window", "gui set_size: no window is open yet, size kept");
   return true;
 }
 
@@ -136,16 +146,20 @@ void GuiController::onTimer(clap_id id) {
 void GuiController::tick() {
   if (!open_ || ticking_) return;
   ticking_ = true;
-  struct Release {
-    bool& flag;
-    ~Release() { flag = false; }
-  } release{ticking_};
+  struct Release {  // the last thing the tick does, whatever the way out: the object may be gone after it
+    GuiController* self;
+    ~Release() {
+      self->ticking_ = false;
+      if (self->retired_) delete self;
+    }
+  } release{this};
+  const uint64_t window = generation_;
   if (firstTick_) {
     firstTick_ = false;
     uiLog("timer: first tick source=%s id=%u", source_ == TickSource::Own ? "own" : "host", static_cast<unsigned>(timerId_));
   }
   const WindowStatus status = backend_->pump(*this);
-  if (!open_) return;  // the window was destroyed or replaced while the pump ran a nested message loop
+  if (!open_ || window != generation_) return;  // the window was destroyed or replaced while the pump ran a nested message loop: this tick is not its
   if (status == WindowStatus::Gone) {  // the window went away on its own: it stays empty
     uiLog("timer: the window went away on its own");
     closeWindow();
@@ -160,6 +174,7 @@ void GuiController::tick() {
 }
 
 void GuiController::fromPage(std::string_view line) {
+  if (!bridge_) return;  // retired: the instance is gone
   ++pageMessages_;
   if (firstMessage_) {  // only that it came, and how long: what the page says is never logged
     firstMessage_ = false;
@@ -189,6 +204,7 @@ void GuiController::closeWindow() {
   if (open_) uiLog("window closed (page messages=%zu, lines sent to the page=%zu)", pageMessages_, sentLines_);
   if (open_) bridge_->closed();
   open_ = false;
+  ++generation_;
   if (source_ == TickSource::Own) {  // nothing to tick for, and no timer of ours left behind
     ownTimer_->stop();
     source_ = TickSource::None;
@@ -203,12 +219,12 @@ GuiController* gui(const clap_plugin* p) { return guiOf(p); }
 
 bool isApiSupported(const clap_plugin* p, const char* api, bool floating) {
   const bool r = gui(p) && gui(p)->isApiSupported(api, floating);
-  uiLog("gui.is_api_supported api=%s floating=%d -> %d%s", api ? api : "(null)", floating ? 1 : 0, r ? 1 : 0, gui(p) ? "" : " (no controller)");
+  uiLogLimited(("gui.is_api_supported " + std::string(api ? api : "(null)") + (floating ? " floating" : "")).c_str(), "gui.is_api_supported api=%s floating=%d -> %d%s", api ? api : "(null)", floating ? 1 : 0, r ? 1 : 0, gui(p) ? "" : " (no controller)");
   return r;
 }
 bool getPreferredApi(const clap_plugin* p, const char** api, bool* floating) {
   if (!gui(p) || !gui(p)->api()) {
-    uiLog("gui.get_preferred_api -> 0%s", gui(p) ? " (no backend)" : " (no controller)");
+    uiLogLimited("gui.get_preferred_api no", "gui.get_preferred_api -> 0%s", gui(p) ? " (no backend)" : " (no controller)");
     return false;
   }
   *api = gui(p)->api();
@@ -226,42 +242,42 @@ void guiDestroy(const clap_plugin* p) {
   if (gui(p)) gui(p)->destroy();
 }
 bool setScale(const clap_plugin*, double scale) {
-  uiLog("gui.set_scale scale=%g -> 0 (not used: the system is asked)", scale);
+  uiLogLimited("gui.set_scale", "gui.set_scale scale=%g -> 0 (not used: the system is asked)", scale);
   return false;
 }
 bool getSize(const clap_plugin* p, uint32_t* w, uint32_t* h) {
   if (!gui(p)) {
-    uiLog("gui.get_size -> 0 (no controller)");
+    uiLogLimited("gui.get_size no", "gui.get_size -> 0 (no controller)");
     return false;
   }
   *w = gui(p)->width();
   *h = gui(p)->height();
-  uiLog("gui.get_size -> 1 %ux%u", *w, *h);
+  uiLogLimited("gui.get_size", "gui.get_size -> 1 %ux%u", *w, *h);
   return true;
 }
 bool canResize(const clap_plugin*) {
-  uiLog("gui.can_resize -> 1");
+  uiLogLimited("gui.can_resize", "gui.can_resize -> 1");
   return true;
 }
 bool getResizeHints(const clap_plugin*, clap_gui_resize_hints_t* hints) {
   *hints = {};
   hints->can_resize_horizontally = hints->can_resize_vertically = true;
-  uiLog("gui.get_resize_hints -> 1 horizontal=1 vertical=1 preserve_aspect_ratio=0");
+  uiLogLimited("gui.get_resize_hints", "gui.get_resize_hints -> 1 horizontal=1 vertical=1 preserve_aspect_ratio=0");
   return true;
 }
 bool adjustSize(const clap_plugin* p, uint32_t* w, uint32_t* h) {
   if (!gui(p)) {
-    uiLog("gui.adjust_size -> 0 (no controller)");
+    uiLogLimited("gui.adjust_size no", "gui.adjust_size -> 0 (no controller)");
     return false;
   }
   const uint32_t inW = *w, inH = *h;
   gui(p)->adjustSize(w, h);
-  uiLog("gui.adjust_size in=%ux%u -> 1 out=%ux%u", inW, inH, *w, *h);
+  uiLogLimited("gui.adjust_size", "gui.adjust_size in=%ux%u -> 1 out=%ux%u", inW, inH, *w, *h);
   return true;
 }
 bool setSize(const clap_plugin* p, uint32_t w, uint32_t h) {
   const bool r = gui(p) && gui(p)->setSize(w, h);
-  uiLog("gui.set_size %ux%u -> %d", w, h, r ? 1 : 0);
+  uiLogLimited("gui.set_size", "gui.set_size %ux%u -> %d", w, h, r ? 1 : 0);
   return r;
 }
 bool setParent(const clap_plugin* p, const clap_window* window) {
@@ -274,10 +290,10 @@ bool setParent(const clap_plugin* p, const clap_window* window) {
   return r;
 }
 bool setTransient(const clap_plugin*, const clap_window* window) {
-  uiLog("gui.set_transient window=%s -> 0 (embedded windows only)", window ? "given" : "null");
+  uiLogLimited("gui.set_transient", "gui.set_transient window=%s -> 0 (embedded windows only)", window ? "given" : "null");
   return false;
 }
-void suggestTitle(const clap_plugin*, const char*) { uiLog("gui.suggest_title (ignored)"); }
+void suggestTitle(const clap_plugin*, const char*) { uiLogLimited("gui.suggest_title", "gui.suggest_title (ignored)"); }
 bool show(const clap_plugin* p) {
   const bool r = gui(p) && gui(p)->show();
   uiLog("gui.show -> %d", r ? 1 : 0);
@@ -303,6 +319,8 @@ const clap_plugin_timer_support* timerSupportExtension() { return windowAvailabl
 GuiController* createGui(const clap_plugin*, const clap_host* host, UiBridge* bridge) {
   return windowAvailable() ? new GuiController(host, bridge, makeWindowBackend(), makeMainThreadTimer()) : nullptr;
 }
-void destroyGui(GuiController* g) { delete g; }
+void destroyGui(GuiController* g) {
+  if (g) g->retire();
+}
 
 }  // namespace otomancer

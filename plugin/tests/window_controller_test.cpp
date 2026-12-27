@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "check.h"
+#include "gui.h"
 #include "gui_controller.h"
 #include "instrument.h"
 #include "library_folder.h"
@@ -303,6 +304,58 @@ static void testTheWindowDestroyedInsideATickIsNotUsedAgainByThatTick() {
   r.ownTimer.fire();
   CHECK(r.script.flushes == 0);  // nothing was sent to a window that was closed meanwhile
   CHECK(r.ownTimer.stops == 1);
+}
+
+static void testTheWholeControllerDestroyedInsideATickIsNotTouchedAfterIt() {
+  auto rp = std::make_unique<Rig>(true, true);
+  Rig& r = *rp;
+  r.host.offersTimer = false;
+  r.open();
+  bool once = true;
+  r.script.onPump = [&] {  // plugin.destroy from a nested message loop inside the tick
+    if (once) once = false, destroyGui(r.gui.release());
+  };
+  r.script.pageSays = {R"({"t":"hello"})"};
+  r.ownTimer.fire();  // under AddressSanitizer a tick that touches the freed controller is an error
+  CHECK(r.ownTimer.stops == 1 && !r.ownTimer.running);  // the window is closed and the timer is stopped, at once
+  CHECK(r.script.detaches >= 1);
+  CHECK(r.script.flushes == 0);
+}
+
+static void testTheHostsTimerIsUnregisteredWhenTheControllerIsDestroyedInsideATick() {
+  auto rp = std::make_unique<Rig>(true, false);
+  Rig& r = *rp;
+  r.open();
+  bool once = true;
+  r.script.onPump = [&] {
+    if (once) once = false, destroyGui(r.gui.release());
+  };
+  r.gui->onTimer(5);
+  CHECK(r.host.unregistered == 1);
+}
+
+static void testAWindowReplacedInsideATickIsNotClosedByTheOldTick() {
+  auto rp = std::make_unique<Rig>(true, true);
+  Rig& r = *rp;
+  r.host.offersTimer = false;
+  r.open();
+  bool once = true;
+  r.script.onPump = [&] {  // the host destroys the window and parents a new one while the old tick's pump runs a nested loop
+    if (!once) return;
+    once = false;
+    r.gui->destroy();
+    const clap_window window{"fake-api", {}};
+    CHECK(r.gui->setParent(&window));
+    r.script.status = WindowStatus::Gone;  // what the old window's pump reports
+  };
+  const int closedBefore = r.closedCalls;
+  r.ownTimer.fire();
+  CHECK(r.ownTimer.running);  // the new window is open and has its timer
+  CHECK(r.closedCalls == closedBefore + 1);  // the instance was told once: for the window that was destroyed, not for the new one
+  r.script.status = WindowStatus::Open;
+  r.script.pumps = 0;
+  r.ownTimer.fire();
+  CHECK(r.script.pumps == 1);  // and it still ticks
 }
 
 static void testSeveralInstancesEachHaveATimerOfTheirOwn() {
@@ -726,6 +779,9 @@ int main() {
   testAnOwnTimerThatCannotStartFailsSetParentAndLeavesNoWindow();
   testATickWhileATickIsRunningIsNotRunInsideIt();
   testTheWindowDestroyedInsideATickIsNotUsedAgainByThatTick();
+  testTheWholeControllerDestroyedInsideATickIsNotTouchedAfterIt();
+  testTheHostsTimerIsUnregisteredWhenTheControllerIsDestroyedInsideATick();
+  testAWindowReplacedInsideATickIsNotClosedByTheOldTick();
   testSeveralInstancesEachHaveATimerOfTheirOwn();
   testTheWindowThatWentAwayStopsTheOwnTimerAndAReopenedOneStartsItAgain();
   testTheLogSaysWhichTimerDrivesTheWindow();

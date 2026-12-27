@@ -78,14 +78,6 @@ std::string windowText(const char* name, HWND w) {
   return text;
 }
 
-// A request's address cut after the host name: the log says where a navigation went, not what it asked.
-std::string originOf(const std::string& uri) {
-  size_t slashes = 0, at = 0;
-  for (; at < uri.size() && slashes < 3; ++at)
-    if (uri[at] == '/') ++slashes;
-  return uri.substr(0, std::min<size_t>(at, 80));
-}
-
 // Sets a variable of the process for as long as the object lives. WebView2's loader reads WEBVIEW2_USER_DATA_FOLDER when the webview is
 // made (choc has no option for the folder: it names it after the host's executable), so it is set around that call and the host's own
 // environment is left as it was.
@@ -325,8 +317,10 @@ class WebView2Window final : public WindowBackend {
     options.fetchResource = [](const std::string& path) -> std::optional<choc::ui::WebView::Options::Resource> {
       const std::string clean = path.substr(0, path.find_first_of("?#"));
       const UiAsset* asset = uiAsset(clean.c_str());
-      static std::atomic<int> logged{0};
-      if (logged.fetch_add(1) < 40 || !asset) uiLog("webview2 resource requested path=%s -> %s", clean.substr(0, 120).c_str(), asset ? "found" : "not found");
+      // What the page asks for is the page's to choose: a path that is not one of ours is logged short and a few times, with no query.
+      static std::atomic<int> found{0}, missing{0};
+      if (asset ? found.fetch_add(1) < 40 : missing.fetch_add(1) < 10)
+        uiLog("webview2 resource requested path=%s -> %s", uiLogShorten(clean, asset ? 120 : 40).c_str(), asset ? "found" : "not found");
       if (!asset) return std::nullopt;
       return choc::ui::WebView::Options::Resource(std::string_view(reinterpret_cast<const char*>(asset->data), asset->size), asset->mime);
     };
@@ -335,7 +329,7 @@ class WebView2Window final : public WindowBackend {
     options.shouldAllowRequest = [this](const choc::ui::WebView::Options::Request& request) {
       const bool fromThePlayer = request.type == choc::ui::WebView::Options::Request::Type::newWindow || request.isMainFrame;
       static std::atomic<int> logged{0};
-      if (logged.fetch_add(1) < 10) uiLog("webview2 request refused: %s main_frame=%d to=%s", fromThePlayer ? "from the player" : "sub-request", request.isMainFrame ? 1 : 0, originOf(request.uri).c_str());
+      if (logged.fetch_add(1) < 10) uiLog("webview2 request refused: %s main_frame=%d to=%s", fromThePlayer ? "from the player" : "sub-request", request.isMainFrame ? 1 : 0, uiLogOrigin(request.uri).c_str());
       if (fromThePlayer && request.uri.rfind("https://", 0) == 0 && links_.size() < 4) links_.push_back(request.uri);
       return false;
     };
@@ -458,7 +452,7 @@ class WebView2Window final : public WindowBackend {
       return false;
     }
     size_ = size;
-    uiLog("webview2 set_size %ux%u", size.width, size.height);
+    uiLogLimited("webview2 set_size", "webview2 set_size %ux%u", size.width, size.height);
     SetWindowPos(hwnd_, nullptr, 0, 0, static_cast<int>(size.width), static_cast<int>(size.height), SWP_NOZORDER | SWP_NOACTIVATE);
     // The host's window is what the host says it is now: its next change is a change, this one is not.
     parentSize_ = clientSizeOfParent().value_or(parentSize_);

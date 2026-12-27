@@ -469,7 +469,7 @@ const void* getExtension(const clap_plugin*, const char* id) {
   } else if (!std::strcmp(id, CLAP_EXT_PRESET_LOAD) || !std::strcmp(id, CLAP_EXT_PRESET_LOAD_COMPAT)) {
     found = &kPresetLoad;
   }
-  uiLog("get_extension id=%s offered=%s", id ? id : "(null)", found ? "yes" : "no");
+  uiLogFromAnyThread("get_extension id=%s offered=%s", id ? id : "(null)", found ? "yes" : "no");  // thread-safe in CLAP: any thread, the audio thread too
   return found;
 }
 

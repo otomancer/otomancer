@@ -7,6 +7,8 @@
 #pragma once
 #include <cstddef>
 #include <filesystem>
+#include <string>
+#include <string_view>
 
 #if defined(__GNUC__)
 #define OTOMANCER_PRINTF_LIKE(f, a) __attribute__((format(printf, f, a)))
@@ -16,10 +18,25 @@
 
 namespace otomancer {
 
-inline constexpr size_t kUiLogMaxBytes = 1u << 20;  // above this the file is started again
+inline constexpr size_t kUiLogMaxBytes = 1u << 20;  // above this `ui.log` becomes `ui.1.log` (the one before is dropped) and a new `ui.log` starts
 
 // One line: `<UTC time> pid=<process id> exe=<executable name> tid=<thread id> <message>`. printf-style; a line break in the message is a space.
 void uiLog(const char* format, ...) noexcept OTOMANCER_PRINTF_LIKE(1, 2);
+
+// The same, for a line a loop may write (a drag of the window's edge calls `set_size` dozens of times a second): the first line of a `key` in a
+// second is written, the others are counted, and the next line says how many there were. `key` is a literal.
+void uiLogLimited(const char* key, const char* format, ...) noexcept OTOMANCER_PRINTF_LIKE(2, 3);
+
+// The same, for a call that any thread may make, the audio thread included (the host's `get_extension` is thread-safe in CLAP): it opens no
+// file and takes no lock. The line (up to 240 bytes, at most 64 waiting) is kept in memory with its time and thread and written in order by
+// the next `uiLog`; when the space is full the line is dropped.
+void uiLogFromAnyThread(const char* format, ...) noexcept OTOMANCER_PRINTF_LIKE(1, 2);
+
+// What a log may say of an address the page or the host chose: `scheme://host/` for an address that has a host, only `scheme:` for one that has
+// none (data:, mailto:, blob:, javascript: carry content), and `(no scheme)` for text that is not an address. Never a path, a query or content.
+std::string uiLogOrigin(const std::string& uri);
+// `text` cut to at most `maxBytes` on a character boundary (UTF-8), with "..." where it was cut.
+std::string uiLogShorten(std::string_view text, size_t maxBytes);
 
 // The file in use: the platform's (Windows: `<per-user folder>\Logs\ui.log`; elsewhere none, so empty) unless one was named.
 std::filesystem::path uiLogFile();

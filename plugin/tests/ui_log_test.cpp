@@ -2,12 +2,14 @@
 // the Plugin, and what the CLAP entry points write into it, through a test host. The log is the test's own file: never the player's.
 #include <clap/clap.h>
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <thread>
 
 #include "check.h"
 #include "test_host.h"
@@ -65,16 +67,117 @@ static void testWithoutAFileNothingIsWrittenAndNothingFails() {
   uiLog("goes nowhere %s", "x");
 }
 
-static void testTheFileStaysBounded() {
+static void testAFullFileIsRotatedToTheOlderOneAndNothingIsLostAtOnce() {
   const fs::path file = kDir / "b" / "ui.log";
   uiLogUseFile(file);
   const std::string filler(1000, 'x');
   for (int i = 0; i < 1500; ++i) uiLog("%d %s", i, filler.c_str());  // about 1.5 MB
+  const fs::path older = kDir / "b" / "ui.1.log";
+  const std::string text = slurp(file), before = slurp(older);
+  CHECK(text.size() <= kUiLogMaxBytes + 4096 && before.size() <= kUiLogMaxBytes + 4096);  // each file is bounded: the two together are twice that at most
+  CHECK(fs::exists(older));  // the lines that were there are the older file, not thrown away
+  CHECK(has(text, "1499 xxx"));  // the newest is in the new one
+  CHECK(has(before, " 0 xxx"));  // and the oldest is in the older
+  CHECK(!has(text, " 0 xxx"));
+  for (int i = 0; i < 1500; ++i) uiLog("%d %s", 2000 + i, filler.c_str());  // rotated again: the older one is replaced, not kept for ever
+  CHECK(!has(slurp(older), " 0 xxx"));
+  CHECK(fs::file_size(older) <= kUiLogMaxBytes + 4096 && fs::file_size(file) <= kUiLogMaxBytes + 4096);
+}
+
+static void testALongMessageIsCutOnACharacterBoundary() {
+  const fs::path file = kDir / "u" / "ui.log";
+  uiLogUseFile(file);
+  std::string name;
+  for (int i = 0; i < 1500; ++i) name += "\xC3\xA8";  // 3000 bytes of "e grave": longer than a line, and every byte of the cut is inside a pair or between two
+  uiLog("%s", name.c_str());
+  uiLog("%s%s", std::string(1996, 'a').c_str(), "\xE2\x82\xAC");  // a euro sign (3 bytes) that starts just inside the limit
   const std::string text = slurp(file);
-  CHECK(text.size() <= kUiLogMaxBytes + 4096);
-  CHECK(has(text, "log truncated"));
-  CHECK(has(text, "1499 xxx"));  // the newest is kept
-  CHECK(!has(text, " 0 xxx"));   // the oldest is not
+  // Every byte is part of a complete UTF-8 sequence: no lead byte without its continuation, no continuation without its lead.
+  size_t i = 0;
+  bool valid = true;
+  while (i < text.size()) {
+    const unsigned char c = static_cast<unsigned char>(text[i]);
+    const size_t n = c < 0x80 ? 1 : (c >> 5) == 0x6 ? 2 : (c >> 4) == 0xE ? 3 : (c >> 3) == 0x1E ? 4 : 0;
+    if (n == 0 || i + n > text.size()) { valid = false; break; }
+    for (size_t k = 1; k < n; ++k) valid = valid && (static_cast<unsigned char>(text[i + k]) & 0xC0) == 0x80;
+    i += n;
+  }
+  CHECK(valid);
+  CHECK(has(text, "\xC3\xA8\xC3\xA8"));  // and the part before the cut is there
+}
+
+static void testAPersonalFolderIsNamedByItsVariableNotItsPath() {
+  const fs::path file = kDir / "p" / "ui.log";
+  uiLogUseFile(file);
+  const std::string profile = (kDir / "Users" / "someone").string();
+  const std::string appdata = profile + (fs::path::preferred_separator == '/' ? "/AppData/Roaming" : "\\AppData\\Roaming");
+#if defined(_WIN32)
+  _putenv_s("USERPROFILE", profile.c_str());
+  _putenv_s("APPDATA", appdata.c_str());
+#else
+  setenv("USERPROFILE", profile.c_str(), 1);
+  setenv("APPDATA", appdata.c_str(), 1);
+#endif
+  uiLog("data folder %s/Otomancer/WebView2 and module %s/Downloads/Otomancer.clap", appdata.c_str(), profile.c_str());
+  const std::string text = slurp(file);
+  CHECK(has(text, "data folder %APPDATA%/Otomancer/WebView2 and module %USERPROFILE%/Downloads/Otomancer.clap"));
+  CHECK(!has(text, "someone"));
+}
+
+static void testALoggedOriginNeverHoldsWhatTheAddressCarries() {
+  CHECK(uiLogOrigin("https://choc.localhost/index.html?key=sk-secret#frag") == "https://choc.localhost/");
+  CHECK(uiLogOrigin("https://example.com") == "https://example.com");
+  CHECK(uiLogOrigin("data:text/html;base64,SECRETSECRETSECRET") == "data:");
+  CHECK(uiLogOrigin("mailto:someone@example.com?subject=secret") == "mailto:");
+  CHECK(uiLogOrigin("blob:https://choc.localhost/5d1-77") == "blob:");
+  CHECK(uiLogOrigin("javascript:alert('secret')") == "javascript:");
+  CHECK(uiLogOrigin("no scheme at all, secret") == "(no scheme)");
+  CHECK(uiLogOrigin("").empty() || uiLogOrigin("") == "(no scheme)");
+  CHECK(uiLogOrigin("https://" + std::string(300, 'h') + "/x").size() <= 80);
+}
+
+static void testShorteningNeverCutsACharacterAndSaysItWasCut() {
+  CHECK(uiLogShorten("short", 60) == "short");
+  const std::string cut = uiLogShorten(std::string(100, 'a'), 60);
+  CHECK(cut.size() <= 70 && has(cut, "..."));
+  std::string e;
+  for (int i = 0; i < 100; ++i) e += "\xC3\xA8";
+  const std::string cutE = uiLogShorten(e, 61);  // 61 would end inside a pair
+  CHECK(cutE.substr(0, cutE.find("...")).size() % 2 == 0);
+}
+
+static void testALineThatRepeatsDuringADragIsLoggedOnceWithTheCountOfTheOthers() {
+  const fs::path file = kDir / "r" / "ui.log";
+  uiLogUseFile(file);
+  for (int i = 0; i < 200; ++i) uiLogLimited("drag", "gui.set_size %dx700", 1000 + i);  // a window edge dragged
+  uiLogLimited("other", "another call goes on");
+  std::string text = slurp(file);
+  CHECK(has(text, "gui.set_size 1000x700"));
+  CHECK(!has(text, "gui.set_size 1001x700"));  // the next ones in the same second are not written
+  CHECK(has(text, "another call goes on"));
+  std::this_thread::sleep_for(std::chrono::milliseconds(1100));
+  uiLogLimited("drag", "gui.set_size 1500x700");
+  text = slurp(file);
+  CHECK(has(text, "gui.set_size 1500x700 (199 similar lines since the last one were not written)"));
+}
+
+static void testAHostsCallFromAnyThreadWritesNoFileAndIsKeptForTheNextLine() {
+  const fs::path file = kDir / "t" / "ui.log";
+  uiLogUseFile(file);
+  std::thread audio([] { uiLogFromAnyThread("get_extension id=%s offered=%s", "clap.params", "yes"); });
+  audio.join();
+  CHECK(!fs::exists(file));  // no file was opened, and no lock taken: that is a call the audio thread may make
+  uiLog("a line from the main thread");
+  const std::string text = slurp(file);
+  const size_t at = text.find("get_extension id=clap.params offered=yes");
+  CHECK(at != std::string::npos);
+  CHECK(at < text.find("a line from the main thread"));  // in the order it happened
+  for (int i = 0; i < 1000; ++i) uiLogFromAnyThread("flood %d", i);  // a host that asks a thousand times: bounded, never blocks
+  uiLog("after the flood");
+  size_t floods = 0;
+  const std::string all = slurp(file);
+  for (size_t p = all.find("flood "); p != std::string::npos; p = all.find("flood ", p + 1)) ++floods;
+  CHECK(floods > 0 && floods <= 1000);
 }
 
 static void testALogThatCannotBeWrittenNeverFails() {
@@ -140,7 +243,13 @@ static void testTheCallsOfTheHostAreLogged() {
 int main() {
   testALineHasTimeProcessExecutableThreadAndTheMessage();
   testWithoutAFileNothingIsWrittenAndNothingFails();
-  testTheFileStaysBounded();
+  testAFullFileIsRotatedToTheOlderOneAndNothingIsLostAtOnce();
+  testALongMessageIsCutOnACharacterBoundary();
+  testAPersonalFolderIsNamedByItsVariableNotItsPath();
+  testALoggedOriginNeverHoldsWhatTheAddressCarries();
+  testShorteningNeverCutsACharacterAndSaysItWasCut();
+  testALineThatRepeatsDuringADragIsLoggedOnceWithTheCountOfTheOthers();
+  testAHostsCallFromAnyThreadWritesNoFileAndIsKeptForTheNextLine();
   testALogThatCannotBeWrittenNeverFails();
   uiLogUseFile(fs::path());
   testTheCallsOfTheHostAreLogged();
