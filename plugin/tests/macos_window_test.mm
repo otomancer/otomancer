@@ -378,6 +378,46 @@ int main(int argc, char** argv) {
       setenv("OTOMANCER_GUI_TEST", gState.c_str(), 1);
     }
 
+    // A host that offers no `clap.timer-support` (Bitwig on Windows is one; whether Bitwig on macOS is, nobody knows) gets a window all the same:
+    // the Plugin's own timer, on the main run loop, drives it. Nothing here fires a timer (the Host registered none, so `fireTimer` does nothing):
+    // the panel, the page, the size the host gave its view, hide and show and the end of the helper all come from the Plugin's own ticks.
+    {
+      const fs::path stateD = root / "d.json";
+      gState = stateD;
+      setenv("OTOMANCER_GUI_TEST", stateD.c_str(), 1);
+      Host bare;
+      bare.offerTimerSupport(false);
+      const clap_plugin_gui* g = bare.guiExt();
+      NSWindow* hostD = makeWindow(NSMakeRect(300, 300, 960, 600));
+      CHECK(g->create(bare.plugin(), CLAP_WINDOW_API_COCOA, false));
+      uint32_t bw = 0, bh = 0;
+      CHECK(g->get_size(bare.plugin(), &bw, &bh));
+      [hostD setContentSize:NSMakeSize(bw, bh)];
+      clap_window parentD = {};
+      parentD.api = CLAP_WINDOW_API_COCOA;
+      parentD.cocoa = (__bridge void*)[hostD contentView];
+      CHECK(g->set_parent(bare.plugin(), &parentD));
+      CHECK(!bare.timerRegistered());  // the Plugin asked the host for none it does not have
+      [hostD makeKeyAndOrderFront:nil];
+      CHECK(g->show(bare.plugin()));
+      CHECK(until(bare, 60, [](const State& s) { return s.panelVisible && s.mounted && s.visibility == "visible"; }));
+      const int pidD = readState() ? readState()->pid : 0;
+      CHECK(pidD > 0);
+      [hostD setContentSize:NSMakeSize(1000, 640)];  // the host resizes its view and says nothing: only a tick finds out
+      CHECK(until(bare, 5, [](const State& s) { return s.frame[2] == 1000 && s.frame[3] == 640; }));
+      CHECK(pump(bare, 5, [&] { uint32_t a = 0, b = 0; return g->get_size(bare.plugin(), &a, &b) && a == 1000 && b == 640; }));
+      CHECK(g->hide(bare.plugin()));
+      CHECK(until(bare, 5, [](const State& s) { return !s.panelVisible; }));
+      CHECK(g->show(bare.plugin()));
+      CHECK(until(bare, 5, [](const State& s) { return s.panelVisible; }));
+      g->destroy(bare.plugin());
+      CHECK(pump(bare, 5, [&] { return !processExists(pidD); }));
+      pump(bare, 0.3, [] { return false; });  // no tick comes into the instance that is gone
+      [hostD orderOut:nil];
+      gState = root / "state.json";
+      setenv("OTOMANCER_GUI_TEST", gState.c_str(), 1);
+    }
+
     // The host dies with no cleanup (a crash): the helper it started does not outlive it.
     {
       const fs::path stateC = root / "c.json", pidFile = root / "c.pid";
@@ -420,6 +460,15 @@ int main(int argc, char** argv) {
     std::stringstream log;
     log << logFile.rdbuf();
     CHECK(log.str().find("helper started") != std::string::npos);
+    // The log answers whether a host offers timers and which timer drove the window (the owner's question about Bitwig on macOS).
+    CHECK(log.str().find("host get_extension id=clap.timer-support offered=yes") != std::string::npos);
+    CHECK(log.str().find("host get_extension id=clap.timer-support offered=no") != std::string::npos);
+    CHECK(log.str().find("host timer register_timer period=16ms -> 1") != std::string::npos);
+    CHECK(log.str().find("timer: the host offers none, the Plugin's own timer drives the window period=16ms") != std::string::npos);
+    CHECK(log.str().find("own timer: started period=16ms") != std::string::npos);
+    CHECK(log.str().find("timer: first tick source=own") != std::string::npos);
+    CHECK(log.str().find("timer: own timer stopped") != std::string::npos);
+    CHECK(log.str().find("own timer: stopped") != std::string::npos);
     CHECK(log.str().find("first frame") != std::string::npos);
     CHECK(log.str().find("shown (not key)") != std::string::npos);
     CHECK(log.str().find("a text field has the focus: the panel is key: yes") != std::string::npos);

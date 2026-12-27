@@ -73,7 +73,7 @@ elseif(WIN32)
   set(WINDOW_BACKEND_SOURCE src/gui/webview2_window.cpp src/gui/main_thread_timer_win32.cpp)
 else()
   # macOS: the window is a panel in a helper process, kept over the host's view (src/gui/macos_window.mm, helper_macos.mm).
-  set(WINDOW_BACKEND_SOURCE src/gui/macos_window.mm src/gui/main_thread_timer_macos.mm)
+  set(WINDOW_BACKEND_SOURCE src/gui/macos_window.mm src/gui/main_thread_timer_none.cpp)
 endif()
 
 # Everything the plugin does, as a static library: the entry points, no export. The tests link it directly.

@@ -77,6 +77,12 @@ if(APPLE)
   add_test(NAME plugin_macos_window_test COMMAND plugin_macos_window_test)
   set_tests_properties(plugin_macos_window_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600
     ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper_gui_test>;OTOMANCER_KEYCHAIN=off")
+  # The Plugin's own timer (for a host with no timer support) through its seam, on the main run loop: no window server needed.
+  add_executable(plugin_macos_main_thread_timer_test macos_main_thread_timer_test.cpp)
+  target_include_directories(plugin_macos_main_thread_timer_test PRIVATE ${CORE_TESTS})
+  target_link_libraries(plugin_macos_main_thread_timer_test PRIVATE otomancer_plugin_impl)
+  add_test(NAME plugin_macos_main_thread_timer_test COMMAND plugin_macos_main_thread_timer_test)
+  set_tests_properties(plugin_macos_main_thread_timer_test PROPERTIES TIMEOUT 120)
   # A Reference image in that window (ticket #39): the same helper and host, a stand-in provider on loopback, the helper's file dialog and Cmd+V.
   add_executable(plugin_macos_image_test macos_image_test.mm)
   target_include_directories(plugin_macos_image_test PRIVATE ${CORE_TESTS})
