@@ -761,6 +761,7 @@
     const unsubscribeConnection = connection.subscribe((s) => (connState = s));
     const unsubscribeToasts = toasts.subscribe((l) => (toastList = l));
     if (interruptedNote) toasts.show(t(m.turn_interrupted));
+    if (plugin?.keys.readFailed) toasts.show(t(m.keys_read_failed)); // the saved keys exist but could not be read: the instance does not save over them
     // Several tabs: another tab saving or forgetting a key reaches this one through the `storage` event.
     const unsubscribeKeys = keyStore.subscribe((s) => (keyState = s));
     // A same-tab OpenRouter connect comes back here with its code.

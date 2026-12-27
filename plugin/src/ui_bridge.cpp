@@ -157,12 +157,6 @@ UiBridge::UiBridge(Instrument& instrument, Hooks hooks) : instrument_(instrument
   seenSettings_ = settings_->revision();
 }
 
-#if defined(_WIN32)
-namespace {
-void moduleMarker() {}  // an address inside this module, for GetModuleHandleExW
-}  // namespace
-#endif
-
 UiBridge::~UiBridge() {
   settings_->detach(&instrument_);
   if (!keyJobs_) return;
@@ -177,12 +171,8 @@ UiBridge::~UiBridge() {
   if (idle) {
     keyJobs_->worker.join();
   } else {
-#if defined(_WIN32)
-    // The worker may stay blocked in a Credential Manager call (or wait for the keys' mutex) after the host has unloaded the Plugin, and
-    // would then run unmapped code: the module stays loaded until the process ends, as the window's does (webview2_window.cpp).
-    HMODULE ignored = nullptr;
-    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, reinterpret_cast<LPCWSTR>(&moduleMarker), &ignored);
-#endif
+    // The worker may stay blocked in the keychain (or wait for the keys' mutex) after the host has unloaded the Plugin: the module was
+    // pinned when the worker started (pinPluginModule), so it does not run unmapped code.
     keyJobs_->worker.detach();
   }
 }
@@ -231,6 +221,7 @@ void UiBridge::keysRequest(const ValueView& v) {
     jobs->jobs.push_back({id, op, put ? std::string(v["value"].getString()) : std::string(), jobs->epoch});
     if (!jobs->started) {
       jobs->started = true;
+      pinPluginModule();  // up front, not when a call is already stuck: the worker may outlive the host's unloading of the Plugin
       jobs->worker = std::thread([jobs] { jobs->run(); });
     }
   }

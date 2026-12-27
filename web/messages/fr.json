@@ -292,6 +292,7 @@
   "privacy_advice_body": "Créez une clé dédiée avec une limite de dépenses, pour qu’une clé divulguée coûte peu.",
   "privacy_key_page": "Page des clés et limites de {provider}",
   "keys_save_failed": "La clé n’a pas pu être enregistrée sur cet ordinateur. Elle fonctionne jusqu’à la fermeture de cette fenêtre.",
+  "keys_read_failed": "Les clés enregistrées n’ont pas pu être lues : aucune n’est affichée et une clé saisie maintenant n’est pas enregistrée. Fermez puis rouvrez cette fenêtre ; si cela persiste, oubliez les clés dans les Réglages ou supprimez-les du trousseau du système.",
   "disclosure_cloud_plugin": "Votre clé reste sur cet ordinateur (dans le trousseau du système, ou dans un fichier que vous seul pouvez lire) et n’est envoyée qu’à {provider}. Chaque génération envoie à {provider} votre prompt ou votre instruction et, pour un affinage, le patch actuel et vos prompts précédents. Une image de référence, si vous en joignez une, est envoyée sous forme de copie réduite, sans métadonnées.",
   "providers_remember_off_hint_plugin": "La clé est gardée jusqu’à la fermeture de cette fenêtre et n’est pas enregistrée sur cet ordinateur.",
   "privacy_title_plugin": "Ce qui quitte cet ordinateur",

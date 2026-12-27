@@ -46,9 +46,22 @@ class BlobStore {
 // therefore leaves the previous secret, which the head still names, readable; and a read finds a secret whole or not at all.
 std::unique_ptr<Keychain> makeChunkedKeychain(std::unique_ptr<BlobStore> store);
 
+// How a macOS Keychain status (an OSStatus) is told: only "there is no usable keychain at all" (not available, no such keychain, no default
+// keychain, no entitlement) is Unavailable, which lets a file take the keys; "item not found" is Missing; everything else, a refusal, a
+// cancelled dialog, interaction not allowed, a duplicate or a status nobody knows, is a keychain that is there and did not let us in:
+// Blocked on a read, Refused on a save. Pure, so that every OS tests it.
+Keychain::Status keychainStatusFromOsStatus(int osStatus);
+Keychain::Outcome keychainOutcomeFromOsStatus(int osStatus);
+
+// Keeps the Plugin's module loaded for the rest of the process, so that a thread of its own that is still inside the keychain when the host
+// unloads the Plugin does not return into unmapped code. Called when the first such thread starts. Windows: pins it; elsewhere it takes
+// one more reference to the loaded image (dlopen), which the host's own dlclose cannot drop. false where it could not be done.
+bool pinPluginModule();
+
 // A keychain whose every call gives up after `deadline` (a macOS dialog that nobody answers): lookup gives Blocked, save Refused, clear
-// false. At most one call is outstanding at a time; while it is, the others give up at once, and it ends by itself whenever the
-// keychain answers (its answer is dropped). The Plugin's module is kept loaded from then on, since the call runs on a thread of its own.
+// false. At most one call is outstanding at a time in the whole process (every instance, every window): while it is, the others give up
+// at once, so a save that came too late can never land after a newer one; it ends by itself whenever the keychain answers (a timed-out
+// save may still take effect then, and a later read shows it). The Plugin's module is pinned (pinPluginModule) when one is made.
 std::unique_ptr<Keychain> makeBoundedKeychain(std::unique_ptr<Keychain> inner, std::chrono::milliseconds deadline);
 
 // The OS keychain: libsecret on Linux (found with dlopen, so it is no build or load dependency), Credential Manager on Windows, the login
@@ -78,15 +91,19 @@ class KeyVault {
   // Saves the keys object: in the keychain when it takes it (the file is then removed), else, where there is no usable keychain, in the
   // file with mode 0600. A keychain that is there and refuses is not a reason for a file. `where` says which; ok is false when
   // nothing took it, and nothing is then claimed saved.
+  // Refused (ok false) while this vault's last read failed: keys that could not be read are not "no keys", and a save must not replace
+  // them. A read that works, or forgetting on purpose, lifts it.
   Reading write(const std::string& text);
-  // Forgets them everywhere.
+  // Forgets them everywhere; false while the keychain still holds them or will not say (a call that did not answer).
   bool clear();
 
   // The default vault: the OS keychain and `<per-user folder>/keys.json`.
   static KeyVault openDefault();
 
  private:
+  Reading readNow();
   bool writeFile(const std::string& text);
+  bool readFailed_ = false;
   std::unique_ptr<Keychain> keychain_;
   std::filesystem::path file_;
   Options options_;

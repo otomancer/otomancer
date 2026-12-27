@@ -292,6 +292,7 @@
   "privacy_advice_body": "Crea una clave dedicada con un límite de gasto, para que una clave filtrada cueste poco.",
   "privacy_key_page": "Página de claves y límites de {provider}",
   "keys_save_failed": "No se pudo guardar la clave en este ordenador. Funciona hasta que se cierre esta ventana.",
+  "keys_read_failed": "No se pudieron leer las claves guardadas, así que no se muestra ninguna, y una clave introducida ahora no se guarda. Cierra y abre esta ventana de nuevo; si sigue igual, olvida las claves en Ajustes o quítalas del llavero del sistema.",
   "disclosure_cloud_plugin": "Tu clave permanece en este ordenador (en el llavero del sistema, o en un archivo que solo tú puedes leer) y se envía solo a {provider}. Cada generación envía a {provider} tu prompt o instrucción y, en un refinamiento, el patch actual y tus prompts anteriores. Una imagen de referencia, si la adjuntas, se envía como una copia reducida y sin metadatos.",
   "providers_remember_off_hint_plugin": "La clave se conserva hasta que se cierre esta ventana y no se guarda en este ordenador.",
   "privacy_title_plugin": "Qué sale de este ordenador",

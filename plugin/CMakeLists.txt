@@ -96,7 +96,6 @@ if(APPLE)
   target_link_libraries(otomancer_plugin_impl PUBLIC "-framework AppKit")
   # The keys are kept in the login Keychain (src/key_vault.cpp: the legacy SecItem/SecAccess calls, which an unsigned program can use).
   target_link_libraries(otomancer_plugin_impl PUBLIC "-framework Security" "-framework CoreFoundation")
-  set_source_files_properties(src/key_vault.cpp PROPERTIES COMPILE_OPTIONS "-Wno-deprecated-declarations")
   set_source_files_properties(src/gui/macos_window.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc;-Wno-deprecated-declarations;-Wno-pedantic")
 endif()
 target_compile_definitions(otomancer_plugin_impl PUBLIC OTOMANCER_VERSION="${PROJECT_VERSION}")

@@ -133,6 +133,9 @@ class LibsecretKeychain : public Keychain {
 
 
 #if defined(__APPLE__)
+// The file based keychain's functions are deprecated (SecKeychain*; SecItem* on it is not, but its flags are): only this class asks for them.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
 // The login Keychain, through the legacy (file based) keychain that an unsigned program can use: the data protection keychain, which
 // `kSecUseDataProtectionKeychain` would ask for, answers -34018 to a program with no entitlement (the spike, #34). One generic
 // password item, service "app.otomancer.otomancer.keys" (OTOMANCER_KEYCHAIN_NAME replaces it, so that a test never touches the player's
@@ -161,7 +164,9 @@ class MacKeychain : public Keychain {
   // A name that is set and cannot be used (empty, too long) is no name: null, never the real one.
   static std::unique_ptr<MacKeychain> open() {
     std::string service = "app.otomancer.otomancer.keys";
-    if (const char* name = std::getenv("OTOMANCER_KEYCHAIN_NAME")) {
+    // The name can be replaced only by the tests (OTOMANCER_TESTING), so that nothing in a player's environment can point the Plugin at
+    // another item.
+    if (const char* name = std::getenv("OTOMANCER_TESTING") ? std::getenv("OTOMANCER_KEYCHAIN_NAME") : nullptr) {
       if (name[0] == '\0' || std::strlen(name) > 200) return nullptr;
       service = name;
     }
@@ -180,8 +185,7 @@ class MacKeychain : public Keychain {
       secret.assign(reinterpret_cast<const char*>(CFDataGetBytePtr(data)), static_cast<size_t>(CFDataGetLength(data)));
       return Status::Found;
     }
-    if (status == errSecItemNotFound) return Status::Missing;
-    return denied(status) ? Status::Blocked : Status::Unavailable;
+    return keychainStatusFromOsStatus(static_cast<int>(status));
   }
   bool store(const std::string& secret) override { return save(secret) == Outcome::Saved; }
   Outcome save(const std::string& secret) override {
@@ -199,7 +203,7 @@ class MacKeychain : public Keychain {
       status = SecItemUpdate(query, change);
     }
     if (status == errSecSuccess) return Outcome::Saved;
-    return denied(status) ? Outcome::Refused : Outcome::Unavailable;
+    return keychainOutcomeFromOsStatus(static_cast<int>(status));
   }
   bool clear() override {
     Cf<CFMutableDictionaryRef> query(base());
@@ -209,8 +213,6 @@ class MacKeychain : public Keychain {
 
  private:
   explicit MacKeychain(std::string service) : service_(std::move(service)) {}
-  // The user said no to the keychain's dialog, or the answer is "authentication failed": not "no keychain".
-  static bool denied(OSStatus status) { return status == errSecUserCanceled || status == errSecAuthFailed; }
   CFMutableDictionaryRef base() const {
     CFMutableDictionaryRef query = CFDictionaryCreateMutable(kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
     CFDictionarySetValue(query, kSecClass, kSecClassGenericPassword);
@@ -218,10 +220,12 @@ class MacKeychain : public Keychain {
     CFDictionarySetValue(query, kSecAttrService, service);
     CFRelease(service);
     CFDictionarySetValue(query, kSecAttrAccount, CFSTR("keys"));
+    CFDictionarySetValue(query, kSecUseDataProtectionKeychain, kCFBooleanFalse);  // the file based keychain, said outright
     return query;
   }
   std::string service_;
 };
+#pragma clang diagnostic pop
 #endif
 
 #if defined(_WIN32)
@@ -300,23 +304,45 @@ std::string checksumOf(const std::string& text) {
   return buffer;
 }
 
-// Keeps the module the code is in loaded for good, so that a call still running on a thread of its own when the host unloads the Plugin
-// does not return into unmapped code.
-void keepModuleLoaded() {
+}  // namespace
+
+Keychain::Status keychainStatusFromOsStatus(int osStatus) {
+  switch (osStatus) {
+    case -25300: return Keychain::Status::Missing;                         // errSecItemNotFound
+    case -25291: case -25294: case -25307: case -34018: return Keychain::Status::Unavailable;  // not available, no such keychain, no default keychain, no entitlement
+    default: return Keychain::Status::Blocked;
+  }
+}
+Keychain::Outcome keychainOutcomeFromOsStatus(int osStatus) {
+  switch (osStatus) {
+    case -25291: case -25294: case -25307: case -34018: return Keychain::Outcome::Unavailable;
+    default: return Keychain::Outcome::Refused;
+  }
+}
+
+bool pinPluginModule() {
 #if defined(_WIN32)
   HMODULE ignored = nullptr;
-  GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, reinterpret_cast<LPCWSTR>(&keepModuleLoaded), &ignored);
+  return GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, reinterpret_cast<LPCWSTR>(&pinPluginModule), &ignored) != FALSE;
 #elif defined(__linux__) || defined(__APPLE__)
   Dl_info info;
-  if (::dladdr(reinterpret_cast<void*>(&keepModuleLoaded), &info) && info.dli_fname) ::dlopen(info.dli_fname, RTLD_NOLOAD | RTLD_NODELETE | RTLD_LAZY);
+  if (!::dladdr(reinterpret_cast<void*>(&pinPluginModule), &info) || !info.dli_fname) return false;
+  // One more reference to the image that is loaded (not RTLD_NOLOAD, which takes none): the host's dlclose then leaves it mapped.
+  return ::dlopen(info.dli_fname, RTLD_LAZY | RTLD_NODELETE) != nullptr;
+#else
+  return false;
 #endif
 }
+
+namespace {
 
 // One call at a time, on a thread of its own, waited for until the deadline. The state outlives the keychain, so that a call still
 // running when this is destroyed finishes into something that exists.
 class BoundedKeychain : public Keychain {
  public:
-  BoundedKeychain(std::unique_ptr<Keychain> inner, std::chrono::milliseconds deadline) : state_(std::make_shared<State>(std::move(inner))), deadline_(deadline) {}
+  BoundedKeychain(std::unique_ptr<Keychain> inner, std::chrono::milliseconds deadline) : state_(std::make_shared<State>(std::move(inner))), deadline_(deadline) {
+    pinPluginModule();  // up front: the call that is given up on runs on after the host may have unloaded the Plugin
+  }
   Status lookup(std::string& secret) override {
     Result r;
     if (!run([](Keychain& k, Result& out) { out.status = k.lookup(out.text); }, r)) return Status::Blocked;
@@ -345,19 +371,22 @@ class BoundedKeychain : public Keychain {
     std::unique_ptr<Keychain> inner;
     std::mutex mutex;
     std::condition_variable done;
-    bool busy = false;      // a call is outstanding, also one that the waiting side has given up on
     bool finished = false;  // the call being waited for has returned
-    bool gaveUp = false;    // the waiting side no longer waits: the call's thread clears `busy` itself
+    bool gaveUp = false;    // the waiting side no longer waits: the call's thread clears the process's `busy` itself
     Result result;
   };
+  // One call outstanding in the whole process, also one that its waiting side has given up on.
+  static std::atomic<bool>& busy() {
+    static std::atomic<bool> b{false};
+    return b;
+  }
   // true: the call answered in time and `out` has its result.
   template <class Work>
   bool run(Work work, Result& out) {
     const std::shared_ptr<State> state = state_;
+    if (busy().exchange(true)) return false;  // an earlier call still waits on the keychain: no second one behind it
     {
       std::lock_guard<std::mutex> lock(state->mutex);
-      if (state->busy) return false;  // an earlier call still waits on the keychain: no second one behind it
-      state->busy = true;
       state->finished = false;
       state->gaveUp = false;
     }
@@ -368,23 +397,20 @@ class BoundedKeychain : public Keychain {
         std::lock_guard<std::mutex> lock(state->mutex);
         state->result = std::move(r);
         state->finished = true;
-        if (state->gaveUp) state->busy = false;
+        if (state->gaveUp) busy().store(false);
         state->done.notify_all();
       }).detach();
     } catch (...) {
-      std::lock_guard<std::mutex> lock(state->mutex);
-      state->busy = false;
+      busy().store(false);
       return false;
     }
     std::unique_lock<std::mutex> lock(state->mutex);
     if (state->done.wait_for(lock, deadline_, [&] { return state->finished; })) {
       out = std::move(state->result);
-      state->busy = false;
+      busy().store(false);
       return true;
     }
     state->gaveUp = true;
-    lock.unlock();
-    keepModuleLoaded();
     return false;
   }
   std::shared_ptr<State> state_;
@@ -499,9 +525,9 @@ std::unique_ptr<Keychain> openOsKeychain() {
   auto keychain = MacKeychain::open();
   if (!keychain) return nullptr;
   // A dialog that nobody answers must not hold the window, the keys' thread or a saving instance for ever. OTOMANCER_KEYCHAIN_DEADLINE_MS
-  // is for tests.
+  // is for tests (with OTOMANCER_TESTING).
   long ms = 10000;
-  if (const char* set = std::getenv("OTOMANCER_KEYCHAIN_DEADLINE_MS")) ms = std::strtol(set, nullptr, 10) > 0 ? std::strtol(set, nullptr, 10) : ms;
+  if (const char* set = std::getenv("OTOMANCER_TESTING") ? std::getenv("OTOMANCER_KEYCHAIN_DEADLINE_MS") : nullptr) ms = std::strtol(set, nullptr, 10) > 0 ? std::strtol(set, nullptr, 10) : ms;
   return makeBoundedKeychain(std::move(keychain), std::chrono::milliseconds(ms));
 #endif
 }
@@ -525,6 +551,12 @@ KeyVault KeyVault::openDefault() {
 }
 
 KeyVault::Reading KeyVault::read() {
+  Reading r = readNow();
+  readFailed_ = !r.ok;
+  return r;
+}
+
+KeyVault::Reading KeyVault::readNow() {
   Reading r;
   // The file first: it is only written when the keychain would not take a save, and a save into the keychain removes it, so where both
   // exist the file is the newer one (a locked keyring must not give back keys older than the ones saved since).
@@ -537,11 +569,18 @@ KeyVault::Reading KeyVault::read() {
     r.ok = true;
     r.text = text.str();
     r.where = Where::File;
-    // The keychain takes the keys over, and the file goes only once it has given back the very same text; any other outcome leaves
-    // the file as it is, and is what is read.
-    if (options_.migrateFile && keychain_ && keychain_->save(r.text) == Keychain::Outcome::Saved) {
-      std::string back;
-      if (keychain_->lookup(back) == Keychain::Status::Found && back == r.text && fs::remove(file_, ec)) r.where = Where::Keychain;
+    // The keychain takes the keys over, and the file goes only once it has given back the very same text. It is looked at first: an item
+    // that holds other keys is never overwritten (the file is read, and stays), and one that holds the same needs no save. Any other
+    // outcome leaves the file as it is, and is what is read.
+    if (options_.migrateFile && keychain_) {
+      std::string held;
+      const Keychain::Status status = keychain_->lookup(held);
+      bool same = status == Keychain::Status::Found && held == r.text;
+      if (status == Keychain::Status::Missing && keychain_->save(r.text) == Keychain::Outcome::Saved) {
+        std::string back;
+        same = keychain_->lookup(back) == Keychain::Status::Found && back == r.text;
+      }
+      if (same && fs::remove(file_, ec) && !ec) r.where = Where::Keychain;
     }
     return r;
   }
@@ -603,11 +642,14 @@ bool KeyVault::writeFile(const std::string& text) {
 
 KeyVault::Reading KeyVault::write(const std::string& text) {
   Reading r;
+  if (readFailed_) return r;  // the keys that are there could not be read: not replaced
   if (keychain_) {
     const Keychain::Outcome outcome = keychain_->save(text);
     if (outcome == Keychain::Outcome::Saved) {
       std::error_code ec;
-      if (!file_.empty()) fs::remove(file_, ec);  // the plain file must not outlive the move into the keychain
+      // The plain file must not outlive the move into the keychain: it is read first, so an older one would shadow the new keys. One that
+      // cannot go is made the new keys too, and if that cannot be either, this is not a save.
+      if (!file_.empty() && fs::exists(file_, ec) && (!fs::remove(file_, ec) || ec) && !writeFile(text)) return r;
       r.ok = true;
       r.text = text;
       r.where = Where::Keychain;
@@ -628,11 +670,13 @@ bool KeyVault::clear() {
   bool ok = true;
   if (keychain_ && !keychain_->clear()) {
     std::string left;
-    // A keychain that is not running holds nothing we could have put there; one that is and still holds the secret is a failure.
-    if (keychain_->lookup(left) == Keychain::Status::Found) ok = false;
+    // A keychain that is not running holds nothing we could have put there; one that is and still holds the secret, or will not say, is a failure.
+    const Keychain::Status status = keychain_->lookup(left);
+    if (status == Keychain::Status::Found || status == Keychain::Status::Blocked) ok = false;
   }
   std::error_code ec;
   if (!file_.empty() && fs::exists(file_, ec)) ok = fs::remove(file_, ec) && ok;
+  if (ok) readFailed_ = false;
   return ok;
 }
 

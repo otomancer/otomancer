@@ -195,7 +195,7 @@ struct FakeKeychain : Keychain {
     return true;
   }
   bool clear() override {
-    if (!running) return false;
+    if (!running || refuses) return false;
     has = false;
     secret.clear();
     return true;
@@ -373,22 +373,140 @@ static void testAFileMovesIntoTheKeychainOnReadOnlyWhenTheKeychainHoldsItWhole()
   CHECK(plain.read().where == KeyVault::Where::File && fs::exists(dir2 / "keys.json") && !chain.has);
 }
 
+
+// Forgetting the keys must fail while the keychain will not let go of them, as well as while it still holds them.
+static void testForgettingFailsWhileTheKeychainWillNotAnswer() {
+  const fs::path dir = freshFolder("clearblocked");
+  FakeKeychain chain;
+  chain.has = true;
+  chain.secret = "{\"keys\":{\"a\":\"kept\"}}";
+  chain.refuses = true;
+  KeyVault vault(std::make_unique<Shared>(&chain), dir / "keys.json");
+  CHECK(!vault.clear());
+  CHECK(chain.has);
+  chain.refuses = false;
+  CHECK(vault.clear() && !chain.has);
+}
+
+// Keys that could not be read are not "no keys": until a read succeeds (or the keys are forgotten on purpose) a save is refused, so
+// that it can never replace the keys that are there.
+static void testNothingIsSavedOverKeysThatCouldNotBeRead() {
+  const fs::path dir = freshFolder("noreplace");
+  FakeKeychain chain;
+  chain.has = true;
+  chain.secret = "{\"keys\":{\"a\":\"kept\"}}";
+  chain.refuses = true;
+  KeyVault vault(std::make_unique<Shared>(&chain), dir / "keys.json");
+  CHECK(!vault.read().ok);
+  chain.refuses = false;  // the keychain answers again, but this vault has not read yet
+  const auto refused = vault.write("{\"keys\":{\"a\":\"new\"}}");
+  CHECK(!refused.ok && chain.secret.find("kept") != std::string::npos && !fs::exists(dir / "keys.json"));
+  CHECK(vault.read().ok);  // a read that works lifts it
+  CHECK(vault.write("{\"keys\":{\"a\":\"new\"}}").ok && chain.secret.find("new") != std::string::npos);
+  // Forgetting on purpose lifts it too.
+  chain.refuses = true;
+  CHECK(!vault.read().ok);
+  chain.refuses = false;
+  CHECK(vault.clear());
+  CHECK(vault.write("{\"keys\":{\"a\":\"again\"}}").ok);
+}
+
+// Migration never overwrites a Keychain item that holds something else, and a file it cannot delete is not claimed moved.
+static void testMigrationLooksFirstAndNeverOverwritesADifferentItem() {
+  const fs::path dir = freshFolder("migrate2");
+  fs::create_directories(dir);
+  const std::string fileKeys = "{\"keys\":{\"a\":\"from-file\"}}", itemKeys = "{\"keys\":{\"a\":\"in-keychain\"}}";
+  { std::ofstream(dir / "keys.json") << fileKeys; }
+  {
+    FakeKeychain chain;
+    chain.has = true;
+    chain.secret = itemKeys;
+    KeyVault vault(std::make_unique<Shared>(&chain), dir / "keys.json", KeyVault::Options{true});
+    const auto r = vault.read();
+    CHECK(r.ok && r.text == fileKeys && r.where == KeyVault::Where::File);
+    CHECK(chain.secret == itemKeys && fs::exists(dir / "keys.json"));  // neither was touched
+  }
+  {
+    FakeKeychain chain;  // the same text already there: the file just goes
+    chain.has = true;
+    chain.secret = fileKeys;
+    KeyVault vault(std::make_unique<Shared>(&chain), dir / "keys.json", KeyVault::Options{true});
+    const auto r = vault.read();
+    CHECK(r.ok && r.text == fileKeys && r.where == KeyVault::Where::Keychain && !fs::exists(dir / "keys.json"));
+  }
+  {
+    { std::ofstream(dir / "keys.json") << fileKeys; }
+    FakeKeychain chain;
+    chain.refuses = true;  // blocked: no move, the file is read
+    KeyVault vault(std::make_unique<Shared>(&chain), dir / "keys.json", KeyVault::Options{true});
+    const auto r = vault.read();
+    CHECK(r.ok && r.where == KeyVault::Where::File && fs::exists(dir / "keys.json") && !chain.has);
+  }
+}
+
+// A plain file that cannot be removed after the keychain took the keys would shadow them with older ones: that is not a save.
+static void testAFileThatCannotBeRemovedAfterASaveIsNotASuccess() {
+  if (::getuid() == 0) return;  // a read-only folder does not stop root
+  const fs::path dir = freshFolder("stuckfile");
+  fs::create_directories(dir);
+  { std::ofstream(dir / "keys.json") << "{\"keys\":{\"a\":\"old\"}}"; }
+  FakeKeychain chain;
+  KeyVault vault(std::make_unique<Shared>(&chain), dir / "keys.json");
+  ::chmod(dir.c_str(), 0500);
+  const auto r = vault.write("{\"keys\":{\"a\":\"new\"}}");
+  ::chmod(dir.c_str(), 0700);
+  CHECK(!r.ok);
+  CHECK(slurp(dir / "keys.json").find("old") != std::string::npos);  // the old file is still what it was; the failure says so
+}
+
+// How a macOS status is told apart: only "no usable keychain at all" may send keys to a file; everything else (a refusal, a failed
+// update, a keychain that cannot ask now) is a keychain that is there and did not let us, which is neither "no keys" nor a file.
+static void testOnlyNoKeychainAtAllMayPutKeysInAFile() {
+  using S = Keychain::Status;
+  using O = Keychain::Outcome;
+  for (int unusable : {-25291, -25294, -25307, -34018}) {  // not available, no such keychain, no default keychain, no entitlement
+    CHECK(otomancer::keychainStatusFromOsStatus(unusable) == S::Unavailable);
+    CHECK(otomancer::keychainOutcomeFromOsStatus(unusable) == O::Unavailable);
+  }
+  CHECK(otomancer::keychainStatusFromOsStatus(-25300) == S::Missing);  // item not found
+  for (int other : {-128, -25293, -25308, -25299, -25295, -1, 1, -50, -67062}) {  // cancelled, auth failed, interaction not allowed, duplicate, unknown
+    CHECK(otomancer::keychainStatusFromOsStatus(other) == S::Blocked);
+    CHECK(otomancer::keychainOutcomeFromOsStatus(other) == O::Refused);
+  }
+}
+
 // A keychain call that waits on something nobody answers (a macOS dialog): the bounded keychain gives up at its deadline, says so, does
 // not start another call while the first is outstanding, and answers again once the first has come back.
 struct StuckKeychain : Keychain {
   std::mutex m;
   std::condition_variable cv;
   bool release = false;
-  std::atomic<int> calls{0};
-  Status lookup(std::string& out) override {
-    ++calls;
+  bool stickOnSave = false, stickOnClear = false;
+  std::atomic<int> calls{0}, saves{0};
+  std::string kept;
+  void wait() {
     std::unique_lock<std::mutex> lock(m);
     cv.wait(lock, [&] { return release; });
+  }
+  Status lookup(std::string& out) override {
+    ++calls;
+    wait();
     out = "late";
     return Status::Found;
   }
-  bool store(const std::string&) override { return false; }
-  bool clear() override { return false; }
+  bool store(const std::string& s) override { return save(s) == Outcome::Saved; }
+  Outcome save(const std::string& s) override {
+    ++calls;
+    if (stickOnSave) wait();
+    kept = s;
+    ++saves;
+    return Outcome::Saved;
+  }
+  bool clear() override {
+    ++calls;
+    if (stickOnClear) wait();
+    return true;
+  }
   void let() {
     { std::lock_guard<std::mutex> lock(m); release = true; }
     cv.notify_all();
@@ -398,6 +516,7 @@ struct ViaStuck : Keychain {
   explicit ViaStuck(std::shared_ptr<StuckKeychain> s) : s_(std::move(s)) {}
   Status lookup(std::string& out) override { return s_->lookup(out); }
   bool store(const std::string& x) override { return s_->store(x); }
+  Outcome save(const std::string& x) override { return s_->save(x); }
   bool clear() override { return s_->clear(); }
   std::shared_ptr<StuckKeychain> s_;
 };
@@ -426,6 +545,32 @@ static void testAKeychainThatDoesNotAnswerIsGivenUpOnAtTheDeadline() {
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
   }
   CHECK(false);  // it never answered again
+}
+
+
+// A save or a forgetting that does not answer is reported as failed; and the guard is the process's, not an instance's: while one call
+// waits on the keychain no other instance starts one, so a save that came too late cannot overwrite a newer one.
+static void testASaveOrForgettingThatDoesNotAnswerFailsAndOtherInstancesWaitBehindIt() {
+  auto stuck = std::make_shared<StuckKeychain>();
+  stuck->stickOnSave = true;
+  auto first = otomancer::makeBoundedKeychain(std::make_unique<ViaStuck>(stuck), std::chrono::milliseconds(100));
+  CHECK(first->save("old") == Keychain::Outcome::Refused);  // gave up: not saved as far as anyone is told
+  auto other = std::make_shared<StuckKeychain>();
+  auto second = otomancer::makeBoundedKeychain(std::make_unique<ViaStuck>(other), std::chrono::milliseconds(100));  // another instance
+  CHECK(second->save("newer") == Keychain::Outcome::Refused);  // nothing starts behind the call that waits
+  std::string out;
+  CHECK(second->lookup(out) == Keychain::Status::Blocked && !second->clear());
+  CHECK(other->calls == 0);
+  stuck->let();  // the late save lands, and is the last word: it was the only one that ran
+  for (int i = 0; i < 200 && second->save("newest") != Keychain::Outcome::Saved; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+  CHECK(other->kept == "newest" && stuck->kept == "old");
+  // A forgetting that does not answer fails.
+  auto stuck2 = std::make_shared<StuckKeychain>();
+  stuck2->stickOnClear = true;
+  auto third = otomancer::makeBoundedKeychain(std::make_unique<ViaStuck>(stuck2), std::chrono::milliseconds(100));
+  CHECK(!third->clear());
+  stuck2->let();
+  for (int i = 0; i < 200 && !third->clear(); ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
 }
 
 static void testALibraryThatIsNotThereIsNoKeychain() {
@@ -468,6 +613,12 @@ int main() {
   testAReadTheKeychainWillNotAnswerFailsAndIsNotNoKeys();
   testAFileMovesIntoTheKeychainOnReadOnlyWhenTheKeychainHoldsItWhole();
   testAKeychainThatDoesNotAnswerIsGivenUpOnAtTheDeadline();
+  testASaveOrForgettingThatDoesNotAnswerFailsAndOtherInstancesWaitBehindIt();
+  testForgettingFailsWhileTheKeychainWillNotAnswer();
+  testNothingIsSavedOverKeysThatCouldNotBeRead();
+  testMigrationLooksFirstAndNeverOverwritesADifferentItem();
+  testAFileThatCannotBeRemovedAfterASaveIsNotASuccess();
+  testOnlyNoKeychainAtAllMayPutKeysInAFile();
   testALibraryThatIsNotThereIsNoKeychain();
 #if defined(__linux__)
   testTheRealKeychainWithNoServiceIsUnavailableAndTouchesNothing();

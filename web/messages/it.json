@@ -292,6 +292,7 @@
   "privacy_advice_body": "Crea una chiave dedicata con un limite di spesa, così una chiave trapelata costa poco.",
   "privacy_key_page": "Pagina delle chiavi e dei limiti di {provider}",
   "keys_save_failed": "Non è stato possibile salvare la chiave su questo computer. Funziona finché questa finestra resta aperta.",
+  "keys_read_failed": "Non è stato possibile leggere le chiavi salvate, quindi non ne vedi nessuna, e una chiave inserita ora non viene salvata. Chiudi e riapri questa finestra; se continua, dimentica le chiavi in Impostazioni o rimuovile dal portachiavi di sistema.",
   "disclosure_cloud_plugin": "La tua chiave resta su questo computer (nel portachiavi di sistema, o in un file leggibile solo da te) e viene inviata solo a {provider}. Ogni generazione invia a {provider} il tuo prompt o la tua istruzione e, per una rifinitura, la patch corrente e i tuoi prompt precedenti. Un’immagine di riferimento, se la allegni, viene inviata come copia ridotta e senza metadati.",
   "providers_remember_off_hint_plugin": "La chiave resta finché questa finestra è aperta e non viene salvata su questo computer.",
   "privacy_title_plugin": "Cosa esce da questo computer",

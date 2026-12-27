@@ -190,6 +190,9 @@ jobs:
       - name: Validators on their own, after a failure (macOS)
         if: always() && steps.plugin-tests.outcome == 'failure' && matrix.name == 'macOS'
         run: bash scripts/check-plugin.sh
+      - name: What the Keychain test saw of another identity (macOS)
+        if: always() && matrix.name == 'macOS'
+        run: cat window-evidence/keychain.txt || echo "no keychain evidence was written"
       - name: Remove the Keychain test's item, whatever happened (macOS)
         if: always() && matrix.name == 'macOS'
         run: |

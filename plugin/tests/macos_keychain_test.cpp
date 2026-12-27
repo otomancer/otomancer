@@ -90,6 +90,16 @@ int peer(const std::string& op, const std::string& text) {
       case Keychain::Status::Blocked: std::puts("blocked"); break;
       case Keychain::Status::Unavailable: std::puts("unavailable"); break;
     }
+  } else if (op == "vaultsave") {
+    // What a page does: read the keys when the window opens, then save what the player enters. In a folder of its own; the Keychain is
+    // the test's service. Says whether the read worked and whether the save was taken.
+    const fs::path file = fs::temp_directory_path() / ("otomancer_peer_keys_" + std::to_string(::getpid())) / "keys.json";
+    KeyVault vault(std::move(chain), file, KeyVault::Options{true});
+    const auto read = vault.read();
+    const auto write = vault.write(text);
+    std::printf("read %s, save %s, file %s\n", read.ok ? (read.text.empty() ? "worked and found no keys" : "worked") : "failed", write.ok ? "taken" : "refused", fs::exists(file) ? "WRITTEN" : "not written");
+    std::error_code ignored;
+    fs::remove_all(file.parent_path(), ignored);
   } else if (op == "write") {
     switch (chain->save(text)) {
       case Keychain::Outcome::Saved: std::puts("saved"); break;
@@ -126,6 +136,7 @@ int main(int argc, char** argv) {
   const char* given = std::getenv("OTOMANCER_TEST_KEYCHAIN_SERVICE");
   g_service = given && given[0] ? given : "app.otomancer.test.keys-" + std::to_string(::getpid());
   // The Plugin's code must be asked for this service and no other: the name is how it is told apart from the player's own.
+  ::setenv("OTOMANCER_TESTING", "1", 1);  // the Plugin honours the next two only then
   ::setenv("OTOMANCER_KEYCHAIN_NAME", g_service.c_str(), 1);
   ::setenv("OTOMANCER_KEYCHAIN", "real", 1);
   ::setenv("OTOMANCER_KEYCHAIN_DEADLINE_MS", "8000", 1);
@@ -192,21 +203,36 @@ int main(int argc, char** argv) {
     CHECK(vault.read().text == keys);
     CHECK(vault.clear());
     CHECK(!itemExists(g_service));
+    CHECK(vault.write(keys).where == KeyVault::Where::Keychain);  // the item the next step asks another identity about
   }
 
-  // 4. A program of another identity (another DAW; on a real Mac the Plugin host is another program) asks for the keys. What macOS does is
-  // not settled: the spike and this test's earlier runs saw it wait on a dialog nobody can answer on a runner (the vault gives up at its
-  // deadline: "blocked"); a later run was told "not found" at once; a program the dialog was answered for would find them. All three are
-  // printed and accepted; what must hold is that it ends within the deadline, never hangs, and never takes the Plugin to a plain file
-  // ("unavailable" would be where a save goes to a file).
+  // 4. A program of another identity (another DAW; on a real Mac the Plugin host is another program) asks for the keys. The spike and the
+  // earlier runs saw macOS make it wait on a dialog nobody can answer on a runner (the vault gives up at its deadline: "blocked"); where
+  // the system lets it, it finds them. Never "missing" (that would tell the page there are no keys), and never "unavailable" (that is
+  // where a save goes to a plain file). What a page in that program then does (reads, then saves other keys) must leave the item, and
+  // every folder, as they were. What it saw is printed and written to the evidence folder.
   {
     const std::string other = makePeer(dir, self, "peer-other");
     const auto start = std::chrono::steady_clock::now();
     const std::string seen = ask(other, "read");
     const auto took = std::chrono::steady_clock::now() - start;
-    std::printf("a program of another identity read: %s (after %lld ms)\n", seen == "found " + keys ? "found" : seen.c_str(), static_cast<long long>(std::chrono::duration_cast<std::chrono::milliseconds>(took).count()));
-    CHECK(seen == "found " + keys || seen == "blocked" || seen == "missing");
+    const std::string saw = seen == "found " + keys ? "found" : seen;
+    const std::string line = "another identity reads the keys: " + saw + " (after " + std::to_string(std::chrono::duration_cast<std::chrono::milliseconds>(took).count()) + " ms)";
+    std::printf("%s\n", line.c_str());
+    CHECK(seen == "found " + keys || seen == "blocked");
     CHECK(took < std::chrono::seconds(30));
+    const std::string replaced = "{\"version\":1,\"keys\":{\"openai\":\"sk-OTHER-DAW\"}}";
+    const std::string tried = ask(other, "vaultsave", replaced);
+    std::printf("another identity then reads and saves other keys: %s\n", tried.c_str());
+    if (seen != "found " + keys) {  // it could not read them: it must not have replaced them
+      CHECK(tried.find("save refused") != std::string::npos);
+      CHECK(tried.find("WRITTEN") == std::string::npos);
+    }
+    if (const char* evidence = std::getenv("OTOMANCER_EVIDENCE_DIR")) {
+      std::error_code ignored;
+      fs::create_directories(evidence, ignored);
+      std::ofstream(fs::path(evidence) / "keychain.txt", std::ios::app) << line << "\nthen it reads and saves other keys: " << tried << "\n";
+    }
   }
 
   // 5. An item that a program made with a narrow access list (the `security` tool's: it alone is trusted) is something the user would
