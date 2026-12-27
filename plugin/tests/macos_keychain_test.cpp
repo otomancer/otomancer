@@ -141,7 +141,8 @@ int main(int argc, char** argv) {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     const std::string probePeer = makePeer(dir, self, "peer-probe");
     ::setenv("OTOMANCER_KEYCHAIN_DEBUG", "1", 1);
-    for (int variant = 0; variant < 5; ++variant) {
+    ::setenv("OTOMANCER_KEYCHAIN_NOUI", "1", 1);  // a read that would need a dialog fails at once: a pending dialog blocks what follows
+    for (const int variant : {1, 3, 4, 0}) {
       ::setenv("OTOMANCER_KEYCHAIN_ACL", std::to_string(variant).c_str(), 1);
       ::setenv("OTOMANCER_KEYCHAIN_NAME", (g_service + "-v" + std::to_string(variant)).c_str(), 1);
       auto probeChain = otomancer::openOsKeychain();

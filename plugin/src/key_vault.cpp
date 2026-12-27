@@ -185,6 +185,7 @@ class MacKeychain : public Keychain {
     Cf<CFMutableDictionaryRef> query(base());
     CFDictionarySetValue(query, kSecReturnData, kCFBooleanTrue);
     CFDictionarySetValue(query, kSecMatchLimit, kSecMatchLimitOne);
+    if (std::getenv("OTOMANCER_KEYCHAIN_NOUI")) CFDictionarySetValue(query, kSecUseAuthenticationUI, kSecUseAuthenticationUIFail);  // tests: no dialog
     CFTypeRef found = nullptr;
     const OSStatus status = SecItemCopyMatching(query, &found);
     say("lookup", status);
