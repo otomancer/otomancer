@@ -78,6 +78,15 @@ if(APPLE)
   add_test(NAME plugin_macos_window_test COMMAND plugin_macos_window_test)
   set_tests_properties(plugin_macos_window_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600
     ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper_gui_test>;OTOMANCER_KEYCHAIN=off")
+  # A Reference image in that window (ticket #39): the same helper and host, a stand-in provider on loopback, the helper's file dialog and Cmd+V.
+  add_executable(plugin_macos_image_test macos_image_test.mm)
+  target_include_directories(plugin_macos_image_test PRIVATE ${CORE_TESTS})
+  target_compile_options(plugin_macos_image_test PRIVATE -fobjc-arc -Wno-deprecated-declarations -Wno-pedantic)
+  target_link_libraries(plugin_macos_image_test PRIVATE otomancer_plugin_impl "-framework Cocoa")
+  add_dependencies(plugin_macos_image_test otomancer_ui_helper_gui_test)
+  add_test(NAME plugin_macos_image_test COMMAND plugin_macos_image_test)
+  set_tests_properties(plugin_macos_image_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 900
+    ENVIRONMENT "OTOMANCER_UI_HELPER=$<TARGET_FILE:otomancer_ui_helper_gui_test>;OTOMANCER_KEYCHAIN=off")
   # What ships has no hook (the test build's helper is the control of the search), and the Plugin itself links no WebKit: only the helper does.
   add_test(NAME plugin_no_gui_hook COMMAND ${CMAKE_COMMAND}
     "-DSHIPPED=${CMAKE_BINARY_DIR}/assets/Otomancer.clap/Contents/MacOS/Otomancer;${CMAKE_BINARY_DIR}/assets/Otomancer.clap/Contents/Helpers/otomancer-ui-helper;${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/MacOS/Otomancer;${CMAKE_BINARY_DIR}/assets/Otomancer.vst3/Contents/Helpers/otomancer-ui-helper;$<TARGET_FILE:otomancer_ui_helper>"

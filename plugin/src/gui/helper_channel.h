@@ -31,6 +31,8 @@ class HelperChannel {
   // Harmless when idle.
   void stop();
   bool reachable() const { return socket_ >= 0; }
+  // The helper's process id (0 when there is none).
+  pid_t pid() const { return child_ > 0 ? child_ : 0; }
 
   // Sends one command now (false if the channel is not there).
   bool command(const char* text);

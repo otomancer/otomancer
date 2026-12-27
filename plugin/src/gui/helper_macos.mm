@@ -9,7 +9,16 @@
 // The panel is a non-activating panel: a click on it never makes this program the active application, so the Plugin host stays active and
 // keeps the keys. The panel can become key only while a text field of the page has focus (`otomancerKeyboard`); everywhere else the keys
 // stay with the Plugin host, which is what lets the space bar start the DAW.
+//
+// A Reference image (docs/plugin-window.md, Images on macOS): the page's file picker (`<input type="file">`) is answered here, with an open
+// panel of our own (`chooseFile`): choc's own handler opens it as a sheet of the non-activating panel, which is not key and is taken off the
+// screen with it. Ours is a window of its own, above the host's, not modal (so the heartbeat and every command keep being served), and the
+// helper activates itself for it (the Plugin host yields to it, `dialog 1`) and gives the activation back to the host when it is done.
+// The Edit menu (`installEditMenu`) is what makes Cmd+V, Cmd+C and Cmd+A reach the page: a program with no menu has no key equivalents.
 #import <AppKit/AppKit.h>
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#import <WebKit/WebKit.h>
+#include <objc/runtime.h>
 
 #include <dlfcn.h>
 #include <signal.h>
@@ -115,6 +124,119 @@ void report(const char* when) {
                         std::to_string(static_cast<int>(view.size.height)) + " in panel content " + std::to_string(static_cast<int>(content.size.width)) + "x" +
                         std::to_string(static_cast<int>(content.size.height)) + (page && [page window] == gPanel ? ", webview is in the panel" : ", webview is NOT in the panel"));
   });
+}
+
+// ---- The file picker -------------------------------------------------------------------------------------------------------------------------
+
+NSOpenPanel* gOpenPanel = nil;       // the dialog that is open, if one is
+bool gHostWasActive = false;         // the Plugin host was the active application when it opened
+int gDialogsOpened = 0;
+std::string gLastDialog = "none";    // what became of the last one, for the log and the test hook
+#ifdef OTOMANCER_GUI_TEST_HOOK
+NSURL* gGiveURL = nil;               // test hook: the file to hand to the page in place of what the dialog chose (the dialog is cancelled)
+#endif
+
+void activateHelper() {
+  if (@available(macOS 14.0, *)) [NSApp activate];
+  else [NSApp activateIgnoringOtherApps:YES];
+}
+
+// The activation goes back to the host when the dialog was opened from a host that was the active application: the DAW keeps the keyboard.
+void giveActivationBack() {
+  NSRunningApplication* host = gHostPid > 0 ? [NSRunningApplication runningApplicationWithProcessIdentifier:gHostPid] : nil;
+  if (!gHostWasActive || !host) return;
+  if (@available(macOS 14.0, *)) {
+    [NSApp yieldActivationToApplication:host];
+    [host activateWithOptions:0];
+  } else {
+    [host activateWithOptions:NSApplicationActivateIgnoringOtherApps];
+  }
+}
+
+// An open panel for the page's `<input type="file">` (the only one the app has: an image). Called on the main thread, and `done` is called once:
+// with the chosen files, or nil. A second request while one is open is refused at once.
+void chooseFile(void (^done)(NSArray<NSURL*>*)) {
+  if (gOpenPanel) {
+    uiLog("helper", "a file dialog is already open: the second request is refused");
+    done(nil);
+    return;
+  }
+  NSOpenPanel* panel = [NSOpenPanel openPanel];
+  [panel setAllowsMultipleSelection:NO];
+  [panel setCanChooseFiles:YES];
+  [panel setCanChooseDirectories:NO];
+  [panel setAllowedContentTypes:@[UTTypeImage]];  // HEIC, PNG, JPEG, WebP, GIF... (the page says what it cannot read)
+  [panel setHidesOnDeactivate:NO];
+  // Above the host's window, whatever level it has, as a dialog is.
+  [panel setLevel:std::max(static_cast<NSInteger>([gPanel level]), static_cast<NSInteger>(NSModalPanelWindowLevel))];
+  NSRunningApplication* host = gHostPid > 0 ? [NSRunningApplication runningApplicationWithProcessIdentifier:gHostPid] : nil;
+  gHostWasActive = host && [host isActive];
+  gOpenPanel = panel;
+  ++gDialogsOpened;
+  uiLog("helper", "a file dialog is opened (the host is " + std::string(gHostWasActive ? "" : "not ") + "the active application)");
+  writeLine("dialog 1\n");  // the Plugin host yields the activation to this program (macOS 14 and later ask for it)
+  activateHelper();
+  [panel beginWithCompletionHandler:^(NSModalResponse response) {
+    NSArray<NSURL*>* urls = response == NSModalResponseOK ? [panel URLs] : nil;
+    std::string how = urls.count ? "a file was chosen" : "cancelled";
+#ifdef OTOMANCER_GUI_TEST_HOOK
+    if (gGiveURL) {
+      urls = @[gGiveURL];
+      gGiveURL = nil;
+      how = "a file was given to the page by the test, not chosen in the dialog";
+    }
+#endif
+    gOpenPanel = nil;
+    gLastDialog = how;
+    uiLog("helper", "the file dialog is closed: " + how);
+    done(urls.count ? urls : nil);
+    writeLine("dialog 0\n");
+    giveActivationBack();
+  }];
+  // Activation can be refused the first time (macOS 14 and later give it only to a program the active one yielded to): asked again a few times.
+  for (int i = 1; i <= 8; ++i)
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, i * 250 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+      if (gOpenPanel == panel && ![NSApp isActive]) {
+        activateHelper();
+        [panel makeKeyAndOrderFront:nil];
+      }
+    });
+}
+
+// Replaces what choc does for the page's file input (a sheet of the webview's window) with `chooseFile`.
+void installFilePicker() {
+  id delegate = [static_cast<WKWebView*>(pageView()) UIDelegate];
+  if (!delegate) {
+    uiLog("helper", "the webview has no UI delegate: its own file dialog stays");
+    return;
+  }
+  const SEL select = @selector(webView:runOpenPanelWithParameters:initiatedByFrame:completionHandler:);
+  IMP imp = imp_implementationWithBlock(^(id, WKWebView*, WKOpenPanelParameters*, WKFrameInfo*, void (^handler)(NSArray<NSURL*>*)) { chooseFile(handler); });
+  class_replaceMethod(object_getClass(delegate), select, imp, "v@:@@@@?");
+}
+
+// The Edit menu, which no one sees (the program has no menu bar): Cmd+X, C, V, A and Z are key equivalents of menu items, and a program with
+// no menu gets none of them, so a paste in the page (an image, an API key) would do nothing. The items have no target: the first responder, the
+// webview, answers.
+void installEditMenu() {
+  NSMenu* bar = [[NSMenu alloc] init];
+  NSMenuItem* top = [[NSMenuItem alloc] init];
+  [bar addItem:top];
+  NSMenu* edit = [[NSMenu alloc] initWithTitle:@"Edit"];
+  auto add = [&](NSString* title, SEL action, NSString* key, NSEventModifierFlags extra) {
+    NSMenuItem* item = [[NSMenuItem alloc] initWithTitle:title action:action keyEquivalent:key];
+    [item setKeyEquivalentModifierMask:NSEventModifierFlagCommand | extra];
+    [edit addItem:item];
+  };
+  add(@"Undo", @selector(undo:), @"z", 0);
+  add(@"Redo", @selector(redo:), @"z", NSEventModifierFlagShift);
+  [edit addItem:[NSMenuItem separatorItem]];
+  add(@"Cut", @selector(cut:), @"x", 0);
+  add(@"Copy", @selector(copy:), @"c", 0);
+  add(@"Paste", @selector(paste:), @"v", 0);
+  add(@"Select All", @selector(selectAll:), @"a", 0);
+  [top setSubmenu:edit];
+  [NSApp setMainMenu:bar];
 }
 
 void apply(const std::string& line) {
@@ -254,6 +376,110 @@ void runTestScript() {
   }
 }
 
+// ---- Commands from the test: `<file>.cmd`, one per line, run once and removed. What a person would do with the mouse and the keyboard, made
+// as events of this process and sent to its own windows (no accessibility permission, no other program's window involved).
+//   click TESTID                    a left click at the middle of the page's element that has data-testid TESTID
+//   key FLAGS KEYCODE CHARS         a key down and up (FLAGS: letters c = command, s = shift, - = none) to the window that is key, or to the dialog
+//   dialog-type PATH                in the open dialog: Cmd+Shift+G, the path, Return, Return
+//   dialog-give PATH                the dialog is cancelled and the page is given PATH as the chosen file (not through the dialog: the test says so)
+//   dialog-cancel                   the dialog's Cancel
+NSTimeInterval eventTime() { return [[NSProcessInfo processInfo] systemUptime]; }
+
+int targetWindow() { return gOpenPanel ? static_cast<int>([gOpenPanel windowNumber]) : static_cast<int>([gPanel windowNumber]); }
+
+void sendKey(NSEventModifierFlags flags, unsigned short code, NSString* chars) {
+  for (BOOL down : {YES, NO}) {
+    NSEvent* e = [NSEvent keyEventWithType:down ? NSEventTypeKeyDown : NSEventTypeKeyUp location:NSZeroPoint modifierFlags:flags timestamp:eventTime()
+                              windowNumber:targetWindow() context:nil characters:chars charactersIgnoringModifiers:[chars lowercaseString]
+                                 isARepeat:NO keyCode:code];
+    [NSApp sendEvent:e];
+  }
+}
+
+void sendClick(double x, double y) {
+  NSView* v = pageView();
+  if (!v) return;
+  const NSPoint at = [v convertPoint:NSMakePoint(x, y) toView:nil];
+  for (BOOL down : {YES, NO}) {
+    NSEvent* e = [NSEvent mouseEventWithType:down ? NSEventTypeLeftMouseDown : NSEventTypeLeftMouseUp location:at modifierFlags:0 timestamp:eventTime()
+                                windowNumber:static_cast<NSInteger>([gPanel windowNumber]) context:nil eventNumber:0 clickCount:1 pressure:down ? 1.0f : 0.0f];
+    [NSApp sendEvent:e];
+  }
+}
+
+void typeIntoDialog(const std::string& path) {
+  sendKey(NSEventModifierFlagCommand | NSEventModifierFlagShift, 5, @"G");
+  const int step = 40;
+  for (size_t i = 0; i < path.size(); ++i) {
+    NSString* c = [NSString stringWithUTF8String:std::string(1, path[i]).c_str()];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (900 + static_cast<int>(i) * step) * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ sendKey(0, 0, c); });
+  }
+  const int after = 900 + static_cast<int>(path.size()) * step;
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (after + 800) * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ sendKey(0, 36, @"\r"); });
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (after + 2000) * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ sendKey(0, 36, @"\r"); });
+}
+
+void runCommand(const std::string& line) {
+  const size_t space = line.find(' ');
+  const std::string verb = line.substr(0, space), rest = space == std::string::npos ? "" : line.substr(space + 1);
+  if (verb == "click" && gView) {
+    gView->evaluateJavascript("(() => { const e = document.querySelector('[data-testid=\"" + rest + "\"]'); if (!e) return null; const r = e.getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()",
+                              [rest](const std::string&, const choc::value::ValueView& result) {
+      if (!result.isString()) { uiLog("helper", "test: click " + rest + ": no such element"); return; }
+      const auto point = choc::json::parse(std::string(result.getString()));
+      uiLog("helper", "test: click " + rest);
+      sendClick(point[0].getWithDefault<double>(0), point[1].getWithDefault<double>(0));
+    });
+  } else if (verb == "key") {
+    char flags[16] = {0}, chars[16] = {0};
+    int code = 0;
+    if (std::sscanf(rest.c_str(), "%15s %d %15s", flags, &code, chars) == 3) {
+      NSEventModifierFlags f = 0;
+      if (std::strchr(flags, 'c')) f |= NSEventModifierFlagCommand;
+      if (std::strchr(flags, 's')) f |= NSEventModifierFlagShift;
+      uiLog("helper", "test: key " + rest);
+      sendKey(f, static_cast<unsigned short>(code), [NSString stringWithUTF8String:chars]);
+    }
+  } else if (verb == "dialog-type" && gOpenPanel) {
+    typeIntoDialog(rest);
+  } else if (verb == "dialog-give" && gOpenPanel) {
+    gGiveURL = [NSURL fileURLWithPath:[NSString stringWithUTF8String:rest.c_str()]];
+    [gOpenPanel cancel:nil];
+  } else if (verb == "dialog-cancel" && gOpenPanel) {
+    [gOpenPanel cancel:nil];
+  }
+}
+
+void runTestCommands() {
+  const char* file = std::getenv("OTOMANCER_GUI_TEST");
+  if (!file || !*file) return;
+  const std::string path = std::string(file) + ".cmd";
+  FILE* in = std::fopen(path.c_str(), "rb");
+  if (!in) return;
+  std::string text;
+  char buffer[4096];
+  size_t n;
+  while ((n = std::fread(buffer, 1, sizeof buffer, in)) > 0) text.append(buffer, n);
+  std::fclose(in);
+  std::remove(path.c_str());
+  for (size_t from = 0; from < text.size();) {
+    size_t end = text.find('\n', from);
+    if (end == std::string::npos) end = text.size();
+    if (end > from) runCommand(text.substr(from, end - from));
+    from = end + 1;
+  }
+}
+
+// The open dialog, as the system has it: null, or its window, level, whether it is visible and key.
+std::string dialogState() {
+  if (!gOpenPanel) return "null";
+  const NSRect f = [gOpenPanel frame];
+  return std::string("{\"window\":") + std::to_string([gOpenPanel windowNumber]) + ",\"visible\":" + ([gOpenPanel isVisible] ? "true" : "false") +
+         ",\"key\":" + ([gOpenPanel isKeyWindow] ? "true" : "false") + ",\"level\":" + std::to_string(static_cast<int>([gOpenPanel level])) +
+         ",\"hostWasActive\":" + (gHostWasActive ? "true" : "false") + ",\"frame\":[" + std::to_string(static_cast<int>(f.origin.x)) + "," +
+         std::to_string(static_cast<int>(f.origin.y)) + "," + std::to_string(static_cast<int>(f.size.width)) + "," + std::to_string(static_cast<int>(f.size.height)) + "]}";
+}
+
 void sampleState() {
   const char* file = std::getenv("OTOMANCER_GUI_TEST");
   if (!file || !*file || !gView) return;
@@ -273,10 +499,13 @@ void sampleState() {
                              ",\"hostWindow\":" + std::to_string(gHostWindow) + ",\"frame\":[" + std::to_string(static_cast<int>(f.origin.x)) + "," +
                              std::to_string(static_cast<int>(f.origin.y)) + "," + std::to_string(static_cast<int>(f.size.width)) + "," +
                              std::to_string(static_cast<int>(f.size.height)) + "],\"order\":" + order + ",\"colours\":" + std::to_string(colours) +
-                             ",\"middle\":\"" + middle + "\",\"controlColours\":" + std::to_string(control);
+                             ",\"middle\":\"" + middle + "\",\"controlColours\":" + std::to_string(control) + ",\"dialogsOpened\":" +
+                             std::to_string(gDialogsOpened) + ",\"lastDialog\":\"" + gLastDialog + "\",\"dialog\":" + dialogState();
   gView->evaluateJavascript(
       "JSON.stringify({visibility: document.visibilityState, frames: window.__otomancerFrames || 0, mounted: !!(document.getElementById('app') && "
-      "document.getElementById('app').childElementCount), width: innerWidth, height: innerHeight})",
+      "document.getElementById('app').childElementCount), width: innerWidth, height: innerHeight, ua: navigator.userAgent, "
+      "probe: window.__probe === undefined ? null : window.__probe, rects: (() => { const rects = {}; for (const e of document.querySelectorAll('[data-testid]')) { "
+      "const r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0) rects[e.dataset.testid] = [r.x, r.y, r.width, r.height]; } return rects; })()})",
       [path, native](const std::string&, const choc::value::ValueView& result) {
         const std::string page = result.isString() ? std::string(result.getString()) : std::string("null");
         const auto now = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -340,6 +569,9 @@ int main(int argc, char** argv) {
     gView->addInitScript("window.__otomancerFrames = 0; (function tick() { window.__otomancerFrames++; requestAnimationFrame(tick); })();");
 #endif
 
+    installFilePicker();
+    installEditMenu();
+
     gPanel = [[OtomancerPanel alloc] initWithContentRect:NSMakeRect(100, 100, width, height)
                                                styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskNonactivatingPanel
                                                  backing:NSBackingStoreBuffered
@@ -393,7 +625,7 @@ int main(int argc, char** argv) {
     }];
     [[NSRunLoop mainRunLoop] addTimer:watch forMode:NSRunLoopCommonModes];
 #ifdef OTOMANCER_GUI_TEST_HOOK
-    [NSTimer scheduledTimerWithTimeInterval:0.1 repeats:YES block:^(NSTimer*) { sampleState(); runTestScript(); }];
+    [NSTimer scheduledTimerWithTimeInterval:0.1 repeats:YES block:^(NSTimer*) { sampleState(); runTestScript(); runTestCommands(); }];
 #endif
     [app run];
   }

@@ -109,6 +109,16 @@ class MacWindow final : public WindowBackend {
       events.fromPage(line);
     } else if (line == "keys 1") {
       keysHeld_ = true;
+    } else if (line == "dialog 1") {
+      // The helper opens a file dialog (the page's file picker) and needs to be the active application for it to take the keyboard. From macOS 14
+      // only the active application may hand activation over, and this is the Plugin host's process: it yields to the helper.
+      uiLog("plugin", "the helper opened a file dialog");
+      if (@available(macOS 14.0, *)) {
+        NSRunningApplication* helper = channel_.pid() > 0 ? [NSRunningApplication runningApplicationWithProcessIdentifier:channel_.pid()] : nil;
+        if (helper) [NSApp yieldActivationToApplication:helper];
+      }
+    } else if (line == "dialog 0") {
+      uiLog("plugin", "the helper's file dialog is closed");
     } else if (line == "release-keys") {
       // A text field lost the focus and the panel has the keys: they go back to the host's window, which only this process can ask.
       giveBackKeys("a text field lost the focus");

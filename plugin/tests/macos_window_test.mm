@@ -396,8 +396,8 @@ int main(int argc, char** argv) {
     }
 
     // A helper that is stuck (its main thread blocked, as it would be by a bug in WebKit or a dialog nobody can answer) is ended by the Plugin,
-    // and the window is empty: a frozen panel does not stay over the DAW. (A helper in a dialog's modal loop still answers: not tested here,
-    // the Plugin offers no dialog on macOS yet.)
+    // and the window is empty: a frozen panel does not stay over the DAW. (A helper with a file dialog open still answers: macos_image_test.mm
+    // holds the dialog open for longer than the limit.)
     {
       setenv("OTOMANCER_HELPER_HANG_SECONDS", "5", 1);
       setenv("OTOMANCER_GUI_TEST_HANG_AFTER_MS", "2000", 1);
