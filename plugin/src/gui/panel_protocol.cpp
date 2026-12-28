@@ -114,10 +114,15 @@ bool shouldTryRecovery(long occludedMs, long sinceLastMs, int attempts) {
 
 bool recoveryCountResets(long visibleMs) { return visibleMs >= 5000; }
 
-std::string recoveryBlockedBy(bool panelIsKey, bool textFieldWantsKeys, bool fileDialogOpen, bool displayAsleep) {
+int recoveryStagesAllowed(bool panelListedButOffTheActiveSpace) { return panelListedButOffTheActiveSpace ? 1 : 3; }
+
+bool hostAbsentTooLong(long ms) { return ms >= 3000; }
+
+std::string recoveryBlockedBy(bool panelIsKey, bool textFieldWantsKeys, bool fileDialogOpen, bool displayAsleep, bool screenLockedOrSaver) {
   if (panelIsKey || textFieldWantsKeys) return "the panel has the keys or a text field wants them";
   if (fileDialogOpen) return "a file dialog is open";
   if (displayAsleep) return "the display is asleep";
+  if (screenLockedOrSaver) return "the screen is locked or the screen saver is running";
   return "";
 }
 

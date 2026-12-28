@@ -101,6 +101,14 @@ static void testAPanelIsNotOrderedBeforeTheHostWindowIsOnTheScreenAndAStrandedPa
   CHECK(!isCoveredBy(panelRect, coveringRects({win(901, 901, 0, screen), win(panel, helper, 3, panelRect)}, panel, helper, 901)));  // a window of the host's process
 }
 
+static void testAHostWindowThatNeverShowsInTheListStillGetsItsPanelAndAPanelOffTheActiveSpaceGetsOnlyAReorder() {
+  CHECK(!hostAbsentTooLong(500));
+  CHECK(!hostAbsentTooLong(2999));
+  CHECK(hostAbsentTooLong(3000));
+  CHECK(recoveryStagesAllowed(false) == 3);
+  CHECK(recoveryStagesAllowed(true) == 1);  // listed, not on the active Space (a host window on all Spaces): the reorder, not a fresh panel or a restart
+}
+
 static void testARecoveryIsInThreeStagesALateOneASecondApartAndThenNoMore() {
   CHECK(!shouldTryRecovery(100, 100000, 0));   // occluded a moment: the host is reordering its windows
   CHECK(shouldTryRecovery(700, 100000, 0));
@@ -113,11 +121,12 @@ static void testARecoveryIsInThreeStagesALateOneASecondApartAndThenNoMore() {
 }
 
 static void testNoStageIsDoneWhileKeysAreHeldADialogIsOpenOrTheDisplayIsAsleep() {
-  CHECK(std::string(recoveryBlockedBy(false, false, false, false)).empty());
-  CHECK(!std::string(recoveryBlockedBy(true, false, false, false)).empty());
-  CHECK(!std::string(recoveryBlockedBy(false, true, false, false)).empty());
-  CHECK(!std::string(recoveryBlockedBy(false, false, true, false)).empty());
-  CHECK(!std::string(recoveryBlockedBy(false, false, false, true)).empty());
+  CHECK(std::string(recoveryBlockedBy(false, false, false, false, false)).empty());
+  CHECK(!std::string(recoveryBlockedBy(true, false, false, false, false)).empty());
+  CHECK(!std::string(recoveryBlockedBy(false, true, false, false, false)).empty());
+  CHECK(!std::string(recoveryBlockedBy(false, false, true, false, false)).empty());
+  CHECK(!std::string(recoveryBlockedBy(false, false, false, true, false)).empty());
+  CHECK(!std::string(recoveryBlockedBy(false, false, false, false, true)).empty());  // a locked screen or a screen saver: no restart of the helper
 }
 
 static void testTheActivationGoesBackToWhoHadItAndNeverPullsTheUserBack() {
@@ -146,6 +155,7 @@ int main() {
   testThePanelIsPutBackAboveTheHostWindowOnlyWhenItIsBelow();
   testAPanelIsCoveredOnlyWhenWindowsInFrontHideAllOfIt();
   testAPanelIsNotOrderedBeforeTheHostWindowIsOnTheScreenAndAStrandedPanelIsNeverCovered();
+  testAHostWindowThatNeverShowsInTheListStillGetsItsPanelAndAPanelOffTheActiveSpaceGetsOnlyAReorder();
   testARecoveryIsInThreeStagesALateOneASecondApartAndThenNoMore();
   testNoStageIsDoneWhileKeysAreHeldADialogIsOpenOrTheDisplayIsAsleep();
   if (g_failures) {

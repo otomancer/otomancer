@@ -512,6 +512,34 @@ int main(int argc, char** argv) {
       const int panels0 = readState()->panelsMade;
       CHECK(until(h, 20, [&](const State& s) { return s.panelsMade == panels0 + 1; }));
       CHECK(drawingNow("a stranded panel, replaced by stage 2"));
+      // A host whose window the list does not show for a long time (the hook: seven seconds) does not lose the panel: after three seconds it is
+      // ordered above the host's window as it was before, and the log says so, once.
+      CHECK(gui->hide(h.plugin()));
+      CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
+      command("host-off 7000");
+      pump(h, 0.4, [] { return false; });
+      CHECK(gui->show(h.plugin()));
+      CHECK(!pump(h, 2.0, [&] { const auto s = readState(); return s && s->panelVisible; }));
+      CHECK(until(h, 6, [](const State& s) { return s.panelVisible; }));
+      CHECK(readLog(root).find("has not been in the screen's list for ") != std::string::npos);
+      pump(h, 5.0, [] { return false; });  // until the host's window is in the list again
+      CHECK(drawingNow("the host's window was out of the list for seven seconds: the panel was ordered after three"));
+      // A panel that is in the list and not on the active Space (a host window on all Spaces): the reorder is done, nothing more (no fresh
+      // panel, no restart of the helper), until the next hide or show.
+      {
+        const auto s0 = readState();
+        command("offspace 1");
+        CHECK(until(h, 15, [&](const State& s) { return s.recoveries == s0->recoveries + 1; }));
+        pump(h, 3.5, [] { return false; });
+        const auto s1 = readState();
+        CHECK(s1 && s1->recoveries == s0->recoveries + 1 && s1->panelsMade == s0->panelsMade && s1->pid == s0->pid && s1->gaveUp);
+        CHECK(readLog(root).find("it was reordered, and a fresh panel or a restart would not help") != std::string::npos);
+        command("offspace 0");
+        CHECK(gui->hide(h.plugin()));
+        CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
+        CHECK(gui->show(h.plugin()));
+        CHECK(drawingNow("a panel off the active Space was only reordered"));
+      }
     }
 
     // 6. Closing the window ends the helper; reopening starts a new one that shows the page again.

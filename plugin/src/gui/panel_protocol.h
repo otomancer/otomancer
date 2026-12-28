@@ -79,7 +79,13 @@ bool shouldTryRecovery(long occludedMs, long sinceLastMs, int attempts);
 bool recoveryCountResets(long visibleMs);
 // Why no stage may be done now, or "": the panel has the keys or a text field wants them (a reorder would take them from it), a file dialog is
 // open (it is above the host's window and must stay), the display is asleep (nothing is occluded, nothing can be seen).
-std::string recoveryBlockedBy(bool panelIsKey, bool textFieldWantsKeys, bool fileDialogOpen, bool displayAsleep);
+std::string recoveryBlockedBy(bool panelIsKey, bool textFieldWantsKeys, bool fileDialogOpen, bool displayAsleep, bool screenLockedOrSaver);
+// How many stages may be done. A panel that is in the screen's list but not on the active Space (the host's window is on all Spaces) is helped
+// by a reorder only: a fresh panel or a restart of the helper would not put it on a Space it is not on.
+int recoveryStagesAllowed(bool panelListedButOffTheActiveSpace);
+// A host window that stays out of the screen's list this long (ms) while the panel is wanted: the panel is ordered above it as it was before the
+// rule "not before the host is listed" (a host whose window the list never shows, as Reaper's might not, must not lose the panel for good).
+bool hostAbsentTooLong(long ms);
 
 // The helper's file dialog and the activation (docs/plugin-window.md, Images on macOS). `front` is the pid of the frontmost application, the
 // helper counted as such when it is the active one; `previous` the one that was frontmost when the dialog opened (0: unknown).
