@@ -11,7 +11,11 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <algorithm>
+#include <atomic>
 #include <chrono>
+#include <cmath>
+#include <mutex>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -21,6 +25,7 @@
 #include <sstream>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include "check.h"
@@ -139,6 +144,117 @@ std::string readLog(const fs::path& root) {
   std::stringstream t;
   t << l.rdbuf();
   return t.str();
+}
+
+// ---- How far and how long the panel lags behind the host's window while it is moved (ticket #41) ----
+// The host's window is moved in steps from this process (setFrameOrigin, 16 px every 16 ms, about 1000 px a second), and a thread of the test
+// reads the screen's own account of both windows' bounds (CGWindowListCreateDescriptionFromArray, no permission needed for bounds) about every
+// millisecond. For each reading the panel's lag is how far the host's window is ahead of it, in points, and how long ago the host's window was
+// where the panel is now. What this does not show: a real drag is done by WindowServer (the window moves with the mouse, and the host's own
+// timers may not run in the drag's run loop mode); here the host moves by calls, and the host's timer is fired by this loop every 16 ms.
+struct Reading {
+  double t, host, panel;
+};
+std::optional<double> windowX(int number) {
+  const void* ids[1] = {reinterpret_cast<const void*>(static_cast<uintptr_t>(number))};
+  CFArrayRef wanted = CFArrayCreate(kCFAllocatorDefault, ids, 1, nullptr);
+  CFArrayRef info = CGWindowListCreateDescriptionFromArray(wanted);
+  CFRelease(wanted);
+  std::optional<double> x;
+  if (info) {
+    if (CFArrayGetCount(info) > 0) {
+      CGRect r = CGRectZero;
+      auto entry = static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(info, 0));
+      auto b = static_cast<CFDictionaryRef>(CFDictionaryGetValue(entry, kCGWindowBounds));
+      if (b && CGRectMakeWithDictionaryRepresentation(b, &r)) x = r.origin.x;
+    }
+    CFRelease(info);
+  }
+  return x;
+}
+double msSince(Clock::time_point from, Clock::time_point t) { return std::chrono::duration<double, std::milli>(t - from).count(); }
+
+struct Lag {
+  std::vector<double> px, ms;
+  double finalError = 1e9;
+  int readings = 0;
+};
+
+// One run: the panel is up over `host`; the host moves 40 steps to the right, then the panel settles. `window` is the panel's number.
+Lag measureLag(Host& h, NSWindow* host, int panelWindow) {
+  Lag lag;
+  const int hostNo = static_cast<int>([host windowNumber]);
+  std::mutex lock;
+  std::vector<Reading> readings;
+  std::atomic<bool> run{true};
+  const auto t0 = Clock::now();
+  std::thread sampler([&] {
+    while (run) {
+      const auto hx = windowX(hostNo), px = windowX(panelWindow);
+      if (hx && px) {
+        std::lock_guard<std::mutex> g(lock);
+        readings.push_back({msSince(t0, Clock::now()), *hx, *px});
+      }
+      std::this_thread::sleep_for(std::chrono::microseconds(700));
+    }
+  });
+  auto spin = [&](double seconds, const std::function<void(double)>& each) {
+    const auto start = Clock::now();
+    auto lastTimer = start;
+    while (msSince(start, Clock::now()) < seconds * 1000) {
+      NSEvent* e = [NSApp nextEventMatchingMask:NSEventMaskAny untilDate:[NSDate dateWithTimeIntervalSinceNow:0.001] inMode:NSDefaultRunLoopMode dequeue:YES];
+      if (e) [NSApp sendEvent:e];
+      if (Clock::now() - lastTimer >= std::chrono::milliseconds(16)) { h.fireTimer(); lastTimer = Clock::now(); }
+      each(msSince(start, Clock::now()));
+    }
+  };
+  spin(0.5, [](double) {});  // at rest: the offset between the two windows
+  const double x0 = [host frame].origin.x, y0 = [host frame].origin.y;
+  const double moveStart = msSince(t0, Clock::now());
+  int step = 0;
+  spin(0.016 * 40 + 0.016, [&](double t) {
+    while (step < 40 && t >= 16.0 * step) { ++step; [host setFrameOrigin:NSMakePoint(x0 + 16.0 * step, y0)]; }
+  });
+  const double moveEnd = msSince(t0, Clock::now());
+  spin(1.5, [](double) {});  // settles
+  run = false;
+  sampler.join();
+  std::lock_guard<std::mutex> g(lock);
+  double offset = 0;
+  int n = 0;
+  for (const Reading& r : readings)
+    if (r.t < moveStart - 50) { offset += r.panel - r.host; ++n; }
+  if (n == 0) return lag;
+  offset /= n;
+  lag.readings = static_cast<int>(readings.size());
+  for (const Reading& r : readings) {
+    if (r.t < moveStart || r.t > moveEnd) continue;
+    const double panelAsHost = r.panel - offset;  // where the host's window would be for the panel to be exactly on it
+    lag.px.push_back(r.host - panelAsHost);
+    double when = moveStart;
+    for (const Reading& e : readings)
+      if (e.host >= panelAsHost - 0.5) { when = e.t; break; }  // the host's window was there first at `when`
+    lag.ms.push_back(std::max(0.0, r.t - when));
+  }
+  const Reading& last = readings.back();
+  lag.finalError = std::fabs((last.panel - offset) - last.host);
+  return lag;
+}
+double percentile(std::vector<double> v, double p) {
+  if (v.empty()) return 0;
+  std::sort(v.begin(), v.end());
+  return v[std::min(v.size() - 1, static_cast<size_t>(p * static_cast<double>(v.size())))];
+}
+double mean(const std::vector<double>& v) {
+  double s = 0;
+  for (double d : v) s += d;
+  return v.empty() ? 0 : s / static_cast<double>(v.size());
+}
+std::string describe(const char* label, const Lag& l) {
+  char text[400];
+  std::snprintf(text, sizeof text, "%s: %zu readings while moving; lag in points mean %.1f, p95 %.1f, max %.1f; lag in ms mean %.1f, p95 %.1f, max %.1f; at rest %.1f points off",
+                label, l.ms.size(), mean(l.px), percentile(l.px, 0.95), percentile(l.px, 1.0), mean(l.ms), percentile(l.ms, 0.95), percentile(l.ms, 1.0), l.finalError);
+  return text;
 }
 
 int indexOf(const std::vector<int>& order, int window) {
@@ -703,6 +819,41 @@ int main(int argc, char** argv) {
       gui->destroy(h.plugin());
       unsetenv("OTOMANCER_HELPER_HANG_SECONDS");
       unsetenv("OTOMANCER_GUI_TEST_HANG_AFTER_MS");
+    }
+
+
+    // The panel follows the host's window while it is moved, with the least lag the helper can give (ticket #41). Measured twice with the helper
+    // that reads the host's window itself and twice with it switched off (the test build's switch: the panel then moves by the Plugin's frames
+    // alone, as it did), pooled, and both are written to the evidence. Only what must hold is checked: the panel ends on the window both ways, and
+    // the new way is not behind the old by more than a tick; the numbers are for people to read (a loaded CI machine is not a stopwatch).
+    {
+      Lag runs[2];
+      for (int round = 0; round < 2; ++round) {
+        for (int mode = 0; mode < 2; ++mode) {  // 0: the helper follows the window itself, 1: switched off
+          if (mode == 1) setenv("OTOMANCER_GUI_TEST_NO_FOLLOW", "1", 1); else unsetenv("OTOMANCER_GUI_TEST_NO_FOLLOW");
+          fs::remove(gState, ignored);
+          [host setFrameOrigin:NSMakePoint(20, 300)];
+          open();
+          CHECK(until(h, 60, [](const State& s) { return s.panelVisible && s.mounted; }));
+          const auto up = readState();
+          CHECK(up.has_value());
+          if (!up) return 1;
+          pump(h, 1.0, [] { return false; });
+          const Lag lag = measureLag(h, host, up->window);
+          CHECK(lag.ms.size() > 100);
+          CHECK(lag.finalError <= 2.0);  // the panel ends on the window, whichever way it followed
+          runs[mode].px.insert(runs[mode].px.end(), lag.px.begin(), lag.px.end());
+          runs[mode].ms.insert(runs[mode].ms.end(), lag.ms.begin(), lag.ms.end());
+          runs[mode].finalError = std::max(runs[mode].finalError == 1e9 ? 0.0 : runs[mode].finalError, lag.finalError);
+          gui->destroy(h.plugin());
+          CHECK(pump(h, 15, [&] { return !processExists(up->pid); }));
+        }
+      }
+      unsetenv("OTOMANCER_GUI_TEST_NO_FOLLOW");
+      const std::string after = describe("the helper reads the host's window itself", runs[0]), before = describe("the Plugin's frames alone (as before)", runs[1]);
+      std::fprintf(stderr, "lag while the host's window moves (about 1000 points a second, synthetic moves, 2 runs each):\n  %s\n  %s\n", before.c_str(), after.c_str());
+      gEvidence += "lag while the host's window is moved in 40 steps of 16 points every 16 ms (synthetic moves, 2 runs each, pooled):\n  " + before + "\n  " + after + "\n\n";
+      CHECK(percentile(runs[0].ms, 0.95) <= percentile(runs[1].ms, 0.95) + 16.0);
     }
 
     // The window's log says what happened, for the owner.

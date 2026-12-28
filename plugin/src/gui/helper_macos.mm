@@ -27,10 +27,12 @@
 #include <algorithm>
 #include <cerrno>
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <thread>
@@ -564,6 +566,90 @@ void recoverIfStuck(const std::vector<ScreenWindow>& windows, const std::vector<
 #endif
 }
 
+// ---- Following the host's window while it is moved (docs/plugin-window.md, macOS, Following the host's window) ----
+// The Plugin's frame comes on its own tick and through the pipe, so a moving host window is seen late. While the host's window moves, this
+// process reads the window's bounds itself, at the display's rate, and keeps the panel at the window's position plus the offset the Plugin's
+// frame gave. The Plugin's frame stays the authority when the window stands still and for a size (`MoveFollower`, panel_protocol.h).
+// When it stands still nothing runs here but what ran before: the 0.2 s timer's one reading of the screen's list is looked at for the host's
+// bounds, and a frame line (one when the view changes, one a second) costs one reading of the one window.
+otomancer::panel::MoveFollower gFollower;
+NSTimer* gFollowTimer = nil;
+#ifdef OTOMANCER_GUI_TEST_HOOK
+bool gFollowOn = std::getenv("OTOMANCER_GUI_TEST_NO_FOLLOW") == nullptr;  // test hook: off, the panel is moved by the Plugin's frames alone (the "before" of the measurement)
+#else
+constexpr bool gFollowOn = true;
+#endif
+
+long nowMs() { return static_cast<long>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count()); }
+
+double mainDisplayHeight() { return [[NSScreen screens] count] ? [[NSScreen screens][0] frame].size.height : 0; }
+
+otomancer::panel::Rect toRect(CGRect r) { return {r.origin.x, r.origin.y, r.size.width, r.size.height}; }
+
+// The bounds of the host's window alone, in Cocoa's coordinates. CGWindowListCreateDescriptionFromArray takes the window numbers themselves as the
+// elements of the array (not CFNumbers) and answers one dictionary a window; the bounds need no Screen Recording permission (the title would).
+std::optional<otomancer::panel::Rect> hostBoundsNow() {
+  if (gHostWindow == 0) return std::nullopt;
+  const void* ids[1] = {reinterpret_cast<const void*>(static_cast<uintptr_t>(gHostWindow))};
+  CFArrayRef wanted = CFArrayCreate(kCFAllocatorDefault, ids, 1, nullptr);
+  if (!wanted) return std::nullopt;
+  CFArrayRef info = CGWindowListCreateDescriptionFromArray(wanted);
+  CFRelease(wanted);
+  if (!info) return std::nullopt;
+  std::optional<otomancer::panel::Rect> bounds;
+  if (CFArrayGetCount(info) > 0) {
+    auto entry = static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(info, 0));
+    CGRect r = CGRectZero;
+    if (auto b = static_cast<CFDictionaryRef>(CFDictionaryGetValue(entry, kCGWindowBounds)); b && CGRectMakeWithDictionaryRepresentation(b, &r) && r.size.width > 0)
+      bounds = otomancer::panel::flipToCocoa(toRect(r), mainDisplayHeight());
+  }
+  CFRelease(info);
+  return bounds;
+}
+
+void putPanel(const otomancer::panel::Rect& r) {
+  const NSRect now = [gPanel frame];
+  if (now.size.width == r.width && now.size.height == r.height) {
+    if (now.origin.x != r.x || now.origin.y != r.y) [gPanel setFrameOrigin:NSMakePoint(r.x, r.y)];
+  } else {
+    [gPanel setFrame:NSMakeRect(r.x, r.y, r.width, r.height) display:YES];
+  }
+}
+
+void stopFollowing() {
+  [gFollowTimer invalidate];
+  gFollowTimer = nil;
+}
+
+void followTick() {
+  if (!gPlaced || !gWanted || ![gPanel isVisible]) { gFollower.reset(); stopFollowing(); return; }
+  if (const auto host = hostBoundsNow()) {
+    if (const auto target = gFollower.onHostBounds(*host, nowMs())) putPanel(*target);
+  }
+  if (!gFollower.active()) stopFollowing();
+}
+
+// The timer that runs only while the window moves: at the display's rate (at least 60 a second), in every run loop mode.
+void startFollowing() {
+  if (gFollowTimer || !gFollower.active()) return;
+  double hz = 60;
+  if (@available(macOS 12.0, *)) hz = std::max<double>(60, static_cast<double>([[NSScreen mainScreen] maximumFramesPerSecond]));
+  gFollowTimer = [NSTimer timerWithTimeInterval:1.0 / hz repeats:YES block:^(NSTimer*) { followTick(); }];
+  [[NSRunLoop mainRunLoop] addTimer:gFollowTimer forMode:NSRunLoopCommonModes];
+}
+
+// The 0.2 s timer has the screen's list already: a move that the Plugin's frames have not told yet is seen there.
+void followFromList(const std::vector<ScreenWindow>& windows) {
+  if (!gFollowOn) return;
+  for (const ScreenWindow& w : windows) {
+    if (w.number != gHostWindow) continue;
+    const auto bounds = otomancer::panel::flipToCocoa(w.bounds, mainDisplayHeight());
+    if (const auto target = gFollower.onHostBounds(bounds, nowMs())) putPanel(*target);
+    startFollowing();
+    return;
+  }
+}
+
 void apply(const std::string& line) {
   if (!line.empty() && line.front() == '{') {
     if (gView)
@@ -571,13 +657,23 @@ void apply(const std::string& line) {
     return;
   }
   if (const auto frame = otomancer::panel::parseFrame(line)) {
-    const NSRect rect = NSMakeRect(frame->x, frame->y, frame->width, frame->height);
-    if (!NSEqualRects(rect, [gPanel frame])) [gPanel setFrame:rect display:YES];
+    if (frame->window != gHostWindow) gFollower.reset();
+    gHostWindow = frame->window;
+    otomancer::panel::Rect rect{static_cast<double>(frame->x), static_cast<double>(frame->y), static_cast<double>(frame->width), static_cast<double>(frame->height)};
+    const auto host = gFollowOn ? hostBoundsNow() : std::optional<otomancer::panel::Rect>();
+    if (host) {
+      const auto target = gFollower.onFrame(rect, *host, nowMs());  // during a move the frame is old: the host's position is used
+      startFollowing();
+      if (target) putPanel(*target);
+    } else {
+      gFollower.reset();  // as it was before: the frame is the panel's frame
+      const NSRect plain = NSMakeRect(frame->x, frame->y, frame->width, frame->height);
+      if (!NSEqualRects(plain, [gPanel frame])) [gPanel setFrame:plain display:YES];
+    }
     if (static_cast<int>([gPanel level]) != frame->level) [gPanel setLevel:frame->level];
     if (!gPlaced) uiLogText("helper", "first frame " + std::to_string(frame->x) + "," + std::to_string(frame->y) + " " + std::to_string(frame->width) + "x" +
                                       std::to_string(frame->height) + " over host window " + std::to_string(frame->window) + ", level " + std::to_string(frame->level));
     gPlaced = true;
-    gHostWindow = frame->window;
     orderAboveHost();
   } else if (line == "show") {
     const bool first = !gWanted;
@@ -602,6 +698,8 @@ void apply(const std::string& line) {
     if (gWanted) uiLogText("helper", "hidden");
     gWanted = false;
     resetRecovery();
+    gFollower.reset();
+    stopFollowing();
     // Hidden, the panel has no business with the keys: it stops being one that may take them, and if it has them they go back.
     gKeysWanted = false;
     // The window is hidden (closed, another Space, a modal of the host): a dialog for it does not stay on the screen alone.
@@ -954,6 +1052,7 @@ int main(int argc, char** argv) {
       const auto windows = screenWindows();  // the one query of the tick
       std::vector<int> order;
       for (const ScreenWindow& w : windows) order.push_back(w.number);
+      followFromList(windows);
       keepPanelAboveHost(order);
       recoverIfStuck(windows, order);
     }];

@@ -148,7 +148,115 @@ static void testTheActivationGoesBackToWhoHadItAndNeverPullsTheUserBack() {
   CHECK(!shouldRetryActivation(other, helper, 0));        // unknown: no pulling
 }
 
+
+// ---- Following the host's window while it is moved (the helper reads its position itself) ----
+static bool same(const Rect& a, double x, double y, double w, double h) { return a.x == x && a.y == y && a.width == w && a.height == h; }
+
+static void testTheScreenWindowListIsFlippedToCocoaWithTheMainDisplaysHeight() {
+  // Quartz: the origin at the top left of the main display, y down. Cocoa: the bottom left of the main display, y up.
+  CHECK(same(flipToCocoa({100, 50, 960, 600}, 900), 100, 250, 960, 600));
+  CHECK(same(flipToCocoa({0, 0, 1440, 900}, 900), 0, 0, 1440, 900));
+  // A second display above the main one has negative Quartz y and Cocoa y above the main display's height.
+  CHECK(same(flipToCocoa({10, -800, 400, 300}, 900), 10, 1400, 400, 300));
+  // One to the left: negative x stays.
+  CHECK(same(flipToCocoa({-1500, 20, 500, 400}, 900), -1500, 480, 500, 400));
+}
+
+// The host's window at (300, 200), 960x600, and the Plugin's view 0 right, 22 up from the window's bottom (a toolbar above is not the view):
+// the panel at (300, 222), 960x578.
+static const Rect kHost{300, 200, 960, 600};
+static const Rect kPanel{300, 222, 960, 578};
+
+static void testAFrameWhileTheHostStandsStillIsTakenAsItIs() {
+  MoveFollower f;
+  auto r = f.onFrame(kPanel, kHost, 0);
+  CHECK(r && same(*r, 300, 222, 960, 578));
+  CHECK(!f.active());
+  // The view moved inside a window that did not (the host's own layout): the Plugin is right.
+  r = f.onFrame({300, 240, 960, 560}, kHost, 1000);
+  CHECK(r && same(*r, 300, 240, 960, 560));
+}
+
+static void testAMovingHostWindowPullsThePanelAlongWithItsOwnOffset() {
+  MoveFollower f;
+  f.onFrame(kPanel, kHost, 0);
+  CHECK(!f.onHostBounds(kHost, 5));  // still: nothing to do
+  const auto r = f.onHostBounds({316, 190, 960, 600}, 16);
+  CHECK(r && same(*r, 316, 212, 960, 578));
+  CHECK(f.active());
+  const auto r2 = f.onHostBounds({340, 170, 960, 600}, 32);
+  CHECK(r2 && same(*r2, 340, 192, 960, 578));
+}
+
+static void testAStalePluginFrameDuringAMoveDoesNotPullThePanelBack() {
+  MoveFollower f;
+  f.onFrame(kPanel, kHost, 0);
+  f.onHostBounds({340, 170, 960, 600}, 16);
+  // The Plugin read the view's position 16 ms ago and sends it: the host's window is further on now.
+  const auto r = f.onFrame({316, 212, 960, 578}, {360, 150, 960, 600}, 20);
+  CHECK(r && same(*r, 360, 172, 960, 578));  // the host's position and the offset, not the Plugin's old frame
+  CHECK(f.active());
+}
+
+static void testWhenTheHostStopsThePluginsLastFrameIsTheAuthority() {
+  MoveFollower f;
+  f.onFrame(kPanel, kHost, 0);
+  f.onHostBounds({340, 170, 960, 600}, 16);
+  f.onFrame({340, 192, 960, 578}, {340, 170, 960, 600}, 20);
+  CHECK(!f.onHostBounds({340, 170, 960, 600}, 60));   // not yet: a move may go on
+  CHECK(f.active());
+  const auto r = f.onHostBounds({340, 170, 960, 600}, 200);  // still for long enough
+  CHECK(r && same(*r, 340, 192, 960, 578));
+  CHECK(!f.active());
+  // After that a frame is taken as it is again, and the offset is the new one.
+  const auto r2 = f.onFrame({340, 200, 960, 570}, {340, 170, 960, 600}, 1200);
+  CHECK(r2 && same(*r2, 340, 200, 960, 570));
+  const auto r3 = f.onHostBounds({350, 170, 960, 600}, 1216);
+  CHECK(r3 && same(*r3, 350, 200, 960, 570));
+}
+
+static void testTheOffsetSurvivesAMoveThatEndsWithoutAFrame() {
+  MoveFollower f;
+  f.onFrame(kPanel, kHost, 0);
+  f.onHostBounds({340, 170, 960, 600}, 16);
+  CHECK(!f.onHostBounds({340, 170, 960, 600}, 200));  // ended, no frame came: the panel is where host plus offset says
+  const auto r = f.onHostBounds({360, 170, 960, 600}, 220);
+  CHECK(r && same(*r, 360, 192, 960, 578));
+}
+
+static void testAResizeIsLeftToThePluginsFrame() {
+  MoveFollower f;
+  f.onFrame(kPanel, kHost, 0);
+  // The window grew from its bottom left corner: its origin and its size changed. No following: the Plugin's frame decides.
+  CHECK(!f.onHostBounds({280, 180, 1000, 640}, 16));
+  CHECK(!f.active());
+  const auto r = f.onFrame({280, 202, 1000, 618}, {280, 180, 1000, 640}, 20);
+  CHECK(r && same(*r, 280, 202, 1000, 618));
+  // A frame of another size while moving is a resize too, not a stale position.
+  f.onHostBounds({290, 170, 1000, 640}, 40);
+  const auto r2 = f.onFrame({290, 192, 1100, 618}, {290, 170, 1100, 640}, 44);
+  CHECK(r2 && same(*r2, 290, 192, 1100, 618));
+  CHECK(!f.active());
+}
+
+static void testNothingIsFollowedBeforeAFrameAndAfterAReset() {
+  MoveFollower f;
+  CHECK(!f.onHostBounds({316, 190, 960, 600}, 16));
+  f.onFrame(kPanel, kHost, 0);
+  f.reset();
+  CHECK(!f.onHostBounds({316, 190, 960, 600}, 16));
+  CHECK(!f.active());
+}
+
 int main() {
+  testTheScreenWindowListIsFlippedToCocoaWithTheMainDisplaysHeight();
+  testAFrameWhileTheHostStandsStillIsTakenAsItIs();
+  testAMovingHostWindowPullsThePanelAlongWithItsOwnOffset();
+  testAStalePluginFrameDuringAMoveDoesNotPullThePanelBack();
+  testWhenTheHostStopsThePluginsLastFrameIsTheAuthority();
+  testTheOffsetSurvivesAMoveThatEndsWithoutAFrame();
+  testAResizeIsLeftToThePluginsFrame();
+  testNothingIsFollowedBeforeAFrameAndAfterAReset();
   testTheActivationGoesBackToWhoHadItAndNeverPullsTheUserBack();
   testAFrameLineRoundTripsAndNothingElseIsAFrame();
   testThePanelIsHiddenOnlyForReasonsOfTheHostWindow();

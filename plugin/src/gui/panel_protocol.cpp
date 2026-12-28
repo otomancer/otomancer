@@ -126,6 +126,52 @@ std::string recoveryBlockedBy(bool panelIsKey, bool textFieldWantsKeys, bool fil
   return "";
 }
 
+Rect flipToCocoa(const Rect& q, double mainDisplayHeight) { return {q.x, mainDisplayHeight - (q.y + q.height), q.width, q.height}; }
+
+namespace {
+bool sameSize(const Rect& a, const Rect& b) { return a.width == b.width && a.height == b.height; }
+bool sameOrigin(const Rect& a, const Rect& b) { return a.x == b.x && a.y == b.y; }
+}  // namespace
+
+void MoveFollower::reset() { *this = MoveFollower(); }
+
+std::optional<Rect> MoveFollower::onFrame(const Rect& frame, const Rect& host, long nowMs) {
+  const bool sameSizes = known_ && sameSize(frame, panelAnchor_) && sameSize(host, hostAnchor_);
+  if (sameSizes && (moving_ || !sameOrigin(host, hostAnchor_))) {
+    pending_ = frame;
+    return onHostBounds(host, nowMs);  // old news about the position; the new position is the host's
+  }
+  known_ = true;
+  moving_ = false;
+  pending_.reset();
+  hostAnchor_ = lastHost_ = host;
+  panelAnchor_ = frame;
+  return frame;
+}
+
+std::optional<Rect> MoveFollower::onHostBounds(const Rect& host, long nowMs) {
+  if (!known_ || !sameSize(host, hostAnchor_)) {
+    moving_ = false;  // a resize: the next frame of the Plugin decides
+    return std::nullopt;
+  }
+  if (!moving_ && sameOrigin(host, lastHost_)) return std::nullopt;
+  if (!sameOrigin(host, lastHost_)) {
+    moving_ = true;
+    lastHost_ = host;
+    lastMoveMs_ = nowMs;
+    return Rect{host.x + (panelAnchor_.x - hostAnchor_.x), host.y + (panelAnchor_.y - hostAnchor_.y), panelAnchor_.width, panelAnchor_.height};
+  }
+  if (nowMs - lastMoveMs_ < kStillMs) return std::nullopt;
+  // Still for long enough: the Plugin's newest frame, read after the move, is the authority and gives the offset from here on.
+  moving_ = false;
+  panelAnchor_ = pending_ ? *pending_ : Rect{host.x + (panelAnchor_.x - hostAnchor_.x), host.y + (panelAnchor_.y - hostAnchor_.y), panelAnchor_.width, panelAnchor_.height};
+  hostAnchor_ = host;
+  const bool had = pending_.has_value();
+  pending_.reset();
+  if (!had) return std::nullopt;
+  return panelAnchor_;
+}
+
 bool shouldRetryActivation(int front, int helper, int previous) { return previous > 0 && front != helper && front == previous; }
 
 int activationHandback(int front, int helper, int previous, int host) {

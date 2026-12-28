@@ -87,6 +87,42 @@ int recoveryStagesAllowed(bool panelListedButOffTheActiveSpace);
 // rule "not before the host is listed" (a host whose window the list never shows, as Reaper's might not, must not lose the panel for good).
 bool hostAbsentTooLong(long ms);
 
+// ---- Following the host's window while it is moved (docs/plugin-window.md, macOS, Following the host's window) ----
+// The Plugin tells the helper where the view is on every tick, and a move of the host's window is seen there one tick late, and one hop
+// between processes later. While the host's window moves the helper reads that window's bounds itself (the screen's window list, no
+// permission needed for bounds) and keeps the offset between the window and the view. Where the Plugin's frame and this disagree during a
+// move, the host's window is the fresher: the Plugin's frame was read some milliseconds ago.
+
+// A rectangle of the screen's window list (Quartz: the origin at the top left of the main display, y down, in points) in Cocoa's
+// coordinates (the origin at the bottom left of the main display, y up). One formula for every display: the main display's height.
+Rect flipToCocoa(const Rect& quartz, double mainDisplayHeight);
+
+// The decisions of the following, in Cocoa coordinates, with time in milliseconds. The helper calls `onFrame` for each frame line of the
+// Plugin and `onHostBounds` for each reading of the host window's bounds; both say where the panel is to be put (none: leave it).
+class MoveFollower {
+ public:
+  // The Plugin's frame, and the host window's bounds read just now. The frame is taken as it is when the host's window stands still, when the
+  // size of the window or of the frame changed (a resize: the Plugin's frame stays the authority), and the first time. During a move it is
+  // old: the answer is the host's position and the offset.
+  std::optional<Rect> onFrame(const Rect& frame, const Rect& host, long nowMs);
+  // The host window's bounds. A change of position (size unchanged) puts the panel at the new position plus the offset and starts the
+  // following; once the position stayed for `kStillMs`, the following ends, and the last frame of the Plugin is the authority again.
+  std::optional<Rect> onHostBounds(const Rect& host, long nowMs);
+  // Whether the helper should go on reading the bounds at the display's rate: only while the window moves.
+  bool active() const { return moving_; }
+  void reset();
+
+  static constexpr long kStillMs = 120;
+
+ private:
+  bool known_ = false, moving_ = false;
+  Rect hostAnchor_{0, 0, 0, 0};  // the host's bounds when the offset was taken
+  Rect panelAnchor_{0, 0, 0, 0};
+  Rect lastHost_{0, 0, 0, 0};
+  long lastMoveMs_ = 0;
+  std::optional<Rect> pending_;  // the newest frame of the Plugin received during a move
+};
+
 // The helper's file dialog and the activation (docs/plugin-window.md, Images on macOS). `front` is the pid of the frontmost application, the
 // helper counted as such when it is the active one; `previous` the one that was frontmost when the dialog opened (0: unknown).
 // Whether the helper should go on asking for the activation: only while the user is still where the dialog was opened from.
