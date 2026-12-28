@@ -624,9 +624,9 @@ void stopFollowing() {
 
 void followTick() {
   if (!gPlaced || !gWanted || ![gPanel isVisible]) { gFollower.reset(); stopFollowing(); return; }
-  if (const auto host = hostBoundsNow()) {
-    if (const auto target = gFollower.onHostBounds(*host, nowMs())) putPanel(*target);
-  }
+  const auto host = hostBoundsNow();
+  if (!host) { gFollower.reset(); stopFollowing(); return; }  // the host's window is gone (closed, or replaced without a hide): nothing to follow
+  if (const auto target = gFollower.onHostBounds(*host, nowMs())) putPanel(*target);
   if (!gFollower.active()) stopFollowing();
 }
 
@@ -665,7 +665,10 @@ void apply(const std::string& line) {
     if (host) {
       const auto target = gFollower.onFrame(rect, *host, nowMs());  // during a move the frame is old: the host's position is used
       startFollowing();
-      if (target) putPanel(*target);
+      if (target) {  // the frame path moves the panel as it always did
+        const NSRect plain = NSMakeRect(target->x, target->y, target->width, target->height);
+        if (!NSEqualRects(plain, [gPanel frame])) [gPanel setFrame:plain display:YES];
+      }
     } else {
       gFollower.reset();  // as it was before: the frame is the panel's frame
       const NSRect plain = NSMakeRect(frame->x, frame->y, frame->width, frame->height);
