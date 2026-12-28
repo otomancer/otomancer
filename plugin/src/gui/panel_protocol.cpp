@@ -89,6 +89,24 @@ bool isCoveredBy(const Rect& rect, const std::vector<Rect>& above) {
   return true;
 }
 
+bool hostIsOnScreen(const std::vector<int>& frontToBack, int hostWindow) {
+  return hostWindow != 0 && std::find(frontToBack.begin(), frontToBack.end(), hostWindow) != frontToBack.end();
+}
+
+bool panelIsStranded(const std::vector<int>& frontToBack, int hostWindow, int panelWindow, bool panelOnActiveSpace) {
+  if (!hostIsOnScreen(frontToBack, hostWindow)) return false;
+  return !panelOnActiveSpace || std::find(frontToBack.begin(), frontToBack.end(), panelWindow) == frontToBack.end();
+}
+
+std::vector<Rect> coveringRects(const std::vector<ScreenWindow>& frontToBack, int panelWindow, int ownPid, int hostPid) {
+  std::vector<Rect> above;
+  const auto panel = std::find_if(frontToBack.begin(), frontToBack.end(), [&](const ScreenWindow& w) { return w.number == panelWindow; });
+  if (panel == frontToBack.end()) return above;
+  for (auto w = frontToBack.begin(); w != panel; ++w)
+    if (w->pid != ownPid && w->pid != hostPid && w->alpha > 0.05 && w->layer < 20) above.push_back(w->bounds);
+  return above;
+}
+
 bool shouldTryRecovery(long occludedMs, long sinceLastMs, int attempts) {
   if (occludedMs < 600) return false;  // an occlusion that comes and goes with the host's own reordering is not stuck
   return attempts < 3 && sinceLastMs >= 1000;

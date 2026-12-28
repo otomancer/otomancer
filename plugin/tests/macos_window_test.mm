@@ -474,6 +474,46 @@ int main(int argc, char** argv) {
         CHECK(text.find(line) != std::string::npos);
     }
 
+    // 5d. Chrome's full-screen Space (the owner's second log): the host's window is not yet on the active Space when the panel is shown, and
+    // the panel ordered then stayed on the other Space, "visible" and never seen. The helper's hook leaves the host's window out of the screen's
+    // list for a while: the panel must not be ordered in until the host is in it. And a panel that is visible for AppKit and missing from the
+    // list while the host is there (the hook pretends it) is never taken for covered: it is helped by the stages.
+    {
+      auto drawingNow = [&](const std::string& when) {
+        const bool up = until(h, 20, [](const State& s) { return s.panelVisible && s.occlusionVisible && s.visibility == "visible" && s.webviewInPanel; });
+        const auto before = readState();
+        pump(h, 1.0, [] { return false; });
+        const auto after = readState();
+        const bool ok = up && before && after && after->frames > before->frames + 5 && (!required || after->colours > 40);
+        std::fprintf(stderr, "5d %s: %s -> %s\n", when.c_str(), ok ? "drawing" : "NOT DRAWING", after ? after->raw.c_str() : "no state");
+        gEvidence += "5d " + when + (ok ? ": drawing\n" : ": NOT DRAWING\n") + (after ? after->raw : std::string()) + "\n\n";
+        return ok;
+      };
+      CHECK(gui->hide(h.plugin()));
+      CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
+      command("host-off 3000");
+      pump(h, 0.4, [] { return false; });
+      CHECK(gui->show(h.plugin()));
+      // For two seconds the host's window is not in the list: the panel is not ordered in.
+      CHECK(!pump(h, 2.0, [&] { const auto s = readState(); return s && s->panelVisible; }));
+      CHECK(until(h, 15, [](const State& s) { return s.panelVisible; }));  // and when the host is there, the timer orders it
+      CHECK(drawingNow("the panel was shown before the host's window was on the screen"));
+      {
+        const auto s = readState();
+        const int p = indexOf(s->order, s->window), w = indexOf(s->order, s->hostWindow);
+        CHECK(p >= 0 && w >= 0 && p < w);
+      }
+      const int recoveries0 = readState()->recoveries;
+      command("strand 1");
+      CHECK(until(h, 15, [&](const State& s) { return s.recoveries == recoveries0 + 1; }));
+      CHECK(drawingNow("a stranded panel, put back by stage 1"));
+      CHECK(readLog(root).find("panel not on the screen's list or not on the active Space while the host's window is, for ") != std::string::npos);
+      command("strand 2");
+      const int panels0 = readState()->panelsMade;
+      CHECK(until(h, 20, [&](const State& s) { return s.panelsMade == panels0 + 1; }));
+      CHECK(drawingNow("a stranded panel, replaced by stage 2"));
+    }
+
     // 6. Closing the window ends the helper; reopening starts a new one that shows the page again.
     gui->destroy(h.plugin());
     CHECK(pump(h, 5, [&] { return !processExists(pid); }));

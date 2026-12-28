@@ -52,6 +52,23 @@ struct Rect {
 // the panel is taken for covered, which only means no recovery is tried.
 bool isCoveredBy(const Rect& rect, const std::vector<Rect>& above);
 
+// A window on the screen as the system lists it (numbers, owner process, layer, bounds, alpha: no title, no name).
+struct ScreenWindow {
+  int number = 0, pid = 0, layer = 0;
+  Rect bounds{0, 0, 0, 0};
+  double alpha = 1;
+};
+// Whether the host's window is in the screen's list: the panel is not ordered before it is (the host's window is not yet on the active Space
+// when another program's full-screen Space is going away: a panel ordered then is left on the other Space, and stays "visible" there).
+bool hostIsOnScreen(const std::vector<int>& frontToBack, int hostWindow);
+// The panel is "visible" for AppKit and not where the user is: the host's window is on the screen and the panel is not in the list, or not on
+// the active Space. Nothing covers it; it is stuck, and is never taken for covered.
+bool panelIsStranded(const std::vector<int>& frontToBack, int hostWindow, int panelWindow, bool panelOnActiveSpace);
+// The rectangles of the windows in front of the panel that may cover it: none when the panel is not in the list (a panel that is not on the
+// screen is covered by nothing); not the helper's own, not the host's, not a transparent one, and not a system window (layer 20 and above:
+// the Dock, the menu bar and its items, the status windows and what a full-screen Space of another program lists in front).
+std::vector<Rect> coveringRects(const std::vector<ScreenWindow>& frontToBack, int panelWindow, int ownPid, int hostPid);
+
 // The recovery of a panel that stays occluded with nothing over it, in stages (1 reorder, 2 a fresh panel, 3 the Plugin restarts the helper).
 // `occludedMs` is how long it has been occluded without a break, `sinceLastMs` how long ago the last stage was (a large number: none yet),
 // `attempts` how many stages were done in this stretch. A stage a second after the one before; after the third, none (the helper gives up

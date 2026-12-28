@@ -67,6 +67,40 @@ static void testAPanelIsCoveredOnlyWhenWindowsInFrontHideAllOfIt() {
   CHECK(!isCoveredBy({0, 0, 0, 0}, {{0, 0, 2000, 2000}}));
 }
 
+// The owner's ui.log (Bitwig, Chrome in a full-screen Space of its own): the host window 486 and the panel 487, windows as number/pid/layer.
+static void testAPanelIsNotOrderedBeforeTheHostWindowIsOnTheScreenAndAStrandedPanelIsNeverCovered() {
+  const int host = 486, panel = 487, helper = 600, bitwig = 988;
+  // At the show: "host window 486 NOT on the screen" (558/406/999 559/470/20 554/406/26 ...): the Space transition is going on.
+  CHECK(!hostIsOnScreen({558, 559, 554}, host));
+  CHECK(!panelNeedsReorder({558, 559, 554}, host, panel));
+  CHECK(!panelIsStranded({558, 559, 554}, host, panel, true));  // nothing to judge while the host is not there
+  // 300 ms after: the host is on the screen (front: 37 36 57 35 34 48 13, then 486) and the panel 487 is not.
+  const std::vector<int> later = {37, 36, 57, 35, 34, 48, 13, 486};
+  CHECK(hostIsOnScreen(later, host));
+  CHECK(panelNeedsReorder(later, host, panel));
+  CHECK(panelIsStranded(later, host, panel, true));
+  CHECK(panelIsStranded({37, 487, 486}, host, panel, false));  // in the list but not on the active Space
+  CHECK(!panelIsStranded({37, 487, 486}, host, panel, true));  // above the host: all is well
+  const auto win = [](int n, int pid, int layer, Rect b) { ScreenWindow w; w.number = n; w.pid = pid; w.layer = layer; w.bounds = b; return w; };
+  const Rect screen{0, 0, 1512, 982}, panelRect{0, 76, 1512, 849};
+  const std::vector<ScreenWindow> stranded = {win(37, 472, 25, screen), win(36, 472, 25, screen), win(57, 533, 25, screen), win(35, 472, 25, screen),
+                                              win(34, 472, 25, screen), win(48, 152, 24, screen), win(13, 470, 20, screen), win(486, bitwig, 3, panelRect)};
+  CHECK(coveringRects(stranded, panel, helper, bitwig).empty());  // the panel is not on the screen: nothing covers it
+  CHECK(!isCoveredBy(panelRect, coveringRects(stranded, panel, helper, bitwig)));
+  // At the first occlusion line the panel is above the host, with Chrome's Space windows (layers 25, 26, 999, 20, 24: system windows) in front.
+  const std::vector<ScreenWindow> space = {win(558, 406, 999, screen), win(559, 470, 20, screen), win(554, 406, 26, screen), win(472, 472, 25, screen),
+                                           win(533, 533, 25, screen), win(406, 406, 24, screen), win(panel, helper, 3, panelRect), win(host, bitwig, 3, panelRect)};
+  CHECK(coveringRects(space, panel, helper, bitwig).empty());  // system windows in front are not a cover
+  CHECK(!isCoveredBy(panelRect, coveringRects(space, panel, helper, bitwig)));
+  // A real cover: another program's ordinary window (layer 0) over the whole panel, in front of it; the host's own window is not one.
+  std::vector<ScreenWindow> covered = space;
+  covered.insert(covered.begin(), win(900, 472, 0, screen));
+  CHECK(isCoveredBy(panelRect, coveringRects(covered, panel, helper, bitwig)));
+  std::vector<ScreenWindow> hostAbove = {win(host, bitwig, 3, screen), win(panel, helper, 3, panelRect)};
+  CHECK(!isCoveredBy(panelRect, coveringRects(hostAbove, panel, helper, bitwig)));  // the host's window over the panel is what a stuck panel looks like
+  CHECK(!isCoveredBy(panelRect, coveringRects({win(901, 901, 0, screen), win(panel, helper, 3, panelRect)}, panel, helper, 901)));  // a window of the host's process
+}
+
 static void testARecoveryIsInThreeStagesALateOneASecondApartAndThenNoMore() {
   CHECK(!shouldTryRecovery(100, 100000, 0));   // occluded a moment: the host is reordering its windows
   CHECK(shouldTryRecovery(700, 100000, 0));
@@ -111,6 +145,7 @@ int main() {
   testThePanelIsHiddenOnlyForReasonsOfTheHostWindow();
   testThePanelIsPutBackAboveTheHostWindowOnlyWhenItIsBelow();
   testAPanelIsCoveredOnlyWhenWindowsInFrontHideAllOfIt();
+  testAPanelIsNotOrderedBeforeTheHostWindowIsOnTheScreenAndAStrandedPanelIsNeverCovered();
   testARecoveryIsInThreeStagesALateOneASecondApartAndThenNoMore();
   testNoStageIsDoneWhileKeysAreHeldADialogIsOpenOrTheDisplayIsAsleep();
   if (g_failures) {
