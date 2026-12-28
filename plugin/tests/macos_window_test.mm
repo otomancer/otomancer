@@ -147,7 +147,7 @@ std::string readLog(const fs::path& root) {
 }
 
 // ---- How far and how long the panel lags behind the host's window while it is moved (ticket #41) ----
-// The host's window is moved in steps from this process (setFrameOrigin, 16 px every 16 ms, about 1000 px a second), and a thread of the test
+// The host's window is moved in steps from this process (setFrameOrigin, 6 points every 16 ms, about 375 points a second, 100 steps), and a thread of the test
 // reads the screen's own account of both windows' bounds (CGWindowListCreateDescriptionFromArray, no permission needed for bounds) about every
 // millisecond. For each reading the panel's lag is how far the host's window is ahead of it, in points, and how long ago the host's window was
 // where the panel is now. What this does not show: a real drag is done by WindowServer (the window moves with the mouse, and the host's own
@@ -155,22 +155,27 @@ std::string readLog(const fs::path& root) {
 struct Reading {
   double t, host, panel;
 };
-std::optional<double> windowX(int number) {
-  const void* ids[1] = {reinterpret_cast<const void*>(static_cast<uintptr_t>(number))};
-  CFArrayRef wanted = CFArrayCreate(kCFAllocatorDefault, ids, 1, nullptr);
+// The x of two windows' bounds in one question (the answers are matched by window number: their order is the system's).
+bool windowsX(int first, int second, double* firstX, double* secondX) {
+  const void* ids[2] = {reinterpret_cast<const void*>(static_cast<uintptr_t>(first)), reinterpret_cast<const void*>(static_cast<uintptr_t>(second))};
+  CFArrayRef wanted = CFArrayCreate(kCFAllocatorDefault, ids, 2, nullptr);
   CFArrayRef info = CGWindowListCreateDescriptionFromArray(wanted);
   CFRelease(wanted);
-  std::optional<double> x;
+  bool gotFirst = false, gotSecond = false;
   if (info) {
-    if (CFArrayGetCount(info) > 0) {
+    for (CFIndex i = 0; i < CFArrayGetCount(info); ++i) {
+      auto entry = static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(info, i));
+      int number = 0;
+      auto n = static_cast<CFNumberRef>(CFDictionaryGetValue(entry, kCGWindowNumber));
       CGRect r = CGRectZero;
-      auto entry = static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(info, 0));
       auto b = static_cast<CFDictionaryRef>(CFDictionaryGetValue(entry, kCGWindowBounds));
-      if (b && CGRectMakeWithDictionaryRepresentation(b, &r)) x = r.origin.x;
+      if (!n || !CFNumberGetValue(n, kCFNumberIntType, &number) || !b || !CGRectMakeWithDictionaryRepresentation(b, &r)) continue;
+      if (number == first) { *firstX = r.origin.x; gotFirst = true; }
+      if (number == second) { *secondX = r.origin.x; gotSecond = true; }
     }
     CFRelease(info);
   }
-  return x;
+  return gotFirst && gotSecond;
 }
 double msSince(Clock::time_point from, Clock::time_point t) { return std::chrono::duration<double, std::milli>(t - from).count(); }
 
@@ -178,6 +183,7 @@ struct Lag {
   std::vector<double> px, ms;
   double finalError = 1e9;
   int readings = 0;
+  std::string trace;  // t:host:panel of the readings while moving, for the evidence
 };
 
 // One run: the panel is up over `host`; the host moves 40 steps to the right, then the panel settles. `window` is the panel's number.
@@ -190,12 +196,11 @@ Lag measureLag(Host& h, NSWindow* host, int panelWindow) {
   const auto t0 = Clock::now();
   std::thread sampler([&] {
     while (run) {
-      const auto hx = windowX(hostNo), px = windowX(panelWindow);
-      if (hx && px) {
+      double hx = 0, px = 0;
+      if (windowsX(hostNo, panelWindow, &hx, &px)) {
         std::lock_guard<std::mutex> g(lock);
-        readings.push_back({msSince(t0, Clock::now()), *hx, *px});
+        readings.push_back({msSince(t0, Clock::now()), hx, px});
       }
-      std::this_thread::sleep_for(std::chrono::microseconds(700));
     }
   });
   auto spin = [&](double seconds, const std::function<void(double)>& each) {
@@ -212,8 +217,8 @@ Lag measureLag(Host& h, NSWindow* host, int panelWindow) {
   const double x0 = [host frame].origin.x, y0 = [host frame].origin.y;
   const double moveStart = msSince(t0, Clock::now());
   int step = 0;
-  spin(0.016 * 40 + 0.016, [&](double t) {
-    while (step < 40 && t >= 16.0 * step) { ++step; [host setFrameOrigin:NSMakePoint(x0 + 16.0 * step, y0)]; }
+  spin(0.016 * 100 + 0.016, [&](double t) {
+    while (step < 100 && t >= 16.0 * step) { ++step; [host setFrameOrigin:NSMakePoint(x0 + 6.0 * step, y0)]; }
   });
   const double moveEnd = msSince(t0, Clock::now());
   spin(1.5, [](double) {});  // settles
@@ -231,6 +236,9 @@ Lag measureLag(Host& h, NSWindow* host, int panelWindow) {
     if (r.t < moveStart || r.t > moveEnd) continue;
     const double panelAsHost = r.panel - offset;  // where the host's window would be for the panel to be exactly on it
     lag.px.push_back(r.host - panelAsHost);
+    char one[64];
+    std::snprintf(one, sizeof one, " %.0f:%.0f:%.0f", r.t - moveStart, r.host - offset * 0, r.panel - offset);
+    lag.trace += one;
     double when = moveStart;
     for (const Reading& e : readings)
       if (e.host >= panelAsHost - 0.5) { when = e.t; break; }  // the host's window was there first at `when`
@@ -252,8 +260,8 @@ double mean(const std::vector<double>& v) {
 }
 std::string describe(const char* label, const Lag& l) {
   char text[400];
-  std::snprintf(text, sizeof text, "%s: %zu readings while moving; lag in points mean %.1f, p95 %.1f, max %.1f; lag in ms mean %.1f, p95 %.1f, max %.1f; at rest %.1f points off",
-                label, l.ms.size(), mean(l.px), percentile(l.px, 0.95), percentile(l.px, 1.0), mean(l.ms), percentile(l.ms, 0.95), percentile(l.ms, 1.0), l.finalError);
+  std::snprintf(text, sizeof text, "%s: %zu readings while moving; lag in points mean %.1f, median %.1f, p95 %.1f, max %.1f; lag in ms mean %.1f, median %.1f, p95 %.1f, max %.1f; at rest %.1f points off",
+                label, l.ms.size(), mean(l.px), percentile(l.px, 0.5), percentile(l.px, 0.95), percentile(l.px, 1.0), mean(l.ms), percentile(l.ms, 0.5), percentile(l.ms, 0.95), percentile(l.ms, 1.0), l.finalError);
   return text;
 }
 
@@ -842,6 +850,7 @@ int main(int argc, char** argv) {
           const Lag lag = measureLag(h, host, up->window);
           CHECK(lag.ms.size() > 30);
           CHECK(lag.finalError <= 2.0);  // the panel ends on the window, whichever way it followed
+          gEvidence += std::string("trace (ms since the move began : host x : panel x minus its offset), ") + (mode == 1 ? "following off" : "following on") + ":" + lag.trace + "\n\n";
           runs[mode].px.insert(runs[mode].px.end(), lag.px.begin(), lag.px.end());
           runs[mode].ms.insert(runs[mode].ms.end(), lag.ms.begin(), lag.ms.end());
           runs[mode].finalError = std::max(runs[mode].finalError == 1e9 ? 0.0 : runs[mode].finalError, lag.finalError);
@@ -851,8 +860,8 @@ int main(int argc, char** argv) {
       }
       unsetenv("OTOMANCER_GUI_TEST_NO_FOLLOW");
       const std::string after = describe("the helper reads the host's window itself", runs[0]), before = describe("the Plugin's frames alone (as before)", runs[1]);
-      std::fprintf(stderr, "lag while the host's window moves (about 1000 points a second, synthetic moves, 2 runs each):\n  %s\n  %s\n", before.c_str(), after.c_str());
-      gEvidence += "lag while the host's window is moved in 40 steps of 16 points every 16 ms (synthetic moves, 2 runs each, pooled):\n  " + before + "\n  " + after + "\n\n";
+      std::fprintf(stderr, "lag while the host's window moves (about 375 points a second, 100 steps, synthetic moves, 2 runs each):\n  %s\n  %s\n", before.c_str(), after.c_str());
+      gEvidence += "lag while the host's window is moved in 100 steps of 6 points every 16 ms (synthetic moves, 2 runs each, pooled):\n  " + before + "\n  " + after + "\n\n";
       CHECK(percentile(runs[0].ms, 0.95) <= percentile(runs[1].ms, 0.95) + 16.0);
     }
 
