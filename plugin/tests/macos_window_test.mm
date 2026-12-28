@@ -186,7 +186,7 @@ struct Lag {
   std::string trace;  // t:host:panel of the readings while moving, for the evidence
 };
 
-// One run: the panel is up over `host`; the host moves 40 steps to the right, then the panel settles. `window` is the panel's number.
+// One run: the panel is up over `host`; the host moves 100 steps to the right, then the panel settles. `window` is the panel's number.
 Lag measureLag(Host& h, NSWindow* host, int panelWindow) {
   Lag lag;
   const int hostNo = static_cast<int>([host windowNumber]);
@@ -846,8 +846,10 @@ int main(int argc, char** argv) {
           const auto up = readState();
           CHECK(up.has_value());
           if (!up) return 1;
+          command("quiet 1");  // the helper's own sampling (pixel capture, ten times a second) would hold its main thread during the move
           pump(h, 1.0, [] { return false; });
           const Lag lag = measureLag(h, host, up->window);
+          command("quiet 0");
           CHECK(lag.ms.size() > 30);
           CHECK(lag.finalError <= 2.0);  // the panel ends on the window, whichever way it followed
           gEvidence += std::string("trace (ms since the move began : host x : panel x minus its offset), ") + (mode == 1 ? "following off" : "following on") + ":" + lag.trace + "\n\n";

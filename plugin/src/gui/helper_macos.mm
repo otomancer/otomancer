@@ -575,6 +575,7 @@ void recoverIfStuck(const std::vector<ScreenWindow>& windows, const std::vector<
 otomancer::panel::MoveFollower gFollower;
 NSTimer* gFollowTimer = nil;
 #ifdef OTOMANCER_GUI_TEST_HOOK
+bool gSampleQuiet = false;  // test hook: no sampling (the capture of the panel's pixels takes the main thread for a while: a lag measurement is not made with it)
 bool gFollowOn = std::getenv("OTOMANCER_GUI_TEST_NO_FOLLOW") == nullptr;  // test hook: off, the panel is moved by the Plugin's frames alone (the "before" of the measurement)
 #else
 constexpr bool gFollowOn = true;
@@ -814,6 +815,7 @@ void runTestScript() {
 //   key FLAGS KEYCODE CHARS         a key down and up (FLAGS: letters c = command, s = shift, - = none) to the panel
 //   dialog-give PATH                the dialog is cancelled and the page is given PATH as the chosen file (not through the dialog: the test says so)
 //   dialog-cancel                   the dialog's Cancel
+//   quiet 1|0                       the state sampling (and its capture of the panel's pixels) is off or on, so that it does not hold the main thread during a lag measurement
 //   dialog-orphan                   the dialog is taken to be lost (a panel the system dropped); the real one is cancelled 6 s later
 NSTimeInterval eventTime() { return [[NSProcessInfo processInfo] systemUptime]; }
 
@@ -860,6 +862,8 @@ void runCommand(const std::string& line) {
       uiLogText("helper", "test: key " + rest);
       sendKey(f, static_cast<unsigned short>(code), [NSString stringWithUTF8String:chars]);
     }
+  } else if (verb == "quiet") {
+    gSampleQuiet = rest == "1";
   } else if (verb == "host-off") {
     gHostHiddenUntil = std::chrono::steady_clock::now() + std::chrono::milliseconds(std::atoi(rest.c_str()));
     uiLogText("helper", "test: the host's window is left out of the screen's list for " + rest + " ms");
@@ -1075,7 +1079,9 @@ int main(int argc, char** argv) {
     }];
     [[NSRunLoop mainRunLoop] addTimer:watch forMode:NSRunLoopCommonModes];
 #ifdef OTOMANCER_GUI_TEST_HOOK
-    [NSTimer scheduledTimerWithTimeInterval:0.1 repeats:YES block:^(NSTimer*) { sampleState(); runTestScript(); runTestCommands(); }];
+    [NSTimer scheduledTimerWithTimeInterval:0.1 repeats:YES block:^(NSTimer*) { if (!gSampleQuiet) sampleState();
+      runTestScript();
+      runTestCommands(); }];
 #endif
     [app run];
   }
