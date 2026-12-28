@@ -239,9 +239,9 @@ Lag measureLag(Host& h, NSWindow* host, int panelWindow) {
     char one[64];
     std::snprintf(one, sizeof one, " %.0f:%.0f:%.0f", r.t - moveStart, r.host - offset * 0, r.panel - offset);
     lag.trace += one;
-    double when = moveStart;
+    double when = r.t;  // when the host's window left the place the panel is at now (none left it yet: no lag)
     for (const Reading& e : readings)
-      if (e.host >= panelAsHost - 0.5) { when = e.t; break; }  // the host's window was there first at `when`
+      if (e.host > panelAsHost + 0.5) { when = std::min(when, e.t); break; }
     lag.ms.push_back(std::max(0.0, r.t - when));
   }
   const Reading& last = readings.back();
