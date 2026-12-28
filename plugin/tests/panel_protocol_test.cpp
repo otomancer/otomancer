@@ -215,6 +215,17 @@ static void testWhenTheHostStopsThePluginsLastFrameIsTheAuthority() {
   CHECK(r3 && same(*r3, 350, 200, 960, 570));
 }
 
+static void testAFrameOlderThanTheLastMoveIsNeverTheAuthority() {
+  MoveFollower f;
+  f.onFrame(kPanel, kHost, 0);
+  f.onHostBounds({316, 190, 960, 600}, 16);
+  f.onFrame({316, 212, 960, 578}, {316, 190, 960, 600}, 20);  // read before the window got further
+  f.onHostBounds({340, 170, 960, 600}, 40);                   // it moved on, and no frame came after that
+  CHECK(!f.onHostBounds({340, 170, 960, 600}, 200));           // the panel is not pulled back to the old frame
+  const auto r = f.onHostBounds({350, 170, 960, 600}, 220);    // and the offset is the old one still
+  CHECK(r && same(*r, 350, 192, 960, 578));
+}
+
 static void testTheOffsetSurvivesAMoveThatEndsWithoutAFrame() {
   MoveFollower f;
   f.onFrame(kPanel, kHost, 0);
@@ -254,6 +265,7 @@ int main() {
   testAMovingHostWindowPullsThePanelAlongWithItsOwnOffset();
   testAStalePluginFrameDuringAMoveDoesNotPullThePanelBack();
   testWhenTheHostStopsThePluginsLastFrameIsTheAuthority();
+  testAFrameOlderThanTheLastMoveIsNeverTheAuthority();
   testTheOffsetSurvivesAMoveThatEndsWithoutAFrame();
   testAResizeIsLeftToThePluginsFrame();
   testNothingIsFollowedBeforeAFrameAndAfterAReset();

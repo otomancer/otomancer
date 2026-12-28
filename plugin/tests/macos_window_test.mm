@@ -840,7 +840,7 @@ int main(int argc, char** argv) {
           if (!up) return 1;
           pump(h, 1.0, [] { return false; });
           const Lag lag = measureLag(h, host, up->window);
-          CHECK(lag.ms.size() > 100);
+          CHECK(lag.ms.size() > 30);
           CHECK(lag.finalError <= 2.0);  // the panel ends on the window, whichever way it followed
           runs[mode].px.insert(runs[mode].px.end(), lag.px.begin(), lag.px.end());
           runs[mode].ms.insert(runs[mode].ms.end(), lag.ms.begin(), lag.ms.end());

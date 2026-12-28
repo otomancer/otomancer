@@ -157,6 +157,7 @@ std::optional<Rect> MoveFollower::onHostBounds(const Rect& host, long nowMs) {
   if (!moving_ && sameOrigin(host, lastHost_)) return std::nullopt;
   if (!sameOrigin(host, lastHost_)) {
     moving_ = true;
+    pending_.reset();  // a frame read before this position says where the window was
     lastHost_ = host;
     lastMoveMs_ = nowMs;
     return Rect{host.x + (panelAnchor_.x - hostAnchor_.x), host.y + (panelAnchor_.y - hostAnchor_.y), panelAnchor_.width, panelAnchor_.height};
