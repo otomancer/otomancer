@@ -25,6 +25,8 @@ class WindowEvents {
   virtual void resized(WindowSize size) = 0;
   // The display the window is on has another scale now (it was dragged to another monitor, or the player changed the setting).
   virtual void scaled(double /*scale*/) {}
+  // The backend started its helper again (a window that stayed grey): the page is a new one, and will say `hello` and be given the state.
+  virtual void restarted() {}
 };
 
 // What a pump found.

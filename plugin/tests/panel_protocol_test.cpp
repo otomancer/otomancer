@@ -67,14 +67,23 @@ static void testAPanelIsCoveredOnlyWhenWindowsInFrontHideAllOfIt() {
   CHECK(!isCoveredBy({0, 0, 0, 0}, {{0, 0, 2000, 2000}}));
 }
 
-static void testARecoveryIsTriedLateAndSeldom() {
+static void testARecoveryIsInThreeStagesALateOneASecondApartAndThenNoMore() {
   CHECK(!shouldTryRecovery(100, 100000, 0));   // occluded a moment: the host is reordering its windows
   CHECK(shouldTryRecovery(700, 100000, 0));
   CHECK(!shouldTryRecovery(1500, 500, 1));     // tried half a second ago
   CHECK(shouldTryRecovery(1800, 1000, 1));
   CHECK(shouldTryRecovery(3000, 1000, 2));
-  CHECK(!shouldTryRecovery(9000, 3000, 3));    // three were made: now one in ten seconds, not a busy reordering
-  CHECK(shouldTryRecovery(20000, 10000, 3));
+  CHECK(!shouldTryRecovery(900000, 900000, 3));  // three were done: no fourth, however long it lasts (until the next hide or show)
+  CHECK(!recoveryCountResets(4000));           // a panel that flips back for a moment goes on through the stages
+  CHECK(recoveryCountResets(5000));
+}
+
+static void testNoStageIsDoneWhileKeysAreHeldADialogIsOpenOrTheDisplayIsAsleep() {
+  CHECK(std::string(recoveryBlockedBy(false, false, false, false)).empty());
+  CHECK(!std::string(recoveryBlockedBy(true, false, false, false)).empty());
+  CHECK(!std::string(recoveryBlockedBy(false, true, false, false)).empty());
+  CHECK(!std::string(recoveryBlockedBy(false, false, true, false)).empty());
+  CHECK(!std::string(recoveryBlockedBy(false, false, false, true)).empty());
 }
 
 static void testTheActivationGoesBackToWhoHadItAndNeverPullsTheUserBack() {
@@ -102,7 +111,8 @@ int main() {
   testThePanelIsHiddenOnlyForReasonsOfTheHostWindow();
   testThePanelIsPutBackAboveTheHostWindowOnlyWhenItIsBelow();
   testAPanelIsCoveredOnlyWhenWindowsInFrontHideAllOfIt();
-  testARecoveryIsTriedLateAndSeldom();
+  testARecoveryIsInThreeStagesALateOneASecondApartAndThenNoMore();
+  testNoStageIsDoneWhileKeysAreHeldADialogIsOpenOrTheDisplayIsAsleep();
   if (g_failures) {
     std::fprintf(stderr, "%d check(s) failed\n", g_failures);
     return 1;

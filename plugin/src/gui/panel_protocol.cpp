@@ -91,8 +91,16 @@ bool isCoveredBy(const Rect& rect, const std::vector<Rect>& above) {
 
 bool shouldTryRecovery(long occludedMs, long sinceLastMs, int attempts) {
   if (occludedMs < 600) return false;  // an occlusion that comes and goes with the host's own reordering is not stuck
-  if (attempts < 3) return sinceLastMs >= 1000;
-  return sinceLastMs >= 10000;
+  return attempts < 3 && sinceLastMs >= 1000;
+}
+
+bool recoveryCountResets(long visibleMs) { return visibleMs >= 5000; }
+
+std::string recoveryBlockedBy(bool panelIsKey, bool textFieldWantsKeys, bool fileDialogOpen, bool displayAsleep) {
+  if (panelIsKey || textFieldWantsKeys) return "the panel has the keys or a text field wants them";
+  if (fileDialogOpen) return "a file dialog is open";
+  if (displayAsleep) return "the display is asleep";
+  return "";
 }
 
 bool shouldRetryActivation(int front, int helper, int previous) { return previous > 0 && front != helper && front == previous; }

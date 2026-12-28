@@ -52,10 +52,17 @@ struct Rect {
 // the panel is taken for covered, which only means no recovery is tried.
 bool isCoveredBy(const Rect& rect, const std::vector<Rect>& above);
 
-// The recovery of a panel that stays occluded with nothing over it. `occludedMs` is how long it has been occluded without a break, `sinceLastMs`
-// how long ago the last attempt was (a large number: none yet), `attempts` how many were made in this stretch. The attempts are spaced
-// (one a second, then one every ten seconds once `maxQuick` were made), so that a panel that cannot be helped is not reordered busily.
+// The recovery of a panel that stays occluded with nothing over it, in stages (1 reorder, 2 a fresh panel, 3 the Plugin restarts the helper).
+// `occludedMs` is how long it has been occluded without a break, `sinceLastMs` how long ago the last stage was (a large number: none yet),
+// `attempts` how many stages were done in this stretch. A stage a second after the one before; after the third, none (the helper gives up
+// until the next hide or show), so there is no busy reordering and no endless retry.
 bool shouldTryRecovery(long occludedMs, long sinceLastMs, int attempts);
+// The stage count comes back to nought only after the panel stayed visible for this long: a panel that flips between occluded and visible
+// goes on through the stages instead of starting them again.
+bool recoveryCountResets(long visibleMs);
+// Why no stage may be done now, or "": the panel has the keys or a text field wants them (a reorder would take them from it), a file dialog is
+// open (it is above the host's window and must stay), the display is asleep (nothing is occluded, nothing can be seen).
+std::string recoveryBlockedBy(bool panelIsKey, bool textFieldWantsKeys, bool fileDialogOpen, bool displayAsleep);
 
 // The helper's file dialog and the activation (docs/plugin-window.md, Images on macOS). `front` is the pid of the frontmost application, the
 // helper counted as such when it is the active one; `previous` the one that was frontmost when the dialog opened (0: unknown).

@@ -39,6 +39,8 @@ struct State {
   int pid = 0, window = 0, hostWindow = 0, level = 0, colours = -1, controlColours = -1;
   std::vector<int> order;
   int frame[4] = {0, 0, 0, 0};
+  int recoveries = 0, panelsMade = 0;
+  bool gaveUp = false, webviewInPanel = false;
   std::string visibility;
   int frames = 0;
   bool mounted = false;
@@ -77,6 +79,10 @@ std::optional<State> readState() {
     s.level = static_cast<int>(v["level"].getWithDefault<int64_t>(0));
     s.colours = static_cast<int>(v["colours"].getWithDefault<int64_t>(-1));
     s.controlColours = static_cast<int>(v["controlColours"].getWithDefault<int64_t>(-1));
+    s.recoveries = static_cast<int>(v["recoveries"].getWithDefault<int64_t>(0));
+    s.panelsMade = static_cast<int>(v["panelsMade"].getWithDefault<int64_t>(0));
+    s.gaveUp = v["gaveUp"].getWithDefault<bool>(false);
+    s.webviewInPanel = v["webviewInPanel"].getWithDefault<bool>(false);
     const auto order = v["order"];
     for (uint32_t i = 0; i < order.size(); ++i) s.order.push_back(static_cast<int>(order[i].getWithDefault<int64_t>(0)));
     const auto frame = v["frame"];
@@ -119,6 +125,21 @@ bool until(Host& h, double seconds, const std::function<bool(const State&)>& con
 
 // A script for the page, run by the test build of the helper (the page's own bindings, as the page calls them).
 void runScript(const std::string& script) { std::ofstream(gState.string() + ".js") << script; }
+
+// A command for the helper's test hook (the file is written whole and renamed into place; the helper reads it within 100 ms).
+void command(const std::string& line) {
+  const fs::path file = gState.string() + ".cmd", tmp = gState.string() + ".cmd.part";
+  std::ofstream(tmp) << line << "\n";
+  std::error_code ignored;
+  fs::rename(tmp, file, ignored);
+}
+
+std::string readLog(const fs::path& root) {
+  std::ifstream l(root / "log" / "ui.log");
+  std::stringstream t;
+  t << l.rdbuf();
+  return t.str();
+}
 
 int indexOf(const std::vector<int>& order, int window) {
   for (size_t i = 0; i < order.size(); ++i)
@@ -377,6 +398,82 @@ int main(int argc, char** argv) {
       pump(h, 1.0, [] { return false; });
     }
 
+    // Ordinary comings and goings are not a stuck panel: no recovery was done for any of the above.
+    CHECK(readLog(root).find("with nothing over it: recovery") == std::string::npos);
+
+    // 5c. A panel that stays occluded with nothing over it (what the owner's log showed in Bitwig; CI could not make the system do it, so the
+    // helper's test hook pretends it, and the recovery is run for real: stage 1 a reorder, stage 2 a fresh panel with the same webview, stage 3 the
+    // Plugin starts the helper again; then it gives up until the next hide or show; never while the keys are held).
+    {
+      auto drawingNow = [&](const std::string& when) {
+        const bool up = until(h, 20, [](const State& s) { return s.panelVisible && s.occlusionVisible && s.visibility == "visible" && s.webviewInPanel; });
+        const auto before = readState();
+        pump(h, 1.0, [] { return false; });
+        const auto after = readState();
+        const bool ok = up && before && after && after->frames > before->frames + 5 && (!required || after->colours > 40);
+        std::fprintf(stderr, "5c %s: %s -> %s\n", when.c_str(), ok ? "drawing" : "NOT DRAWING", after ? after->raw.c_str() : "no state");
+        gEvidence += "5c " + when + (ok ? ": drawing\n" : ": NOT DRAWING\n") + (after ? after->raw : std::string()) + "\n\n";
+        return ok;
+      };
+      CHECK(drawingNow("before the pretended stuck panel"));
+      const auto base = readState();
+      CHECK(base.has_value());
+      if (!base) return 1;
+      const int recoveries0 = base->recoveries, window0 = base->window;
+      // Stage 1 cures it: the same panel, ordered again.
+      command("stuck 1");
+      CHECK(until(h, 15, [&](const State& s) { return s.recoveries == recoveries0 + 1; }));
+      CHECK(drawingNow("after stage 1 (reorder)"));
+      CHECK(readState()->window == window0 && readState()->recoveries == recoveries0 + 1);
+      // The keys are held (a text field has the focus): nothing is done to the panel until they are given back.
+      runScript("window.otomancerKeyboard(true)");
+      CHECK(until(h, 10, [](const State& s) { return s.key; }));
+      pump(h, 0.5, [] { return false; });
+      command("stuck 1");
+      pump(h, 3.0, [] { return false; });
+      CHECK(readState() && readState()->recoveries == recoveries0 + 1 && readState()->key);
+      CHECK(readLog(root).find("recovery postponed, the panel has the keys or a text field wants them") != std::string::npos);
+      runScript("window.otomancerKeyboard(false)");
+      CHECK(until(h, 10, [](const State& s) { return !s.key; }));
+      CHECK(until(h, 15, [&](const State& s) { return s.recoveries == recoveries0 + 2; }));
+      CHECK(drawingNow("after the keys were given back and stage 1 ran"));
+      // Stage 2 cures it: a fresh panel, the same webview, the old panel off the screen.
+      command("stuck 2");
+      CHECK(until(h, 20, [&](const State& s) { return s.panelsMade == base->panelsMade + 1 && s.window != window0; }));
+      CHECK(drawingNow("after stage 2 (a fresh panel)"));
+      CHECK(readState() && readState()->panelVisible && readState()->hostWindow == base->hostWindow);
+      {
+        const auto s = readState();
+        const int p = indexOf(s->order, s->window), w = indexOf(s->order, s->hostWindow);
+        CHECK(p >= 0 && w >= 0 && p < w);  // the fresh panel is directly above the host's window, as the first one was
+      }
+      // Stage 3 cures it: the Plugin starts the helper again (a new process), and the page is given the state again.
+      const int oldPid = readState()->pid;
+      command("stuck 3");
+      CHECK(until(h, 30, [&](const State& s) { return s.pid != oldPid && s.panelVisible && s.mounted && s.visibility == "visible"; }));
+      CHECK(pump(h, 5, [&] { return !processExists(oldPid); }));
+      pid = readState()->pid;
+      CHECK(drawingNow("after stage 3 (the helper started again)"));
+      // The restart is once per show: when it does not cure it either, the helper gives up and does nothing more until the next hide or show.
+      command("stuck 9");
+      CHECK(until(h, 20, [](const State& s) { return s.gaveUp && s.recoveries == 3; }));
+      const int pidNow = readState()->pid;
+      pump(h, 3.0, [] { return false; });
+      CHECK(readState() && readState()->pid == pidNow && readState()->recoveries == 3 && readState()->gaveUp);  // no second restart, no fourth stage
+      CHECK(readLog(root).find("asks to be restarted again in the same show: not done") != std::string::npos);
+      CHECK(gui->hide(h.plugin()));
+      CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
+      CHECK(gui->show(h.plugin()));
+      CHECK(until(h, 20, [](const State& s) { return s.recoveries > 3; }));  // a new show: it tries again
+      command("stuck 0");
+      CHECK(drawingNow("after the pretence ended"));
+      const std::string text = readLog(root);
+      for (const char* line : {"with nothing over it: recovery 1", "with nothing over it: recovery 2", "with nothing over it: recovery 3",
+                               "recovery done: the Plugin is asked to restart the helper", "the helper is restarted (once per show)",
+                               "window: the page was restarted"})
+        CHECK(text.find(line) != std::string::npos);
+    }
+
     // 6. Closing the window ends the helper; reopening starts a new one that shows the page again.
     gui->destroy(h.plugin());
     CHECK(pump(h, 5, [&] { return !processExists(pid); }));
@@ -563,7 +660,6 @@ int main(int argc, char** argv) {
     CHECK(log.str().find("helper panel occlusion: occluded (wanted=1 key=0): host window ") != std::string::npos);
     CHECK(log.str().find("helper panel occlusion: visible (wanted=1 key=0): host window ") != std::string::npos);
     CHECK(log.str().find("panel occluded and covered by windows in front of it: left alone") != std::string::npos);
-    CHECK(log.str().find("with nothing over it: recovery") == std::string::npos);  // nothing here is stuck: no recovery was needed
     CHECK(log.str().find("shown (not key)") != std::string::npos);
     CHECK(log.str().find("a text field has the focus: the panel is key: yes") != std::string::npos);
     CHECK(log.str().find("keys given back to the host window (a text field lost the focus)") != std::string::npos);
