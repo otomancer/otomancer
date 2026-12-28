@@ -56,6 +56,79 @@ static void testThePanelIsPutBackAboveTheHostWindowOnlyWhenItIsBelow() {
   CHECK(!panelNeedsReorder({}, 5, 7));
 }
 
+static void testAPanelIsCoveredOnlyWhenWindowsInFrontHideAllOfIt() {
+  const Rect panel{100, 100, 800, 600};
+  CHECK(!isCoveredBy(panel, {}));
+  CHECK(isCoveredBy(panel, {{0, 0, 2000, 2000}}));             // another program's window over all of it
+  CHECK(isCoveredBy(panel, {{0, 0, 500, 2000}, {500, 0, 1500, 2000}}));  // two windows side by side
+  CHECK(!isCoveredBy(panel, {{0, 0, 500, 2000}}));             // half of it shows
+  CHECK(!isCoveredBy(panel, {{150, 150, 700, 500}}));          // a frame of it shows
+  CHECK(!isCoveredBy(panel, {{2000, 0, 100, 100}}));           // a window elsewhere
+  CHECK(!isCoveredBy({0, 0, 0, 0}, {{0, 0, 2000, 2000}}));
+}
+
+// The owner's ui.log (Bitwig, Chrome in a full-screen Space of its own): the host window 486 and the panel 487, windows as number/pid/layer.
+static void testAPanelIsNotOrderedBeforeTheHostWindowIsOnTheScreenAndAStrandedPanelIsNeverCovered() {
+  const int host = 486, panel = 487, helper = 600, bitwig = 988;
+  // At the show: "host window 486 NOT on the screen" (558/406/999 559/470/20 554/406/26 ...): the Space transition is going on.
+  CHECK(!hostIsOnScreen({558, 559, 554}, host));
+  CHECK(!panelNeedsReorder({558, 559, 554}, host, panel));
+  CHECK(!panelIsStranded({558, 559, 554}, host, panel, true));  // nothing to judge while the host is not there
+  // 300 ms after: the host is on the screen (front: 37 36 57 35 34 48 13, then 486) and the panel 487 is not.
+  const std::vector<int> later = {37, 36, 57, 35, 34, 48, 13, 486};
+  CHECK(hostIsOnScreen(later, host));
+  CHECK(panelNeedsReorder(later, host, panel));
+  CHECK(panelIsStranded(later, host, panel, true));
+  CHECK(panelIsStranded({37, 487, 486}, host, panel, false));  // in the list but not on the active Space
+  CHECK(!panelIsStranded({37, 487, 486}, host, panel, true));  // above the host: all is well
+  const auto win = [](int n, int pid, int layer, Rect b) { ScreenWindow w; w.number = n; w.pid = pid; w.layer = layer; w.bounds = b; return w; };
+  const Rect screen{0, 0, 1512, 982}, panelRect{0, 76, 1512, 849};
+  const std::vector<ScreenWindow> stranded = {win(37, 472, 25, screen), win(36, 472, 25, screen), win(57, 533, 25, screen), win(35, 472, 25, screen),
+                                              win(34, 472, 25, screen), win(48, 152, 24, screen), win(13, 470, 20, screen), win(486, bitwig, 3, panelRect)};
+  CHECK(coveringRects(stranded, panel, helper, bitwig).empty());  // the panel is not on the screen: nothing covers it
+  CHECK(!isCoveredBy(panelRect, coveringRects(stranded, panel, helper, bitwig)));
+  // At the first occlusion line the panel is above the host, with Chrome's Space windows (layers 25, 26, 999, 20, 24: system windows) in front.
+  const std::vector<ScreenWindow> space = {win(558, 406, 999, screen), win(559, 470, 20, screen), win(554, 406, 26, screen), win(472, 472, 25, screen),
+                                           win(533, 533, 25, screen), win(406, 406, 24, screen), win(panel, helper, 3, panelRect), win(host, bitwig, 3, panelRect)};
+  CHECK(coveringRects(space, panel, helper, bitwig).empty());  // system windows in front are not a cover
+  CHECK(!isCoveredBy(panelRect, coveringRects(space, panel, helper, bitwig)));
+  // A real cover: another program's ordinary window (layer 0) over the whole panel, in front of it; the host's own window is not one.
+  std::vector<ScreenWindow> covered = space;
+  covered.insert(covered.begin(), win(900, 472, 0, screen));
+  CHECK(isCoveredBy(panelRect, coveringRects(covered, panel, helper, bitwig)));
+  std::vector<ScreenWindow> hostAbove = {win(host, bitwig, 3, screen), win(panel, helper, 3, panelRect)};
+  CHECK(!isCoveredBy(panelRect, coveringRects(hostAbove, panel, helper, bitwig)));  // the host's window over the panel is what a stuck panel looks like
+  CHECK(!isCoveredBy(panelRect, coveringRects({win(901, 901, 0, screen), win(panel, helper, 3, panelRect)}, panel, helper, 901)));  // a window of the host's process
+}
+
+static void testAHostWindowThatNeverShowsInTheListStillGetsItsPanelAndAPanelOffTheActiveSpaceGetsOnlyAReorder() {
+  CHECK(!hostAbsentTooLong(500));
+  CHECK(!hostAbsentTooLong(2999));
+  CHECK(hostAbsentTooLong(3000));
+  CHECK(recoveryStagesAllowed(false) == 3);
+  CHECK(recoveryStagesAllowed(true) == 1);  // listed, not on the active Space (a host window on all Spaces): the reorder, not a fresh panel or a restart
+}
+
+static void testARecoveryIsInThreeStagesALateOneASecondApartAndThenNoMore() {
+  CHECK(!shouldTryRecovery(100, 100000, 0));   // occluded a moment: the host is reordering its windows
+  CHECK(shouldTryRecovery(700, 100000, 0));
+  CHECK(!shouldTryRecovery(1500, 500, 1));     // tried half a second ago
+  CHECK(shouldTryRecovery(1800, 1000, 1));
+  CHECK(shouldTryRecovery(3000, 1000, 2));
+  CHECK(!shouldTryRecovery(900000, 900000, 3));  // three were done: no fourth, however long it lasts (until the next hide or show)
+  CHECK(!recoveryCountResets(4000));           // a panel that flips back for a moment goes on through the stages
+  CHECK(recoveryCountResets(5000));
+}
+
+static void testNoStageIsDoneWhileKeysAreHeldADialogIsOpenOrTheDisplayIsAsleep() {
+  CHECK(std::string(recoveryBlockedBy(false, false, false, false, false)).empty());
+  CHECK(!std::string(recoveryBlockedBy(true, false, false, false, false)).empty());
+  CHECK(!std::string(recoveryBlockedBy(false, true, false, false, false)).empty());
+  CHECK(!std::string(recoveryBlockedBy(false, false, true, false, false)).empty());
+  CHECK(!std::string(recoveryBlockedBy(false, false, false, true, false)).empty());
+  CHECK(!std::string(recoveryBlockedBy(false, false, false, false, true)).empty());  // a locked screen or a screen saver: no restart of the helper
+}
+
 static void testTheActivationGoesBackToWhoHadItAndNeverPullsTheUserBack() {
   const int helper = 50, host = 10, other = 20, third = 30;
   // The host had it (Reaper): it goes back to the host.
@@ -80,6 +153,11 @@ int main() {
   testAFrameLineRoundTripsAndNothingElseIsAFrame();
   testThePanelIsHiddenOnlyForReasonsOfTheHostWindow();
   testThePanelIsPutBackAboveTheHostWindowOnlyWhenItIsBelow();
+  testAPanelIsCoveredOnlyWhenWindowsInFrontHideAllOfIt();
+  testAPanelIsNotOrderedBeforeTheHostWindowIsOnTheScreenAndAStrandedPanelIsNeverCovered();
+  testAHostWindowThatNeverShowsInTheListStillGetsItsPanelAndAPanelOffTheActiveSpaceGetsOnlyAReorder();
+  testARecoveryIsInThreeStagesALateOneASecondApartAndThenNoMore();
+  testNoStageIsDoneWhileKeysAreHeldADialogIsOpenOrTheDisplayIsAsleep();
   if (g_failures) {
     std::fprintf(stderr, "%d check(s) failed\n", g_failures);
     return 1;

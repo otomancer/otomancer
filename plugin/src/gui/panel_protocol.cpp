@@ -71,6 +71,61 @@ bool panelNeedsReorder(const std::vector<int>& frontToBack, int hostWindow, int 
   return panel == frontToBack.end() || panel > host;
 }
 
+bool isCoveredBy(const Rect& rect, const std::vector<Rect>& above) {
+  if (rect.width <= 0 || rect.height <= 0) return false;
+  constexpr int kGrid = 16;
+  for (int i = 0; i < kGrid; ++i) {
+    for (int j = 0; j < kGrid; ++j) {
+      const double px = rect.x + rect.width * (i + 0.5) / kGrid, py = rect.y + rect.height * (j + 0.5) / kGrid;
+      bool inside = false;
+      for (const Rect& r : above)
+        if (px >= r.x && px < r.x + r.width && py >= r.y && py < r.y + r.height) {
+          inside = true;
+          break;
+        }
+      if (!inside) return false;
+    }
+  }
+  return true;
+}
+
+bool hostIsOnScreen(const std::vector<int>& frontToBack, int hostWindow) {
+  return hostWindow != 0 && std::find(frontToBack.begin(), frontToBack.end(), hostWindow) != frontToBack.end();
+}
+
+bool panelIsStranded(const std::vector<int>& frontToBack, int hostWindow, int panelWindow, bool panelOnActiveSpace) {
+  if (!hostIsOnScreen(frontToBack, hostWindow)) return false;
+  return !panelOnActiveSpace || std::find(frontToBack.begin(), frontToBack.end(), panelWindow) == frontToBack.end();
+}
+
+std::vector<Rect> coveringRects(const std::vector<ScreenWindow>& frontToBack, int panelWindow, int ownPid, int hostPid) {
+  std::vector<Rect> above;
+  const auto panel = std::find_if(frontToBack.begin(), frontToBack.end(), [&](const ScreenWindow& w) { return w.number == panelWindow; });
+  if (panel == frontToBack.end()) return above;
+  for (auto w = frontToBack.begin(); w != panel; ++w)
+    if (w->pid != ownPid && w->pid != hostPid && w->alpha > 0.05 && w->layer < 20) above.push_back(w->bounds);
+  return above;
+}
+
+bool shouldTryRecovery(long occludedMs, long sinceLastMs, int attempts) {
+  if (occludedMs < 600) return false;  // an occlusion that comes and goes with the host's own reordering is not stuck
+  return attempts < 3 && sinceLastMs >= 1000;
+}
+
+bool recoveryCountResets(long visibleMs) { return visibleMs >= 5000; }
+
+int recoveryStagesAllowed(bool panelListedButOffTheActiveSpace) { return panelListedButOffTheActiveSpace ? 1 : 3; }
+
+bool hostAbsentTooLong(long ms) { return ms >= 3000; }
+
+std::string recoveryBlockedBy(bool panelIsKey, bool textFieldWantsKeys, bool fileDialogOpen, bool displayAsleep, bool screenLockedOrSaver) {
+  if (panelIsKey || textFieldWantsKeys) return "the panel has the keys or a text field wants them";
+  if (fileDialogOpen) return "a file dialog is open";
+  if (displayAsleep) return "the display is asleep";
+  if (screenLockedOrSaver) return "the screen is locked or the screen saver is running";
+  return "";
+}
+
 bool shouldRetryActivation(int front, int helper, int previous) { return previous > 0 && front != helper && front == previous; }
 
 int activationHandback(int front, int helper, int previous, int host) {

@@ -81,26 +81,146 @@ void quit(const char* why) {
   std::exit(0);
 }
 
+// A window on the screen, as the system lists it: its number, owner process, layer and bounds (the screen's own coordinates, the origin at the
+// top left of the main display), no title or name.
+using otomancer::panel::ScreenWindow;
+
+#ifdef OTOMANCER_GUI_TEST_HOOK
+// Test hooks: the host's window is left out of the screen's list until this time (a Space transition: the host is not on the active Space yet),
+// and the panel is taken to be stranded (visible for AppKit, not on the screen's list) until this recovery stage has been done.
+std::chrono::steady_clock::time_point gHostHiddenUntil;
+int gPretendStrand = 0;
+#endif
+
 // The screen's windows, front to back.
-std::vector<int> screenOrder() {
-  std::vector<int> order;
+std::vector<ScreenWindow> screenWindows() {
+  std::vector<ScreenWindow> windows;
   CFArrayRef info = CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly, kCGNullWindowID);
-  if (!info) return order;
+  if (!info) return windows;
   for (CFIndex i = 0; i < CFArrayGetCount(info); ++i) {
     auto entry = static_cast<CFDictionaryRef>(CFArrayGetValueAtIndex(info, i));
-    int number = 0;
-    auto value = static_cast<CFNumberRef>(CFDictionaryGetValue(entry, kCGWindowNumber));
-    if (value && CFNumberGetValue(value, kCFNumberIntType, &number)) order.push_back(number);
+    ScreenWindow w;
+    auto number = static_cast<CFNumberRef>(CFDictionaryGetValue(entry, kCGWindowNumber));
+    if (!number || !CFNumberGetValue(number, kCFNumberIntType, &w.number)) continue;
+    if (auto pid = static_cast<CFNumberRef>(CFDictionaryGetValue(entry, kCGWindowOwnerPID))) CFNumberGetValue(pid, kCFNumberIntType, &w.pid);
+    if (auto layer = static_cast<CFNumberRef>(CFDictionaryGetValue(entry, kCGWindowLayer))) CFNumberGetValue(layer, kCFNumberIntType, &w.layer);
+    if (auto alpha = static_cast<CFNumberRef>(CFDictionaryGetValue(entry, kCGWindowAlpha))) CFNumberGetValue(alpha, kCFNumberDoubleType, &w.alpha);
+    CGRect r = CGRectZero;
+    if (auto bounds = static_cast<CFDictionaryRef>(CFDictionaryGetValue(entry, kCGWindowBounds))) CGRectMakeWithDictionaryRepresentation(bounds, &r);
+    w.bounds = {r.origin.x, r.origin.y, r.size.width, r.size.height};
+#ifdef OTOMANCER_GUI_TEST_HOOK
+    if (w.number == gHostWindow && std::chrono::steady_clock::now() < gHostHiddenUntil) continue;
+    if (gPretendStrand > 0 && w.number == static_cast<int>([gPanel windowNumber])) continue;
+#endif
+    windows.push_back(w);
   }
   CFRelease(info);
+  return windows;
+}
+
+// The screen's windows, front to back (their numbers).
+std::vector<int> screenOrder() {
+  std::vector<int> order;
+  for (const ScreenWindow& w : screenWindows()) order.push_back(w.number);
   return order;
 }
 
 // Directly above the host's window, in the host's level: a dialog of the host stays above the panel, and another program's window that is in
 // front of the host's window is in front of the panel.
-void orderAboveHost() {
+// Not before the host's window is in the screen's list: when it is not yet on the active Space (another program's full-screen Space is going
+// away), a panel ordered then is left on the other Space, "visible" for AppKit and never seen. The 0.2 s timer orders it when the host is there.
+void orderAboveHost(const std::vector<int>* known = nullptr) {  // `known`: the screen's list the caller has just read (one query a tick)
   if (!gPlaced || !gWanted || gHostWindow == 0) return;
+  if (!otomancer::panel::hostIsOnScreen(known ? *known : screenOrder(), gHostWindow)) return;
   [gPanel orderWindow:NSWindowAbove relativeTo:gHostWindow];
+}
+
+// The panel: borderless, non-activating, not hidden when the program is not active.
+NSPanel* makePanel(NSRect frame) {
+  NSPanel* panel = [[OtomancerPanel alloc] initWithContentRect:frame
+                                                     styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskNonactivatingPanel
+                                                       backing:NSBackingStoreBuffered
+                                                         defer:NO];
+  [panel setReleasedWhenClosed:NO];
+  [panel setHidesOnDeactivate:NO];
+  [panel setOpaque:YES];
+  [panel setHasShadow:NO];
+  [panel setCollectionBehavior:NSWindowCollectionBehaviorFullScreenAuxiliary];
+  return panel;
+}
+
+// ---- A panel that is on the screen and stays occluded (docs/plugin-window.md, macOS, Switching to another program and back) ---------------------------
+// The panel's rectangle in the screen's coordinates (the origin at the top left of the main display), as the window list gives bounds.
+otomancer::panel::Rect panelBoundsOnScreen() {
+  const NSRect f = [gPanel frame];
+  const double mainHeight = [[NSScreen screens] count] ? [[NSScreen screens][0] frame].size.height : 0;
+  return {f.origin.x, mainHeight - (f.origin.y + f.size.height), f.size.width, f.size.height};
+}
+
+// The windows around the host's and the panel's, front to back, as "number/pid/layer": the front of the list down to the lower of the two (at most
+// fourteen). Numbers, owner process ids and layers only: no title, no name, nothing of what the windows show.
+std::string orderAround() {
+  const auto windows = screenWindows();
+  const int panelNumber = static_cast<int>([gPanel windowNumber]);
+  size_t last = 0;
+  bool hostOn = false, panelOn = false;
+  for (size_t i = 0; i < windows.size(); ++i) {
+    if (windows[i].number == gHostWindow) { hostOn = true; last = std::max(last, i); }
+    if (windows[i].number == panelNumber) { panelOn = true; last = std::max(last, i); }
+  }
+  std::string text = std::string("host window ") + std::to_string(gHostWindow) + (hostOn ? " on the screen" : " NOT on the screen") + ", panel " +
+                     std::to_string(panelNumber) + (panelOn ? " on the screen" : " NOT on the screen") + " level " + std::to_string(static_cast<int>([gPanel level])) +
+                     "; front to back (window/pid/layer, H host, P panel):";
+  const size_t shown = std::min<size_t>(windows.size(), (hostOn || panelOn) ? std::min<size_t>(last + 2, 14) : 8);
+  for (size_t i = 0; i < shown; ++i)
+    text += " " + std::to_string(windows[i].number) + "/" + std::to_string(windows[i].pid) + "/" + std::to_string(windows[i].layer) +
+            (windows[i].number == gHostWindow ? "H" : windows[i].number == panelNumber ? "P" : "");
+  if (shown < windows.size()) text += " ... (" + std::to_string(windows.size()) + " in all)";
+  return text;
+}
+
+// Two budgets, so that the ordinary comings and goings (another program in front of the host, a show) can never use up the lines that say why a
+// panel is stuck: sixty lines of window order for the ordinary, sixty apart for the stuck panel (stages, the guards, giving up, the restart).
+int gOrderLogs = 0, gStuckLogs = 0;
+void logOrder(const std::string& what, bool stuck = false) {
+  int& used = stuck ? gStuckLogs : gOrderLogs;
+  if (used >= 60) {
+    if (used++ == 60) uiLogText("helper", stuck ? "stuck-panel lines are not logged any more in this session (sixty)" : "window order is not logged any more in this session (sixty lines; the stuck panel has its own)");
+    return;
+  }
+  ++used;
+  uiLogText("helper", what + ": " + orderAround());
+}
+void logStuck(const std::string& what) { logOrder(what, true); }
+
+#ifdef OTOMANCER_GUI_TEST_HOOK
+int gPretendStuck = 0;  // test hook: the panel is taken to be occluded, with nothing over it, until this stage has been done (9: never)
+#endif
+
+bool panelOccluded() {
+  if (![gPanel isVisible]) return false;
+#ifdef OTOMANCER_GUI_TEST_HOOK
+  if (gPretendStuck > 0) return true;
+#endif
+  return !([gPanel occlusionState] & NSWindowOcclusionStateVisible);
+}
+
+std::chrono::steady_clock::time_point gOccludedSince, gLastRecovery, gVisibleSince, gProblemSince;
+bool gOccludedNow = false, gProblemNow = false;
+int gRecoveryAttempts = 0;  // stages done in this stretch (1 reorder, 2 fresh panel, 3 asks the Plugin to restart the helper)
+int gRecoveryTotal = 0;     // all of them in this helper's life (the test hook shows it)
+bool gGaveUp = false;       // the stages are done and the panel is still occluded: nothing more until the next hide or show
+bool gCoveredLogged = false, gBlockedLogged = false;
+bool gVisibleStamped = false;
+int gPanelsMade = 1;
+
+// The occlusion state of the panel changed (the system says so): the log keeps each change, with the order of the windows around it.
+void occlusionChanged() {
+  const bool occluded = panelOccluded();
+  if (occluded == gOccludedNow) return;
+  gOccludedNow = occluded;
+  if (occluded) gOccludedSince = std::chrono::steady_clock::now();
+  logOrder(std::string("panel occlusion: ") + (occluded ? "occluded" : "visible") + " (wanted=" + (gWanted ? "1" : "0") + " key=" + ([gPanel isKeyWindow] ? "1" : "0") + ")");
 }
 
 // After the first show, what WebKit and the system think of the panel: the evidence for a window that stays grey, from what needs no
@@ -122,7 +242,7 @@ void report(const char* when) {
                         ", panel visible=" + ([gPanel isVisible] ? "1" : "0") + " occluded=" + (([gPanel occlusionState] & NSWindowOcclusionStateVisible) ? "0" : "1") +
                         " key=" + ([gPanel isKeyWindow] ? "1" : "0") + ", webview " + std::to_string(static_cast<int>(view.size.width)) + "x" +
                         std::to_string(static_cast<int>(view.size.height)) + " in panel content " + std::to_string(static_cast<int>(content.size.width)) + "x" +
-                        std::to_string(static_cast<int>(content.size.height)) + (page && [page window] == gPanel ? ", webview is in the panel" : ", webview is NOT in the panel"));
+                        std::to_string(static_cast<int>(content.size.height)) + (page && [page window] == gPanel ? ", webview is in the panel" : ", webview is NOT in the panel") + "; " + orderAround());
   });
 }
 
@@ -292,6 +412,158 @@ void installEditMenu() {
   [NSApp setMainMenu:bar];
 }
 
+// ---- The recovery of a panel that stays occluded (docs/plugin-window.md, macOS, Switching to another program and back) ------------------------
+
+void resetRecovery() {  // a hide or a show: the next stretch starts afresh
+  gRecoveryAttempts = 0;
+  gGaveUp = false;
+  gCoveredLogged = gBlockedLogged = false;
+  gVisibleStamped = false;
+}
+
+// Stage 2: a fresh panel, the same webview moved into it (the one thing known to cure a grey window is closing and reopening it: a new window
+// the page is in, so that WebKit reads again whether it is visible). The old panel is taken off the screen. Never run while the panel has the keys.
+void replacePanel() {
+  NSPanel* old = gPanel;
+  NSPanel* fresh = makePanel([old frame]);
+  [fresh setLevel:[old level]];
+  NSView* page = pageView();
+  [old setContentView:[[NSView alloc] initWithFrame:[[old contentView] frame]]];  // lets go of the webview
+  [fresh setContentView:page];
+  gPanel = fresh;
+  ++gPanelsMade;
+  [old orderOut:nil];
+  orderAboveHost();
+}
+
+// Whether the panel is on the active Space (the test hook can pretend it is not, with the panel still in the screen's list).
+#ifdef OTOMANCER_GUI_TEST_HOOK
+int gPretendOffSpace = 0;
+#endif
+bool panelOnActiveSpace() {
+#ifdef OTOMANCER_GUI_TEST_HOOK
+  if (gPretendOffSpace > 0) return false;
+#endif
+  return [gPanel isOnActiveSpace];
+}
+
+// The screen is locked, or the screen saver is on (a window at its level): the user is not there, and the helper is not restarted for what the
+// lock screen does to the windows.
+bool screenLockedOrSaver(const std::vector<ScreenWindow>& windows) {
+  for (const ScreenWindow& w : windows)
+    if (w.layer >= 1000) return true;
+  bool locked = false;
+  if (CFDictionaryRef session = CGSessionCopyCurrentDictionary()) {
+    if (auto value = static_cast<CFBooleanRef>(CFDictionaryGetValue(session, CFSTR("CGSSessionScreenIsLocked")))) locked = CFBooleanGetValue(value);
+    CFRelease(session);
+  }
+  return locked;
+}
+
+// The host's window has not been in the screen's list for a while: said once, and the panel is ordered above it as it was before the rule above.
+std::chrono::steady_clock::time_point gHostAbsentSince;
+bool gHostAbsentStamped = false, gHostAbsentLogged = false;
+
+// Every tick: the panel above the host's window (when it is not, or not on the screen), from the one list read for the tick.
+void keepPanelAboveHost(const std::vector<int>& order) {
+  if (otomancer::panel::hostIsOnScreen(order, gHostWindow)) {
+    gHostAbsentStamped = gHostAbsentLogged = false;
+    if (![gPanel isVisible] || otomancer::panel::panelNeedsReorder(order, gHostWindow, static_cast<int>([gPanel windowNumber]))) orderAboveHost(&order);
+    return;
+  }
+  const auto now = std::chrono::steady_clock::now();
+  if (!gHostAbsentStamped) { gHostAbsentStamped = true; gHostAbsentSince = now; }
+  const long ms = static_cast<long>(std::chrono::duration_cast<std::chrono::milliseconds>(now - gHostAbsentSince).count());
+  if (!otomancer::panel::hostAbsentTooLong(ms) || [gPanel isVisible]) return;
+  if (!gHostAbsentLogged) {
+    gHostAbsentLogged = true;
+    logOrder("host window " + std::to_string(gHostWindow) + " has not been in the screen's list for " + std::to_string(ms) + " ms while the panel is wanted: the panel is ordered above it all the same");
+  }
+  [gPanel orderWindow:NSWindowAbove relativeTo:gHostWindow];
+}
+
+// A moment after the active Space changed: a panel that AppKit calls visible and that is not on the screen's list (or not on the active Space)
+// while the host's window is, was left on the other Space. Taken off the screen and ordered again, which is not one of the stages.
+void afterSpaceChange() {
+  if (!gWanted || !gPlaced || ![gPanel isVisible]) return;
+  const auto order = screenOrder();
+  if (!otomancer::panel::panelIsStranded(order, gHostWindow, static_cast<int>([gPanel windowNumber]), panelOnActiveSpace())) return;
+  if (screenLockedOrSaver(screenWindows())) return;
+  if ([gPanel isKeyWindow] || gKeysWanted || gOpenPanel) return;  // the stages' guards apply: the timer finds it again
+  logOrder("after the Space change the panel is not on the screen: ordered again");
+  [gPanel orderOut:nil];
+  orderAboveHost();
+}
+
+// Run by the timer: a panel that should be shown, is "visible" for AppKit and is in trouble: occluded for a while, or stranded (not on the screen's
+// list, or not on the active Space, while the host's window is on the screen: a panel left behind on another Space). If windows in front of an
+// occluded panel cover it, that is the user's doing (another program is in front of the host) and nothing is done: the host's own windows and the
+// system's (layer 20 and above) do not count as a cover, and a panel that is not on the screen is not covered by anything. Otherwise it is
+// stuck, and is helped by stages, a second apart: 1, taken off the screen and ordered directly above the host's window; 2, a fresh panel with the
+// same webview; 3, the Plugin is asked to start the helper again (a fresh page, as closing and reopening the window makes). Then it gives up
+// until the next hide or show, and the count comes back to nought only when the panel stayed visible for five seconds, so a panel that flips
+// cannot be helped for ever. Never while the panel has the keys or a text field wants them, a file dialog is open or the display is asleep.
+// No stage orders the panel to the front of anything.
+void recoverIfStuck(const std::vector<ScreenWindow>& windows, const std::vector<int>& order) {
+  if (!gWanted || !gPlaced || gHostWindow == 0 || ![gPanel isVisible]) { gOccludedNow = false; gProblemNow = false; gVisibleStamped = false; return; }
+  occlusionChanged();
+  if (!otomancer::panel::hostIsOnScreen(order, gHostWindow)) { gProblemNow = false; return; }  // the host's window is not on the screen: nothing to be above
+  const int panelNumber = static_cast<int>([gPanel windowNumber]);
+  bool pretendStuck = false;
+#ifdef OTOMANCER_GUI_TEST_HOOK
+  pretendStuck = gPretendStuck > 0;
+#endif
+  const bool stranded = otomancer::panel::panelIsStranded(order, gHostWindow, panelNumber, panelOnActiveSpace());
+  const bool listedOffSpace = stranded && std::find(order.begin(), order.end(), panelNumber) != order.end();
+  const auto now = std::chrono::steady_clock::now();
+  const auto ms = [&](std::chrono::steady_clock::time_point t) { return static_cast<long>(std::chrono::duration_cast<std::chrono::milliseconds>(now - t).count()); };
+  if (!gOccludedNow && !stranded) {
+    gProblemNow = false;
+    if (!gVisibleStamped) { gVisibleStamped = true; gVisibleSince = now; }
+    if (otomancer::panel::recoveryCountResets(ms(gVisibleSince))) { gRecoveryAttempts = 0; gCoveredLogged = gBlockedLogged = false; }
+    return;
+  }
+  gVisibleStamped = false;
+  if (!gProblemNow) { gProblemNow = true; gProblemSince = now; }
+  if (gGaveUp) return;
+  if (!otomancer::panel::shouldTryRecovery(ms(gProblemSince), gRecoveryAttempts == 0 ? 1000000L : ms(gLastRecovery), gRecoveryAttempts)) return;
+  if (gRecoveryAttempts >= otomancer::panel::recoveryStagesAllowed(listedOffSpace)) {  // a host window on all Spaces: the reorder is all there is
+    gGaveUp = true;
+    logStuck("panel is in the screen's list but not on the active Space: it was reordered, and a fresh panel or a restart would not help: nothing more until the next hide or show");
+    return;
+  }
+  if (!stranded && !pretendStuck &&
+      otomancer::panel::isCoveredBy(panelBoundsOnScreen(), otomancer::panel::coveringRects(windows, panelNumber, static_cast<int>(getpid()), static_cast<int>(gHostPid)))) {
+    if (!gCoveredLogged) { gCoveredLogged = true; logOrder("panel occluded and covered by windows in front of it: left alone"); }
+    return;
+  }
+  const std::string blocked = otomancer::panel::recoveryBlockedBy([gPanel isKeyWindow], gKeysWanted, gOpenPanel != nil, CGDisplayIsAsleep(CGMainDisplayID()), screenLockedOrSaver(windows));
+  if (!blocked.empty()) {
+    if (!gBlockedLogged) { gBlockedLogged = true; logStuck("panel in trouble with nothing over it: recovery postponed, " + blocked); }
+    return;
+  }
+  gBlockedLogged = false;
+  gLastRecovery = now;
+  const int step = ++gRecoveryAttempts;
+  ++gRecoveryTotal;
+  logStuck(std::string(stranded ? "panel not on the screen's list or not on the active Space while the host's window is, for " : "panel occluded for ") + std::to_string(ms(gProblemSince)) +
+           " ms with nothing over it: recovery " + std::to_string(step));
+  if (step == 1) {
+    [gPanel orderOut:nil];
+    orderAboveHost();
+  } else if (step == 2) {
+    replacePanel();
+  } else {
+    writeLine("restart-me\n");  // the Plugin starts the helper again, once per show, and only if no text field has the keys
+    gGaveUp = true;
+    logStuck("recovery done: the Plugin is asked to restart the helper, and nothing more is tried until the next hide or show");
+  }
+#ifdef OTOMANCER_GUI_TEST_HOOK
+  if (gPretendStuck > 0 && gPretendStuck < 9 && step >= gPretendStuck) gPretendStuck = 0;  // this stage "cured" it
+  if (gPretendStrand > 0 && gPretendStrand < 9 && step >= gPretendStrand) gPretendStrand = 0;
+#endif
+}
+
 void apply(const std::string& line) {
   if (!line.empty() && line.front() == '{') {
     if (gView)
@@ -310,9 +582,12 @@ void apply(const std::string& line) {
   } else if (line == "show") {
     const bool first = !gWanted;
     gWanted = true;
+    if (first) resetRecovery();
     orderAboveHost();  // shown, not made key: the keys stay with the Plugin host
     if (first && gPlaced) {
       uiLogText("helper", "shown (not key)");
+      logOrder("on the show");
+      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 300 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ if (gWanted) logOrder("300 ms after the show"); });
       startFrameCount();
 #ifdef OTOMANCER_GUI_TEST_HOOK
       // Test hook: where OTOMANCER_GUI_TEST_HANG_AFTER_MS is set, the main thread blocks that long after the first show, as a stuck helper does.
@@ -326,6 +601,7 @@ void apply(const std::string& line) {
   } else if (line == "hide") {
     if (gWanted) uiLogText("helper", "hidden");
     gWanted = false;
+    resetRecovery();
     // Hidden, the panel has no business with the keys: it stops being one that may take them, and if it has them they go back.
     gKeysWanted = false;
     // The window is hidden (closed, another Space, a modal of the host): a dialog for it does not stay on the screen alone.
@@ -486,6 +762,19 @@ void runCommand(const std::string& line) {
       uiLogText("helper", "test: key " + rest);
       sendKey(f, static_cast<unsigned short>(code), [NSString stringWithUTF8String:chars]);
     }
+  } else if (verb == "host-off") {
+    gHostHiddenUntil = std::chrono::steady_clock::now() + std::chrono::milliseconds(std::atoi(rest.c_str()));
+    uiLogText("helper", "test: the host's window is left out of the screen's list for " + rest + " ms");
+  } else if (verb == "offspace") {
+    gPretendOffSpace = std::atoi(rest.c_str());  // the panel stays in the list and is taken not to be on the active Space (a host window on all Spaces)
+    uiLogText("helper", "test: the panel is taken not to be on the active Space: " + rest);
+  } else if (verb == "strand") {
+    gPretendStrand = std::atoi(rest.c_str());
+    uiLogText("helper", "test: the panel is taken to be stranded until stage " + rest);
+  } else if (verb == "stuck") {
+    // Pretend the panel is occluded with nothing over it, until recovery stage N (1 to 3) has been done; 9: for ever; 0: not any more.
+    gPretendStuck = std::atoi(rest.c_str());
+    uiLogText("helper", "test: the panel is taken to be stuck until stage " + rest);
   } else if (verb == "dialog-give" && gOpenPanel) {
     gGiveURL = [NSURL fileURLWithPath:[NSString stringWithUTF8String:rest.c_str()]];
     [gOpenPanel cancel:nil];
@@ -549,7 +838,8 @@ void sampleState() {
                              ",\"hostWindow\":" + std::to_string(gHostWindow) + ",\"frame\":[" + std::to_string(static_cast<int>(f.origin.x)) + "," +
                              std::to_string(static_cast<int>(f.origin.y)) + "," + std::to_string(static_cast<int>(f.size.width)) + "," +
                              std::to_string(static_cast<int>(f.size.height)) + "],\"order\":" + order + ",\"colours\":" + std::to_string(colours) +
-                             ",\"middle\":\"" + middle + "\",\"controlColours\":" + std::to_string(control) + ",\"dialogsOpened\":" +
+                             ",\"middle\":\"" + middle + "\",\"controlColours\":" + std::to_string(control) + ",\"recoveries\":" + std::to_string(gRecoveryTotal) + ",\"gaveUp\":" + (gGaveUp ? "true" : "false") + ",\"panelsMade\":" + std::to_string(gPanelsMade) +
+                             ",\"webviewInPanel\":" + ((pageView() && [pageView() window] == gPanel) ? "true" : "false") + ",\"dialogsOpened\":" +
                              std::to_string(gDialogsOpened) + ",\"lastDialog\":\"" + gLastDialog + "\",\"dialog\":" + dialogState();
   gView->evaluateJavascript(
       "JSON.stringify({visibility: document.visibilityState, frames: window.__otomancerFrames || 0, mounted: !!(document.getElementById('app') && "
@@ -622,15 +912,7 @@ int main(int argc, char** argv) {
     installFilePicker();
     installEditMenu();
 
-    gPanel = [[OtomancerPanel alloc] initWithContentRect:NSMakeRect(100, 100, width, height)
-                                               styleMask:NSWindowStyleMaskBorderless | NSWindowStyleMaskNonactivatingPanel
-                                                 backing:NSBackingStoreBuffered
-                                                   defer:NO];
-    [gPanel setReleasedWhenClosed:NO];
-    [gPanel setHidesOnDeactivate:NO];
-    [gPanel setOpaque:YES];
-    [gPanel setHasShadow:NO];
-    [gPanel setCollectionBehavior:NSWindowCollectionBehaviorFullScreenAuxiliary];
+    gPanel = makePanel(NSMakeRect(100, 100, width, height));
     [gPanel setContentView:pageView()];
 
     // stdin: one command per line, read on a thread of its own and applied on the main thread. If the main thread does not end the process
@@ -668,9 +950,22 @@ int main(int argc, char** argv) {
         uiLogText("helper", "the file dialog is not on the screen and never answered: it is given up on");
         finishDialog(gOpenPanel, nil, "gone without an answer (not on the screen)");
       }
-      if (!gPlaced || !gWanted || gHostWindow == 0) return;
-      if (![gPanel isVisible] || otomancer::panel::panelNeedsReorder(screenOrder(), gHostWindow, static_cast<int>([gPanel windowNumber]))) orderAboveHost();
+      if (!gPlaced || !gWanted || gHostWindow == 0) { gHostAbsentStamped = gHostAbsentLogged = false; return; }
+      const auto windows = screenWindows();  // the one query of the tick
+      std::vector<int> order;
+      for (const ScreenWindow& w : windows) order.push_back(w.number);
+      keepPanelAboveHost(order);
+      recoverIfStuck(windows, order);
     }];
+    // Another program's full-screen Space comes or goes: after a moment, a panel that is "visible" and not on the screen is ordered again.
+    [[[NSWorkspace sharedWorkspace] notificationCenter] addObserverForName:NSWorkspaceActiveSpaceDidChangeNotification object:nil queue:nil
+                                                                usingBlock:^(NSNotification*) {
+      logOrder("the active Space changed");
+      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 300 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ afterSpaceChange(); });
+      dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 800 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ afterSpaceChange(); });  // a Space transition can take longer
+    }];
+    [[NSNotificationCenter defaultCenter] addObserverForName:NSWindowDidChangeOcclusionStateNotification object:nil queue:nil
+                                                  usingBlock:^(NSNotification* note) { if (note.object == gPanel) occlusionChanged(); }];
     // The heartbeat: once a second, from the main thread, in every run loop mode (a dialog's modal loop included, which is not a hang). The Plugin
     // ends a helper that has been silent for long.
     NSTimer* beat = [NSTimer timerWithTimeInterval:1.0 repeats:YES block:^(NSTimer*) { writeLine("alive\n"); }];

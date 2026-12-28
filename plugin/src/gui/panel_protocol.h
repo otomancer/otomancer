@@ -42,6 +42,51 @@ const char* hiddenBecause(const HostWindowState& state);
 // not covered. False when the host's window is not on the screen: there is nothing to be above.
 bool panelNeedsReorder(const std::vector<int>& frontToBack, int hostWindow, int panelWindow);
 
+// A rectangle on the screen, in any one coordinate system (the caller uses one for all of them).
+struct Rect {
+  double x, y, width, height;
+};
+// Whether `rect` is hidden by the rectangles in `above` (the windows in front of it): every point of a 16 x 16 grid over it is inside one of them.
+// A panel that the system calls occluded while this says no is not under anything the user could name: it is stuck, and is put back (docs/
+// plugin-window.md, macOS, Switching to another program and back). A grid, not an exact union: an uncovered sliver may be missed, and then
+// the panel is taken for covered, which only means no recovery is tried.
+bool isCoveredBy(const Rect& rect, const std::vector<Rect>& above);
+
+// A window on the screen as the system lists it (numbers, owner process, layer, bounds, alpha: no title, no name).
+struct ScreenWindow {
+  int number = 0, pid = 0, layer = 0;
+  Rect bounds{0, 0, 0, 0};
+  double alpha = 1;
+};
+// Whether the host's window is in the screen's list: the panel is not ordered before it is (the host's window is not yet on the active Space
+// when another program's full-screen Space is going away: a panel ordered then is left on the other Space, and stays "visible" there).
+bool hostIsOnScreen(const std::vector<int>& frontToBack, int hostWindow);
+// The panel is "visible" for AppKit and not where the user is: the host's window is on the screen and the panel is not in the list, or not on
+// the active Space. Nothing covers it; it is stuck, and is never taken for covered.
+bool panelIsStranded(const std::vector<int>& frontToBack, int hostWindow, int panelWindow, bool panelOnActiveSpace);
+// The rectangles of the windows in front of the panel that may cover it: none when the panel is not in the list (a panel that is not on the
+// screen is covered by nothing); not the helper's own, not the host's, not a transparent one, and not a system window (layer 20 and above:
+// the Dock, the menu bar and its items, the status windows and what a full-screen Space of another program lists in front).
+std::vector<Rect> coveringRects(const std::vector<ScreenWindow>& frontToBack, int panelWindow, int ownPid, int hostPid);
+
+// The recovery of a panel that stays occluded with nothing over it, in stages (1 reorder, 2 a fresh panel, 3 the Plugin restarts the helper).
+// `occludedMs` is how long it has been occluded without a break, `sinceLastMs` how long ago the last stage was (a large number: none yet),
+// `attempts` how many stages were done in this stretch. A stage a second after the one before; after the third, none (the helper gives up
+// until the next hide or show), so there is no busy reordering and no endless retry.
+bool shouldTryRecovery(long occludedMs, long sinceLastMs, int attempts);
+// The stage count comes back to nought only after the panel stayed visible for this long: a panel that flips between occluded and visible
+// goes on through the stages instead of starting them again.
+bool recoveryCountResets(long visibleMs);
+// Why no stage may be done now, or "": the panel has the keys or a text field wants them (a reorder would take them from it), a file dialog is
+// open (it is above the host's window and must stay), the display is asleep (nothing is occluded, nothing can be seen).
+std::string recoveryBlockedBy(bool panelIsKey, bool textFieldWantsKeys, bool fileDialogOpen, bool displayAsleep, bool screenLockedOrSaver);
+// How many stages may be done. A panel that is in the screen's list but not on the active Space (the host's window is on all Spaces) is helped
+// by a reorder only: a fresh panel or a restart of the helper would not put it on a Space it is not on.
+int recoveryStagesAllowed(bool panelListedButOffTheActiveSpace);
+// A host window that stays out of the screen's list this long (ms) while the panel is wanted: the panel is ordered above it as it was before the
+// rule "not before the host is listed" (a host whose window the list never shows, as Reaper's might not, must not lose the panel for good).
+bool hostAbsentTooLong(long ms);
+
 // The helper's file dialog and the activation (docs/plugin-window.md, Images on macOS). `front` is the pid of the frontmost application, the
 // helper counted as such when it is the active one; `previous` the one that was frontmost when the dialog opened (0: unknown).
 // Whether the helper should go on asking for the activation: only while the user is still where the dialog was opened from.

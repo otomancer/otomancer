@@ -39,6 +39,8 @@ struct State {
   int pid = 0, window = 0, hostWindow = 0, level = 0, colours = -1, controlColours = -1;
   std::vector<int> order;
   int frame[4] = {0, 0, 0, 0};
+  int recoveries = 0, panelsMade = 0;
+  bool gaveUp = false, webviewInPanel = false;
   std::string visibility;
   int frames = 0;
   bool mounted = false;
@@ -77,6 +79,10 @@ std::optional<State> readState() {
     s.level = static_cast<int>(v["level"].getWithDefault<int64_t>(0));
     s.colours = static_cast<int>(v["colours"].getWithDefault<int64_t>(-1));
     s.controlColours = static_cast<int>(v["controlColours"].getWithDefault<int64_t>(-1));
+    s.recoveries = static_cast<int>(v["recoveries"].getWithDefault<int64_t>(0));
+    s.panelsMade = static_cast<int>(v["panelsMade"].getWithDefault<int64_t>(0));
+    s.gaveUp = v["gaveUp"].getWithDefault<bool>(false);
+    s.webviewInPanel = v["webviewInPanel"].getWithDefault<bool>(false);
     const auto order = v["order"];
     for (uint32_t i = 0; i < order.size(); ++i) s.order.push_back(static_cast<int>(order[i].getWithDefault<int64_t>(0)));
     const auto frame = v["frame"];
@@ -120,6 +126,21 @@ bool until(Host& h, double seconds, const std::function<bool(const State&)>& con
 // A script for the page, run by the test build of the helper (the page's own bindings, as the page calls them).
 void runScript(const std::string& script) { std::ofstream(gState.string() + ".js") << script; }
 
+// A command for the helper's test hook (the file is written whole and renamed into place; the helper reads it within 100 ms).
+void command(const std::string& line) {
+  const fs::path file = gState.string() + ".cmd", tmp = gState.string() + ".cmd.part";
+  std::ofstream(tmp) << line << "\n";
+  std::error_code ignored;
+  fs::rename(tmp, file, ignored);
+}
+
+std::string readLog(const fs::path& root) {
+  std::ifstream l(root / "log" / "ui.log");
+  std::stringstream t;
+  t << l.rdbuf();
+  return t.str();
+}
+
 int indexOf(const std::vector<int>& order, int window) {
   for (size_t i = 0; i < order.size(); ++i)
     if (order[i] == window) return static_cast<int>(i);
@@ -133,6 +154,28 @@ NSWindow* makeWindow(NSRect frame) {
                                                 defer:NO];
   [w setReleasedWhenClosed:NO];
   return w;
+}
+
+// A window of another process (docs/plugin-window.md, macOS: a program in front of the host's window): this program, started again with
+// `--cover X Y W H`, opens a borderless window there at the floating level and keeps it until it is ended (by its pid, by the test).
+int coverProcess(char** argv) {
+  @autoreleasepool {
+    [NSApplication sharedApplication];
+    [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
+    [NSApp finishLaunching];
+    NSWindow* w = [[NSWindow alloc] initWithContentRect:NSMakeRect(std::atoi(argv[2]), std::atoi(argv[3]), std::atoi(argv[4]), std::atoi(argv[5]))
+                                              styleMask:NSWindowStyleMaskBorderless
+                                                backing:NSBackingStoreBuffered
+                                                  defer:NO];
+    [w setReleasedWhenClosed:NO];
+    [w setBackgroundColor:[NSColor redColor]];
+    [w setLevel:NSFloatingWindowLevel];
+    [w orderFrontRegardless];
+    for (;;) {
+      NSEvent* e = [NSApp nextEventMatchingMask:NSEventMaskAny untilDate:[NSDate dateWithTimeIntervalSinceNow:0.05] inMode:NSDefaultRunLoopMode dequeue:YES];
+      if (e) [NSApp sendEvent:e];
+    }
+  }
 }
 
 bool processExists(int pid) { return pid > 0 && (kill(pid, 0) == 0 || errno == EPERM); }
@@ -164,6 +207,7 @@ int hostThatDies(const char* stateFile, const char* pidFile) {
 }
 
 int main(int argc, char** argv) {
+  if (argc == 6 && std::string(argv[1]) == "--cover") return coverProcess(argv);
   if (argc == 4 && std::string(argv[1]) == "--die-after-open") return hostThatDies(argv[2], argv[3]);
   const char* requireVar = std::getenv("OTOMANCER_REQUIRE_MACOS_WINDOW");
   const bool required = requireVar && *requireVar;
@@ -291,6 +335,212 @@ int main(int argc, char** argv) {
     CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
     [host makeKeyAndOrderFront:nil];
     CHECK(until(h, 5, [](const State& s) { return s.panelVisible; }));
+
+    // 5b. Switching to another program and back (Bitwig on a real Mac: the owner's window stayed grey). The host's window is a floating one in a
+    // program that is not the active application; it leaves the screen and comes back, and another program's window covers it and goes away.
+    // Each time the panel must be on the screen and not occluded, the page visible and drawing frames, and the window showing a page.
+    {
+      [host setLevel:NSFloatingWindowLevel];
+      CHECK(until(h, 5, [](const State& s) { return s.level == static_cast<int>(NSFloatingWindowLevel); }));
+      auto drawing = [&](const std::string& when) {
+        const bool up = until(h, 20, [](const State& s) { return s.panelVisible && s.occlusionVisible && s.visibility == "visible"; });
+        const auto before = readState();
+        pump(h, 1.0, [] { return false; });
+        const auto after = readState();
+        const bool ok = up && before && after && after->frames > before->frames + 5 && (!required || after->colours > 40) && (after->colours < 0 || after->colours > 40);
+        std::fprintf(stderr, "5b %s: %s -> %s\n", when.c_str(), ok ? "drawing" : "NOT DRAWING", after ? after->raw.c_str() : "no state");
+        gEvidence += "5b " + when + (ok ? ": drawing\n" : ": NOT DRAWING\n") + (after ? after->raw : std::string()) + "\n\n";
+        return ok;
+      };
+      CHECK(drawing("floating host, before"));
+      for (int round = 1; round <= 3; ++round) {
+        [host orderOut:nil];  // Bitwig's floating window leaves the screen when the user goes to another program
+        CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
+        pump(h, 0.5, [] { return false; });
+        [host orderFront:nil];  // and comes back; this program is still not the active application
+        CHECK(until(h, 5, [](const State& s) { return s.panelVisible; }));
+        CHECK(drawing("floating host, back from the screen, round " + std::to_string(round)));
+      }
+      // Another program's window over the whole host window, then gone.
+      const NSRect hf = [host frame];
+      const std::string self = argv[0], xs = std::to_string(static_cast<int>(hf.origin.x) - 40), ys = std::to_string(static_cast<int>(hf.origin.y) - 40),
+                        ws = std::to_string(static_cast<int>(hf.size.width) + 80), hs = std::to_string(static_cast<int>(hf.size.height) + 80);
+      char* args[] = {const_cast<char*>(self.c_str()), const_cast<char*>("--cover"), const_cast<char*>(xs.c_str()), const_cast<char*>(ys.c_str()),
+                      const_cast<char*>(ws.c_str()), const_cast<char*>(hs.c_str()), nullptr};
+      pid_t cover = 0;
+      CHECK(posix_spawn(&cover, self.c_str(), nullptr, nullptr, args, environ) == 0);
+      const bool covered = until(h, 15, [](const State& s) { return s.panelVisible && !s.occlusionVisible; });
+      std::fprintf(stderr, "5b another program's window over the host: panel occluded: %s\n", covered ? "yes" : "no");
+      gEvidence += std::string("5b another program's window over the host: panel occluded: ") + (covered ? "yes" : "no") + "\n";
+      CHECK(covered);
+      // It stays under that window: nothing fights for the screen (the recovery of a panel that is stuck does not apply to a covered one).
+      pump(h, 2.0, [] { return false; });
+      {
+        const auto s = readState();
+        CHECK(s && !s->occlusionVisible);
+      }
+      kill(cover, SIGTERM);
+      int coverStatus = 0;
+      waitpid(cover, &coverStatus, 0);
+      CHECK(drawing("after the other program's window went away"));
+      // The host leaves the screen and comes back while the other program's window is there, which goes away after.
+      pid_t cover2 = 0;
+      CHECK(posix_spawn(&cover2, self.c_str(), nullptr, nullptr, args, environ) == 0);
+      CHECK(until(h, 15, [](const State& s) { return s.panelVisible && !s.occlusionVisible; }));
+      [host orderOut:nil];
+      CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
+      [host orderFront:nil];
+      CHECK(until(h, 5, [](const State& s) { return s.panelVisible; }));
+      kill(cover2, SIGTERM);
+      waitpid(cover2, &coverStatus, 0);
+      CHECK(drawing("host back while covered, then uncovered"));
+      [host setLevel:NSNormalWindowLevel];
+      pump(h, 1.0, [] { return false; });
+    }
+
+    // Ordinary comings and goings are not a stuck panel: no recovery was done for any of the above.
+    CHECK(readLog(root).find("with nothing over it: recovery") == std::string::npos);
+
+    // 5c. A panel that stays occluded with nothing over it (what the owner's log showed in Bitwig; CI could not make the system do it, so the
+    // helper's test hook pretends it, and the recovery is run for real: stage 1 a reorder, stage 2 a fresh panel with the same webview, stage 3 the
+    // Plugin starts the helper again; then it gives up until the next hide or show; never while the keys are held).
+    {
+      auto drawingNow = [&](const std::string& when) {
+        const bool up = until(h, 20, [](const State& s) { return s.panelVisible && s.occlusionVisible && s.visibility == "visible" && s.webviewInPanel; });
+        const auto before = readState();
+        pump(h, 1.0, [] { return false; });
+        const auto after = readState();
+        const bool ok = up && before && after && after->frames > before->frames + 5 && (!required || after->colours > 40);
+        std::fprintf(stderr, "5c %s: %s -> %s\n", when.c_str(), ok ? "drawing" : "NOT DRAWING", after ? after->raw.c_str() : "no state");
+        gEvidence += "5c " + when + (ok ? ": drawing\n" : ": NOT DRAWING\n") + (after ? after->raw : std::string()) + "\n\n";
+        return ok;
+      };
+      CHECK(drawingNow("before the pretended stuck panel"));
+      const auto base = readState();
+      CHECK(base.has_value());
+      if (!base) return 1;
+      const int recoveries0 = base->recoveries, window0 = base->window;
+      // Stage 1 cures it: the same panel, ordered again.
+      command("stuck 1");
+      CHECK(until(h, 15, [&](const State& s) { return s.recoveries == recoveries0 + 1; }));
+      CHECK(drawingNow("after stage 1 (reorder)"));
+      CHECK(readState()->window == window0 && readState()->recoveries == recoveries0 + 1);
+      // The keys are held (a text field has the focus): nothing is done to the panel until they are given back.
+      runScript("window.otomancerKeyboard(true)");
+      CHECK(until(h, 10, [](const State& s) { return s.key; }));
+      pump(h, 0.5, [] { return false; });
+      command("stuck 1");
+      pump(h, 3.0, [] { return false; });
+      CHECK(readState() && readState()->recoveries == recoveries0 + 1 && readState()->key);
+      CHECK(readLog(root).find("recovery postponed, the panel has the keys or a text field wants them") != std::string::npos);
+      runScript("window.otomancerKeyboard(false)");
+      CHECK(until(h, 10, [](const State& s) { return !s.key; }));
+      CHECK(until(h, 15, [&](const State& s) { return s.recoveries == recoveries0 + 2; }));
+      CHECK(drawingNow("after the keys were given back and stage 1 ran"));
+      // Stage 2 cures it: a fresh panel, the same webview, the old panel off the screen.
+      command("stuck 2");
+      CHECK(until(h, 20, [&](const State& s) { return s.panelsMade == base->panelsMade + 1 && s.window != window0; }));
+      CHECK(drawingNow("after stage 2 (a fresh panel)"));
+      CHECK(readState() && readState()->panelVisible && readState()->hostWindow == base->hostWindow);
+      {
+        const auto s = readState();
+        const int p = indexOf(s->order, s->window), w = indexOf(s->order, s->hostWindow);
+        CHECK(p >= 0 && w >= 0 && p < w);  // the fresh panel is directly above the host's window, as the first one was
+      }
+      // Stage 3 cures it: the Plugin starts the helper again (a new process), and the page is given the state again.
+      const int oldPid = readState()->pid;
+      command("stuck 3");
+      CHECK(until(h, 30, [&](const State& s) { return s.pid != oldPid && s.panelVisible && s.mounted && s.visibility == "visible"; }));
+      CHECK(pump(h, 5, [&] { return !processExists(oldPid); }));
+      pid = readState()->pid;
+      CHECK(drawingNow("after stage 3 (the helper started again)"));
+      // The restart is once per show: when it does not cure it either, the helper gives up and does nothing more until the next hide or show.
+      command("stuck 9");
+      CHECK(until(h, 20, [](const State& s) { return s.gaveUp && s.recoveries == 3; }));
+      const int pidNow = readState()->pid;
+      pump(h, 3.0, [] { return false; });
+      CHECK(readState() && readState()->pid == pidNow && readState()->recoveries == 3 && readState()->gaveUp);  // no second restart, no fourth stage
+      CHECK(readLog(root).find("asks to be restarted again in the same show: not done") != std::string::npos);
+      CHECK(gui->hide(h.plugin()));
+      CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
+      CHECK(gui->show(h.plugin()));
+      CHECK(until(h, 20, [](const State& s) { return s.recoveries > 3; }));  // a new show: it tries again
+      command("stuck 0");
+      CHECK(drawingNow("after the pretence ended"));
+      const std::string text = readLog(root);
+      for (const char* line : {"with nothing over it: recovery 1", "with nothing over it: recovery 2", "with nothing over it: recovery 3",
+                               "recovery done: the Plugin is asked to restart the helper", "the helper is restarted (once per show)",
+                               "window: the page was restarted"})
+        CHECK(text.find(line) != std::string::npos);
+    }
+
+    // 5d. Chrome's full-screen Space (the owner's second log): the host's window is not yet on the active Space when the panel is shown, and
+    // the panel ordered then stayed on the other Space, "visible" and never seen. The helper's hook leaves the host's window out of the screen's
+    // list for a while: the panel must not be ordered in until the host is in it. And a panel that is visible for AppKit and missing from the
+    // list while the host is there (the hook pretends it) is never taken for covered: it is helped by the stages.
+    {
+      auto drawingNow = [&](const std::string& when) {
+        const bool up = until(h, 20, [](const State& s) { return s.panelVisible && s.occlusionVisible && s.visibility == "visible" && s.webviewInPanel; });
+        const auto before = readState();
+        pump(h, 1.0, [] { return false; });
+        const auto after = readState();
+        const bool ok = up && before && after && after->frames > before->frames + 5 && (!required || after->colours > 40);
+        std::fprintf(stderr, "5d %s: %s -> %s\n", when.c_str(), ok ? "drawing" : "NOT DRAWING", after ? after->raw.c_str() : "no state");
+        gEvidence += "5d " + when + (ok ? ": drawing\n" : ": NOT DRAWING\n") + (after ? after->raw : std::string()) + "\n\n";
+        return ok;
+      };
+      CHECK(gui->hide(h.plugin()));
+      CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
+      command("host-off 3000");
+      pump(h, 0.4, [] { return false; });
+      CHECK(gui->show(h.plugin()));
+      // For two seconds the host's window is not in the list: the panel is not ordered in.
+      CHECK(!pump(h, 2.0, [&] { const auto s = readState(); return s && s->panelVisible; }));
+      CHECK(until(h, 15, [](const State& s) { return s.panelVisible; }));  // and when the host is there, the timer orders it
+      CHECK(drawingNow("the panel was shown before the host's window was on the screen"));
+      {
+        const auto s = readState();
+        const int p = indexOf(s->order, s->window), w = indexOf(s->order, s->hostWindow);
+        CHECK(p >= 0 && w >= 0 && p < w);
+      }
+      const int recoveries0 = readState()->recoveries;
+      command("strand 1");
+      CHECK(until(h, 15, [&](const State& s) { return s.recoveries == recoveries0 + 1; }));
+      CHECK(drawingNow("a stranded panel, put back by stage 1"));
+      CHECK(readLog(root).find("panel not on the screen's list or not on the active Space while the host's window is, for ") != std::string::npos);
+      command("strand 2");
+      const int panels0 = readState()->panelsMade;
+      CHECK(until(h, 20, [&](const State& s) { return s.panelsMade == panels0 + 1; }));
+      CHECK(drawingNow("a stranded panel, replaced by stage 2"));
+      // A host whose window the list does not show for a long time (the hook: seven seconds) does not lose the panel: after three seconds it is
+      // ordered above the host's window as it was before, and the log says so, once.
+      CHECK(gui->hide(h.plugin()));
+      CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
+      command("host-off 7000");
+      pump(h, 0.4, [] { return false; });
+      CHECK(gui->show(h.plugin()));
+      CHECK(!pump(h, 2.0, [&] { const auto s = readState(); return s && s->panelVisible; }));
+      CHECK(until(h, 6, [](const State& s) { return s.panelVisible; }));
+      CHECK(readLog(root).find("has not been in the screen's list for ") != std::string::npos);
+      pump(h, 5.0, [] { return false; });  // until the host's window is in the list again
+      CHECK(drawingNow("the host's window was out of the list for seven seconds: the panel was ordered after three"));
+      // A panel that is in the list and not on the active Space (a host window on all Spaces): the reorder is done, nothing more (no fresh
+      // panel, no restart of the helper), until the next hide or show.
+      {
+        const auto s0 = readState();
+        command("offspace 1");
+        CHECK(until(h, 15, [&](const State& s) { return s.recoveries == s0->recoveries + 1; }));
+        pump(h, 3.5, [] { return false; });
+        const auto s1 = readState();
+        CHECK(s1 && s1->recoveries == s0->recoveries + 1 && s1->panelsMade == s0->panelsMade && s1->pid == s0->pid && s1->gaveUp);
+        CHECK(readLog(root).find("it was reordered, and a fresh panel or a restart would not help") != std::string::npos);
+        command("offspace 0");
+        CHECK(gui->hide(h.plugin()));
+        CHECK(until(h, 5, [](const State& s) { return !s.panelVisible; }));
+        CHECK(gui->show(h.plugin()));
+        CHECK(drawingNow("a panel off the active Space was only reordered"));
+      }
+    }
 
     // 6. Closing the window ends the helper; reopening starts a new one that shows the page again.
     gui->destroy(h.plugin());
@@ -470,6 +720,14 @@ int main(int argc, char** argv) {
     CHECK(log.str().find("timer: own timer stopped") != std::string::npos);
     CHECK(log.str().find("own timer: stopped") != std::string::npos);
     CHECK(log.str().find("first frame") != std::string::npos);
+    // What the owner's next log shows if the window is grey after switching back: each occlusion change of the panel, and the order of the
+    // windows around the host's and the panel's on each show (numbers, owner process and layer only).
+    CHECK(log.str().find("helper on the show: host window ") != std::string::npos);
+    CHECK(log.str().find("helper 300 ms after the show: host window ") != std::string::npos);
+    CHECK(log.str().find("front to back (window/pid/layer, H host, P panel):") != std::string::npos);
+    CHECK(log.str().find("helper panel occlusion: occluded (wanted=1 key=0): host window ") != std::string::npos);
+    CHECK(log.str().find("helper panel occlusion: visible (wanted=1 key=0): host window ") != std::string::npos);
+    CHECK(log.str().find("panel occluded and covered by windows in front of it: left alone") != std::string::npos);
     CHECK(log.str().find("shown (not key)") != std::string::npos);
     CHECK(log.str().find("a text field has the focus: the panel is key: yes") != std::string::npos);
     CHECK(log.str().find("keys given back to the host window (a text field lost the focus)") != std::string::npos);

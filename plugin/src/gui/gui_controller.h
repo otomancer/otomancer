@@ -37,6 +37,7 @@ class GuiController final : private WindowEvents {
   void fromPage(std::string_view line) override;
   void resized(WindowSize size) override;
   void scaled(double scale) override;
+  void restarted() override;
   bool startTicks();
   void tick();
   void closeWindow();  // the instance is told the window is gone, once

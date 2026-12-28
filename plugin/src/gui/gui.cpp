@@ -190,6 +190,15 @@ void GuiController::resized(WindowSize size) {
   resized_ = true;
 }
 
+// The helper was started again: what the last page held is let go and the new one is given everything when it says hello, as a window that
+// was closed and opened again is (UiBridge::closed does that); the window itself stays open.
+void GuiController::restarted() {
+  if (!bridge_) return;
+  uiLog("window: the page was restarted (page messages=%zu, lines sent to the page=%zu)", pageMessages_, sentLines_);
+  bridge_->closed();
+  firstMessage_ = true;
+}
+
 void GuiController::scaled(double scale) {
   scale = sanitizedScale(scale);
   if (scale == scale_) return;

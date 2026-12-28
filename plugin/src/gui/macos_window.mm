@@ -47,6 +47,8 @@ class MacWindow final : public WindowBackend {
       view_ = nil;
       return false;
     }
+    startSize_ = size;
+    restartedThisShow_ = false;
     wanted_ = false;
     lastFrame_.clear();
     lastSent_ = Clock::time_point{};
@@ -68,11 +70,13 @@ class MacWindow final : public WindowBackend {
 
   bool show() override {
     wanted_ = true;
+    restartedThisShow_ = false;
     shown_ = Shown::Unknown;  // said again at the next tick
     return channel_.reachable();
   }
   bool hide() override {
     giveBackKeys("the window was hidden");
+    restartedThisShow_ = false;
     wanted_ = false;
     shown_ = Shown::Hidden;
     return channel_.command("hide\n");
@@ -90,6 +94,10 @@ class MacWindow final : public WindowBackend {
     });
     // A helper that says nothing, not even its heartbeat (one a second, from a timer that runs in the modal loops of a dialog too), for a
     // long time is stuck: a frozen panel must not stay over the DAW. It is ended, and the window is empty, as it is when a helper dies.
+    if (status == WindowStatus::Open && restartRequested_) {
+      restartRequested_ = false;
+      if (restartHelper()) events.restarted();
+    }
     if (status == WindowStatus::Open && Clock::now() - lastHeard_ > std::chrono::seconds(hangLimit_)) {
       uiLogText("plugin", "the helper said nothing for " + std::to_string(hangLimit_) + " s: it is stuck, and is ended");
       giveBackKeys("the helper is stuck");
@@ -109,6 +117,8 @@ class MacWindow final : public WindowBackend {
       events.fromPage(line);
     } else if (line == "keys 1") {
       keysHeld_ = true;
+    } else if (line == "restart-me") {
+      restartRequested_ = true;  // done after the pump: the channel is being read now
     } else if (line == "dialog 1") {
       // The helper opens a file dialog (the page's file picker) and needs to be the active application for it to take the keyboard. From macOS 14
       // only the active application may hand activation over, and this is the Plugin host's process: it yields to the helper.
@@ -123,6 +133,36 @@ class MacWindow final : public WindowBackend {
       // A text field lost the focus and the panel has the keys: they go back to the host's window, which only this process can ask.
       giveBackKeys("a text field lost the focus");
     }  // "alive" is the heartbeat: hearing it is all it is for
+  }
+
+  // The helper says its panel stays occluded with nothing over it, after a reorder and a fresh panel: the window is closed and opened again, as the
+  // owner does by hand (the one thing known to cure it): the helper is started anew, and its page gets the state from the Plugin when it says hello.
+  // Once per show (a hide or a show makes it possible again), and never while a text field of the page has the keys.
+  bool restartHelper() {
+    if (!view_) return false;
+    if (restartedThisShow_) {
+      uiLogText("plugin", "the helper asks to be restarted again in the same show: not done");
+      return false;
+    }
+    if (keysHeld_) {
+      uiLogText("plugin", "the helper asks to be restarted while a text field has the keys: not done");
+      return false;
+    }
+    restartedThisShow_ = true;
+    const WindowSize size = seenSize_.width ? seenSize_ : startSize_;
+    uiLogText("plugin", "the helper's panel stays occluded after a reorder and a fresh panel: the helper is restarted (once per show)");
+    channel_.stop();
+    const std::string errorFile = uiHelperErrorFile();
+    if (!channel_.start(helperPath(), {"--host-pid", std::to_string(getpid()), "--size", std::to_string(size.width), std::to_string(size.height)},
+                        errorFile.empty() ? nullptr : errorFile.c_str())) {
+      uiLogText("plugin", "the helper could not be started again: " + helperPath());
+      return false;
+    }
+    shown_ = Shown::Unknown;  // the new helper is told the frame and to show at the next tick
+    lastFrame_.clear();
+    lastSent_ = Clock::time_point{};
+    lastHeard_ = Clock::now();
+    return true;
   }
 
   // The keys go back to the host's window when the panel had them and is hidden, closed or gone.
@@ -170,6 +210,7 @@ class MacWindow final : public WindowBackend {
       if (shown_ != Shown::Hidden) {
         channel_.command("hide\n");
         shown_ = Shown::Hidden;
+        restartedThisShow_ = false;
       }
       return;
     }
@@ -200,6 +241,9 @@ class MacWindow final : public WindowBackend {
   std::string lastFrame_;
   Clock::time_point lastSent_{};
   WindowSize seenSize_{0, 0};
+  WindowSize startSize_{0, 0};
+  bool restartRequested_ = false;
+  bool restartedThisShow_ = false;
   bool keysHeld_ = false;  // the panel has the keys (a text field has the focus)
   Clock::time_point lastHeard_{};
   int hangLimit_ = 20;
